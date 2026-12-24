@@ -494,7 +494,7 @@ test("the point that wins a skill card names it, also when it was the last free 
       nodes: [{ id: "hunter.memory", tier: 1, key: "memoryG", per: 8, max: 5, cost: 1, rank, gate: 0, open: true, refusal }] }] });
   for (const [free, refusal] of [[4, null], [0, "TALENT_NO_POINTS"]]) {
     let frame = at(2, null, { id: "hunter.stunShot", need: 1 }, 1);
-    const panel = createTamerTalentPanel({ frame: () => frame, learn: () => { frame = at(3, refusal, { id: "hunter.weakMark", need: 6 }, free); return { ok: true }; }, respec: () => ({ ok: true }) });
+    const panel = createTamerTalentPanel({ frame: () => frame, learn: () => { frame = at(3, refusal, { id: "hunter.weakMark", need: 6 }, free); return { ok: true }; }, respec: () => { frame = at(0, null, { id: "hunter.stunShot", need: 3 }, 3); return { ok: true }; } });
     root.append(panel.element);
     const all = name => panel.element.querySelectorAll("*").filter(n => n.className === name);
     all("cm-talents__node")[0].click();
@@ -502,7 +502,14 @@ test("the point that wins a skill card names it, also when it was the last free 
     assert.equal(all("cm-talents__note").length, 0);
     all("cm-talents__node")[0].listeners.pointerenter({ pointerType: "mouse" });
     assert.equal(all("cm-talents__card")[0].dataset.got, "true", "the mouse still over the node does not wipe it");
+    if (free) { // the points taken back take the card with them
+      all("cm-talents__respec")[0].click(); all("cm-talents__respec")[0].click();
+      assert.deepEqual(all("cm-talents__card").map(n => n.dataset.got), ["false"]);
+      continue;
+    }
+    panel.render();
+    assert.equal(all("cm-talents__card").some(n => n.dataset.got === "true"), false, "opened again, it is no longer news");
     all("cm-talents__node")[0].click();
-    if (!free) assert.equal(all("cm-talents__note").length, 1, "a further tap says why it does nothing");
+    assert.equal(all("cm-talents__note").length, 1, "a further tap says why it does nothing");
   }
 });

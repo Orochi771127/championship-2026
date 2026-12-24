@@ -60805,7 +60805,7 @@
       },
       {
         "path": "src/championship/app/tamerTalentPanel.js",
-        "sha256": "13c69ed1f48e4de7d40652bb7878470fc392e63771ba2e1b69fab72357a71e0e"
+        "sha256": "454bb32c5ea516f9697ad3005eceeea2df6b15affe7b9ac3b4da1263e0905caf"
       },
       {
         "path": "src/championship/app/titleParade.js",
@@ -63821,7 +63821,7 @@
       },
       {
         "path": "src/championship/worldMap/worldBattle.js",
-        "sha256": "793c31d351cc857f73b9a7b651fdbf822605d003bc1b23b2a591dd4a601fa5b1"
+        "sha256": "77c88e80578ad617606fb058f5141499caf581076b428e977a5d3d5c9521b73a"
       },
       {
         "path": "src/championship/worldMap/worldBattleAi.js",
@@ -63857,7 +63857,7 @@
       },
       {
         "path": "src/championship/worldMap/worldItems.js",
-        "sha256": "7fac69ce82ef68a89e1c74f7ce006855288eddf37c874be6daabb42ebf05c094"
+        "sha256": "d61cbdb6593d693df41fbc6f37edd5ec31a4feda9ef1e245f14f961871854370"
       },
       {
         "path": "src/championship/worldMap/worldRandom.js",

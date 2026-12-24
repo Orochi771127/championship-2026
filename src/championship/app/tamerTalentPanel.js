@@ -455,6 +455,7 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
       if (!confirming) { confirming = true; message = ""; render(); return; }
       confirming = false;
       const result = respec?.();
+      if (result?.ok) gotCard = null;
       message = result?.ok ? "" : talentText(result?.reason ?? "SAVE_FAILED");
       requestArcadeFx(reset, result?.ok ? "unsnap" : "denied");
       render();
@@ -475,7 +476,8 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
   }
 
   render();
-  return Object.freeze({ element: root, render,
+  // Drawn again from outside (another preset, the sheet opened again): what the last tap won is no longer news.
+  return Object.freeze({ element: root, render() { gotCard = null; render(); },
     /** Glide the web to a line's branch (tests and deep links). */
     selectLine(line) { selectedLine = line; render(); focusLine(line, true); },
     dispose() { clearTimer(holdTimer); clearTimer(fitLater); resizer?.disconnect?.(); portrait?.dispose?.(); portrait = null; root.remove(); } });

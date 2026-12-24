@@ -138,6 +138,21 @@ test('a marked foe takes as much more as the card says', () => {
   assert.ok(Math.abs(lost(true) / plain - (1 + card.amount / 100)) < 0.03, `${lost(true)} against ${plain}`);
 });
 
+test('the critical card keeps its own time: the charge card neither brings it back nor is made longer by it', () => {
+  const both = hand => battleOf({ hand }), of8 = SKILL_CARDS.find(entry => entry.id === 'commander.critDrill');
+  const first = both(['commander.critDrill', 'commander.charge']), a = first.state;
+  assert.equal(first.throwCard(0, a.partner.x, a.partner.y), true); run(first, 1);
+  assert.deepEqual([a.partner.critBonus, a.time < a.partner.critUntil, a.time < a.partner.mightUntil], [of8.amount / 100, true, false]);
+  run(first, of8.seconds + 1);
+  assert.equal(first.throwCard(1, a.partner.x, a.partner.y), true); run(first, 1);
+  assert.deepEqual([a.time < a.partner.critUntil, a.time < a.partner.mightUntil], [false, true]);
+  const second = both(['commander.charge', 'commander.critDrill']), b = second.state;
+  assert.equal(second.throwCard(0, b.partner.x, b.partner.y), true); run(second, 1);
+  const end = b.partner.mightUntil;
+  assert.equal(second.throwCard(1, b.partner.x, b.partner.y), true); run(second, 1);
+  assert.deepEqual([b.partner.mightUntil, b.partner.might, b.time < b.partner.critUntil], [end, 1.25, true]);
+});
+
 test('smoke eats the shots that fly into it', () => {
   const rules = { ...WORLD_BATTLE_RULES, minion: { ...WORLD_BATTLE_RULES.minion, think: 0.1, kite: { near: 60, far: 170, fireEvery: [0.2, 0.3] } }, rushShare: 0 };
   const battle = createZoneBattle({ terrain: openField(), zone: zoneOf({ packs: [{ x: HOME.x + 140, y: HOME.y, size: 6, elite: false }] }), entry: HOME, partner: { speciesId: 'species-035' }, seed: 5, rules, hand: ['hunter.smoke'] });

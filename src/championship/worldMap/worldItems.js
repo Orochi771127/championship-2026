@@ -256,7 +256,7 @@ export function createWorldItems(ctx, { rules = WORLD_ITEM_RULES } = {}) {
         case 'TEAM_TP': mate.energy = Math.min(sctx.kitBase.stats.energyMax, mate.energy + amount * 2); break;
         case 'NEXT_SIGNATURE': mate.focusBonus = amount / 100; break;
         case 'TEAM_DAMAGE': mate.might = 1 + amount / 100; mate.mightUntil = until; break;
-        case 'TEAM_CRIT': mate.critBonus = amount / 100; if (!(st.time < mate.mightUntil)) mate.might = 1; mate.mightUntil = Math.max(mate.mightUntil, until); break;
+        case 'TEAM_CRIT': mate.critBonus = amount / 100; mate.critUntil = until; break; // its own clock: it neither feeds nor is fed by the charge card
         case 'BURST_GAUGE': sctx.chargeBurst(st.burst.max * amount / 100); break;
         case 'BITS': sctx.systems.extraction.raiseCoinBonus(amount / 100); break;
         default: break;

@@ -161,7 +161,7 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
       speed: 80, guard: 1, element: null, scale: 1, kbx: 0, kby: 0, cast: null, dash: null, thinkAt: 0, lastHurtBy: 0,
       imode: 'HOLD', ix: x, iy: y, ispeed: 0, istop: 2, targetId: 0,
       burnUntil: 0, slowUntil: 0, slowMove: 1, rootUntil: 0, poisonUntil: 0, markUntil: 0, mark: 0, coverUntil: 0, cover: 0,
-      shieldUntil: 0, shield: 0, mightUntil: 0, might: 1, focusBonus: 0, invulnUntil: 0,
+      shieldUntil: 0, shield: 0, mightUntil: 0, might: 1, critUntil: 0, critBonus: 0, focusBonus: 0, invulnUntil: 0,
       ...fields
     };
   }
@@ -338,7 +338,7 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
     if (isTamer && owner.mods.guardAura > 0 && alive(owner.mate) && gap(target, owner.mate) <= WORLD_BOON_RULES.guardRange) amount *= 1 - owner.mods.guardAura;
     if (!opts.bullet) {
       amount *= 1 + (random.next() * 2 - 1) * rules.damage.variance;
-      if ((opts.crit ?? (source ? source.team !== 'W' : false)) && random.chance(rules.damage.critChance + (source && state.time < source.mightUntil ? source.critBonus ?? 0 : 0))) { crit = true; amount *= rules.damage.critMultiplier; }
+      if ((opts.crit ?? (source ? source.team !== 'W' : false)) && random.chance(rules.damage.critChance + (source && state.time < source.critUntil ? source.critBonus : 0))) { crit = true; amount *= rules.damage.critMultiplier; }
     }
     let dealt = Math.max(1, Math.round(amount));
     if (state.time < target.shieldUntil && target.shield > 0) {
