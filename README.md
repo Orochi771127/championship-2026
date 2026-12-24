@@ -8,7 +8,9 @@ A portrait-first browser game about raising creature companions, exploring hunti
 
 ## 立即遊玩
 
-- [開啟公開網頁試玩版](https://orochi771127.github.io/championship-2026/)
+- [開啟官方網站](https://cyberpartnergame.com/)
+
+舊的 GitHub 網址自 2026-12-24 起只顯示搬家頁，不再提供遊戲。
 
 公開試玩版的進度保存在目前瀏覽器，不會自動同步到其他裝置，也不會在本機網址與公開網址之間自動轉移。清除網站資料或更換瀏覽器前，請先備份存檔。
 
@@ -52,13 +54,13 @@ npm run serve
 
 ## 測試與公開版建置
 
-[完整進度 QA 存檔工具](https://orochi771127.github.io/championship-2026/full-qa-save.html)僅供測試，會替換目前進度。請使用獨立測試瀏覽器環境，先確認備份成功，勿覆蓋日常遊玩的存檔。
+完整進度 QA 存檔工具 `full-qa-save.html` 僅供本機測試，會替換目前進度。請使用獨立測試瀏覽器環境，先確認備份成功，勿覆蓋日常遊玩的存檔。
 
 ```powershell
 npm test
 npm run test:ci
 npm run validate:preload
-# 可部署至 GitHub Pages 的正式試玩版（抽離角色圖集，控制於 1 GB 上限內，與 github-pages.yml 一致）：
+# 抽離角色圖集的版本（控制於 1 GB 上限內）：
 npm run build:playtest -- --external-characters
 npm run validate:playtest -- --external-characters
 # 若需於本機測試全角色內嵌版（超過 1 GB、不可直接部署）：
@@ -66,7 +68,7 @@ npm run validate:playtest -- --external-characters
 # npm run validate:playtest -- --local-test
 ```
 
-GitHub Pages 工作流程會在 `main` 更新後執行 CI、建立公開試玩版、核對核准檔案與 SHA-256，再發布網站。公開版使用明確檔案清單；檔案進入清單不代表第三方權利、商業發布或實體裝置驗收已完成。
+CI 會在 `main` 更新後執行測試、建立公開試玩版並核對核准檔案與 SHA-256；官方網站另外手動更新。GitHub Pages 工作流程只發布搬家頁。公開版使用明確檔案清單；檔案進入清單不代表第三方權利、商業發布或實體裝置驗收已完成。
 
 內部審查版可用以下指令建立：
 

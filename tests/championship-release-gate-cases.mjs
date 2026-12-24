@@ -64,9 +64,20 @@ test('assert-public-payload keeps the playtest check and adds the release gate b
   assert.match(text, /auditReleasePayload\(\{files:receipt\.files,index\}\)/);
   assert.match(text, /RELEASE_BLOCKED/);
   assert.match(text, /process\.exitCode=1/);
-  for (const workflow of ['.github/workflows/github-pages.yml']) {
-    const yml = fs.readFileSync(workflow, 'utf8');
-    assert.match(yml, /node scripts\/assert-public-payload\.mjs dist\/github-playtest\b/);
-    assert.doesNotMatch(yml, /assert-public-payload\.mjs[^\n]*--release/, 'the playtest deploy does not run the release gate yet');
-  }
+  const ci = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
+  assert.match(ci, /npm run build:playtest\r?\n[\s\S]*npm run validate:playtest\b/, 'every change builds the game and validates its payload');
+  assert.doesNotMatch(ci, /assert-public-payload\.mjs[^\n]*--release/, 'the playtest does not run the release gate yet');
+});
+
+test('the old GitHub address shows only the page that leads to the official site', () => {
+  const yml = fs.readFileSync('.github/workflows/github-pages.yml', 'utf8');
+  assert.doesNotMatch(yml, /npm |build:playtest|build-github-pages|dist\//, 'the game is not published there any more');
+  assert.match(yml, /for name in index championship privacy 404; do cp github-moved\/index\.html/);
+  const page = fs.readFileSync('github-moved/index.html', 'utf8');
+  assert.match(page, /<a id="go" href="https:\/\/cyberpartnergame\.com\/"/);
+  assert.doesNotMatch(page, /localStorage|indexedDB|fetch\(|<script src/, 'the page touches no save and sends nothing');
+  const text = new Function(`${page.match(/var TEXT = \{[\s\S]*?\n  \};/)[0]} return TEXT;`)();
+  assert.deepEqual(Object.keys(text), ['zh-Hans', 'en', 'ja', 'th', 'vi']);
+  const keys = [...page.matchAll(/data-t="(\w+)"/g)].map(match => match[1]).sort();
+  for (const [lang, words] of Object.entries(text)) assert.deepEqual(Object.keys(words).sort(), keys, lang);
 });

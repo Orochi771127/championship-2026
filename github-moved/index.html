@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12343e">
+<link rel="canonical" href="https://cyberpartnergame.com/">
+<link rel="icon" href="/championship-2026/icon-192.png">
+<title>網線拍檔：錦標賽</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;overflow:hidden auto;color:#eef5fa;
+    padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+    background:radial-gradient(120% 80% at 50% 0,#23626d 0,#12343e 55%,#0b222a 100%);
+    font:500 17px/1.6 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+  main{width:min(100%,400px);text-align:center}
+  img{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 28px #0006;animation:bob 3s ease-in-out infinite}
+  .game{margin:14px 0 0;font-size:15px;color:#b9d9de}
+  h1{margin:4px 0 10px;font-size:28px;line-height:1.3;text-wrap:balance}
+  p{margin:0;text-wrap:pretty}
+  a{display:block;margin:24px 0 8px;padding:15px 20px;border-radius:16px;font-size:20px;font-weight:700;text-decoration:none;
+    color:#17323a;background:#ffd65c;box-shadow:0 5px 0 #c7922a;transition:transform .12s cubic-bezier(.23,1,.32,1),box-shadow .12s cubic-bezier(.23,1,.32,1)}
+  a:active{transform:translateY(4px);box-shadow:0 1px 0 #c7922a}
+  a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+  .address{font-size:15px;color:#b9d9de}
+  .notes{white-space:pre-line;margin:22px 0 0;padding:14px 0 0;border-top:1px solid #ffffff2e;font-size:15px;color:#d5e8eb}
+  main>*{animation:rise .32s cubic-bezier(.23,1,.32,1) backwards}
+  main>img{animation:rise .32s cubic-bezier(.23,1,.32,1) backwards,bob 3s ease-in-out .32s infinite}
+  h1{animation-delay:.05s}#go{animation-delay:.1s}.address,.notes{animation-delay:.15s}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+  @keyframes bob{50%{transform:translateY(-7px)}}
+  @media (max-height:430px){img{width:60px;height:60px;border-radius:15px}.game{margin-top:8px}h1{margin-bottom:4px;font-size:22px}a{margin-top:12px;padding:10px 20px}.notes{margin-top:10px;padding-top:8px}}
+  @media (prefers-reduced-motion:reduce){main>*,main>img{animation:none}a{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <img src="/championship-2026/icon-192.png" alt="" width="112" height="112">
+  <p class="game" data-t="game">網線拍檔：錦標賽</p>
+  <h1 data-t="title">遊戲搬到官方網站了</h1>
+  <p data-t="body">這裡不能玩了，請到官方網站重新開始。</p>
+  <a id="go" href="https://cyberpartnergame.com/" data-t="go">前往官方網站</a>
+  <p class="address">cyberpartnergame.com</p>
+  <p class="notes" data-t="notes">綁定過帳號的玩家，在官網登入就能接回進度。
+桌面上的舊圖示可以刪掉。</p>
+</main>
+<script>
+  // The old GitHub address (Owner 2026-12-24): the game is played on the official site only. Nothing here reads, sends or
+  // deletes anything; the text follows the device's language (the game's six), and is English for any other.
+  var TEXT = {
+    "zh-Hans": { game: "网线拍档：锦标赛", title: "游戏搬到官方网站了", body: "这里不能玩了，请到官方网站重新开始。", go: "前往官方网站", notes: "绑定过账号的玩家，在官网登录就能接回进度。\n桌面上的旧图标可以删掉。" },
+    en: { game: "Cyber Partner: Tournament", title: "The game has moved", body: "You can no longer play here. Start again on the official site.", go: "Go to the official site", notes: "Linked an account? Sign in there to get your progress back.\nYou can delete the old icon from your home screen." },
+    ja: { game: "サイバーパートナー：トーナメント", title: "公式サイトへ移転しました", body: "ここでは遊べません。公式サイトで最初から始めてください。", go: "公式サイトへ", notes: "アカウント連携済みの方は、公式サイトでログインすると続きから遊べます。\nホーム画面の古いアイコンは削除して大丈夫です。" },
+    th: { game: "ไซเบอร์พาร์ตเนอร์: ทัวร์นาเมนต์", title: "เกมย้ายไปที่เว็บไซต์ทางการแล้ว", body: "เล่นที่นี่ไม่ได้แล้ว กรุณาเริ่มใหม่ที่เว็บไซต์ทางการ", go: "ไปที่เว็บไซต์ทางการ", notes: "ถ้าเคยผูกบัญชีไว้ เข้าสู่ระบบที่เว็บใหม่เพื่อเล่นต่อได้\nลบไอคอนเก่าบนหน้าจอได้เลย" },
+    vi: { game: "Cyber Partner: Giải đấu", title: "Trò chơi đã chuyển sang trang chính thức", body: "Không thể chơi ở đây nữa. Hãy bắt đầu lại trên trang chính thức.", go: "Đến trang chính thức", notes: "Đã liên kết tài khoản? Đăng nhập ở trang mới để lấy lại tiến trình.\nBạn có thể xóa biểu tượng cũ trên màn hình." }
+  };
+  (function () {
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < list.length; i++) {
+      var tag = String(list[i]), key = /^zh/i.test(tag) ? (/^zh-(hans|cn|sg)/i.test(tag) ? "zh-Hans" : "zh-Hant") : tag.slice(0, 2).toLowerCase();
+      if (key === "zh-Hant") return;
+      if (!TEXT[key] && i < list.length - 1) continue;
+      if (!TEXT[key]) key = "en";
+      document.documentElement.lang = key;
+      document.title = TEXT[key].game;
+      document.querySelectorAll("[data-t]").forEach(function (node) { node.textContent = TEXT[key][node.dataset.t]; });
+      return;
+    }
+  })();
+</script>
+</body>
+</html>
