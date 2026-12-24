@@ -64,7 +64,7 @@ test("the config stays offline until a Supabase URL and a browser-safe key are b
   // (no Apple until the game earns its fee), the game's own room server, and still no e-mail sign-in or bind gift.
   const shipped = JSON.parse(fs.readFileSync("src/data/championship/online-service.v1.json", "utf8"));
   assert.equal(shipped.accountFeaturesEnabled, true);
-  assert.deepEqual(shipped.oauthProviders, ["google", "facebook", "line", "discord"]);
+  assert.deepEqual(shipped.oauthProviders, ["google", "line", "discord"]);
   assert.equal(shipped.arenaServerUrl, "https://live.cyberpartnergame.com");
   assert.equal(shipped.emailSignIn, false);
   assert.equal(shipped.bindRewardEnabled, false);
@@ -72,7 +72,7 @@ test("the config stays offline until a Supabase URL and a browser-safe key are b
   const resolvedShipped = resolveOnlineServiceConfig({ file: shipped, runtime: null });
   assert.equal(resolvedShipped.configured, true);
   assert.equal(resolvedShipped.accountFeaturesEnabled, true);
-  assert.deepEqual([...resolvedShipped.oauthProviders], ["google", "facebook", "line", "discord"]);
+  assert.deepEqual([...resolvedShipped.oauthProviders], ["google", "line", "discord"]);
   assert.equal(resolvedShipped.arenaServer, "https://live.cyberpartnergame.com");
   assert.equal(resolvedShipped.emailSignIn, false);
   assert.equal(resolvedShipped.bindReward, false);
