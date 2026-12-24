@@ -437,10 +437,12 @@ test("GA4 transport lazy-loads only on first event and composite transport coord
   assert.equal(win["ga-disable-G-DCQSKV46SE"], true);
 });
 
-test("privacy.html ships all 6 locales, zero scripts, policy version 2026-12-p03 (accounts and cloud saves), and Owner contact", () => {
+test("privacy.html ships all 6 locales, zero scripts, policy version 2026-12-p04 (guests are backed up by themselves), and Owner contact", () => {
   const html = fs.readFileSync("privacy.html", "utf8");
   assert.doesNotMatch(html, /<script/i, "privacy.html must remain zero-script");
-  assert.match(html, /2026-12-p03/);
+  assert.match(html, /2026-12-p04/); assert.doesNotMatch(html, /2026-12-p03/);
+  // What the analytics question asks for did not change with p04, so nobody is asked again.
+  assert.equal(ANALYTICS_POLICY_VERSION, "2026-12-p03");
   assert.doesNotMatch(html, /draft|noindex/i, "the published page carries no draft marker");
   assert.match(html, /nexuslink1321@gmail\.com/);
   for (const id of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {

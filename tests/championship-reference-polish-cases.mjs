@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {getActiveGameTitle,getTitleEyebrow} from '../src/championship/text/brandTerms.js';
 import {selectTitleAsset} from '../src/championship/presentation/titleAssetVariant.js';
 import {loadStylesheet} from '../src/championship/app/loadStylesheet.js';
-import {isInstalledWebApp, mountWebAppInstall} from '../src/championship/app/webAppInstall.js';
+import {askForOwnBrowser, isInstalledWebApp, mountWebAppInstall, wayOutOfChatApp} from '../src/championship/app/webAppInstall.js';
 import {titleViewportMetrics,readTitleViewportDiagnostics} from '../src/championship/app/portraitFrame.js';
 import {DATA_ARENA_UPGRADES, previewDataArenaUpgrade, upgradeValue} from '../src/championship/modes/dataArena/dataArenaUpgrades.js';
 import {createBattleFxCamera} from '../src/championship/presentation/battleFx/battleFxCamera.js';
@@ -61,6 +61,24 @@ test('inside LINE, Facebook or Instagram the steps start with the phone\'s own b
   for(const ua of ['Android Chrome/129 Line/14.10.0/IAB','Android [FB_IAB/FB4A;FBAV/470.0]','Android Instagram 340.0'])assert.match(steps(ua),/先用 Chrome 開啟這一頁/,ua);
   assert.match(steps('iPhone Line/14.10.0'),/先用 Safari 開啟這一頁/);
   for(const ua of ['Android Chrome/129','iPhone Safari Version/17.5'])assert.doesNotMatch(steps(ua),/先用/,ua);
+});
+test('a first game inside a chat app asks for the phone\'s own browser, and leaving never starts the game',async()=>{
+  const visit=(userAgent,visibilityState='hidden')=>{const went=[],copied=[],said=[],asked=[];const url=new URL('https://cyberpartnergame.com/championship.html?utm_source=fb');
+    const node=()=>({append(){},set innerHTML(_){},textContent:'',className:''});
+    const view={navigator:{userAgent,clipboard:{writeText:async text=>{copied.push(text);}}},location:Object.assign(Object.create(null),{href:url.href,origin:url.origin,host:url.host,pathname:url.pathname,search:url.search,assign:href=>went.push(href)}),document:{createElement:node,visibilityState},setTimeout:done=>{done();}};
+    return {went,copied,said,asked,answer:choice=>askForOwnBrowser({view,say:text=>said.push(text),ask:async options=>{asked.push(options);return choice;}})};};
+  const line=visit('iPhone Line/14.10.0');assert.equal(await line.answer('leave'),false);
+  assert.deepEqual(line.went,['https://cyberpartnergame.com/championship.html?utm_source=fb&openExternalBrowser=1']);
+  const android=visit('Android [FB_IAB/FB4A;FBAV/470.0]');assert.equal(await android.answer('leave'),false);
+  assert.match(android.went[0],/^intent:\/\/cyberpartnergame\.com\/championship\.html\?utm_source=fb#Intent;scheme=https;package=com\.android\.chrome;end$/);
+  assert.deepEqual(android.said,[]);const deaf=visit('Android Instagram 340.0','visible');assert.equal(await deaf.answer('leave'),false);
+  assert.match(deaf.said[0],/Chrome/,'an app that ignores the link still gives the address');
+  const iphone=visit('iPhone [FBAN/FBIOS;FBAV/470.0]');assert.equal(await iphone.answer('leave'),false);
+  assert.deepEqual(iphone.went,[]);assert.deepEqual(iphone.copied,['https://cyberpartnergame.com/championship.html']);assert.match(iphone.said[0],/Safari/);
+  assert.equal(await visit('iPhone Instagram 340.0').answer('stay'),true);
+  assert.equal(await visit('iPhone Instagram 340.0').answer(null),false,'another window was open: ask again at the next press');
+  const safari=visit('iPhone Safari Version/17.5');assert.equal(await safari.answer('leave'),true);assert.equal(safari.asked.length,0);
+  assert.equal(wayOutOfChatApp({navigator:{userAgent:'Android Chrome/129'}}),null);
 });
 test('iPhone opens instructions, fake install events are ignored and installed iPhone adds no UI',()=>{
   const f=installFixture(true);assert.equal(f.trigger.hidden,false);

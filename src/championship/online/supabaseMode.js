@@ -116,6 +116,8 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
       identity = userToIdentity(user, profile);
       return identity;
     },
+    /** Whom the browser's stored session belongs to right now: every tab shares it, and requests go out under it. */
+    async sessionUser() { const user = await currentUser(); if (!user) return null; const { userId, isAnonymous } = userToIdentity(user, null); return Object.freeze({ userId, isAnonymous }); },
     async currentIdentity() { const user = await currentUser(); return user ? (identity ?? userToIdentity(user, null)) : null; },
     /** Guest → permanent: the uid is kept, so cloud rows and the local save stay the player's. */
     async bindEmail(email) {

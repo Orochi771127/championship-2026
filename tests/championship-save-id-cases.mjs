@@ -70,6 +70,23 @@ test("an older save is opened read-only and stores its id once, before a claim m
   await reopened.dispose();
 });
 
+test("review 2026-12-25: no id is written into a save while a hunt runs, so its fee never outlives it", async () => {
+  const storage = memoryStorage(legacy), app = make(storage);
+  assert.ok(await app.continueGame());
+  app.openGate(); app.selectGate(app.getGates().find(gate => gate.biomeId === "Grass").gateId); app.confirmGate(); await app.beginHunt();
+  assert.equal(app.getScreen(), "HUNT_FIELD");
+  const before = storage.raw(), writes = storage.writes;
+  assert.equal(app.ensureSaveReference(), null); assert.equal(storage.writes, writes); assert.equal(storage.raw(), before);
+  app.exitHunt(); assert.match(app.ensureSaveReference(), /^sv1-[0-9a-f]{32}$/);
+  await app.dispose();
+  const fresh = memoryStorage(), played = make(fresh); await played.newGame(); played.save();
+  const kept = fresh.writes; assert.equal(played.ensureSaveReference(), stored(fresh).flags.saveId); assert.equal(fresh.writes, kept, "a saved new game already carries its id");
+  await played.dispose();
+  const main = fs.readFileSync("src/championship/app/main.js", "utf8");
+  assert.match(main, /const guestSaveText = \(\) => \{ const text = localSaveText\(\); return saveIdOfText\(text \?\? ''\) \|\| !safeSaveRoute\(\) \? text : accountSaveText\(\); \};/);
+  assert.match(main, /backsUp\(\) === 'guest' \? guestSaveText\(\) : localSaveText\(\)/);
+});
+
 test("an id that was never stored is not handed out when the write fails", async () => {
   let failing = false;
   const base = memoryStorage(legacy);

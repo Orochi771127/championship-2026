@@ -1,7 +1,7 @@
 /* Announcements, the customer service form and the folded backup files (Owner 2026-12-24).
    They live inside the game's own dialog, so only what that dialog does not have is here. */
-dialog.cm-dialog:is([data-variant="news"], [data-variant="support"]) { width: min(440px, calc(100 * var(--cm-vw, 1vw) - 24px)); }
-dialog.cm-dialog:is([data-variant="news"], [data-variant="support"]) .cm-dialog__panel { max-height: calc(100 * var(--cm-dvh, 1dvh) - 32px); overflow-y: auto; overscroll-behavior: contain; }
+dialog.cm-dialog:is([data-variant="news"], [data-variant="support"], [data-variant="own-browser"]) { width: min(440px, calc(100 * var(--cm-vw, 1vw) - 24px)); }
+dialog.cm-dialog:is([data-variant="news"], [data-variant="support"], [data-variant="own-browser"]) .cm-dialog__panel { max-height: calc(100 * var(--cm-dvh, 1dvh) - 32px); overflow-y: auto; overscroll-behavior: contain; }
 .cm-news { display: grid; gap: var(--sp-4, 16px); min-width: 0; text-align: left; }
 .cm-news__item { display: grid; gap: 6px; min-width: 0; }
 .cm-news__item + .cm-news__item { padding-top: var(--sp-4, 16px); border-top: 2px dashed rgba(20, 20, 31, .16); }
@@ -61,7 +61,10 @@ dialog.cm-dialog:is([data-variant="news"], [data-variant="support"]) .cm-dialog_
 /* Language: six names, two across, the current one in yellow. */
 :root body dialog.cm-dialog[data-variant="language"] .cm-dialog__actions:where(:not([hidden])) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :root body dialog.cm-dialog[data-variant="language"] .cm-dialog__action { order: 0; min-width: 0; }
-:root body dialog.cm-dialog[data-variant="language"] .cm-dialog__action--primary { background: var(--ax-yellow, #ffd23f); color: #14141f; }
+:root body dialog.cm-dialog:is([data-variant="language"], [data-variant="own-browser"]) .cm-dialog__action--primary { background: var(--ax-yellow, #ffd23f); color: #14141f; }
+/* The way out of a chat app's browser: its key is the wider one, so the browser's name stays on one line. */
+:root body dialog.cm-dialog[data-variant="own-browser"] .cm-dialog__actions:where(:not([hidden])) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+:root body dialog.cm-dialog[data-variant="own-browser"] .cm-dialog__action { min-width: 0; padding-inline: 8px; }
 /* 存成 App: the key's mark and words, and the three steps for a phone without an install prompt. */
 .cm-title__install-mark { flex: none; width: 24px; height: 24px; }
 .cm-title__install-mark svg, .cm-install__art svg { display: block; width: 100%; height: 100%; }
@@ -69,7 +72,7 @@ dialog.cm-dialog:is([data-variant="news"], [data-variant="support"]) .cm-dialog_
 @media (max-width: 359px) { .cm-title__install-label { display: none; } }
 :root body dialog.cm-install { padding: 20px; font-family: var(--font-ui); border: 4px solid #14141f; border-radius: 22px; background: #fff8e7; color: #14141f; box-shadow: 0 8px 0 #14141f; text-align: center; }
 :root body .cm-install h2 { margin: 0 0 14px; font-size: 20px; font-weight: 900; }
-.cm-install__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.cm-install__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; text-align: center; counter-reset: step; }
 .cm-install__steps li { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.35; counter-increment: step; }
 .cm-install__steps li::before { content: counter(step); position: absolute; top: -6px; left: calc(50% - 40px); z-index: 1; width: 22px; height: 22px; border-radius: 50%; background: #ff4d5e; color: #fff; font-size: 13px; font-weight: 900; line-height: 22px; }
 .cm-install__art { box-sizing: border-box; width: 68px; height: 68px; padding: 14px; border-radius: 18px; background: #ffe9a8; }
@@ -79,9 +82,9 @@ dialog.cm-dialog:is([data-variant="news"], [data-variant="support"]) .cm-dialog_
 :root body .cm-install button { width: 100%; min-height: 48px; border: 3px solid #14141f; border-radius: 14px; background: var(--ax-yellow, #ffd23f); color: #14141f; font-size: 16px; font-weight: 900; box-shadow: 0 5px 0 #c79a12; }
 :root body .cm-install button:active { transform: translateY(4px); box-shadow: 0 1px 0 #c79a12; }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"]) dialog.cm-install[open] .cm-install__steps li { animation: cm-install-step 280ms cubic-bezier(.34, 1.56, .64, 1) both; }
-  :root:not([data-motion="reduced"]) dialog.cm-install[open] .cm-install__steps li:nth-child(2) { animation-delay: 90ms; }
-  :root:not([data-motion="reduced"]) dialog.cm-install[open] .cm-install__steps li:nth-child(3) { animation-delay: 180ms; }
+  :root:not([data-motion="reduced"]) dialog:is(.cm-install, [data-variant="own-browser"])[open] .cm-install__steps li { animation: cm-install-step 280ms cubic-bezier(.34, 1.56, .64, 1) both; }
+  :root:not([data-motion="reduced"]) dialog:is(.cm-install, [data-variant="own-browser"])[open] .cm-install__steps li:nth-child(2) { animation-delay: 90ms; }
+  :root:not([data-motion="reduced"]) dialog:is(.cm-install, [data-variant="own-browser"])[open] .cm-install__steps li:nth-child(3) { animation-delay: 180ms; }
 }
 @keyframes cm-install-step { from { opacity: 0; translate: 0 18px; scale: .9; } }
 /* A device without a game: the transfer key. Cream, so it does not read as one more login; its own row where there is height. */

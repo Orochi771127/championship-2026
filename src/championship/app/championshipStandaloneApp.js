@@ -4430,6 +4430,7 @@ export function createChampionshipStandaloneApp({
       storeNativeRaisingPositions();storeNativeRaisingHome();
       revision += 1;
       const status=savePort.save(liveSaveRequest());
+      if(status.phase==='SAVED')saveIdStored=true;
       if(raisingDayTransition?.phase==='saving'){raisingDayTransition.savePhase=status.phase;publishRaising();}
       return status;
     },
@@ -8077,7 +8078,7 @@ export function createChampionshipStandaloneApp({
     ensureSaveReference() {
       if (!session) return null;
       if (saveIdStored) return saveId;
-      if (tutorialBaseline || battleTransactionActive || huntCommitActive || battleEconomy.active) return null;
+      if (tutorialBaseline || battleTransactionActive || huntCommitActive || huntRuntime || battleEconomy.active) return null;
       storeNativeRaisingPositions(); storeNativeRaisingHome();
       const status = savePort.save(liveSaveRequest(revision + 1));
       if (status.phase !== "SAVED") { savePort.discardPendingWrite(); return null; }

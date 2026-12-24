@@ -130,7 +130,8 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
   const cloudBox = el("section", "cm-passport__cloud");
   const backup = button("backupNow", "cm-online__button--primary"), restore = button("restoreCloud"), signOut = button("signOut", "cm-online__button--ghost");
   const cloudActions = el("div", "cm-online__actions"); cloudActions.append(backup, restore, signOut);
-  cloudBox.append(el("h3", "cm-online__title", onlineText("cloudTitle")), el("p", "cm-online__hint", onlineText("accountHint")), cloudActions);
+  const cloudHint = el("p", "cm-online__hint", onlineText("accountHint"));
+  cloudBox.append(el("h3", "cm-online__title", onlineText("cloudTitle")), cloudHint, cloudActions);
   const form = el("form", "cm-online__form"); form.hidden = true;
   const status = el("p", "cm-online__status"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); status.hidden = true;
   root.append(head, localNote, ...(standalone ? [standaloneNote, transferBox, providerRow] : [providerRow, standaloneNote, transferBox]), cloudBox, form, status);
@@ -158,7 +159,11 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
     mode.dataset.mode = state.mode; root.dataset.mode = state.mode; root.dataset.configured = String(state.configured);
     mode.hidden = !available || (state.configured && state.online && !identity && !state.account);
     sync.hidden = !available; localNote.hidden = state.configured;
-    sync.textContent = onlineText(SYNC_KEY[state.syncState] ?? "syncLocalOnly"); sync.dataset.state = state.syncState;
+    // Nothing sent since the page opened, but the cloud holds a copy: say when it was made, not "on this device only".
+    sync.textContent = state.syncState === "LOCAL_ONLY" && state.lastSync ? onlineText("saveWhereCloud", { at: formatDateTime(state.lastSync.at) }) : onlineText(SYNC_KEY[state.syncState] ?? "syncLocalOnly");
+    sync.dataset.state = state.syncState;
+    // After a sign-out or a deletion nothing is sent until the player asks for it: say so.
+    cloudHint.textContent = onlineText(state.configured && service.backsUp?.() === null ? "accountHintOff" : "accountHint");
     sync.title = state.lastSync ? onlineText("lastBackup", { at: formatDateTime(state.lastSync.at), rev: state.lastSync.serverRevision }) : onlineText("neverBackedUp");
     paintProviderKeys(providerKeys, identity, { simulated, oauthProviders: providersOn, closedProviders, awaited: awaitedProviders(identity, service.state.account) });
     bindEmail.hidden = !guest || !(simulated || emailSignIn); signIn.hidden = !(simulated || emailSignIn); signOut.hidden = guest || simulated;
@@ -245,6 +250,8 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
   backup.addEventListener("click", () => run(onlineText("syncSyncing"), backupNow));
   restore.addEventListener("click", () => run(null, () => reconcileWithCloud({ allowEmpty: false })));
   transfer.addEventListener("click", () => run(null, async () => {
+    // The code points at the cloud copy, and a guest's may be some minutes old.
+    if (service.backsUp?.() === "guest" && getSaveText()) await service.backupInBackground(getSaveText());
     let out = await service.createTransferCode();
     // A first transfer needs a cloud copy to point at: make it, then ask again.
     if (out?.reason === "BACKUP_REQUIRED" && getSaveText()) { const made = await service.backupNow(getSaveText()); if (made?.ok) out = await service.createTransferCode(); }

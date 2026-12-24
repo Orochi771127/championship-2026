@@ -9,7 +9,7 @@ import { resolveOnlineServiceConfig, refuseOnlineKeyReason, refuseOnlineUrlReaso
 import { createLocalSimulationAdapter } from "../src/championship/online/localSimulationMode.js";
 import { createSupabaseAdapter } from "../src/championship/online/supabaseMode.js";
 import { createChampionshipCloudService, authReturnReason } from "../src/championship/online/championshipCloudService.js";
-import { createCloudAutoBackup } from "../src/championship/online/cloudAutoBackup.js";
+import { createCloudAutoBackup, GUEST_BACKUP_GAP_MAX_MS } from "../src/championship/online/cloudAutoBackup.js";
 import { createPvpRoomSession, PVP_COUNTDOWN_MS } from "../src/championship/online/pvpRoomSession.js";
 import { buildCloudSaveEnvelope, sha256Hex, summarizeSaveText, confirmsSync } from "../src/championship/online/cloudSaveEnvelope.js";
 import { createChampionshipOnlineSessionPort, createChampionshipPersistentSavePort, CHAMPIONSHIP_ONLINE_SESSION_KEY } from "../src/championship/app/ChampionshipPersistentSavePort.js";
@@ -213,7 +213,8 @@ function fakeCloud({ linked = true } = {}) {
       if (lose) { lose = false; return null; }
       return { ok: true, serverRevision: row.serverRevision, contentSha256: row.contentSha256, updatedAt: now };
     },
-    download_cloud_save: () => row ? { ok: true, ...row, updatedAt: now } : { ok: false, reason: "NO_CLOUD_SAVE" }
+    download_cloud_save: () => row ? { ok: true, ...row, updatedAt: now } : { ok: false, reason: "NO_CLOUD_SAVE" },
+    delete_my_online_data() { row = null; return { ok: true }; }
   };
   const user = () => ({ id: "u1", is_anonymous: !linked, identities: [{ provider: linked ? "google" : "anonymous" }] });
   function open(kept, online) {
@@ -225,6 +226,8 @@ function fakeCloud({ linked = true } = {}) {
     return { service, kept, reload: () => open(kept, true), goOnline() { nav.onLine = true; handlers.online(); } };
   }
   return { row: () => row, signups: () => signups, loseNextAnswer() { lose = true; }, dropNextRequest() { drop = true; }, endSession(device) { device.kept.session = null; },
+    clearRow() { row = null; },
+    supportPutsBack(payload) { row = { ...row, serverRevision: row.serverRevision + 1, contentSha256: "f".repeat(64), payload }; },
     device: ({ online = true } = {}) => open({ storage: memoryStorage(), session: linked ? { user: user() } : null }, online) };
 }
 const saveText = (saveId, revision) => JSON.stringify({ schemaVersion: 5, flags: { saveId }, progression: { revision } });
@@ -483,7 +486,7 @@ test("another device's progress is noticed when the save opens, and the backgrou
   assert.equal(cloud.row().payload, saveText("a", 2));
 });
 
-test("an ended session of a linked account asks for a sign-in and never becomes a new guest; a guest is never backed up in the background", async () => {
+test("an ended session of a linked account asks for a sign-in and never becomes a new guest", async () => {
   const cloud = fakeCloud(), phone = cloud.device();
   await phone.service.backupNow(saveText("a", 1));
   const before = cloud.signups(); cloud.endSession(phone);
@@ -492,9 +495,86 @@ test("an ended session of a linked account asks for a sign-in and never becomes 
   assert.equal((await page.service.backupInBackground(saveText("a", 2))).reason, "SIGNED_OUT"); assert.equal(cloud.signups(), before);
   await page.service.signOut();
   assert.equal(page.service.state.account, null);
-  const guests = fakeCloud({ linked: false }), guest = guests.device();
-  await guest.service.backupNow(saveText("a", 1));
-  assert.equal((await guest.service.backupInBackground(saveText("a", 2))).reason, "NOT_LINKED");
+  assert.equal(page.service.backsUp(), null, "who signed out gets no new guest by themselves");
+  assert.equal((await page.service.backupInBackground(saveText("a", 3))).reason, "NOT_LINKED"); assert.equal(cloud.signups(), before);
+});
+
+test("Owner 2026-12-25: a guest gets an ID and a cloud copy by themselves, and the copy follows the save played here", async () => {
+  const cloud = fakeCloud({ linked: false }), phone = cloud.device();
+  assert.equal(phone.service.backsUp(), "guest");
+  assert.equal((await phone.service.backupInBackground("{}")).reason, "NOT_MATCHED"); assert.equal(cloud.signups(), 0, "no game, no guest");
+  // A key pressed while the first backup signs in finds the same guest.
+  const [first, seen] = await Promise.all([phone.service.backupInBackground(saveText("a", 1)), phone.service.ensureGuest()]);
+  assert.equal(first.ok, true); assert.equal(seen.tamerCode, "555000111"); assert.equal(cloud.signups(), 1);
+  assert.equal(cloud.row().gameRevision, 1); assert.ok(phone.service.lastBackupOf(saveText("a", 1)));
+  assert.equal((await phone.service.backupInBackground(saveText("a", 1))).unchanged, true); assert.equal(cloud.row().serverRevision, 1);
+  const page = phone.reload();
+  assert.equal((await page.service.backupInBackground(saveText("a", 2))).ok, true);
+  // A new game and an older file both win over the copy, without a question.
+  assert.equal((await page.service.backupInBackground(saveText("b", 1))).ok, true); assert.equal(cloud.row().gameRevision, 1);
+  assert.equal(page.service.state.syncState, "SYNCED"); assert.equal(page.service.state.conflict, null); assert.equal(cloud.signups(), 1);
+});
+
+test("a guest without a network waits, and deleted data does not come back until the player goes online", async () => {
+  const cloud = fakeCloud({ linked: false }), phone = cloud.device({ online: false });
+  assert.equal((await phone.service.backupInBackground(saveText("a", 1))).reason, "NETWORK"); assert.equal(cloud.signups(), 0);
+  phone.goOnline(); assert.equal((await phone.service.backupInBackground(saveText("a", 1))).ok, true);
+  assert.equal((await phone.service.deleteMyData()).ok, true);
+  const page = phone.reload();
+  for (const service of [phone.service, page.service]) { assert.equal(service.backsUp(), null); assert.equal((await service.backupInBackground(saveText("a", 2))).reason, "NOT_LINKED"); }
+  assert.equal(cloud.row(), null);
+  await page.service.ensureGuest(); assert.equal(page.service.backsUp(), "guest");
+});
+
+test("review 2026-12-25: an old tab's guest never writes over the account another tab signed in to", async () => {
+  const cloud = fakeCloud({ linked: false }), tab = cloud.device();
+  await tab.service.backupInBackground(saveText("a", 1));
+  // Both tabs read one stored session; the other one is now a real account whose copy is another game.
+  tab.kept.session = { user: { id: "u2", email: "p@example.com", is_anonymous: false, identities: [{ provider: "google" }] } };
+  cloud.supportPutsBack("the account's own game"); const before = cloud.row();
+  for (const revision of [2, 3, 4]) assert.equal((await tab.service.backupInBackground(saveText("a", revision))).reason, "NOT_MATCHED");
+  assert.deepEqual(cloud.row(), before); assert.equal(cloud.signups(), 1); assert.equal(tab.service.state.account.linked, true, "the page learns whose session it is");
+});
+
+test("review 2026-12-25: another account signed in from a second tab never receives this tab's game", async () => {
+  const cloud = fakeCloud(), tab = cloud.device();
+  await tab.service.backupNow(saveText("a", 1)); cloud.clearRow();
+  tab.kept.session = { user: { id: "u2", email: "p@example.com", is_anonymous: false, identities: [{ provider: "google" }] } };
+  for (const revision of [2, 3, 4]) assert.equal((await tab.service.backupInBackground(saveText("a", revision))).reason, "NOT_MATCHED");
+  assert.equal(cloud.row(), null); assert.equal(tab.service.state.account.userId, "u2");
+});
+
+test("review 2026-12-25: a backup that waited behind a deletion or a sign-out sends nothing and makes no guest", async () => {
+  const guests = fakeCloud({ linked: false }), phone = guests.device();
+  await phone.service.backupInBackground(saveText("a", 1));
+  const [gone, late] = await Promise.all([phone.service.deleteMyData(), phone.service.backupInBackground(saveText("a", 2))]);
+  assert.equal(gone.ok, true); assert.equal(late.ok, false); assert.equal(guests.row(), null); assert.equal(phone.service.backsUp(), null);
+  const cloud = fakeCloud(), player = cloud.device();
+  await player.service.backupNow(saveText("a", 1));
+  const slow = player.service.backupNow(saveText("a", 2)), waiting = player.service.backupInBackground(saveText("a", 3));
+  await player.service.signOut(); await slow.catch(() => {});
+  assert.equal((await waiting).ok, false); assert.equal(cloud.signups(), 0); assert.ok(cloud.row().gameRevision < 3);
+});
+
+test("review 2026-12-25: a save support put back for a guest is not written over; the player chooses", async () => {
+  const cloud = fakeCloud({ linked: false }), phone = cloud.device();
+  await phone.service.backupInBackground(saveText("a", 5)); cloud.supportPutsBack(saveText("a", 3));
+  assert.equal((await phone.service.backupInBackground(saveText("a", 6))).reason, "CONFLICT");
+  assert.equal((await phone.service.backupInBackground(saveText("a", 7))).reason, "CHOICE_OPEN");
+  const page = phone.reload(); assert.equal((await page.service.backupInBackground(saveText("a", 8))).reason, "CONFLICT", "asked again on the next visit");
+  assert.equal(cloud.row().payload, saveText("a", 3));
+  assert.equal((await page.service.backupNow(saveText("a", 8), { force: true })).ok, true);
+  assert.equal((await page.service.backupInBackground(saveText("a", 9))).ok, true);
+});
+
+test("driven browsers and test copies of the game never fill the live project with guests", () => {
+  const live = { file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true }, runtime: null }, own = { url: PROJECT, anonKey: "sb_publishable_x" };
+  const at = (hostname, more = {}) => createChampionshipCloudService({ config: resolveOnlineServiceConfig(live), nav: { onLine: true }, sessionStorage: createChampionshipOnlineSessionPort({ storage: memoryStorage() }),
+    win: { addEventListener() {}, removeEventListener() {}, location: { hostname }, navigator: {}, ...more } }).backsUp();
+  assert.equal(at("cyberpartnergame.com"), "guest");
+  for (const host of ["localhost", "127.0.0.1", "[::1]", "192.168.1.20", "10.0.0.5", "172.20.3.4", "my-pc.local", "MY-PC", "test.cyberpartnergame.com"]) assert.equal(at(host), null, host);
+  assert.equal(at("cyberpartnergame.com", { navigator: { webdriver: true } }), null);
+  assert.equal(at("127.0.0.1", { __CHAMPIONSHIP_SUPABASE_CONFIG__: own }), "guest", "a check with a project of its own");
 });
 
 test("review 2026-12-17: a device remembers its account's logins, tells another account apart, and can go back to its own", async () => {
@@ -539,7 +619,7 @@ test("review 2026-12-17: a provider's refusal is named for what it is", () => {
 
 test("automatic backup spaces uploads out, sends what waits when the page is left, and reports a choice once", async () => {
   const timers = fakeTimers(), calls = [], seen = []; let clock = 0, answer = { ok: true };
-  const service = { state: { account: { linked: true } }, async backupInBackground(text) { calls.push(text); return answer; } };
+  const service = { state: { account: { linked: true, userId: "u1" } }, backsUp: () => "linked", async backupInBackground(text) { calls.push(text); return answer; } };
   let text = "1";
   const auto = createCloudAutoBackup({ service, getSaveText: () => text, onAttention: reason => seen.push(reason), settleMs: 10, gapMs: 100, now: () => clock, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
   const tick = async ms => { clock += ms; await timers.tick(ms); await new Promise(done => setImmediate(done)); };
@@ -549,7 +629,22 @@ test("automatic backup spaces uploads out, sends what waits when the page is lef
   answer = { ok: false, reason: "NETWORK" }; auto.request(); auto.flush(); await tick(0); answer = { ok: true }; await tick(100); assert.equal(calls.length, 5, "a lost network is tried again");
   answer = { ok: false, reason: "CONFLICT" }; auto.request(); await tick(100); auto.request(); await tick(100); assert.deepEqual(seen, ["CONFLICT"]);
   assert.equal(auto.inspect().armed, false);
-  service.state = { account: { linked: false } }; auto.request(); assert.equal(auto.inspect().waiting, false, "a guest is never queued");
+  service.backsUp = () => null; auto.request(); assert.equal(auto.inspect().waiting, false, "nobody to back up for");
+});
+
+test("a guest's backup waits longer after every failure, and a closing page never makes a guest", async () => {
+  const timers = fakeTimers(), calls = []; let clock = 0, answer = { ok: false, reason: "ANONYMOUS_SIGNIN_FAILED" };
+  const service = { state: { account: null }, backsUp: () => "guest", async backupInBackground(text) { calls.push(clock); return answer; } };
+  const auto = createCloudAutoBackup({ service, getSaveText: () => "1", settleMs: 10, guestGapMs: 100, now: () => clock, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
+  const tick = async ms => { clock += ms; await timers.tick(ms); await new Promise(done => setImmediate(done)); };
+  auto.request(); auto.flush(); await tick(0); assert.equal(calls.length, 0, "the page is closing");
+  await tick(10); await tick(200); await tick(400); assert.deepEqual(calls, [10, 210, 610]);
+  answer = { ok: true }; await tick(800); assert.equal(calls.length, 4);
+  service.state = { account: { userId: "u1", linked: false } }; auto.request(); await tick(100); assert.equal(calls.length, 5, "back to the usual pace");
+  auto.request(); auto.flush(); await tick(0); assert.equal(calls.length, 6, "a known guest is sent when the page is left");
+  service.state = { ...service.state, online: false }; answer = { ok: false, reason: "NETWORK" }; auto.request(); await tick(100); await tick(100); await tick(100);
+  assert.equal(calls.length, 9, "no network is no refusal: the wait does not grow");
+  assert.equal(GUEST_BACKUP_GAP_MAX_MS, 30 * 60_000);
 });
 
 test("an imported save must pass Continue's complete validation before it replaces the stored save", async () => {
