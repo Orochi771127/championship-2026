@@ -100,6 +100,8 @@ export function relayAudioFrame(events) {
 export function playRelayImpact(audio, event, options) {
   const contact = event.contact;
   const id = contact?.moveId;
+  // A body thrown against the wall: the wall's own sound (WALL_SLAM, SLAM of the same step) is the whole hit in 3v3.
+  if (!contact && !options.guarded && audio?.fight && (event.source ?? event.cause) === "SLAM") return null;
   // A move with its own sounds: one for each blow. A guard keeps its answer, and so does a parry.
   // The few support moves that hurt later (a field that bursts) have no blow of their own: the engine's answers.
   const lateHurt = options.amount > 0 && audio?.moves?.isSupport((contact ?? options.owner)?.moveId) && !audio.moves.supportNow();

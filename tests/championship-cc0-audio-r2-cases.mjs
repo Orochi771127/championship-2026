@@ -14,7 +14,7 @@ import { createHuntSoundObserver } from "../src/championship/presentation/vs2/cr
 import { outputPeakCurve } from "../src/championship/presentation/audioBus.js";
 import { ArcadeSound, installArcadeFx } from "../src/championship/app/ui/arcadeFx.js";
 import { playCeremonyCue } from "../src/championship/presentation/ceremony/ceremonyAudio.js";
-import { createHighlightAudio } from "../src/championship/presentation/highlight/highlightAudio.js";
+import { createHighlightAudio, primeHighlightAudio } from "../src/championship/presentation/highlight/highlightAudio.js";
 import { playStoryVnCue } from "../src/championship/presentation/story/storyVnAudio.js";
 import { createDataArenaAudio, meteorHasImpact, playRelayImpact } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
 import { createCombatMoveAudioEngine } from "../src/championship/presentation/combatMoveAudioEngine.js";
@@ -279,6 +279,30 @@ test("all 5 audio modules play cached CC0 samples with 15 ms stop() and degrade 
   assert.equal(arena.playCue("dash"), true);
   assert.ok(warm.events.bufferSources.slice(beforeSrc).some((s) => s.buffer === sampleBuf));
   arena.dispose();
+});
+
+test("the finish highlight opens with its recording once the battle has fetched it", async () => {
+  const kept = { fetch: globalThis.fetch, location: globalThis.location };
+  globalThis.location = { href: PUBLIC_PLAYTEST_HTML };
+  globalThis.fetch = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) });
+  try {
+    const cold = makeMockAudioContext(), warm = makeMockAudioContext();
+    for (const mock of [cold, warm]) mock.context.decodeAudioData = async () => ({ numberOfChannels: 1, duration: 0.5 });
+    await primeHighlightAudio(warm.output);
+    for (const [mock, tones] of [[cold, 1], [warm, 0]]) {
+      const highlight = createHighlightAudio({ output: mock.output });
+      assert.equal(highlight.cue("prepare", 420), true);
+      assert.equal(mock.events.osc, tones, "the stand-in answers only a file that was not asked for in time");
+      highlight.dispose();
+    }
+  } finally {
+    globalThis.fetch = kept.fetch;
+    if (kept.location === undefined) delete globalThis.location; else globalThis.location = kept.location;
+  }
+  // The battle asks for them behind its own sounds, and only while its screen is there.
+  const app = fs.readFileSync("src/championship/app/main.js", "utf8"), at = app.indexOf("primeHighlightAudio(settings");
+  assert.ok(at > app.indexOf("olderAudio())") && at < app.indexOf("async function mountBattleResult"));
+  assert.match(app.slice(at - 90, at), /!disposed/);
 });
 
 test("layerArenaSample skips panner creation when uncached and disconnects StereoPannerNode on end/stop", () => {

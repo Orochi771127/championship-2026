@@ -82,6 +82,38 @@ test("one moment is one sound: repeats too close stay quiet, and never wake the 
   assert.equal(fight.answer({ type: "ROUND_WON" }), false, "not one of these sounds");
 });
 
+test("a body thrown against the wall is one sound, the wall's", () => {
+  const { fight, take } = rig(), old = [], audio = { fight, moves: null, playImpact: (options) => { old.push(options); return true; } };
+  for (const event of [{ type: "PLAYER_HIT", source: "SLAM" }, { type: "RIVAL_HIT", cause: "SLAM" }]) assert.equal(playRelayImpact(audio, event, { guarded: false, amount: 14 }), null);
+  assert.deepEqual(old, [], "the receipt adds no older thud");
+  fight.answer({ type: "WALL_SLAM", target: "player" });
+  assert.deepEqual(take(), ["wallslam"]);
+  // Damage that nothing else speaks for keeps the engine's voice, and so does every mode without these sounds.
+  playRelayImpact(audio, { type: "RIVAL_HIT", cause: "WATER" }, { guarded: false, amount: 12 });
+  playRelayImpact({ ...audio, fight: null }, { type: "RIVAL_HIT", cause: "SLAM" }, { guarded: false, amount: 14 });
+  assert.equal(old.length, 2);
+});
+
+test("in the 3v3 rules every damage of a wall hit comes with the wall's own event", () => {
+  let slams = 0;
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard",
+      controlMode: "AUTO", seed, relayRules: "pb", relayRivalDraft: false });
+    for (let i = 0; i < 1200; i += 1) sim.step({});
+    sim.drainEvents();
+    const { player, rivals } = sim.getState();
+    for (const body of [player, rivals[0]]) {
+      if (!(body?.hp > 0)) continue;
+      Object.assign(body, { x: 3, kbx: -900, kby: 0, invulnerable: 0, guardTimer: 0 });
+      sim.step({});
+      const events = sim.drainEvents(), hurt = events.filter((event) => /^(PLAYER|RIVAL)_HIT$/.test(event.type) && (event.source ?? event.cause) === "SLAM");
+      if (hurt.length) assert.ok(events.some((event) => fightSoundOf(event) === "wallslam"));
+      slams += hurt.length;
+    }
+  }
+  assert.ok(slams > 0, "the rules were asked");
+});
+
 test("a file that is not here leaves the moment to the engine's older voice, also when it comes too late", () => {
   const none = rig({ loaded: () => false }), old = [];
   assert.equal(none.fight.answer({ type: "DASH" }), false);
