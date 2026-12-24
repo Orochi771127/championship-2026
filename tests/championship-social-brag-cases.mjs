@@ -439,12 +439,12 @@ test("a login that is not open yet keeps its place, says so and starts nothing (
   assert.deepEqual(keys.map(key => Boolean(key.disabled)), [false, true, false, false], "a failed sign-in never opens it");
   assert.equal(createTitleSignInKeys({ providers: [], closed: ["facebook"], doc }), null, "no row of closed keys only");
   const identity = { providers: [], isAnonymous: true, simulated: false }, state = { configured: true, identity, account: null };
-  const service = { state, subscribe: fn => { fn(state); return () => {}; }, getIdentitySummary: async () => identity, signInWithProvider: () => pressed.push("sign-in"), bindProvider: () => pressed.push("bind") };
+  const service = { state, subscribe: fn => { fn(state); return () => {}; }, getIdentitySummary: async () => { pressed.push("identity"); return identity; }, signInWithProvider: () => pressed.push("sign-in"), bindProvider: () => pressed.push("bind") };
   const strip = createPassportStrip({ service, doc, oauthProviders: ["google", "line", "discord"], closedProviders: ["facebook"] });
   const small = strip.element.querySelectorAll(".cm-passport__provider").map(key => [key.dataset.provider, Boolean(key.hidden), key.dataset.state, key.querySelector(".cm-passport__provider-label").textContent]);
   assert.deepEqual(small, [["google", false, "ready", "Google"], ["facebook", false, "off", "未開放"], ["line", false, "ready", "LINE"], ["discord", false, "ready", "Discord"]]);
   const said = [], out = await bindProviderFlow({ service, provider: "facebook", oauthProviders: ["google", "line", "discord"], say: text => said.push(text) });
-  assert.deepEqual([out.ok, out.reason, said.length, pressed.length], [false, "PROVIDER_NOT_ENABLED", 1, 0]);
+  assert.deepEqual([out.ok, out.reason, said.length, pressed.length], [false, "PROVIDER_NOT_ENABLED", 1, 0], "one sentence, and the cloud is not asked: no guest pass for a closed key");
   strip.dispose?.();
 });
 

@@ -40,11 +40,15 @@ const providerName = provider => ONLINE_PROVIDER_NAMES[provider] ?? provider;
  * player confirms a clearly labelled rehearsal and the gift preview follows.
  */
 export async function bindProviderFlow({ service, provider, confirm = null, oauthProviders = [], say = () => {}, onProviderBound = null }) {
-  const identity = await service.getIdentitySummary();
   const name = providerName(provider);
+  const notOpen = () => { say(onlineText("providerNotEnabled", { provider: name }), "error"); return Object.freeze({ ok: false, reason: "PROVIDER_NOT_ENABLED" }); };
+  // A login that is not open is answered here: asking the cloud who this is would issue a guest pass for nothing.
+  const known = service.state, linkedHere = [...(known?.identity?.providers ?? []), ...(known?.account?.providers ?? [])];
+  if (known?.configured === true && !oauthProviders.includes(provider) && !linkedHere.includes(provider)) return notOpen();
+  const identity = await service.getIdentitySummary();
   if (identity.providers?.includes(provider)) { say(onlineText("providerLinkedKey", { provider: name }), "ok"); return Object.freeze({ ok: true, already: true }); }
   if (!identity.simulated) {
-    if (!oauthProviders.includes(provider)) { say(onlineText("providerNotEnabled", { provider: name }), "error"); return Object.freeze({ ok: false, reason: "PROVIDER_NOT_ENABLED" }); }
+    if (!oauthProviders.includes(provider)) return notOpen();
     say(onlineText("providerRedirect", { provider: name }));
     // A linked account whose session ended signs in again; there is no guest pass to link.
     const out = identity.error === "SIGNED_OUT" ? await service.signInWithProvider(provider) : await service.bindProvider(provider);
