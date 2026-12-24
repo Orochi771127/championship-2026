@@ -5,11 +5,11 @@
       "id": "20261225-launch",
       "date": "2026-12-24",
       "text": {
-        "zh-Hant": { "title": "《網線拍檔：錦標賽》正式開服！", "lines": ["先登入帳號，換手機也能接著玩。", "遇到問題，請按「聯絡客服」。"] },
-        "en": { "title": "Cyber Partner: Tournament is live!", "lines": ["Sign in first to keep playing on any phone.", "Need help? Tap Contact support."] },
-        "ja": { "title": "『サイバーパートナー：トーナメント』正式サービス開始！", "lines": ["ログインすれば、機種変更しても続きから遊べます。", "お困りのときは「お問い合わせ」へ。"] },
-        "th": { "title": "ไซเบอร์พาร์ตเนอร์: ทัวร์นาเมนต์ เปิดให้เล่นแล้ว!", "lines": ["ล็อกอินก่อน เปลี่ยนมือถือก็เล่นต่อได้", "มีปัญหา กด “ติดต่อเรา” ได้เลย"] },
-        "vi": { "title": "Cyber Partner: Giải đấu chính thức mở cửa!", "lines": ["Hãy đăng nhập trước để đổi máy vẫn chơi tiếp được.", "Cần giúp đỡ? Nhấn “Liên hệ hỗ trợ”."] }
+        "zh-Hant": { "title": "《網線拍檔：錦標賽》公測開始！", "lines": ["先登入帳號，換手機也能接著玩。", "遇到問題，請按「聯絡客服」。"] },
+        "en": { "title": "Cyber Partner: Tournament open beta is live!", "lines": ["Sign in first to keep playing on any phone.", "Need help? Tap Contact support."] },
+        "ja": { "title": "『サイバーパートナー：トーナメント』オープンベータ開始！", "lines": ["ログインすれば、機種変更しても続きから遊べます。", "お困りのときは「お問い合わせ」へ。"] },
+        "th": { "title": "ไซเบอร์พาร์ตเนอร์: ทัวร์นาเมนต์ เปิดโอเพนเบต้าแล้ว!", "lines": ["ล็อกอินก่อน เปลี่ยนมือถือก็เล่นต่อได้", "มีปัญหา กด “ติดต่อเรา” ได้เลย"] },
+        "vi": { "title": "Cyber Partner: Giải đấu mở thử nghiệm công khai!", "lines": ["Hãy đăng nhập trước để đổi máy vẫn chơi tiếp được.", "Cần giúp đỡ? Nhấn “Liên hệ hỗ trợ”."] }
       }
     }
   ]

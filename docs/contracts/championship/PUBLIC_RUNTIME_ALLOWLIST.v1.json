@@ -167532,7 +167532,7 @@
     },
     {
       "path": "src/data/championship/announcements.v1.json",
-      "sha256": "ea005af11f6779c40f0af36fb03bfe5bd0ee88600c210b5b7e4b4eb88e07b080",
+      "sha256": "bfb2feced587ff314a71c9ba3c489185264197e119e3e551206150badc5cdc59",
       "jsonFields": [
         "date",
         "en",
