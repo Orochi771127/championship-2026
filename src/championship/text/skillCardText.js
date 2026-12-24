@@ -20,7 +20,7 @@ const ROWS = {
   'breeder.vitality': [['活力循環', '10 秒每 2 秒 HP +3%'], ['Vitality', 'HP +3% every 2s for 10s'], ['活力循環', '10 秒間、2 秒ごと HP +3%'], ['วงจรพลัง', 'HP +3% ทุก 2 วิ นาน 10 วิ'], ['Sinh lực', 'Hồi 3% HP mỗi 2 giây trong 10 giây']],
   'breeder.guts': [['毅力', '下次致命傷留 1 HP'], ['Guts', 'Next fatal hit leaves 1 HP'], ['根性', '次の致命傷を HP 1 で耐える'], ['ใจสู้', 'ครั้งหน้าที่จะล้ม เหลือ 1 HP แทน'], ['Kiên cường', 'Còn 1 HP khi trúng đòn chí tử tiếp theo']],
   'commander.charge': [['全軍突擊', '8 秒傷害 +25%'], ['Charge', 'Damage +25% for 8s'], ['全軍突撃', '8 秒 与ダメ +25%'], ['บุกเต็มกำลัง', '8 วิ ดาเมจ +25%'], ['Xung phong', '8 giây: sát thương +25%']],
-  'commander.critDrill': [['爆擊教範', '8 秒爆擊率 +28%'], ['Crit drill', 'Crit chance +28% for 8s'], ['クリティカル教範', '8 秒 クリティカル率 +28%'], ['ตำราคริติคอล', '8 วิ โอกาสคริ +28%'], ['Giáo trình chí mạng', '8 giây: tỉ lệ chí mạng +28%']],
+  'commander.critDrill': [['爆擊教範', '8 秒爆擊率 +60%'], ['Crit drill', 'Crit chance +60% for 8s'], ['クリティカル教範', '8 秒 クリティカル率 +60%'], ['ตำราคริติคอล', '8 วิ โอกาสคริ +60%'], ['Giáo trình chí mạng', '8 giây: tỉ lệ chí mạng +60%']],
   'commander.link': [['連攜號令', '全隊 TP +30%'], ['Link order', 'Team TP +30%'], ['連携号令', '全員 TP +30%'], ['คำสั่งประสาน', 'TP ทีม +30%'], ['Hiệu lệnh', 'TP đội +30%']],
   'commander.awaken': [['覺醒共鳴', '爆裂量表 +25%'], ['Awaken', 'Burst gauge +25%'], ['覚醒共鳴', 'バーストゲージ +25%'], ['ปลุกพลัง', 'เกจเบิร์สต์ +25%'], ['Thức tỉnh', 'Thanh bùng nổ +25%']],
   'trader.bounty': [['賞金加碼', '勝利 Bits +20%'], ['Bounty up', 'Win: Bits +20%'], ['賞金アップ', '勝利 ビット +20%'], ['เพิ่มรางวัล', 'ชนะ: บิต +20%'], ['Thưởng thêm', 'Thắng: Bit +20%']],

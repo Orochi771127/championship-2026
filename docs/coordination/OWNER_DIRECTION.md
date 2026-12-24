@@ -5,10 +5,11 @@
 
 Owner: 「好」, answering 「要我照那兩張表修改卡片和天賦的數字，等上市後再上線嗎？」. Not to be merged or deployed before the launch on 2026-12-25.
 
-- Cards: 加油聲援 15, 急救噴霧 12, 掩護指令 15, 弱點標記 30, 干擾煙幕 25, 營養劑 8, 鎮靜香 also heals 6, 活力循環 3, 全軍突擊 25, 爆擊教範 28 points of 100, 連攜號令 gives the team 30 % TP.
+- Cards: 加油聲援 15, 急救噴霧 12, 掩護指令 15, 弱點標記 30, 干擾煙幕 25, 營養劑 8, 鎮靜香 also heals 6, 活力循環 3, 全軍突擊 25, 爆擊教範 60 points of 100, 連攜號令 gives the team 30 % TP.
 - 麻痺彈 and 陷阱繩 stop a foe when it next chooses an action. Aimed cards pick the foe with the most HP.
 - Talents: 好心情 is gone and its points come back. Per rank: 心輝共鳴 12 %, 裂隙共鳴 30 %, 蓄能 10. This replaces those lines of `TAMER_TALENTS_T3_20261118`.
 - The world map uses the same card table.
+- `CARD_CALL_FLOATS_20261224`: Owner, on the yellow plate with the name of the thrown card: 「把那個黃背板去掉就是只要看得清楚的文字，然後可以浮出然後馬上消失或者是往上飄散」. Outlined words come up above the party's bars, rise and are gone within a second.
 
 <!-- record-id: FOUNDER_TITLE_20261224 -->
 ## 2026-12-24 — The founder box gives a title and the card frame; nothing is sold at launch

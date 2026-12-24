@@ -155048,7 +155048,7 @@
     },
     {
       "path": "src/championship/app/battleSkillHand.js",
-      "sha256": "fa45bdd730a84d6389ba18b84bf5863d75f831627b8fb0aca2aeb9458cbc182b"
+      "sha256": "9f3460b4cc254888d733918d1adb306dc74a5464ee4873edac7585255723e0c5"
     },
     {
       "path": "src/championship/app/battleTacticRecord.js",
@@ -155456,7 +155456,7 @@
     },
     {
       "path": "src/championship/app/styles.css",
-      "sha256": "4ed3c87457d79144b8bad0ab6bf1dcf7df3c22415ee4ddc047edea2c56d82c0e"
+      "sha256": "51dac95669b109d547a9adef8994f3b40d616a86b937122c457c2d576df383aa"
     },
     {
       "path": "src/championship/app/tamerInfoScreen.js",
@@ -155464,7 +155464,7 @@
     },
     {
       "path": "src/championship/app/tamerTalentPanel.js",
-      "sha256": "2cdd534da6f6bbf75853ad9f9871084522d7a269fb92ae71633804797f5fb7f6"
+      "sha256": "13c69ed1f48e4de7d40652bb7878470fc392e63771ba2e1b69fab72357a71e0e"
     },
     {
       "path": "src/championship/app/titleParade.js",
@@ -155804,11 +155804,11 @@
     },
     {
       "path": "src/championship/battle/battleNormalFlow.js",
-      "sha256": "6ed6e6bcbb971116eba6a7c22b90df189615b5cd39b3d90ec40fe6d629d4b0bc"
+      "sha256": "9509ae9c07102b83576b313aad616df6da1318a97c0bbcd36db4b35b2d3e8781"
     },
     {
       "path": "src/championship/battle/battleNormalRuntime.js",
-      "sha256": "e97933e7f6842e262fb98b5ae0e8d88198b9c56243714c5ee0f4e35e7df6ae7b"
+      "sha256": "46f6c0b4ad282889ce3832f4184cc5b3cd5caee0298a2795c5d5a5219814719e"
     },
     {
       "path": "src/championship/battle/battleOpeningPhase.js",
@@ -155856,7 +155856,7 @@
     },
     {
       "path": "src/championship/battle/battleSkillCards.js",
-      "sha256": "e54404686937c32a893b6cf000e5acd992c000fd3e2e129f440efb23c944a793"
+      "sha256": "452b0ed3a3f88a698b0dcf9e1228828591136b3425ecd8b787a999f57888d059"
     },
     {
       "path": "src/championship/battle/battleSoundEvents.js",
@@ -156092,7 +156092,7 @@
     },
     {
       "path": "src/championship/contracts/productTamerSkillCards.js",
-      "sha256": "46d7ba37e9df629ff6a48435cd96cef66ec97f5ca9977f1294e8ef41226aeee7"
+      "sha256": "6bacf6dc6ffd9fdc56bed98e6855e9a7f154d0aa18b366ecb789b8e677cea4b6"
     },
     {
       "path": "src/championship/contracts/productTamerTalents.js",
@@ -158040,7 +158040,7 @@
     },
     {
       "path": "src/championship/text/skillCardText.js",
-      "sha256": "997507513372ec7865c2bb0332efff513c9acbbadcb3c26f89df8c83d9f490ae"
+      "sha256": "f61c8c739a72991dc57158b760c6d18e3d7e14184ab8d8f75b4437d182fb0a77"
     },
     {
       "path": "src/championship/text/socialText.js",

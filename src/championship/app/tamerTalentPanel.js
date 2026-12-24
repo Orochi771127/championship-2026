@@ -109,7 +109,7 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
   const root = el(doc, "section", "cm-talents");
   root.dataset.layout = "web";
   root.setAttribute("aria-label", talentText("title"));
-  let message = "", confirming = false, selectedLine = null, justLit = null, gotCard = null, reading = null, holdTimer = null, held = false;
+  let message = "", confirming = false, selectedLine = null, justLit = null, gotCard = null, gotAt = null, reading = null, holdTimer = null, held = false;
   const setTimer = (run, ms) => globalThis.setTimeout?.(run, ms) ?? null;
   const clearTimer = (id) => { if (id !== null) globalThis.clearTimeout?.(id); };
 
@@ -285,7 +285,7 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
       tab.append(talentIcon(`line-${line.line}`, { size: 36, doc }), el(doc, "span", "cm-talents__tab-name", talentText(`line.${line.line}`)));
       if (line.spent > 0) tab.append(el(doc, "b", "cm-talents__tab-spent", String(line.spent)));
       tab.addEventListener("click", () => {
-        if (selectedLine !== line.line) { selectedLine = line.line; reading = null; requestArcadeFx(tab, "toggle"); render(); }
+        if (selectedLine !== line.line) { selectedLine = line.line; reading = null; gotCard = null; requestArcadeFx(tab, "toggle"); render(); }
         focusLine(line.line, true);
       });
       tabs.append(tab);
@@ -307,6 +307,7 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
     };
     const read = (node) => {
       reading = node?.id ?? null;
+      if (node && node.id !== gotAt) gotCard = null; // the news stays while its own node is read: a mouse reads it again as it moves
       bar.replaceChildren();
       bar.dataset.empty = String(!node);
       if (!node) { bar.append(el(doc, "span", "cm-talents__hint", talentText("hint"))); cardLine(selectedLine); return; }
@@ -403,7 +404,7 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
       key.addEventListener("click", () => {
         if (dragged) { dragged = false; return; } // the end of a drag across the web is not a tap
         if (held) { held = false; return; }
-        confirming = false;
+        confirming = false; gotCard = null;
         if (state !== "ready" && state !== "lit-ready") { read(node); return; }
         read(node);
         if (!root.contains(key)) return;
@@ -413,8 +414,9 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
         if (result?.ok) justLit = node.id;
         const next = frame?.()?.lines.find((entry) => entry.line === node.line)?.nextCard ?? null;
         gotCard = result?.ok && line?.nextCard && line.nextCard.id !== next?.id ? line.nextCard.id : null;
+        gotAt = node.id;
         render();
-        justLit = null; gotCard = null;
+        justLit = null;
         if(result?.ok) showNewRoutes(line);
       });
       return key;

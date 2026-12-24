@@ -78,7 +78,7 @@ test('PR 296: a won battle pays what the thrown trader card promises', async () 
       const result = runtime.getSettlementResult();
       assert.equal(app.finishMatch({ ...result, attemptId: entry.attempt.attemptId }).ok, true);
       const drop = app.getLastBattleGachaDrop();
-      return { won: result.verdict === 4, thrown, paid: app.getShopFrame().bits - bits, payout: match.payout, drop, crystals: held().crystals - before.crystals, tickets: held().tickets - before.tickets };
+      return { sync: app.getLastSyncGains()?.gains.map(gain => gain.amount ?? gain.exp ?? gain.gained) ?? null, won: result.verdict === 4, thrown, paid: app.getShopFrame().bits - bits, payout: match.payout, drop, crystals: held().crystals - before.crystals, tickets: held().tickets - before.tickets };
     } finally { runtime?.dispose(); await app.dispose(); }
   };
   const plain = await win(null), bounty = await win(['trader.bounty']);
@@ -92,6 +92,9 @@ test('PR 296: a won battle pays what the thrown trader card promises', async () 
   assert.deepEqual([probe.drop.cardCrystals, probe.crystals - plain.crystals, probe.paid], [30, 30, probe.payout]);
   const skilled = { talents: { 'trader.crystal': 3 } }, own = await win(null, skilled), more = await win(['trader.probe'], skilled);
   assert.deepEqual([more.drop.cardCrystals, more.crystals - own.crystals], [39, 39], 'the line shows what was added, the talent share too');
+  const sync = await win(['trader.sync']);
+  assert.ok(plain.sync[0] > 0);
+  assert.deepEqual([sync.thrown, sync.sync], [true, plain.sync.map(amount => Math.round(amount * 125 / 100))], 'the sync card adds its 25 % to what the partner learns');
   const lucky = await win(['trader.lucky'], { random: () => 0 });
   assert.deepEqual([lucky.drop.cardTickets, lucky.tickets], [1, lucky.drop.tickets + 1]);
   const full = await win(['trader.lucky'], { random: () => 0, tickets: 9999 });

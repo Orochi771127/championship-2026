@@ -500,5 +500,9 @@ test("the point that wins a skill card names it, also when it was the last free 
     all("cm-talents__node")[0].click();
     assert.deepEqual(all("cm-talents__card").map(n => [n.dataset.got, n.textContent]), [["true", "得到技能卡「麻痺彈」"]], `${free} points left`);
     assert.equal(all("cm-talents__note").length, 0);
+    all("cm-talents__node")[0].listeners.pointerenter({ pointerType: "mouse" });
+    assert.equal(all("cm-talents__card")[0].dataset.got, "true", "the mouse still over the node does not wipe it");
+    all("cm-talents__node")[0].click();
+    if (!free) assert.equal(all("cm-talents__note").length, 1, "a further tap says why it does nothing");
   }
 });

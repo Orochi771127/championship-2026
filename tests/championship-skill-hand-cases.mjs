@@ -65,6 +65,24 @@ test('a tap lifts a ready card, a second tap throws it; a waiting card refuses a
   assert.equal(h.hand.element.querySelector('.cm-skill-hand__toast').textContent, '還沒好');
 });
 
+test('CARD_CALL_FLOATS_20261224: the name of a thrown card is words without a plate that rise and are gone', () => {
+  const h = harness([['basic.cheer', 'READY'], ['hunter.snare', 'READY']]);
+  h.set({frame: 200, allowed: 1, nextFrame: 180});
+  const toast = h.hand.element.querySelector('.cm-skill-hand__toast'), runs = [];
+  toast.animate = (frames, options) => { const run = {frames, options, cancelled: false, cancel() { this.cancelled = true; }}; runs.push(run); return run; };
+  const tap = id => { const card = h.cards().find(node => node.dataset.card === id); card.listeners.click(); card.listeners.click(); };
+  tap('basic.cheer');
+  assert.deepEqual([toast.textContent, toast.dataset.shown, runs.length], ['加油聲援！', 'false', 1], 'the animation alone shows it, so nothing is left when it ends');
+  const last = runs[0].frames.at(-1);
+  assert.equal(last.opacity, 0); assert.match(last.transform, /, -\d+px\)/, 'upwards');
+  assert.ok(runs[0].options.duration <= 1000);
+  tap('hunter.snare');
+  assert.deepEqual([toast.textContent, runs.length, runs[0].cancelled], ['還沒好', 2, true], 'a second message starts over');
+  const rule = source('src/championship/app/styles.css').match(/\.cm-skill-hand__toast \{[^}]*\}/)[0];
+  assert.doesNotMatch(rule, /background|border/);
+  assert.match(rule, /-webkit-text-stroke/, 'readable on any ground');
+});
+
 test('a drag up past the line throws; a short drag does not, and its release is not a tap', () => {
   const h = harness([['basic.cheer', 'READY']]);
   h.set({frame: 200, allowed: 1});

@@ -8,7 +8,7 @@
 // scaling chain. A stopped foe is asked for at the session's action gate (holdsAction): written into its cooldown, the stop
 // was lost whenever that foe was mid-attack or was hit (CARD_TALENT_BALANCE_20261224). Reward cards change nothing in the fight; the settlement reads them.
 import {getSkillCard, skillCardsAllowedAt, skillCardNextFrame, SKILL_CARD_FPS, SKILL_CARD_REWARD_KINDS} from '../contracts/productTamerSkillCards.js';
-import {BATTLE_CRIT_RNG_CHANNEL} from './battleDamageResolver.js';
+import {BATTLE_RNG_MODULUS} from './battleRngChannel.js';
 
 const REGEN_EVERY_FRAMES = 2 * SKILL_CARD_FPS;
 
@@ -60,7 +60,7 @@ export function createBattleSkillCards({hand = [], playedIds = [], team = 0, tea
       case 'MARK': { const slot = target(); if (slot >= 0) effects.push({card, slot, until: frame + card.seconds * SKILL_CARD_FPS}); break; }
       case 'BURST_GAUGE': break; // the runtime pays it through its burst module (burstGaugePercent)
       default:
-        if (card.seconds) effects.push({card, until: frame + card.seconds * SKILL_CARD_FPS, from: frame});
+        if (card.seconds) effects.push({card, until: frame + card.seconds * SKILL_CARD_FPS, next: frame + REGEN_EVERY_FRAMES});
     }
     return changed;
   }
@@ -91,8 +91,9 @@ export function createBattleSkillCards({hand = [], playedIds = [], team = 0, tea
         changed = land(card, frame, slots) || changed;
       }
       for (const effect of effects) {
-        if (effect.card.kind !== 'REGEN' || effect.until < frame || (frame - effect.from) % REGEN_EVERY_FRAMES !== 0 || frame === effect.from) continue;
-        slots.forEach((c, slot) => { if (c && mine(slot) && alive(c) && c.currentHp < c.maxHp) {
+        if (effect.card.kind !== 'REGEN') continue;
+        // The battle clock runs on through special scenes, when this step is not called: every heal that came due is paid.
+        for (; effect.next <= Math.min(frame, effect.until); effect.next += REGEN_EVERY_FRAMES) slots.forEach((c, slot) => { if (c && mine(slot) && alive(c) && c.currentHp < c.maxHp) {
           c.currentHp = Math.min(c.maxHp, c.currentHp + Math.max(1, Math.trunc(c.maxHp * effect.card.amount / 100))); changed = true; } });
       }
       return {changed, landed, burstGaugePercent};
@@ -118,9 +119,9 @@ export function createBattleSkillCards({hand = [], playedIds = [], team = 0, tea
     },
     critBonus(slot) {
       if (!on || !mine(slot)) return 0;
-      // The card counts points of 100; the original critical roll runs 0..215. Never negative: the resolver takes only a bonus.
+      // The card counts points of 100; the original roll runs 0..102 (216 is its channel, not its size). Never negative: the resolver takes only a bonus.
       const points = active('TEAM_CRIT', lastFrame).reduce((sum, e) => sum + e.card.amount, 0);
-      return Math.round(points * BATTLE_CRIT_RNG_CHANNEL / 100);
+      return Math.round(points * BATTLE_RNG_MODULUS / 100);
     },
     /** Asked each time a partner is about to choose an action. A stop runs from the first time it is asked. */
     holdsAction(slot) {

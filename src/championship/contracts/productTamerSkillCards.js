@@ -44,7 +44,7 @@ export const SKILL_CARDS = deepFreeze([
   {id: 'breeder.vitality', line: 'breeder', kind: 'REGEN', amount: 3, seconds: 10},
   {id: 'breeder.guts', line: 'breeder', kind: 'GUTS'},
   {id: 'commander.charge', line: 'commander', kind: 'TEAM_DAMAGE', amount: 25, seconds: 8},
-  {id: 'commander.critDrill', line: 'commander', kind: 'TEAM_CRIT', amount: 28, seconds: 8},
+  {id: 'commander.critDrill', line: 'commander', kind: 'TEAM_CRIT', amount: 60, seconds: 8},
   {id: 'commander.link', line: 'commander', kind: 'TEAM_TP', amount: 30},
   {id: 'commander.awaken', line: 'commander', kind: 'BURST_GAUGE', amount: 25},
   {id: 'trader.bounty', line: 'trader', kind: 'BITS', amount: 20},

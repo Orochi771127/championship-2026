@@ -8,7 +8,9 @@ import {SKILL_CARDS, SKILL_CARD_IDS, SKILL_CARD_LINE_GATES, SKILL_CARD_FIRST_FRA
   nextSkillCard, skillCardHandSize, drawSkillHand, skillCardsAllowedAt, getSkillCard} from '../src/championship/contracts/productTamerSkillCards.js';
 import {createBattleSkillCards} from '../src/championship/battle/battleSkillCards.js';
 import {createBattleSession, createSessionCombatant, stepBattleSession} from '../src/championship/battle/battleSession.js';
+import {stepBattlePursuit} from '../src/championship/battle/battleNormalFlow.js';
 import {createChannelRng} from '../src/championship/battle/battleRngChannel.js';
+import {resolveBattleDamage} from '../src/championship/battle/battleDamageResolver.js';
 import {TALENT_NODES} from '../src/championship/contracts/productTamerTalents.js';
 import {skillCardText} from '../src/championship/text/skillCardText.js';
 
@@ -113,7 +115,11 @@ test('every effect touches only what it names, and only for its side', () => {
   assert.deepEqual([focus.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100}), focus.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100, signature: true}),
     focus.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100, signature: true})], [100, 125, 100]);
   const crit = play('commander.critDrill').cards;
-  assert.deepEqual([crit.critBonus(0), crit.critBonus(3)], [60, 0], '28 points of 100 on the original 0..215 roll, never a negative bonus');
+  assert.deepEqual([crit.critBonus(0), crit.critBonus(3)], [62, 0], '60 points of 100 on the original roll, never a negative bonus');
+  let crits = 0;
+  const rolls = createChannelRng(20), wide = 103 * 4;
+  for (let i = 0; i < wide; i += 1) crits += Number(resolveBattleDamage({attackerIndex: 0, defenderIndex: 0, attackCurve: 500, defenseCurve: 100, power: 50, applyVariance: false, critBonus: crit.critBonus(0), rng: rolls}).critical);
+  assert.ok(Math.abs(crits / wide - 0.62) < 0.03, `the real roll gives what the card says on top of the 2 in 103 it had: ${crits / wide}`);
   const guts = play('breeder.guts').cards;
   assert.equal(guts.scaleDamage({attackerSlot: 3, defenderSlot: 1, damage: 500, defenderHp: 300}), 299);
   assert.equal(guts.scaleDamage({attackerSlot: 3, defenderSlot: 1, damage: 500, defenderHp: 299}), 500, 'once');
@@ -127,6 +133,10 @@ test('every effect touches only what it names, and only for its side', () => {
   regen.request('breeder.vitality', 700); regen.step(700, slots);
   for (let frame = 701; frame <= 700 + 12 * 60; frame += 1) regen.step(frame, slots);
   assert.deepEqual(slots.map(c => c?.currentHp ?? null), [750, 450, null, 900, 200, 1000], 'five ticks of 30 HP on the local team');
+  // the clock runs on while a special scene holds the step: the heals that came due meanwhile are paid, never more than five
+  const paused = createBattleSkillCards({hand: ['breeder.vitality'], team: 0, teamOf}), after = field();
+  paused.request('breeder.vitality', 700);
+  for (const [frame, hp] of [[700, 600], [815, 600], [835, 630], [1190, 720], [1500, 750], [1900, 750]]) { paused.step(frame, after); assert.equal(after[0].currentHp, hp, `frame ${frame}`); }
   // the burst gauge card is paid by the runtime's burst module
   const awaken = createBattleSkillCards({hand: ['commander.awaken'], team: 0, teamOf});
   awaken.request('commander.awaken', 700);
@@ -164,6 +174,12 @@ test('a stopped foe chooses nothing, and one on its way to a move gives that mov
     session.holdsAction = slot => slot === 3;
     stepBattleSession(session);
     assert.deepEqual([chose, session.slots[3].state], [[0], after], `from state ${state}`);
+  }
+  // a provoked foe runs at its target without asking the gate: it waits in front of it until the stop is over
+  for (const [held, after] of [[true, 8], [false, 14]]) {
+    const foe = {state: 8, field24: 0};
+    stepBattlePursuit(foe, {target: {}, angle: 0, point: [0, 0], targetPoint: [0, 0], distance: 0, launchSlots: [null, null, null], held: () => held});
+    assert.equal(foe.state, after);
   }
 });
 
