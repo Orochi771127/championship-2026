@@ -158,7 +158,7 @@ import { createHuntGateCurtain } from './ui/huntGateCurtain.js';
 import { installTitleParade } from './titleParade.js';
 import { buildMedal, buildVersus, buildRankUp } from '../presentation/ceremony/ceremonyScenes.js';
 import { RANK_UNLOCKS } from './rankUnlocks.js';
-import { createHighlightAudio } from '../presentation/highlight/highlightAudio.js';
+import { createHighlightAudio, primeHighlightAudio } from '../presentation/highlight/highlightAudio.js';
 import { downloadSaveBackup, downloadRuntimeDiagnostics } from './downloadSaveBackup.js';
 import { createStorageDurability, saveSizeLevel } from './storageDurability.js';
 import { createBattleStallWatch, createRuntimeRecoveryDiagnostics, diagnosticsCardShownOn, observeBattleFirstRender } from './runtimeRecoveryDiagnostics.js';
@@ -3012,7 +3012,9 @@ async function mountBattleField() {
             movesOf:fxLookupsModule?.battleFxMovesOf,pace:()=>battlePlaybackSpeed}):null;
           void (layered?layered.then(here=>here||disposed?null:olderAudio()):olderAudio())
             .then(async audio=>{if(disposed)await release(audio);else battleAudio=audio;})
-            .catch(error=>{if(!disposed)console.warn('Battle audio unavailable',error);});
+            .catch(error=>{if(!disposed)console.warn('Battle audio unavailable',error);})
+            // The finish highlight's recordings come behind the battle's own.
+            .then(()=>{if(!disposed&&typeof primeHighlightAudio==='function')void primeHighlightAudio(settings.audio.output('sfx'));});
         } catch (error) {
           stopFirstRender();
           if (stallTimer !== null) globalThis.clearInterval?.(stallTimer); stallTimer = null;

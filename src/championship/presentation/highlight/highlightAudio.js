@@ -18,6 +18,9 @@ import { playGameSfxSample, primeGameSfxGroup } from "../gameSfxSampleBank.js";
 const NOTES = Object.freeze({ C5: 523.25, E5: 659.25, G5: 783.99, C6: 1046.5, G6: 1567.98 });
 const STEP_NOTES = Object.freeze([NOTES.C5, NOTES.E5, NOTES.G5]);
 
+/** Fetch the recordings while the battle still runs: the first cue follows its last blow within a fifth of a second. */
+export const primeHighlightAudio = (output) => primeGameSfxGroup("highlight", output);
+
 export function createHighlightAudio({ AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext, gain = 0.16, output = null } = {}) {
   if (!(gain > 0)) return null;
   const ownsContext = !output?.context;

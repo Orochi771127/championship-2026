@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { MOVE_SFX_CACHE_BYTES, createMoveSounds, fightTakes, moveSoundKeys } from "../src/championship/presentation/dataArena/dataArenaMoveSounds.js";
+import { MOVE_SFX_CACHE_BYTES, createMoveSounds, basicSoundKeys, fightTakes, moveSoundKeys } from "../src/championship/presentation/dataArena/dataArenaMoveSounds.js";
 import { MOVE_SOUNDS } from "../src/championship/presentation/dataArena/dataArenaMoveSoundTable.js";
+import { BASIC_SOUNDS, basicSoundOf } from "../src/championship/presentation/dataArena/dataArenaBasicSounds.js";
+import { RELAY_ROSTER } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
 import { playMoveBlow, playRelayImpact, relayAudioFrame } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
-import { RELAY_TRIAL_KIT_SIZE, relayKit } from "../src/championship/modes/dataArena/dataArenaRelay.js";
+import { RELAY_ACTION_PROFILES, RELAY_TRIAL_KIT_SIZE, relayKit } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 import { createGameSfxSampleBank } from "../src/championship/presentation/gameSfxSampleBank.js";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -238,10 +240,91 @@ test("the field's moves load once, and again when somebody else steps in", () =>
   moves.primeField(undefined);
 });
 
+test("a basic attack borrows an approved move of the fighter's element: wind-up, travel, one light blow for each contact", () => {
+  const kinds = new Set(Object.values(RELAY_ACTION_PROFILES).map((profile) => profile.basic)), elements = new Set(RELAY_ROSTER.map((one) => one.element10));
+  assert.deepEqual([...kinds].sort(), Object.keys(BASIC_SOUNDS).sort());
+  assert.equal(elements.size, 10);
+  for (const moveId of kinds) for (const element of elements) {
+    const [id, trim] = basicSoundOf(moveId, element), [hit, cast, fly] = basicSoundKeys(moveId, element), { moves, played, take, stops, context } = rig();
+    assert.ok(Object.hasOwn(BASIC_SOUNDS[moveId], element.toLowerCase()) && trim <= 1 && trim >= -10, `${moveId} ${element}`);
+    assert.ok(MOVE_SOUNDS[id].cast.startsWith(element.toLowerCase()), `${moveId} ${element} ${id}`);
+    assert.equal(moves.cast({ moveId, actionId: 1, windup: 0.3, element }), true);
+    assert.equal(moves.release({ moveId, actionId: 1 }), true);
+    context.currentTime = 1; assert.equal(moves.blow({ moveId, actionId: 1, at: 1 }), true);
+    context.currentTime = 1.02; assert.equal(moves.blow({ moveId, actionId: 1, at: 1.02, final: true }), true);
+    assert.ok(played.at(-1).gain < 0.7 * 1.13, "never over a move");
+    assert.deepEqual(take(), [cast, ...(fly ? [fly] : []), hit]);
+    assert.ok(stops.every(([, how]) => how === undefined || how.after <= 0.6), "no long tail");
+    // Shots of one breath that are seen to land apart are blows of their own, whatever the rules' clock says; a guard answers for itself.
+    context.currentTime = 1.15; moves.blow({ moveId, actionId: 1, at: 1.03 }); context.currentTime = 1.4; moves.blow({ moveId, actionId: 1, at: 1.4, silent: true });
+    assert.deepEqual(take(), [hit]);
+  }
+  const both = rig();
+  both.moves.cast({ moveId: "relayRam", actionId: 1, windup: 0.3, element: "FIRE" });
+  both.moves.cast({ moveId: "relayRam", actionId: 2, windup: 0.3, element: "ICE" });
+  both.take();
+  both.moves.blow({ moveId: "relayRam", actionId: 1, at: 1 }); both.moves.blow({ moveId: "relayRam", actionId: 2, at: 1 });
+  assert.deepEqual(both.take(), [basicSoundKeys("relayRam", "FIRE")[0], basicSoundKeys("relayRam", "ICE")[0]], "each side sounds after its own fighter");
+  const empty = rig({ loaded: () => false }).moves;
+  for (const answer of [empty.cast({ moveId: "relayRam", actionId: 1, element: "FIRE" }), empty.release({ moveId: "relayRam", actionId: 1 }), empty.blow({ moveId: "relayRam", actionId: 1 })]) assert.equal(answer, false, "the engine's voice answers");
+});
+
+test("a sound that is told to fade as it starts keeps its level until then", async () => {
+  // As the browser does it: `.value` follows what was scheduled only once a block is out; setting it counts at once.
+  const levels = [];
+  const gain = () => { const mine = []; levels.push(mine); let value = 1; return { get value() { return value; }, set value(next) { value = next; }, setValueAtTime: (level) => mine.push(level), cancelScheduledValues() {}, linearRampToValueAtTime() {} }; };
+  const context = { state: "running", currentTime: 2, decodeAudioData: async () => ({ duration: 1, length: 48000, numberOfChannels: 2 }),
+    createGain: () => ({ connect() {}, disconnect() {}, gain: gain() }), createBufferSource: () => ({ connect() {}, disconnect() {}, start() {}, stop() {} }) };
+  const output = { context, destination: {} }, bank = createGameSfxSampleBank({ baseUrl: () => "http://localhost/x.html", resolvePath: (_group, key) => `m/${key}_a.mp3`, takesOf: () => undefined,
+    fetchImpl: () => async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }) });
+  const moves = createMoveSounds({ output, bank });
+  await moves.prime([["relayPunch", "WATER"]]);
+  assert.equal(moves.cast({ moveId: "relayPunch", actionId: 1, windup: 0.3, element: "WATER" }), true);
+  moves.release({ moveId: "relayPunch", actionId: 1 }); moves.blow({ moveId: "relayPunch", actionId: 1, at: 1 });
+  assert.equal(levels.length, 3, "wind-up, travel, blow");
+  for (const mine of levels) assert.ok(mine.length >= 2 && mine[0] < 0.7 && mine.every((level) => level === mine[0]), JSON.stringify(levels));
+});
+
+test("a basic attack answers for its own late receipt, and leaves a file that is gone to the engine", () => {
+  let here = true;
+  const { moves, take } = rig({ loaded: () => here }), blow = { moveId: "relayShot", actionId: 4 };
+  assert.equal(moves.covers("relayShot"), false);
+  moves.cast({ ...blow, windup: 0.3, element: "FIRE" }); moves.release(blow);
+  assert.equal(moves.covers("relayShot"), true, "SKILL_HIT and RIVAL_HIT of one shot are one sound");
+  assert.equal(moves.covers("relayRam"), false);
+  take(); here = false;
+  assert.equal(moves.blow({ ...blow, at: 1 }), false);
+  assert.equal(moves.blow({ ...blow, at: 1, silent: true }), true, "a guard answers for itself");
+});
+
+test("the weather an attack brings is heard in the attack; weather from elsewhere keeps its own voice", () => {
+  const { moves, context } = rig(), id = "pb-084";
+  context.currentTime = 5;
+  assert.equal(moves.spokeNow(), false);
+  moves.cast({ moveId: id, actionId: 1, windup: 0.3 });
+  assert.equal(moves.spokeNow(), false, "a wind-up is no answer yet");
+  moves.release({ moveId: id, actionId: 1 });
+  assert.equal(moves.spokeNow() && !moves.supportNow(), true);
+  context.currentTime = 6; assert.equal(moves.spokeNow(), false);
+  moves.blow({ moveId: id, actionId: 1, at: 6 }); assert.equal(moves.spokeNow(), true);
+  const empty = rig({ loaded: () => false }); empty.context.currentTime = 5;
+  empty.moves.release({ moveId: "pb-001", actionId: 1 }); empty.moves.blow({ moveId: id, actionId: 2, at: 5 });
+  assert.equal(empty.moves.spokeNow(), false, "nothing was heard: the engine answers");
+  const screen = fs.readFileSync("src/championship/app/dataArenaScreen.js", "utf8");
+  assert.match(screen, /case 'WEATHER_START': if \(!ownSupport\(\) && !audio\?\.moves\?\.spokeNow\(\)\)/);
+});
+
+test("a winged fighter's stroke is the recording of the wing moves; without it the engine answers", () => {
+  const { moves, take } = rig(), empty = rig({ loaded: () => false });
+  assert.equal(moves.wing({ pan: 0.2 }), true);
+  assert.deepEqual(take(), ["cast/wind-wing-20"]);
+  assert.equal(empty.moves.wing(), false);
+});
+
 test("a long fight of any pair stays in the cache: every blow is ready, nothing is fetched twice", async () => {
   const frames = new Map(readJson("assets/production/original-move-sfx-r3/manifest.json").sounds.map((sound) => [sound.src, sound.sampleFrames]));
   const pool = Array.from({ length: 232 }, (_, i) => `relay-species-${String(i + 1).padStart(3, "0")}`)
-    .map((id) => { try { return relayKit(id, undefined, RELAY_TRIAL_KIT_SIZE); } catch { return null; } }).filter((kit) => kit?.moves?.length);
+    .map((id) => { try { return { ...relayKit(id, undefined, RELAY_TRIAL_KIT_SIZE), basic: [RELAY_ACTION_PROFILES[id].basic, RELAY_ROSTER.find((one) => one.id === id).element10] }; } catch { return null; } }).filter((kit) => kit?.moves?.length);
   let seed = 7, refetched = 0, casts = 0, missed = 0, most = 0;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let pair = 0; pair < 60; pair += 1) {
@@ -255,7 +338,7 @@ test("a long fight of any pair stays in the cache: every blow is ready, nothing 
       fetchImpl: () => async (url) => { const src = new URL(url).pathname.slice(1), bytes = new ArrayBuffer(8); held.set(bytes, frames.get(src)); asked.push(src); return { ok: true, arrayBuffer: async () => bytes }; } });
     const moves = createMoveSounds({ output, bank }), kits = [0, 1].map(() => pool[Math.floor(random() * pool.length)]);
     const ids = kits.flatMap((kit) => [...kit.moves, kit.ultimate]).filter(Boolean);
-    moves.primeField({ player: { kit: kits[0] }, rivals: [{ active: true, kit: kits[1] }] });
+    moves.primeField({ player: { kit: kits[0] }, rivals: [{ active: true, kit: kits[1] }] }, kits.map((kit) => kit.basic));
     await new Promise((done) => setTimeout(done, 2));
     for (let i = 1; i <= 60; i += 1) {
       const moveId = ids[Math.floor(random() * ids.length)], strikes = MOVE_SOUNDS[moveId]?.strikes.filter((time) => time > 0) ?? [];
@@ -265,6 +348,9 @@ test("a long fight of any pair stays in the cache: every blow is ready, nothing 
       if (!moves.covers(moveId)) missed += 1;
       moves.release({ moveId, actionId: i });
       strikes.forEach((time, k) => moves.blow({ moveId, actionId: i, at: i * 4 + time, final: k === strikes.length - 1 }));
+      const [basic, element] = kits[i % 2].basic;
+      if (!moves.cast({ moveId: basic, actionId: 1000 + i, windup: 0.3, element })) missed += 1;
+      moves.release({ moveId: basic, actionId: 1000 + i }); moves.blow({ moveId: basic, actionId: 1000 + i, at: i * 4 + 3 });
       await new Promise((done) => setImmediate(done));
     }
     refetched += asked.length - new Set(asked).size;

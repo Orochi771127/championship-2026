@@ -358,6 +358,8 @@ export function createGameSfxSampleBank({
 
     const startAt = (Number(context.currentTime) || 0) + Math.max(0, Number(delay) || 0);
     if (amp.gain && typeof amp.gain.setValueAtTime === "function") {
+      // Set it at once too: until the first block is out, `.value` reads 1, and a fade asked for now would start from there.
+      if ("value" in amp.gain) amp.gain.value = gain;
       amp.gain.setValueAtTime(gain, startAt);
     } else if (amp.gain) {
       amp.gain.value = gain;
