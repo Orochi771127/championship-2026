@@ -32,15 +32,17 @@ function sameInput(a, b) {
  * Only writes an entry when the normalized input changes or a one-shot action fires.
  */
 export function createRelayReplayRecorder(config) {
-  const frames = [];
+  const frames = [], picks = [];
   let stepIndex = 0;
   let lastSerialized = null;
   let finalized = null;
 
   return Object.freeze({
-    record(rawInput) {
+    /** `controlMode` is the mode this step is fought in: it is changed by a key, not by the input. */
+    record(rawInput, controlMode = null) {
       if (finalized) return;
       const clean = compactInput(rawInput);
+      if (controlMode) clean.controlMode = controlMode;
       // One-shot inputs (dash, guard, tactical, cast, ult, switchPartner, burst, overLimit) always record cleanly;
       // continuous movement/aim compresses whenever identical to previous step.
       if (!lastSerialized || !sameInput(clean, lastSerialized)) {
@@ -49,6 +51,8 @@ export function createRelayReplayRecorder(config) {
       }
       stepIndex++;
     },
+    /** A card picked between two rivals of a Journey stage: the fight stood still, so it belongs before the next step. */
+    pick(id) { if (!finalized) picks.push(Object.freeze({ s: stepIndex, id })); },
     finalize(summary = null) {
       if (finalized) return finalized;
       finalized = Object.freeze({
@@ -56,6 +60,7 @@ export function createRelayReplayRecorder(config) {
         config: JSON.parse(JSON.stringify(config)),
         totalSteps: stepIndex,
         frames: Object.freeze(frames.map((f) => Object.freeze({ s: f.s, i: Object.freeze({ ...f.i }) }))),
+        picks: Object.freeze(picks),
         summary: summary ? Object.freeze({ ...summary }) : null
       });
       return finalized;
@@ -70,24 +75,35 @@ export function createRelayReplayRecorder(config) {
  * and read-only progress reporting.
  */
 export function createRelayReplayPlayer(replay) {
-  const frames = replay?.frames ?? [];
+  const frames = replay?.frames ?? [], picks = replay?.picks ?? [];
   const totalSteps = Math.max(0, Number(replay?.totalSteps) || 0);
-  let cursor = 0;
+  let cursor = 0, picked = 0;
   let stepIndex = 0;
   let currentInput = {};
 
+  function nextInput() {
+    if (stepIndex >= totalSteps) return null;
+    while (cursor < frames.length && frames[cursor].s <= stepIndex) {
+      currentInput = frames[cursor].i;
+      cursor++;
+    }
+    stepIndex++;
+    return currentInput;
+  }
+
   return Object.freeze({
-    nextInput() {
-      if (stepIndex >= totalSteps) return null;
-      while (cursor < frames.length && frames[cursor].s <= stepIndex) {
-        currentInput = frames[cursor].i;
-        cursor++;
-      }
-      stepIndex++;
-      return currentInput;
+    nextInput,
+    /** Plays the next recorded step, the card and the control mode first as the player chose them; false when nothing is left. */
+    step(sim) {
+      while (picked < picks.length && picks[picked].s <= stepIndex) sim.choose(picks[picked++].id);
+      const input = nextInput();
+      if (!input) return false;
+      if (input.controlMode && input.controlMode !== sim.getControlMode()) sim.setControlMode(input.controlMode);
+      sim.step(input);
+      return true;
     },
     reset() {
-      cursor = 0;
+      cursor = picked = 0;
       stepIndex = 0;
       currentInput = {};
     },

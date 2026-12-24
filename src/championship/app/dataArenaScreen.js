@@ -471,7 +471,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
   // ------------------------------------------------------------------ input
   const keys = new Set();
-  const latch = { dash: false, guard: false, tactical: false, surge: false, ride: false, cast: null, ult: false, castAuto: false, castAim: null, switchPartner: false, burst: false, overLimit: false };
+  const NO_COMMAND = Object.freeze({ dash: false, guard: false, tactical: false, surge: false, ride: false, cast: null, ult: false, castAuto: false, castAim: null, switchPartner: false, burst: false, overLimit: false });
+  const latch = { ...NO_COMMAND };
   // RELAY_3V3_PB_TRIAL_20261130: the 3v3 plays the reference-style rules (fighters start on Auto, Auto -> Commander ->
   // Manual, four moves, the player picks who comes in after a knock-out). Owner 2026-11-30 (「這個任務的所有都要上去」):
   // they are the default; `?relay3v3=classic` still plays the earlier rules for comparison.
@@ -528,6 +529,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     tactical(t(`relay.control.${controlModePref}`), { tone: "good", key: "control-mode", ms: 1600 });
   }
   const pointer = { x: null, y: null, fire: false };
+  let firePointer = null; // the pointer that is down on the desktop attack key
   const sticks = { move: null, aim: null };
   let aimVector = { x: 1, y: 0 };
   let touchActive = coarse;
@@ -535,7 +537,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // Touch aim (Owner 2026-11-04): a tapped move auto-aims at the nearest rival; held and dragged, the move or the basic
   // points where the thumb pulls (a zone lands as far as the pull) and casts on release.
   const AIM_DEAD = 14, AIM_PULL = 60;
-  let held = null, basicOrigin = null, basicAim = null;
+  // One entry per finger on a move key: two thumbs can point two moves.
+  const holds = new Map();
+  const heldAim = () => { let last = null; for (const hold of holds.values()) if (hold.aim) last = hold; return last; };
+  let basicOrigin = null, basicAim = null;
   const aimOf = (origin, event) => { const dx = event.clientX - origin.ox, dy = event.clientY - origin.oy, length = Math.hypot(dx, dy);
     return length < AIM_DEAD ? null : { x: dx / length, y: dy / length, power: Math.min(1, length / AIM_PULL) }; };
   const heldMove = key => {
@@ -547,9 +552,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // The one aim guide drawn while a thumb points a move: its direction and where it lands, nothing else.
   function aimGuide() {
     const state = sim?.getState();
-    const aim = held?.aim ?? basicAim;
+    const held = heldAim(), aim = held?.aim ?? basicAim;
     if (!state || !aim) return null;
-    const move = held?.aim ? heldMove(held.key) : sim.moveInfo(RELAY_ACTION_PROFILES[state.player.partnerId]?.basic ?? '');
+    const move = held ? heldMove(held.key) : sim.moveInfo(RELAY_ACTION_PROFILES[state.player.partnerId]?.basic ?? '');
     if (!move) return null;
     const angle = Math.atan2(aim.y, aim.x);
     if (move.type === 'NOVA') return { angle: null, length: 0, radius: move.radius };
@@ -596,8 +601,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (pad.auto && gameMode === "RELAY") cycleControlMode();
       if (pad.pause) togglePause(true);
     }
-    latch.dash = latch.guard = latch.tactical = latch.surge = latch.ride = latch.ult = latch.castAuto = false;
-    latch.cast = null; latch.castAim = null; latch.switchPartner = false; latch.burst = false; latch.overLimit = false;
+    Object.assign(latch, NO_COMMAND);
     return input;
   }
 
@@ -680,8 +684,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (event.code === "KeyB" && burstKeyTimer) { clearTimeout(burstKeyTimer); burstKeyTimer = null; latch.burst = true; }
   }, { signal, capture: true });
   window.addEventListener("blur", releaseInputs, { signal });
+  // The desktop attack key is made again with the bar: the finger or mouse on it is let go wherever it is by then.
+  for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, (event) => { if (event.pointerId === firePointer) { pointer.fire = false; firePointer = null; } }, { signal, capture: true });
+  // Another body takes the field: what was asked of the one that leaves is dropped, the stick and the attack key stay
+  // in hand. (A finger that is already down sends no second press: cleared, they stayed dead until it was lifted.)
+  function dropCommands() {
+    keyHold.clear(); holds.clear(); clearTimeout(burstKeyTimer); burstKeyTimer = null; Object.assign(latch, NO_COMMAND);
+  }
   function releaseInputs() {
-    keys.clear(); keyHold.clear(); clearTimeout(burstKeyTimer); burstKeyTimer = null; Object.assign(latch, { dash:false, guard:false, tactical:false, surge:false, ride:false, cast:null, ult:false, castAuto:false, castAim:null, switchPartner:false, burst:false, overLimit:false }); held = basicOrigin = basicAim = null; pointer.fire = false; sticks.move = sticks.aim = null;
+    dropCommands(); keys.clear(); basicOrigin = basicAim = null; pointer.fire = false; sticks.move = sticks.aim = null;
     basicPointerId = null;
     for (const node of touch.querySelectorAll('.is-pressed')) node.classList.remove('is-pressed');
     for (const knob of touch.querySelectorAll(".da-stick")) knob.hidden = true;
@@ -775,18 +786,19 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       tapSlop: e => gameMode === "RELAY" && e.pointerType === "touch" && !isPortrait() ? 12 : null,
       ready: () => root.dataset.state === "PLAY", onStandard: () => { latch.burst = true; tick(); }, onOverLimit: () => { latch.overLimit = true; tick(); } }), { once: true });
     else node.addEventListener("pointerdown", (event) => { event.preventDefault(); event.stopPropagation(); if (root.dataset.state === "PLAY") {
-      if (aimed) held = { key, id: event.pointerId, ox: event.clientX, oy: event.clientY, aim: null }; else { fire(); tick(); }
+      if (aimed) holds.set(event.pointerId, { key, ox: event.clientX, oy: event.clientY, aim: null }); else { fire(); tick(); }
       node.setPointerCapture?.(event.pointerId); node.classList.add("is-pressed"); } }, { signal });
     if (aimed) {
-      node.addEventListener("pointermove", (event) => { if (held?.key === key && held.id === event.pointerId) held.aim = aimOf(held, event); }, { signal });
+      node.addEventListener("pointermove", (event) => { const hold = holds.get(event.pointerId); if (hold?.key === key) hold.aim = aimOf(hold, event); }, { signal });
       node.addEventListener("pointerup", (event) => {
-        if (held?.key !== key || held.id !== event.pointerId) return;
-        const aim = held.aim; held = null;
+        const hold = holds.get(event.pointerId);
+        if (hold?.key !== key) return;
+        const aim = hold.aim; holds.delete(event.pointerId);
         if (root.dataset.state !== "PLAY") return;
         fire(); tick();
         if (aim) { latch.castAuto = false; latch.castAim = { x: aim.x, y: aim.y, reach: aimReach(heldMove(key), aim.power) }; }
       }, { signal });
-      node.addEventListener("pointercancel", () => { if (held?.key === key) held = null; }, { signal });
+      node.addEventListener("pointercancel", (event) => { holds.delete(event.pointerId); }, { signal });
     }
     for (const end of ["pointerup", "pointercancel", "pointerleave"]) node.addEventListener(end, () => node.classList.remove("is-pressed"), { signal });
     const ring = el("span", "da-tbtn__cooldown");
@@ -850,6 +862,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
   }, { signal, passive: false });
   const endTouch = (event) => {
+    holds.delete(event.pointerId); // a finger lifted anywhere points no move any more
     for (const slot of ["move", "aim"]) {
       const stick = sticks[slot];
       if (stick && stick.id === event.pointerId) { stick.visual.base.hidden = true; sticks[slot] = null; }
@@ -868,7 +881,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (hidden && rescueWin && sim?.getState().relay?.boss?.action==='LOCK') return;
     if (!bossStage || !['PLAY','PAUSE'].includes(root.dataset.state) || !['DOWN','LOCK'].includes(sim?.getState().relay?.boss?.action) || sim.getState().mode==='ENDED') return;
     const input={dash:true};
-    replayRecorder?.record(input);
+    replayRecorder?.record(input, sim.getControlMode());
     sim.step(input);
     handleEvents(sim.drainEvents());
   }
@@ -1087,7 +1100,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.attack = button("da-chip da-chip--attack", "", () => {}, signal);
     hudRefs.attack.append(el("span", "da-attack__name", t("relay.touch.basic")), el("span", "da-attack__key", padFamily ? padPrompt("fire") : "LMB"));
     hudRefs.attack.hidden = gameMode !== "RELAY";
-    hudRefs.attack.addEventListener("pointerdown", (event) => { if (event.button !== 0 || root.dataset.state !== "PLAY") return; event.preventDefault(); pointer.fire = true; pointer.mouse = false; }, { signal });
+    hudRefs.attack.addEventListener("pointerdown", (event) => { if (event.button !== 0 || root.dataset.state !== "PLAY") return; event.preventDefault(); pointer.fire = true; pointer.mouse = false; firePointer = event.pointerId; }, { signal });
     for (const type of ["pointerup", "pointerleave", "pointercancel"]) hudRefs.attack.addEventListener(type, () => { pointer.fire = false; }, { signal });
     hudRefs.guard = button("da-chip da-chip--guard", t("relay.guard"), () => { if (root.dataset.state === "PLAY") latch.guard = true; }, signal);
     hudRefs.guard.hidden = gameMode !== "RELAY";
@@ -1844,7 +1857,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     for (const event of events) {
       switch (event.type) {
         // A filmed send-in (public 3v3) chimes and booms on its own landing beat in the scene.
-        case 'RELAY_SWITCH': releaseInputs(); buildHud(); if (!relayFilmed()) fightSound(event, () => audio?.play('capture')); toast(t('relay.switched'), { x: event.x, y: event.y - 70, tone: 'good', key: 'relay-switch' }); break;
+        case 'RELAY_SWITCH': dropCommands(); buildHud(); if (!relayFilmed()) fightSound(event, () => audio?.play('capture')); toast(t('relay.switched'), { x: event.x, y: event.y - 70, tone: 'good', key: 'relay-switch' }); break;
         case 'RELAY_TAG_BURST': if (!relayFilmed()) fightSound(event, () => audio?.playMove({ archetype: 'SHOCKWAVE_RING', element: 'light' })); break;
         case 'GUARD_START': fightSound(event, () => audio?.playMove({ archetype: 'PROTECT_COUNTER', element: 'light' })); break;
         case 'GUARD_BLOCK': fightSound(event, () => audio?.playImpact({ guarded: true })); break;
@@ -2006,10 +2019,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         // Awakening raising (2026-11-02): a full gauge waits for the player's call.
         case 'BURST_READY': if (event.side === 'player') { fightSound(event, () => audio?.play('pickup')); tactical(t('relay.burst.readyCall'), { tone: 'good', key: 'burst-ready' }); } break;
         // Burst evolution (2026-11-02): the call-out names the form.
-        case 'BURST': fightSound(event, () => audio?.play(event.side === 'player' ? 'pickup' : 'warn')); if (event.side === 'player' && gameMode === 'RELAY') { releaseInputs(); buildHud(); }
+        case 'BURST': fightSound(event, () => audio?.play(event.side === 'player' ? 'pickup' : 'warn')); if (event.side === 'player' && gameMode === 'RELAY') { dropCommands(); buildHud(); }
           if (!sim.getState().relay?.performance) banner(t(`relay.burst.${event.side}`, { name: speciesName(event.form) }), event.side === 'player' ? 'good' : 'warn', 1600); break;
         // The form's kit leaves with it.
-        case 'BURST_END': if (event.side === 'player' && gameMode === 'RELAY') { releaseInputs(); buildHud(); } break;
+        case 'BURST_END': if (event.side === 'player' && gameMode === 'RELAY') { dropCommands(); buildHud(); } break;
         // Stage three arena zones and cover (2026-10-28).
         case 'ARENA_WARNING': fightSound(event, () => audio?.play('warn')); if (sim.grid.map.basaltPilot) break; tactical(t(`arena.${event.kind}.warn`), { tone: 'warn', ms: 2400 }); break;
         case 'ARENA_ACTIVE': if (sim.grid.map.basaltPilot) break; tactical(t(`arena.${event.kind}.active`), { tone: 'good' }); break;
@@ -2210,7 +2223,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           break;
         }
         case "RIVAL_DODGE": toast(t("fct.dodge"), { x: event.x, y: event.y - 64, tone: "dodge", key: "rival-dodge", gap: 450 }); break;
-        case "OFFER": showLevelUp(event.options); break;
+        case "OFFER": if (root.dataset.state !== "REPLAY") showLevelUp(event.options); break; // a replay picks what was picked
         case "RESULT": if (root.dataset.state === "REPLAY") { replayPaused = true; if (replayPauseBtn) replayPauseBtn.textContent = t("replay.play"); } else if (onlineMatch) showOnlineResult(); else showResult(); break;
         default: break;
       }
@@ -2355,7 +2368,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (netSync) netSync.tick();
     const netWait = netSync?.waitingFor() ?? null;
     paintOnlineWait(netWait);
-    if (netWait) accumulator = 0; // both fights stand still until the other player is heard again
+    if (netWait) { // both fights stand still until the other player is heard again
+      accumulator = 0;
+      if (!onlineNotice.hidden) Object.assign(latch, NO_COMMAND); // keys tapped at the notice are not kept for later
+    }
     else if (root.dataset.state === "PLAY" && !paused && !document.hidden) {
       const timeScale = scene.getTimeScale?.() ?? 1;
       const speedMult = spectatorMode ? spectatorSpeed : 1;
@@ -2377,7 +2393,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           inp.dash=skipBeat;
           skipBeat=false;
         } else padDashWas=Boolean(inp.dash);   // only a fresh press inside the interlude skips it
-        replayRecorder?.record(inp);
+        replayRecorder?.record(inp, sim.getControlMode());
         netSync?.before();
         sim.step(inp);
         netSync?.after();
@@ -2401,14 +2417,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       let steps = 0;
       const maxSteps = Math.max(DATA_ARENA_MAX_STEPS_PER_FRAME, Math.ceil(DATA_ARENA_MAX_STEPS_PER_FRAME * replaySpeed));
       while (accumulator >= STEP_MS && steps < maxSteps) {
-        const nextInp = replayPlayer.nextInput();
-        if (!nextInp || sim.getState().mode === "ENDED") {
+        if (sim.getState().mode === "ENDED" || !replayPlayer.step(sim)) {
           replayPaused = true;
           if (replayPauseBtn) replayPauseBtn.textContent = t("replay.play");
           accumulator = 0;
           break;
         }
-        sim.step(nextInp);
         accumulator -= STEP_MS;
         steps++;
       }
@@ -4002,6 +4016,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const preview = previewDataArenaUpgrade(sim.getState().upgrades, id);
       const card = button(`da-card da-card--${upgrade.track.toLowerCase()}`, "", () => {
         if (root.dataset.state !== 'LEVEL' || !sim.choose(id)) return;
+        replayRecorder?.pick(id);
         for (const control of cards.children) control.disabled = true;
         audio?.play("ui");
         if (sim.getState().mode === "PLAY") { hideOverlay(); root.dataset.state = "PLAY"; }
@@ -4381,7 +4396,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     closed = true;
     const owner = matchLoad; matchLoad = null; startingMatch = false;
     owner?.cancel();
-    if (typeof roomLink !== "undefined" && roomLink) { onlineMatch = null; roomLink.leave(); }
+    if (typeof roomLink !== "undefined" && roomLink) { onlineMatch?.sync?.dispose(); onlineMatch = null; roomLink.leave(); }
     lifetime.abort();
     // Let the arena's textures and canvases go before the next screen loads
     // (iOS 2026-11-16: arena -> story stacked both peaks). Capped, so a stuck

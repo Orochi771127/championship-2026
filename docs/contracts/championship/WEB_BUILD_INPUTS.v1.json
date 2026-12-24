@@ -60489,7 +60489,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "63f230598c229ca3b033be964390c249692c807523ba28024ccbe435c4918464"
+        "sha256": "3c7d585d412a2af947edcf9ad4b40ab8c258637f164d95b64a278fa9f4d78658"
       },
       {
         "path": "src/championship/app/founderPurchase.js",
@@ -60593,7 +60593,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "1643d5b61c2179cf9e29d73d1cfa5a5ff6cb59b53d266be2ba7df099bb6c022b"
+        "sha256": "24f3e16055057de9c9ca89d4c853e19b2596db246c13668eadcaaff003ff24aa"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -61857,7 +61857,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaReplay.js",
-        "sha256": "8c5ed3b8805f65125a4fbdf5fc1fa803990cdf5496ca788d86d75c056a472956"
+        "sha256": "cf6168150868b53f17fdac303f769d6ee5ca71b10e0ba7b5833fa48f2fd315a6"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRemote.js",
@@ -62213,7 +62213,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "139290b560bb01eff540f1bde5cc16f2f57895f77bcc856a19969199d5b711a4"
+        "sha256": "7b0b027c48259ae8517296f3fd9d6759174b10c1699ac4d1039a505f83b64a82"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",

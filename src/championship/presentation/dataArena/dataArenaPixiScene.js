@@ -3818,12 +3818,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "DASH": {
           // The event says where, not who: a second rush can be the rival's.
           const off = (body) => body ? Math.hypot(event.x - body.x, event.y - body.y) : Infinity;
-          const up = sideRise(off(state.rivals[0]) < off(state.player) ? 'rival' : 'player');
+          const side = off(state.rivals[0]) < off(state.player) ? 'rival' : 'player', up = sideRise(side);
           afterimage(event.x, event.y - up, event.dirX);
           // In the air its feet leave no dust.
           if (up > 6) break;
           if (purePixelFx && elementFx.dashSmoke) {
-            elementFx.dashSmoke({ x: event.x, y: event.y, dirX: event.dirX ?? 1, dirY: event.dirY ?? 0, follow: () => ({ x: state.player.x, y: state.player.y, footY: state.player.y }) });
+            elementFx.dashSmoke({ x: event.x, y: event.y, dirX: event.dirX ?? 1, dirY: event.dirY ?? 0, follow: () => { const body = (side === 'rival' && state.rivals[0]) || state.player; return { x: body.x, y: body.y, footY: body.y }; } });
           } else {
             puff(event.x, event.y, 0xa89580, 3, 0.9);
           }
