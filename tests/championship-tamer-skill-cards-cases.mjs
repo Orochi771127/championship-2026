@@ -7,6 +7,8 @@ import {readFileSync} from 'node:fs';
 import {SKILL_CARDS, SKILL_CARD_IDS, SKILL_CARD_LINE_GATES, SKILL_CARD_FIRST_FRAMES, SKILL_CARD_STEP_FRAMES, skillCardGate, ownedSkillCards,
   nextSkillCard, skillCardHandSize, drawSkillHand, skillCardsAllowedAt, getSkillCard} from '../src/championship/contracts/productTamerSkillCards.js';
 import {createBattleSkillCards} from '../src/championship/battle/battleSkillCards.js';
+import {createBattleSession, createSessionCombatant, stepBattleSession} from '../src/championship/battle/battleSession.js';
+import {createChannelRng} from '../src/championship/battle/battleRngChannel.js';
 import {TALENT_NODES} from '../src/championship/contracts/productTamerTalents.js';
 import {skillCardText} from '../src/championship/text/skillCardText.js';
 
@@ -151,6 +153,20 @@ test('reward cards change nothing in the fight and are read by the settlement of
   assert.match(app, /const syncBonus=talent\('syncExpPercent',battleTalents\(kind\)\)\+\(won\?Math\.max\(0,cardPercent\|0\):0\);/);
 });
 
+test('a stopped foe chooses nothing, and one on its way to a move gives that move up', () => {
+  for (const [state, after] of [[1, 1], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [23, 23]]) {
+    const body = () => createSessionCombatant({speciesId: 81, currentHp: 100, maxHp: 100});
+    const session = createBattleSession({roster: [body(), null, null, body(), null, null], rng: createChannelRng(1)});
+    const chose = [];
+    session.normalFlow = {beforeFrame() {}, afterActions() {}, statusGate(slot) { chose.push(slot); return true; }, inFlight: () => [], isActive: () => false,
+      stepState(slot, gate) { gate(); return true; }};
+    for (const slot of [0, 3]) session.slots[slot].state = state;
+    session.holdsAction = slot => slot === 3;
+    stepBattleSession(session);
+    assert.deepEqual([chose, session.slots[3].state], [[0], after], `from state ${state}`);
+  }
+});
+
 test('the runtime: opt-in per battle, effects after the native step, and the app draws no hand where it must not', () => {
   const runtime = source('src/championship/app/battleRuntime.js');
   assert.match(runtime, /let skillCards=createBattleSkillCards\(\);/);
@@ -158,7 +174,6 @@ test('the runtime: opt-in per battle, effects after the native step, and the app
   assert.match(runtime, /critBonus: taxonomy\.critBonus\(slot\) \+ skillCards\.critBonus\(slot\)/);
   assert.match(runtime, /const cardStep=skillCards\.step\(liveSession\.frame,liveSession\.slots\);/);
   assert.match(runtime, /session\.holdsAction=skillCards\.on\?slot=>skillCards\.holdsAction\(slot\):null;/);
-  assert.match(source('src/championship/battle/battleSession.js'), /if\(session\.holdsAction\?\.\(slot\)\)return;\s+if\(session\.normalFlow\?\.statusGate\(slot\)\)return;/, 'asked before an action is chosen');
   assert.match(runtime, /if\(cardStep\.burstGaugePercent\)burst\.boostTeam\(localTeamIndex,cardStep\.burstGaugePercent\);/);
   assert.match(runtime, /getSkillCards\(\) \{ return session&&!session\.ended\?skillCards\.snapshot\(session\.frame\):null; \},/);
   assert.match(runtime, /\.\.\.\(skillCards\.on\?\{skillCards:skillCards\.rewards\(\)\}:\{\}\),/, 'no hand: the settlement is unchanged');

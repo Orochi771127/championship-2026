@@ -119,6 +119,25 @@ test('tamer cards: a hand of three, thrown at a point, each doing its own thing 
   assert.deepEqual(next.state.hand.map(card => [card.id, card.charges]), [['basic.firstAid', 0], ['hunter.snare', 0], ['basic.cover', 0]]);
 });
 
+test('a marked foe takes as much more as the card says', () => {
+  // the partner is out, so the burn is the only thing that hurts the foe
+  const lost = marked => {
+    const battle = battleOf({ hand: ['hunter.weakMark'], spawns: { packs: [{ x: HOME.x + 150, y: HOME.y, size: 1, elite: false }] } }), s = battle.state;
+    s.partner.hp = 0;
+    const foe = s.enemies.find(body => body.kind === 'MINION');
+    foe.maxHp = foe.hp = 1e6;
+    if (marked) assert.equal(battle.throwCard(0, foe.x, foe.y), true);
+    run(battle, 1);
+    assert.equal(foe.markUntil > s.time, marked);
+    foe.burnUntil = s.time + 100;
+    const before = foe.hp; run(battle, 5);
+    return before - foe.hp;
+  };
+  const plain = lost(false), card = SKILL_CARDS.find(entry => entry.id === 'hunter.weakMark');
+  assert.ok(plain > 0);
+  assert.ok(Math.abs(lost(true) / plain - (1 + card.amount / 100)) < 0.03, `${lost(true)} against ${plain}`);
+});
+
 test('smoke eats the shots that fly into it', () => {
   const rules = { ...WORLD_BATTLE_RULES, minion: { ...WORLD_BATTLE_RULES.minion, think: 0.1, kite: { near: 60, far: 170, fireEvery: [0.2, 0.3] } }, rushShare: 0 };
   const battle = createZoneBattle({ terrain: openField(), zone: zoneOf({ packs: [{ x: HOME.x + 140, y: HOME.y, size: 6, elite: false }] }), entry: HOME, partner: { speciesId: 'species-035' }, seed: 5, rules, hand: ['hunter.smoke'] });

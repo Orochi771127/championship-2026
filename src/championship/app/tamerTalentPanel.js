@@ -312,7 +312,8 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
       if (!node) { bar.append(el(doc, "span", "cm-talents__hint", talentText("hint"))); cardLine(selectedLine); return; }
       const text = describe(node);
       bar.append(el(doc, "strong", "cm-talents__name", text.name), el(doc, "span", "cm-talents__effect", text.effect));
-      if (text.note) bar.append(el(doc, "span", "cm-talents__note", text.note));
+      // the card a point just gave comes before the note: the last free point leaves "not enough points" on its own node
+      if (text.note && !gotCard) bar.append(el(doc, "span", "cm-talents__note", text.note));
       else cardLine(node.line);
     };
 

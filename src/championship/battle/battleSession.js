@@ -269,7 +269,11 @@ function runCooldownGate(combatant, slot, events, rng, allocateAction, session) 
 /** State 1's body, then state 2's, as far as both are traced. */
 function runActionGate(combatant, slot, events, rng, allocateAction, session) {
   if(!session.normalFlow && session.waitForNativeAction && combatant.committedAction)return;
-  if(session.holdsAction?.(slot))return;
+  if(session.holdsAction?.(slot)){
+    // A foe stopped on its way to a move (4-7) gives that move up: left there, its next step would still launch it.
+    if(combatant.state>=4&&combatant.state<=7){combatant.state=BATTLE_STATE_COOLDOWN_GATE;combatant.stateCounter=BATTLE_STATE_ENTRY_COUNTER;}
+    return;
+  }
   if(session.normalFlow?.statusGate(slot))return;
   const gate = negativeStatusActionGate({ runtimeCode: combatant.statusCode });
   events.push({ type: BATTLE_SESSION_EVENT_ACTION_GATE, slot, family: gate.family });

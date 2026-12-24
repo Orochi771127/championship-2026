@@ -252,7 +252,7 @@ export function createWorldItems(ctx, { rules = WORLD_ITEM_RULES } = {}) {
         case 'FOE_DELAY': case 'FOES_DELAY':
           for (const body of foesOf(mate, foes)) if (inside(body)) { body.rootUntil = Math.max(body.rootUntil, st.time + seconds * (body.kind === 'BOSS' ? 0.5 : 1.5)); body.silenceUntil = body.rootUntil; addStatus(body, 'slow', mate); }
           break;
-        case 'MARK': for (const body of foesOf(mate, foes)) if (inside(body)) { body.markUntil = until; emit({ type: 'STATUS', targetId: body.id, status: 'mark', until }); } break;
+        case 'MARK': for (const body of foesOf(mate, foes)) if (inside(body)) { body.markUntil = until; body.mark = amount / 100; emit({ type: 'STATUS', targetId: body.id, status: 'mark', until }); } break;
         case 'TEAM_TP': mate.energy = Math.min(sctx.kitBase.stats.energyMax, mate.energy + amount * 2); break;
         case 'NEXT_SIGNATURE': mate.focusBonus = amount / 100; break;
         case 'TEAM_DAMAGE': mate.might = 1 + amount / 100; mate.mightUntil = until; break;

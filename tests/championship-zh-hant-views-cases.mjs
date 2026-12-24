@@ -485,3 +485,20 @@ test("the talent tree is drawn: icons with pips, tap lights, press-and-hold read
   frame = null; panel.render();
   assert.equal(panel.element.hidden, true);
 });
+
+test("the point that wins a skill card names it, also when it was the last free point", async t => {
+  const root = useDocument(t);
+  const { createTamerTalentPanel } = await import("../src/championship/app/tamerTalentPanel.js");
+  const at = (rank, refusal, nextCard, free) => ({ level: 2, exp: 0, next: 100, points: 3, spent: 3 - free, free, respecCost: 0, crystals: 0, lastGain: null,
+    lines: [{ line: "hunter", spent: rank, keystoneGate: 22, nextCard, keystones: [],
+      nodes: [{ id: "hunter.memory", tier: 1, key: "memoryG", per: 8, max: 5, cost: 1, rank, gate: 0, open: true, refusal }] }] });
+  for (const [free, refusal] of [[4, null], [0, "TALENT_NO_POINTS"]]) {
+    let frame = at(2, null, { id: "hunter.stunShot", need: 1 }, 1);
+    const panel = createTamerTalentPanel({ frame: () => frame, learn: () => { frame = at(3, refusal, { id: "hunter.weakMark", need: 6 }, free); return { ok: true }; }, respec: () => ({ ok: true }) });
+    root.append(panel.element);
+    const all = name => panel.element.querySelectorAll("*").filter(n => n.className === name);
+    all("cm-talents__node")[0].click();
+    assert.deepEqual(all("cm-talents__card").map(n => [n.dataset.got, n.textContent]), [["true", "得到技能卡「麻痺彈」"]], `${free} points left`);
+    assert.equal(all("cm-talents__note").length, 0);
+  }
+});
