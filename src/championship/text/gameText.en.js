@@ -82,7 +82,7 @@ export const BATTLE_MENU_LABELS_EN = Object.freeze({
   menu: "Battle menu", kicker: "Battle", chooseMatch: "Choose a match",
   faceNotice: "Swipe to turn the prism; tap a face to see its modes.",
   availableMatches: "Available matches", noMatch: "No matches are open right now.",
-  match: "Match", noPayout: "No prize money", returnHome: "Back to ranch", conference: "Multi-round events"
+  match: "Match", noPayout: "No prize money", returnHome: "Back to ranch", conference: "Championship"
 });
 
 export const BATTLE_FACE_TAGLINES_EN = Object.freeze({

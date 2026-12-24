@@ -8,11 +8,11 @@ import { ONLINE_COPY, onlineReasonText, onlineText } from '../src/championship/t
 import { localTamerRankName, tamerRankName } from '../src/championship/text/zhHant.js';
 import { TAMER_RANK_NAMES_JA } from '../src/championship/text/gameText.ja.js';
 import { createFriendRequestWatch, createFriendsDrawer, FRIENDS_DRAWER_IDLE_POLL_MS, FRIENDS_DRAWER_POLL_MS, FRIENDS_REMOVE_CONFIRM_MS, FRIEND_REQUEST_FIRST_LOOK_MS, FRIEND_REQUEST_LOOK_MS } from '../src/championship/app/friendsDrawer.js';
-import { teamPicker } from '../src/championship/app/onlineBattleLobby.js';
+import { mountRoomWatch, ROOM_HOLD_AFTER_MS, roomHolds, roomVerdictText, teamPicker } from '../src/championship/app/onlineBattleLobby.js';
 import { createChampionshipCloudService } from '../src/championship/online/championshipCloudService.js';
 import { resolveOnlineServiceConfig } from '../src/championship/online/onlineServiceConfig.js';
-import { createSupabaseAdapter } from '../src/championship/online/supabaseMode.js';
-import { createPvpRoomSession, PVP_EXCHANGE_MS, PVP_READY_RETRY_MS, PVP_READY_TRIES } from '../src/championship/online/pvpRoomSession.js';
+import { createSupabaseAdapter, rolesPresent } from '../src/championship/online/supabaseMode.js';
+import { createPvpRoomSession, PVP_COUNTDOWN_MS, PVP_EXCHANGE_MS, PVP_GONE_MS, PVP_OPEN_MS, PVP_READY_RETRY_MS, PVP_READY_TRIES, PVP_REPORT_MS } from '../src/championship/online/pvpRoomSession.js';
 import { createChampionshipOnlineSessionPort } from '../src/championship/app/ChampionshipPersistentSavePort.js';
 import { decodeChampionshipPasswordTeam } from '../src/championship/battle/nativePasswordBattle.js';
 
@@ -329,4 +329,156 @@ test('取消 pressed while the first answer of the server is still on its way st
     await flush(); await session.cancel(); answer(); await opening; await flush();
     assert.equal(session.state.phase, 'cancelled', `${side}, ${late}: ${phases}`); assert.equal(phases.at(-1), 'cancelled'); assert.deepEqual(given, ['m9', 'm9'], `${side}, ${late}: a give-back that got lost is sent again`);
   }
+});
+
+// ---- the room ends for both, or for the one who walked away (ROOM_ENDS_20261224, ROOM_GONE_20261224) -----------------
+/** Two devices, one server row, one clock. `line(side, up)`: that side's connection; `hide(side, on)`: its page. */
+function duel() {
+  const time = { now: 0 }, row = { matchId: 'm1', roomCode: '123456', status: 'open', hostId: 'h', guestId: null, hostReady: false, guestReady: false }, sides = {}, reports = [];
+  const tell = () => { for (const side of Object.values(sides)) if (side.up) side.listener?.({ ...row }); };
+  const presence = () => { const roles = Object.entries(sides).filter(([, side]) => side.up && side.shown && side.listener).map(([role]) => role); for (const side of Object.values(sides)) if (side.up) side.onPresence?.(roles); };
+  const make = role => {
+    const jobs = new Map(); let next = 1, turned = null;
+    const side = sides[role] = { up: true, shown: true, listener: null, jobs };
+    const page = { hidden: false, addEventListener: (_, fn) => { turned = fn; }, removeEventListener: () => { turned = null; } };
+    const call = fn => async (...args) => { if (!side.up) return { ok: false, reason: 'RPC_ERROR' }; const out = fn(...args); tell(); return out; };
+    const adapter = {
+      createRoom: call(() => ({ ok: true, matchId: 'm1', roomCode: '123456', hostId: 'h' })),
+      joinRoom: call(() => { Object.assign(row, { status: 'joined', guestId: 'g' }); return { ok: true, matchId: 'm1', roomCode: '123456', inviteCode: 'INV', host: { userId: 'h' }, guestId: 'g' }; }),
+      submitReply: call((_, code) => { row.replyCode = code; row.status = 'ready'; return { ok: true }; }),
+      setReady: call(() => { row[`${role}Ready`] = true; if (row.hostReady && row.guestReady) row.status = 'playing'; return { ok: true, status: row.status }; }),
+      getMatch: async () => { if (!side.up) throw refused('NETWORK'); return { ...row }; },
+      cancelRoom: call(() => { if (!['open', 'joined', 'ready'].includes(row.status)) return { ok: false }; row.status = 'cancelled'; return { ok: true }; }),
+      reportResult: call((_, result) => {
+        reports.push([role, result.winnerId, result.reason]); if (row.status !== 'playing') return { ok: true, status: row.status, winnerId: row.winnerId };
+        row[`${role}Result`] = result;
+        if (row.hostResult && row.guestResult) Object.assign(row, row.hostResult.winnerId === row.guestResult.winnerId ? { status: 'finished', winnerId: result.winnerId } : { status: 'disputed' });
+        return { ok: true, status: row.status, winnerId: row.winnerId ?? null };
+      }),
+      subscribeMatch: (_, listener, { onPresence }) => { Object.assign(side, { listener, onPresence }); presence(); const leave = () => { side.listener = side.onPresence = null; presence(); }; leave.present = on => { side.shown = on; presence(); }; return leave; }
+    };
+    const game = { createInvite: async () => ({ ok: true, inviteCode: 'INV' }), prepareGuest: async () => ({ ok: true, replyCode: 'REP' }), prepareHost: async (invite, reply, ids) => { side.team = ids; return { ok: true }; } };
+    side.session = createPvpRoomSession({ adapter, game, page, now: () => time.now, setTimer: (fn, ms) => { const id = next++; jobs.set(id, { fn, at: time.now + ms }); return id; }, clearTimer: id => { jobs.delete(id); } });
+    side.hide = on => { page.hidden = on; turned?.(); };
+    return side;
+  };
+  const host = make('host'), guest = make('guest');
+  /** Time passes; a hidden page runs its timers too, as a desktop browser's does. */
+  const pass = async ms => { await flush(3); const end = time.now + ms; for (;;) { const due = Object.values(sides).flatMap(side => [...side.jobs].map(([id, job]) => ({ side, id, job }))).filter(e => e.job.at <= end).sort((a, b) => a.job.at - b.job.at)[0]; if (!due) break; time.now = Math.max(time.now, due.job.at); due.side.jobs.delete(due.id); due.job.fn(); await flush(3); } time.now = end; await flush(3); };
+  return { host, guest, row, reports, pass, line(side, up) { side.up = up; if (up) tell(); presence(); },
+    async start() { await host.session.host({ instanceIds: ['a', 'b'] }); await guest.session.join({ roomCode: '123456', instanceIds: ['c'] }); await flush(3); await pass(PVP_COUNTDOWN_MS); assert.equal(host.session.state.phase, 'playing'); assert.equal(guest.session.state.phase, 'playing'); } };
+}
+
+test('the call that somebody walked away reaches the room first, and one battle never has two winners', async () => {
+  // A is away 20 seconds; B is told it won and closes its own page before the result is up. A comes back and finds the call.
+  const d = duel(); await d.start(); d.guest.hide(true); await d.pass(PVP_GONE_MS); assert.deepEqual({ ...d.host.session.state.verdict }, { winner: 'me', reason: 'PEER_GONE' });
+  assert.deepEqual(d.reports, [['host', 'h', 'PEER_GONE']], 'the room knew it at once'); d.host.hide(true); d.guest.hide(false); await d.pass(PVP_GONE_MS + 1000);
+  assert.deepEqual({ ...d.guest.session.state.verdict }, { winner: 'peer', reason: 'SELF_GONE' }); await d.guest.session.conclude('me'); await flush(5); assert.equal(d.row.status, 'finished'); assert.equal(d.row.winnerId, 'h');
+  // B played faster and lost. A, still fighting its won battle, leaves: B stays the loser, and the room agrees.
+  const e = duel(); await e.start(); assert.deepEqual({ ...await e.host.session.conclude('peer') }, { winner: 'peer', reason: null }); await flush(5);
+  await e.guest.session.giveUp(); e.guest.session.dispose(); await e.pass(PVP_GONE_MS * 2); assert.equal(e.host.session.state.verdict, null); assert.equal(e.row.status, 'finished'); assert.equal(e.row.winnerId, 'g'); assert.equal(e.host.session.state.reportStatus, 'AGREED');
+  // Lost, the friend gone, then the own line goes down: the wait has an end.
+  const f = duel(); await f.start(); f.guest.hide(true); await flush(3); f.host.up = false; let answer = null; void f.host.session.conclude('peer').then(value => { answer = value; }); await f.pass(PVP_GONE_MS * 3); assert.deepEqual({ ...answer }, { winner: 'peer', reason: null });
+  // The line is down when the 20 seconds are up: nothing is called until the room has heard it.
+  const g = duel(); await g.start(); g.guest.hide(true); await flush(3); await g.pass(PVP_GONE_MS - 1000); g.host.up = false; await g.pass(5000); assert.equal(g.host.session.state.verdict, null);
+  g.host.up = true; await g.pass(PVP_READY_RETRY_MS * 2); assert.equal(g.host.session.state.verdict?.reason, 'PEER_GONE');
+  // The guest is refused or leaves before the battle: the host does not read that "the host" closed the room.
+  const h = duel(); await h.host.session.host({ instanceIds: ['a'] }); h.row.status = 'cancelled'; h.host.listener({ ...h.row }); await flush(3); assert.equal(h.host.session.state.reason, 'ROOM_LEFT');
+});
+
+test('a room nobody joins ends on the host\'s page when the server closes it, and so does one whose guest left before showing a team', async () => {
+  const t = room({ readyAnswers: [] }); await t.session.host({ instanceIds: ['a'] });
+  t.clock.run(PVP_OPEN_MS); await flush(); assert.equal(t.session.state.phase, 'failed'); assert.equal(t.session.state.reason, 'ROOM_EXPIRED'); assert.deepEqual(t.cancelled, ['m1']); assert.equal(t.clock.queue.size, 0);
+  const u = room({ readyAnswers: [] }); await u.session.host({ instanceIds: ['a'] }); u.push({ matchId: 'm1', status: 'joined', guestId: 'g' }); await flush();
+  u.clock.run(PVP_OPEN_MS); assert.equal(u.session.state.phase, 'joined', 'the first clock stopped when somebody came'); u.clock.run(PVP_EXCHANGE_MS); await flush(); assert.equal(u.session.state.reason, 'ROOM_EXPIRED');
+  // Somebody came at the last moment and this page had not heard it yet.
+  const v = room({ readyAnswers: [{ ok: true, status: 'playing' }], row: { matchId: 'm1', status: 'ready', guestId: 'g', replyCode: 'REP' } }); await v.session.host({ instanceIds: ['a'] });
+  v.clock.run(PVP_OPEN_MS); await flush(); assert.equal(v.session.state.phase, 'countdown'); assert.deepEqual(v.cancelled, []);
+});
+
+test('leaving is over once the countdown runs: the friend is never left to fight alone', async () => {
+  const d = duel(); await d.host.session.host({ instanceIds: ['a', 'b'] }); await d.guest.session.join({ roomCode: '123456', instanceIds: ['c'] }); await flush(3);
+  assert.equal(d.host.session.state.phase, 'countdown'); await d.host.session.cancel(); assert.equal(d.host.session.state.phase, 'countdown');
+  await d.pass(PVP_COUNTDOWN_MS); assert.equal(d.host.session.state.phase, 'playing'); assert.equal(d.guest.session.state.phase, 'playing');
+  assert.deepEqual(d.host.team, ['a', 'b'], 'the host\'s own partners go back into its battle');
+});
+
+test('a result the server missed is sent again; a friend who never answers is said so, and still heard later', async () => {
+  const d = duel(); await d.start(); d.host.up = false;
+  const sending = d.host.session.reportOutcome({ winningTeam: 0 }); await flush(3); assert.equal(d.host.session.state.reportStatus, 'PENDING');
+  d.host.up = true; await d.pass(PVP_READY_RETRY_MS); await sending; assert.equal(d.host.session.state.reportStatus, 'WAITING_PEER'); assert.deepEqual(d.reports, [['host', 'h', null]]);
+  await d.pass(PVP_REPORT_MS); assert.equal(d.host.session.state.reportStatus, 'UNCONFIRMED');
+  await d.guest.session.reportOutcome({ winningTeam: 0 }); await flush(3); assert.equal(d.host.session.state.reportStatus, 'AGREED'); assert.equal(d.guest.session.state.reportStatus, 'AGREED');
+  const e = duel(); await e.start(); e.host.up = false; const lost = e.host.session.reportOutcome({ winningTeam: 0 }); await e.pass(PVP_READY_RETRY_MS * PVP_READY_TRIES); await lost; assert.equal(e.host.session.state.reportStatus, 'FAILED');
+});
+
+test('gone for 20 seconds loses, on both pages: a closed phone, a dropped line, whoever would have won the fight', async () => {
+  for (const how of ['hidden', 'line']) for (const gone of ['host', 'guest']) {
+    const d = duel(), away = d[gone], stays = d[gone === 'host' ? 'guest' : 'host'], winner = gone === 'host' ? 'g' : 'h', index = gone === 'host' ? 1 : 0; await d.start();
+    if (how === 'hidden') away.hide(true); else d.line(away, false); await flush(3);
+    assert.notEqual(stays.session.state.peerGoneSince, null); assert.equal(stays.session.state.verdict, null);
+    // The one who stays has lost the fight on its own screen: it waits, and wins.
+    const answer = stays.session.conclude('peer'); let told = null; void answer.then(out => { told = out; });
+    await d.pass(PVP_GONE_MS - 100); assert.equal(told, null, 'not one moment early'); await d.pass(100);
+    assert.deepEqual({ ...told }, { winner: 'me', reason: 'PEER_GONE' }, `${how}, ${gone}`);
+    await stays.session.reportOutcome({ winningTeam: index }); assert.deepEqual(d.reports, [[gone === 'host' ? 'guest' : 'host', winner, 'PEER_GONE']]);
+    // Back again: its own fight says it won, the room says it was gone.
+    if (how === 'hidden') away.hide(false); else d.line(away, true);
+    assert.deepEqual({ ...await away.session.conclude('me') }, { winner: 'peer', reason: 'SELF_GONE' });
+    await away.session.reportOutcome({ winningTeam: index }); await flush(3); assert.equal(d.row.status, 'finished'); assert.equal(d.row.winnerId, winner); assert.equal(stays.session.state.reportStatus, 'AGREED');
+  }
+});
+
+test('back within 20 seconds nothing is lost, and nobody is judged by a page that was gone itself', async () => {
+  const d = duel(); await d.start(); d.guest.hide(true); await flush(3); const answer = d.host.session.conclude('peer'); await d.pass(PVP_GONE_MS - 1000); d.guest.hide(false); await flush(3);
+  assert.deepEqual({ ...await answer }, { winner: 'peer', reason: null }, 'the fight counts'); await d.pass(PVP_GONE_MS * 2); assert.equal(d.host.session.state.verdict, null);
+  // Both pages away: neither may call the other; the first one back starts to count then.
+  const e = duel(); await e.start(); e.host.hide(true); e.guest.hide(true); await e.pass(PVP_GONE_MS * 3); assert.equal(e.host.session.state.verdict, null); assert.equal(e.guest.session.state.verdict, null);
+  e.host.hide(false); await e.pass(PVP_GONE_MS - 100); assert.equal(e.host.session.state.verdict, null); await e.pass(2100); assert.equal(e.host.session.state.verdict?.winner, 'me');
+  // This side's own line is down: it cannot tell who is gone.
+  const f = duel(); await f.start(); f.guest.hide(true); await flush(3); f.host.up = false; await f.pass(PVP_GONE_MS * 2); assert.equal(f.host.session.state.verdict, null);
+  // Never seen in the live channel (a network that blocks it): being unseen is no proof.
+  const g = duel(); g.guest.shown = false; await g.start(); await g.pass(PVP_GONE_MS * 2); assert.equal(g.host.session.state.verdict, null); assert.deepEqual({ ...await g.host.session.conclude('peer') }, { winner: 'peer', reason: null });
+});
+
+test('a friend whose fight is over already has not walked away; one who presses leave has, at once', async () => {
+  const d = duel(); await d.start(); await d.guest.session.reportOutcome({ winningTeam: 1 }); await flush(3); d.guest.session.dispose(); await d.pass(PVP_GONE_MS * 2);
+  assert.equal(d.host.session.state.verdict, null); assert.deepEqual({ ...await d.host.session.conclude('peer') }, { winner: 'peer', reason: null });
+  const e = duel(); await e.start(); void e.guest.session.giveUp(); e.guest.session.dispose(); await flush(5);
+  assert.deepEqual({ ...e.host.session.state.verdict }, { winner: 'me', reason: 'PEER_LEFT' }); assert.deepEqual({ ...await e.host.session.conclude('peer') }, { winner: 'me', reason: 'PEER_LEFT' });
+  await e.host.session.reportOutcome({ winningTeam: 0 }); assert.equal(e.row.status, 'finished'); assert.equal(e.row.winnerId, 'h');
+  // Leaving the page while it waits for the friend lets go of the wait.
+  const f = duel(); await f.start(); f.guest.hide(true); await flush(3); const waiting = f.host.session.conclude('peer'); await flush(3); f.host.session.dispose(); await waiting;
+});
+
+test('the friend who joins is seen by the host, whatever name the live channel filed them under', () => {
+  // Found with two real browsers: the reply's nudge opened the channel first, without a role, so the host never saw the guest
+  // and the 20 seconds never began.
+  assert.deepEqual(rolesPresent({ host: [{ role: 'host' }], 'a1b2-uuid': [{ role: 'guest' }] }), ['host', 'guest']);
+  assert.deepEqual(rolesPresent({ x: [{ role: 'guest' }], y: [{ role: 'guest' }] }), ['guest'], 'two tabs are one player');
+  assert.deepEqual(rolesPresent({ guest: [{}] }), ['guest'], 'an older page tracked no role');
+  assert.deepEqual(rolesPresent(null), []);
+});
+
+test('the battle stands still while the friend is away, the seconds in the middle of it, then what was decided', () => {
+  // Owner 2026-12-24: 「對手如果離開應該會停住」「把那個提示放在畫面中間就好了」.
+  const doc = fakeDocument(), host = doc.createElement('div'); let at = 1000, later = null, listener = null;
+  const session = { state: { verdict: null, peerGoneSince: null }, subscribe(fn) { listener = fn; fn(this.state); return () => { listener = null; }; } };
+  const say = patch => { session.state = { ...session.state, ...patch }; listener?.(session.state); };
+  const watch = mountRoomWatch(host, session, { doc, now: () => at, setTimer: fn => { later = fn; return 1; }, clearTimer() { later = null; } });
+  const layer = watch.element, [count, line] = layer.children[0].children, held = () => roomHolds(session.state, at);
+  assert.equal(layer.hidden, true, 'nothing on the field while both are there'); assert.equal(held(), false);
+  say({ peerGoneSince: 1000 }); assert.equal(layer.hidden, true, 'a line that blinks stops nothing'); assert.equal(held(), false);
+  at += ROOM_HOLD_AFTER_MS; later(); assert.equal(layer.hidden, false); assert.equal(held(), true); assert.equal(count.textContent, '18', '20 seconds in all'); assert.equal(line.textContent, onlineText('pvpPeerGone'));
+  at += 10_500; later(); assert.equal(count.textContent, '8');
+  say({ peerGoneSince: null }); assert.equal(layer.hidden, true, 'back in time: the battle goes on'); assert.equal(held(), false);
+  say({ peerGoneSince: at }); at += PVP_GONE_MS + 900; later(); assert.equal(count.textContent, '1', 'never a zero that waits'); assert.equal(held(), true);
+  // This page's own line is down and the room cannot be asked: the battle goes on rather than standing still for ever.
+  at += 5000; later(); assert.equal(held(), false); assert.equal(layer.hidden, true);
+  say({ verdict: { winner: 'me', reason: 'PEER_GONE' } }); assert.equal(held(), true); assert.equal(count.hidden, true); assert.equal(line.textContent, onlineText('pvpPeerGoneWin')); assert.equal(layer.dataset.tone, 'won');
+  watch.dispose(); assert.equal(listener, null);
+  assert.equal(roomHolds({ verdict: { winner: 'me', reason: null }, peerGoneSince: null }, at), false, 'a battle fought to its end is not held');
+  assert.equal(roomVerdictText({ winner: 'me', reason: 'PEER_LEFT' }), onlineText('pvpPeerLeftWin'));
+  assert.equal(roomVerdictText({ winner: 'peer', reason: 'SELF_GONE' }), onlineText('pvpSelfGone'));
+  assert.equal(roomVerdictText({ winner: 'me', reason: null }), null);
 });

@@ -1563,18 +1563,7 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 .cm-championship-notice { margin: 0; padding: var(--sp-3); border-radius: var(--r-control); background: var(--c-warning-soft); color: var(--c-warning); }
 .cm-championship-run { display: grid; gap: var(--sp-3); padding: var(--sp-4); }
 .cm-championship-run__title { margin: 0; font-size: var(--fs-title-2); font-weight: var(--fw-heavy); }
-.cm-championship-rounds { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.cm-championship-round {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: 44px;
-  padding: 0 var(--sp-3);
-  border-radius: var(--r-control);
-  background: var(--c-ground-raised);
-}
 .cm-championship-opponent { color: var(--c-text-2); }
-.cm-championship-actions { display: flex; gap: var(--sp-2); }
 .cm-championship-action {
   min-height: var(--control);
   padding: 0 var(--sp-5);
@@ -1585,6 +1574,76 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
   font-weight: var(--fw-strong);
 }
 .cm-championship-action--primary { border-color: transparent; background: var(--btn-primary-bg); box-shadow: var(--btn-primary-edge); color: var(--c-text-on-accent); }
+
+/* CUP_STAGE_20261224 (Owner: 「多做那種動態特效才不會讓遊戲看起來死板」): the way to the trophy, a medal a round, and the
+   stage it ends on. Everything that keeps moving is a transform or an opacity. */
+.cm-championship-root .cm-championship-run__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.cm-championship-root .cm-championship-rounds { display: grid; grid-template-columns: repeat(var(--cup-rounds, 3), minmax(0, 1fr)) auto; align-items: start; margin: 0; padding: 6px 0 0; list-style: none; }
+.cm-championship-root .cm-championship-rounds .cm-championship-round { position: relative; display: grid; justify-items: center; gap: 5px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+/* The line runs from this medal to the next one, or to the trophy. */
+.cm-championship-root .cm-championship-round::before, .cm-championship-root .cm-championship-round::after { content: ""; position: absolute; z-index: 0; top: 21px; left: 50%; width: 100%; height: 8px; border: 2px solid #16121f; background: #8f8a9e; }
+.cm-championship-root .cm-championship-round:nth-last-child(2)::before, .cm-championship-root .cm-championship-round:nth-last-child(2)::after { width: calc(50% + 31px); }
+.cm-championship-root .cm-championship-round::after { transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(180deg, #fff0a0, #ffb72b); }
+.cm-championship-root .cm-championship-round[data-state="WON"]::after { transform: scaleX(1); animation: cm-cup-line 620ms 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.cm-championship-root .cm-championship-round__medal { position: relative; z-index: 1; display: grid; place-items: center; width: 50px; height: 50px; border: 3px solid #16121f; border-radius: 50%; background: #cfcad9; box-shadow: inset 0 -5px 0 rgba(22, 18, 31, 0.2), 0 4px 0 #16121f; color: #3b3550; font-size: calc(21px * var(--text-scale, 1)); font-weight: 900; line-height: 1; }
+.cm-championship-root .cm-championship-round[data-state="WON"] .cm-championship-round__medal { background: conic-gradient(from 200deg, #fff2b0, #f0b52a, #fff6c8, #d9961a, #ffe27a, #fff2b0); color: #5a3400; }
+.cm-championship-root .cm-championship-round[data-state="LOST"] .cm-championship-round__medal { background: #5b5470; color: #d9d4e6; }
+.cm-championship-root .cm-championship-round[data-state="NOW"] .cm-championship-round__medal { background: linear-gradient(180deg, #ff8d6b, #ec3f4f); color: #fff; }
+.cm-championship-root .cm-championship-round__flag { margin-top: 3px; font-size: var(--fs-label, 12px); font-weight: 900; }
+.cm-championship-root .cm-championship-round[data-state="PENDING"] .cm-championship-round__flag { opacity: 0.55; }
+.cm-championship-root .cm-championship-goal { position: relative; z-index: 1; display: grid; place-items: center; width: 62px; height: 56px; margin-top: -3px; filter: grayscale(1) brightness(0.8); }
+.cm-championship-root .cm-championship-goal[data-lit="true"] { filter: none; }
+.cm-championship-root .cm-championship-goal__cup { display: grid; }
+.cm-championship-root .cm-championship-goal .cm-ui-icon, .cm-championship-root .cm-cup-podium__cup .cm-ui-icon { margin: 0; }
+
+.cm-championship-root .cm-cup-party-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.cm-championship-root .cm-cup-party-head > * { margin: 0; }
+
+/* The end of the run: the trophy on its light. */
+.cm-championship-root .cm-cup-podium { display: grid; justify-items: center; gap: 6px; padding: 4px 0 8px; text-align: center; }
+.cm-championship-root .cm-cup-podium__art { position: relative; display: grid; place-items: center; width: 184px; height: 168px; }
+.cm-championship-root .cm-cup-podium__art > * { grid-area: 1 / 1; }
+.cm-championship-root .cm-cup-podium__rays { width: 176px; height: 176px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 183, 43, 0.55) 0 12deg, transparent 12deg 30deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: cm-cup-rays 14s linear infinite; }
+.cm-championship-root .cm-cup-podium__cup { position: relative; display: grid; }
+.cm-championship-root .cm-cup-podium[data-kind="LOST"] .cm-cup-podium__cup { filter: grayscale(1) brightness(0.72); opacity: 0.75; }
+.cm-championship-root .cm-cup-podium__copy { display: grid; justify-items: center; gap: 6px; }
+.cm-championship-root .cm-cup-podium__copy .cm-championship-run__title { font-size: calc(26px * var(--text-scale, 1)); }
+.cm-championship-root .cm-cup-podium__copy > p { margin: 0; }
+.cm-championship-root .cm-cup-podium__amount { padding: 5px 16px 6px; border: 3px solid #16121f; border-radius: 4px 14px 4px 14px; background: linear-gradient(180deg, #fff0a0 0 30%, #ffd23f 30% 72%, #f0a51a 72%); box-shadow: 0 4px 0 #16121f; color: #3a2400; font-size: calc(22px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
+.cm-championship-root .cm-cup-podium__extra { margin-top: 4px; padding: 4px 12px; border: 2px solid #16121f; border-radius: 999px; background: #6d4bd8; color: #fff; font-weight: 900; }
+.cm-cup-coin { width: 26px; height: 26px; border: 3px solid #7a4a00; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8cf 0 18%, transparent 19%), linear-gradient(180deg, #ffe27a, #eaa21c); pointer-events: none; }
+
+/* What still opens the cup. */
+.cm-championship-root .cm-cup-meters { display: grid; gap: 5px; width: 100%; }
+.cm-championship-root .cm-cup-meter { display: grid; grid-template-columns: auto minmax(36px, 1fr) auto; align-items: center; gap: 8px; font-size: var(--fs-label, 12px); font-weight: 800; }
+.cm-championship-root .cm-cup-meter__bar { position: relative; height: 12px; border: 2px solid #16121f; border-radius: 999px; background: rgba(22, 18, 31, 0.35); overflow: hidden; }
+.cm-championship-root .cm-cup-meter__bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #fff0a0, #ffb72b); transform: scaleX(var(--cup-fill, 0)); transform-origin: 0 50%; }
+.cm-championship-root .cm-cup-meter[data-full="true"] .cm-cup-meter__bar::after { background: linear-gradient(180deg, #b6ffd9, #22b573); }
+/* The tournament that waits for its multiplayer version: three players' lights look for each other. */
+.cm-championship-root .cm-cup-link { position: absolute; right: 18px; bottom: 16px; display: flex; gap: 9px; }
+.cm-championship-root .cm-cup-link > i { width: 9px; height: 9px; border-radius: 50%; background: #ffd23f; animation: cm-cup-link 1.5s var(--ease-loop) infinite; }
+.cm-championship-root .cm-cup-link > i:nth-child(2) { animation-delay: 0.22s; }
+.cm-championship-root .cm-cup-link > i:nth-child(3) { animation-delay: 0.44s; }
+@keyframes cm-cup-line { from { transform: scaleX(0); } }
+@keyframes cm-cup-rays { to { transform: rotate(1turn); } }
+@keyframes cm-cup-link { 0%, 100% { transform: scale(0.7); opacity: 0.35; } 45% { transform: scale(1.25); opacity: 1; } }
+:root[data-motion="reduced"] .cm-championship-root :is(.cm-cup-podium__rays, .cm-cup-link > i, .cm-championship-round::after) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cm-championship-root :is(.cm-cup-podium__rays, .cm-cup-link > i, .cm-championship-round::after) { animation: none; } }
+/* A phone on its side: the trophy beside what it brings, so the whole stage is on the screen. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .cm-championship-root .cm-championship-run[data-phase] { gap: 6px; padding-block: 10px; }
+  /* The round on the left, the partners on the right: nobody scrolls past the medals to pick a team. */
+  .cm-championship-root .cm-championship-run[data-phase="FIGHT"] { grid-template-columns: minmax(0, 236px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 18px; align-items: start; }
+  .cm-championship-root .cm-championship-run[data-phase="FIGHT"] .cm-championship-round__medal { width: 44px; height: 44px; }
+  .cm-championship-root { --cup-card-min: 168px; --cup-card-pad: 12px; --cup-copy-gap: 6px 10px; }
+  .cm-championship-root .cm-championship-entry__copy { display: flex; flex-wrap: wrap; align-items: center; }
+  .cm-championship-root .cm-championship-entry__reason { flex: 1 1 100%; }
+  .cm-championship-root .cm-championship-run[data-phase="END"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; }
+  .cm-championship-root .cm-cup-podium { grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 14px; padding: 0; }
+  .cm-championship-root .cm-cup-podium__art { width: 132px; height: 128px; }
+  .cm-championship-root .cm-cup-podium__rays { width: 132px; height: 132px; }
+  .cm-championship-root .cm-cup-podium__cup .cm-ui-icon { width: 88px; height: 88px; }
+}
 
 /* ---- Wider screens: the extra width becomes columns, not bigger cards ---- */
 @media (min-width: 700px) {

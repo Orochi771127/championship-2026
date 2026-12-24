@@ -68,7 +68,9 @@ test("full QA save opens current progression and keeps enough inventory for repe
   assert.equal(restored.getShopFrame().bits, BITS_WALLET_CAP);
   assert.equal(restored.getShopFrame().listings.length, records.length);
   assert.ok(restored.getGates().every((gate) => gate.state === "AVAILABLE"));
-  assert.ok(restored.getChampionshipCategories().every((entry) => entry.unlocked && entry.registered));
+  const [cup, world] = restored.getChampionshipCategories();
+  assert.ok(cup.unlocked && cup.registered);
+  assert.ok(world.soon && !world.unlocked, "the World tournament waits for its multiplayer version");
   assert.equal(save.progression.battleBadges.length, 62);
   assert.equal(save.progression.registeredSpecies.length, 216);
   assert.equal(restored.getCageEditFrame().unlockedCount, slotCountForTamerRank(restored.getTamerRank()));

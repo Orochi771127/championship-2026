@@ -37,27 +37,47 @@ function prizeRow(prize) {
   return row;
 }
 
-/**
- * ui/battle_title_champion_main.nxr banners a round as
- * "チャンピオンシップ予選第3戦" -- the tournament, then the qualifying round
- * number. The wording here is that, not a round counter of our own.
- */
-function roundName(run) {
-  return uiText("{event} 預賽第 {round} 戰 / 共 {total} 戰", { event: categoryName(run.id), round: run.round + 1, total: run.totalRounds });
-}
-
-function categoryName(id) {
-  return id === "WORLD" ? uiText("世界大會") : uiText("冠軍大會");
+// CUP_NAMES_20261224: the tournament has one name on every page: 冠軍賽, and 世界冠軍賽 for the one that comes later.
+export function categoryName(id) {
+  return id === "WORLD" ? uiText("世界冠軍賽") : uiText("冠軍賽");
 }
 
 function lockReason(category) {
-  if (!category.unlocked) {
-    return category.id === "WORLD"
-      ? uiText("贏得冠軍大會後開放。")
-      : uiText("馴獸師階級到達後開放。");
-  }
-  if (!category.registered) return uiText("尚未報名。請在賽程登記後再來。");
+  if (category.soon) return uiText("多人連線版準備中");
+  if (!category.unlocked) return category.progress ? uiText("再贏 {count} 場頭銜賽開放", { count: category.progress.left }) : uiText("馴獸師階級到達後開放。");
+  if (!category.registered) return uiText("先到賽程表登錄");
   return null;
+}
+
+/** What still opens the cup: one meter per class of title match, as the schedule page names the classes. */
+function unlockMeters(progress) {
+  const box = element("span", "cm-cup-meters");
+  for (const part of progress.parts) {
+    const row = element("span", "cm-cup-meter");
+    const bar = element("i", "cm-cup-meter__bar"); bar.style?.setProperty?.("--cup-fill", String(part.have / part.need));
+    row.dataset.full = String(part.have >= part.need);
+    row.append(element("span", "cm-cup-meter__name", part.rank ? uiText("階級 {rank} 的比賽", { rank: part.rank }) : uiText("不限階級的比賽")),
+      bar, element("b", "cm-cup-meter__count", `${part.have}/${part.need}`));
+    box.append(row);
+  }
+  return box;
+}
+
+/** A shut cup answers a tap. */
+const shake = (node) => node.animate?.([0, -7, 6, -4, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 340, easing: "ease-out" });
+
+/** Coins fly out of the trophy and fall. Transform and opacity only; gone when they have landed. */
+function coinBurst(host, count = 14) {
+  if (typeof host?.animate !== "function") return;
+  for (let index = 0; index < count; index += 1) {
+    const coin = element("i", "cm-cup-coin"); coin.setAttribute("aria-hidden", "true"); host.append(coin);
+    const angle = (index / count) * Math.PI * 2, reach = 80 + (index % 4) * 26, x = Math.cos(angle) * reach, y = Math.sin(angle) * reach * 0.6 - 50;
+    const flight = coin.animate([{ transform: "translate(0, 0) scale(0.3) rotateY(0deg)", opacity: 1 },
+      { transform: `translate(${x}px, ${y}px) scale(1) rotateY(360deg)`, opacity: 1, offset: 0.45, easing: "cubic-bezier(0.5, 0, 0.8, 0.4)" },
+      { transform: `translate(${x * 1.25}px, ${y + 170}px) scale(0.8) rotateY(900deg)`, opacity: 0 }],
+    { duration: 1150 + (index % 5) * 90, delay: index * 18, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
+    flight.finished.then(() => coin.remove(), () => coin.remove());
+  }
 }
 
 export function createChampionshipView({ root, source }) {
@@ -74,7 +94,7 @@ export function createChampionshipView({ root, source }) {
 
   const shell = element("section", "cm-championship-shell");
   shell.append(element("p", "cm-championship-kicker", uiText("對戰")),
-    element("h1", "cm-championship-title", uiText("多輪賽事")));
+    element("h1", "cm-championship-title", uiText("冠軍賽")));
   const board = element("div", "cm-championship-board");
   const notice = element("p", "cm-championship-notice");
   notice.hidden = true;
@@ -83,6 +103,9 @@ export function createChampionshipView({ root, source }) {
   const back = element("button", "cm-screen-back cm-championship-back", uiText("返回對戰選單"));
   back.type = "button";
   back.addEventListener("click", () => intents.leave?.());
+  // CUP_STAGE_20261224: the page's one key sits beside it, so it is on the screen at every size.
+  let mainKey = null, prize = null;
+  function setMainKey(node) { mainKey = node; footer.replaceChildren(...[back, node].filter(Boolean)); }
   footer.append(back);
   shell.append(board, notice, footer);
   root.append(shell);
@@ -105,18 +128,23 @@ export function createChampionshipView({ root, source }) {
       row.append(withUiIcon(element("span", "cm-championship-cup"), "trophy", document, 56));
       const copy = element("span", "cm-championship-entry__copy");
       copy.append(element("span", "cm-championship-entry__name", categoryName(category.id)));
-      copy.append(element("span", "cm-championship-entry__rounds",
-        uiText("{count} 輪", { count: category.rounds })));
       // REWARD_LOOPHOLES_20261221: a tournament won before pays nothing again, so its plate says so instead of a prize.
       row.dataset.won = String(category.won === true);
-      copy.append(category.won ? element("span", "cm-championship-entry__rounds", uiText("已奪冠・無獎金")) : prizeRow(category.prize));
+      row.dataset.soon = String(category.soon === true);
+      if (!category.soon) copy.append(element("span", "cm-championship-entry__rounds", uiText("{count} 輪", { count: category.rounds })),
+        category.won ? element("span", "cm-championship-entry__rounds", uiText("已奪冠・無獎金")) : prizeRow(category.prize));
       row.append(copy);
       const reason = lockReason(category);
-      if (reason) {
-        row.disabled = true;
-        copy.append(element("span", "cm-championship-entry__reason", reason));
-      }
+      if (reason) copy.append(element("span", "cm-championship-entry__reason", reason));
+      if (reason && category.progress) copy.append(unlockMeters(category.progress));
+      if (category.soon) { const link = element("span", "cm-cup-link"); link.setAttribute("aria-hidden", "true"); link.append(element("i"), element("i"), element("i")); row.append(link); }
+      // A shut cup still answers a tap: it shakes its lock, and one that only waits for its registration opens the calendar.
+      const register = Boolean(reason && category.unlocked && !category.registered && intents.schedule);
+      row.dataset.shut = String(Boolean(reason));
+      if (reason && !register) row.setAttribute("aria-disabled", "true");
       row.addEventListener("click", () => {
+        if (register) { intents.schedule(); return; }
+        if (reason) { if (!motion.reduced) shake(row.querySelector?.(".cm-championship-entry__reason") ?? row); return; }
         const opened = intents.open?.(category.category);
         say(opened?.ok ? null : uiText("無法開始這場賽事。"));
         render();
@@ -125,32 +153,56 @@ export function createChampionshipView({ root, source }) {
     }
   }
 
-  function renderRun(run) {
-    const panel = element("div", "cm-championship-run");
-    panel.dataset.category = String(run.category);
-    panel.append(element("span", "cm-championship-kicker", categoryName(run.id)));
-    panel.append(element("h2", "cm-championship-run__title",
-      run.continues ? roundName(run) : uiText("賽事結束")));
-    if (run.prizeOwed === false) panel.append(element("p", "cm-championship-opponent", uiText("已奪冠・無獎金")));
-
-    // One mark per round, as schedule_item spends one check per fixture.
+  /** The way to the trophy: a medal per round, the line between them lit as far as the run has come. */
+  function track(run) {
     const marks = element("ol", "cm-championship-rounds");
+    marks.style?.setProperty?.("--cup-rounds", String(run.totalRounds));
     for (let index = 0; index < run.totalRounds; index += 1) {
       const flag = run.flags[index];
-      const mark = element("li", "cm-championship-round",
-        flag === 1 ? uiText("勝") : flag === 0 ? uiText("敗") : uiText("—"));
+      const mark = element("li", "cm-championship-round");
       // Only a run still owed a round has one waiting; an ended run has none.
       const waiting = run.continues && index === run.round;
       mark.dataset.state = flag === 1 ? "WON" : flag === 0 ? "LOST" : waiting ? "NOW" : "PENDING";
+      mark.append(element("span", "cm-championship-round__medal", String(index + 1)),
+        element("span", "cm-championship-round__flag", flag === 1 ? uiText("勝") : flag === 0 ? uiText("敗") : waiting ? uiText("這一戰") : uiText("—")));
       marks.append(mark);
     }
-    panel.append(marks);
+    const goal = element("li", "cm-championship-goal"); goal.dataset.lit = String(run.swept === true || run.payable === true);
+    goal.setAttribute("aria-hidden", "true"); goal.append(withUiIcon(element("span", "cm-championship-goal__cup"), "trophy", document, 40));
+    marks.append(goal);
+    return marks;
+  }
+
+  /** The end of a run: the trophy on its light, and what it brings. */
+  function podium({ kind, title, line, amount = null, tickets = 0 }) {
+    const stage = element("div", "cm-cup-podium"); stage.dataset.kind = kind;
+    const art = element("div", "cm-cup-podium__art");
+    if (kind !== "LOST") art.append(element("i", "cm-cup-podium__rays"));
+    art.append(withUiIcon(element("span", "cm-cup-podium__cup"), "trophy", document, 112));
+    const copy = element("div", "cm-cup-podium__copy");
+    copy.append(element("h2", "cm-championship-run__title", title));
+    if (amount !== null) copy.append(element("p", "cm-cup-podium__amount", uiText("{bits} 位元幣", { bits: amount })));
+    if (tickets > 0) copy.append(element("p", "cm-cup-podium__extra", uiText("＋{count} 張轉蛋券", { count: tickets })));
+    if (line) copy.append(element("p", "cm-championship-opponent", line));
+    stage.append(art, copy);
+    return stage;
+  }
+
+  function renderRun(run) {
+    const panel = element("div", "cm-championship-run");
+    panel.dataset.category = String(run.category);
+    panel.dataset.phase = run.continues ? "FIGHT" : "END";
+    if (run.continues) {
+      const head = element("div", "cm-championship-run__head");
+      head.append(element("h2", "cm-championship-run__title", uiText("{event} 第 {round} 戰", { event: categoryName(run.id), round: run.round + 1 })),
+        run.prizeOwed === false ? element("span", "cm-championship-entry__rounds", uiText("已奪冠・無獎金")) : prizeRow(run.prize));
+      panel.append(head);
+    }
+    panel.append(track(run));
 
     if (run.continues) {
-      panel.append(element("p", "cm-championship-opponent",uiText("選擇本輪參賽拍檔；確認後抽出對手。")));
       // The round is fought as an ordinary battle; the verdict it settles on is
       // what writes the flag, so this board never judges a round itself.
-      const actions = element("div", "cm-championship-actions");
       const fight = element("button", "cm-championship-action cm-championship-action--primary",
         uiText("開始第 {round} 戰", { round: run.round + 1 }));
       fight.type = "button";
@@ -158,12 +210,12 @@ export function createChampionshipView({ root, source }) {
       let selectedIds=[],busy=false;
       if(source.getPartySelection){
         fight.disabled=true;
-        const party=element('div','cm-vs5-party');party.append(element('h2','cm-vs5-title',uiText('選擇參賽拍檔')));
+        const party=element('div','cm-vs5-party'),head=element('div','cm-cup-party-head');head.append(element('h2','cm-vs5-title',uiText('選擇參賽拍檔')));party.append(head);
         panel.append(party);
         const version=renderVersion;
         Promise.resolve(source.getPartySelection()).then(({candidates,limit})=>{
           if(disposed||version!==renderVersion)return;
-          party.append(element('p','cm-championship-opponent',uiText("最多 {limit} 隻", { limit })));
+          head.append(element('p','cm-championship-opponent',uiText("最多 {limit} 隻", { limit })));
           const controls=[];
           for(const entry of [...candidates].sort((x,y)=>Number(y.admission.ok)-Number(x.admission.ok))){
             // The name as the rest of the game prints it (a starter's native name is never shown raw).
@@ -199,30 +251,43 @@ export function createChampionshipView({ root, source }) {
         }catch{say(uiText("目前無法開始這一輪。"));render();}
         finally{busy=false;}
       });
-      actions.append(fight);
-      panel.append(actions);
+      setMainKey(fight);
     } else {
+      const swept = run.swept === true || run.payable === true;
+      panel.append(podium(swept ? { kind: "WON", title: uiText("冠軍！"), amount: run.payable ? run.prize : null, line: run.payable ? null : uiText("已奪冠過，這次沒有獎金。") }
+        : { kind: "LOST", title: uiText("停在第 {round} 戰", { round: run.flags.length }), line: uiText("隨時可以再挑戰。") }));
       const settle = element("button", "cm-championship-action cm-championship-action--primary",
         run.payable ? uiText("領取 {bits} 位元幣", { bits: run.prize }) : uiText("結束賽事"));
       settle.type = "button";
       settle.addEventListener("click", () => {
         const settled = intents.settle?.();
-        say(settled?.ok
-          ? settled.payable ? uiText("獲得 {bits} 位元幣。", { bits: settled.bitsGained ?? settled.prize + (settled.talentBits ?? 0) })
-            : settled.swept ? uiText("已奪冠過，這次沒有獎金。") : uiText("本次沒有獎金。")
-          : uiText("無法結算這場賽事。"));
+        if (!settled?.ok) { say(uiText("無法結算這場賽事。")); render(); return; }
+        say(null);
+        prize = settled.payable ? settled : null;
         render();
       });
-      panel.append(settle);
+      setMainKey(settle);
     }
+    board.append(panel);
+  }
+
+  /** The prize has landed (and is saved): coins, the sum counting up, the tickets. */
+  function renderPrize(settled) {
+    const panel = element("div", "cm-championship-run"); panel.dataset.phase = "PAID";
+    panel.append(podium({ kind: "PAID", title: uiText("獎金入袋！"), amount: settled.bitsGained ?? settled.prize + (settled.talentBits ?? 0), tickets: settled.gachaTickets ?? 0 }));
+    const done = element("button", "cm-championship-action cm-championship-action--primary", uiText("確定"));
+    done.type = "button";
+    done.addEventListener("click", () => { prize = null; render(); });
+    setMainKey(done);
     board.append(panel);
   }
 
   function render() {
     renderVersion+=1;
     board.replaceChildren();
+    setMainKey(null);
     const run = source.getRun();
-    if (run) renderRun(run); else renderCategories();
+    if (run) { prize = null; renderRun(run); } else if (prize) renderPrize(prize); else renderCategories();
     moveIn(run);
   }
 
@@ -230,12 +295,33 @@ export function createChampionshipView({ root, source }) {
   const motion = createPageMotion();
   let seen = null, dealt = null;
   function moveIn(run) {
-    const key = run ? `${run.category}:${run.round}:${run.continues}` : "LIST";
+    const key = run ? `${run.category}:${run.round}:${run.continues}` : prize ? "PAID" : "LIST";
     if (seen === key) return;
     seen = key;
     if (!run) dealt = null; // the same cup again is a new run
-    motion.deal(board.querySelectorAll?.(".cm-championship-entry") ?? [], { delay: 140, step: 60 });
-    motion.deal(board.querySelectorAll?.(".cm-championship-round") ?? [], { delay: 140, step: 70 });
+    const all = (selector) => [...(board.querySelectorAll?.(selector) ?? [])], one = (selector) => all(selector)[0];
+    if (!run && !prize) {
+      const rows = all(".cm-championship-entry");
+      motion.deal(rows, { delay: 140, step: 90 });
+      rows.forEach((row, index) => {
+        if (row.dataset.shut !== "true") motion.shine(row, { delay: 900 + index * 500 });
+        for (const bar of row.querySelectorAll?.(".cm-cup-meter__bar") ?? []) motion.fill(bar, { delay: 520 });
+      });
+      return;
+    }
+    // The medals land one by one; the one just decided lands last and hardest, then the line runs on to it.
+    const medals = all(".cm-championship-round"), decided = medals.filter((mark) => ["WON", "LOST"].includes(mark.dataset.state));
+    motion.deal(medals.filter((mark) => mark !== decided.at(-1)), { delay: 140, step: 60 });
+    if (decided.length) motion.slam(decided.at(-1), { delay: 420 });
+    const next = one('.cm-championship-round[data-state="NOW"] .cm-championship-round__medal');
+    if (next) { motion.hop(next, { delay: 900, height: 14 }); motion.beacon(next, { delay: 1300 }); }
+    const cup = one(".cm-cup-podium__cup");
+    if (cup) { motion.slam(cup, { delay: prize ? 60 : 620 }); motion.hop(cup, { delay: prize ? 520 : 1080, height: 22 }); }
+    if (prize) {
+      const amount = one(".cm-cup-podium__amount"); if (amount) motion.count(amount, { delay: 260, duration: 1200 });
+      const tickets = one(".cm-cup-podium__extra"); if (tickets) motion.slam(tickets, { delay: 1250 });
+      if (!motion.reduced) coinBurst(one(".cm-cup-podium__art"));
+    } else if (run && !run.continues && run.payable) { motion.beacon(mainKey, { delay: 1500 }); motion.shine(mainKey, { delay: 1200 }); }
   }
 
   motion.sweep(root); motion.title(shell.querySelector?.(".cm-championship-title"));

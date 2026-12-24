@@ -198,7 +198,7 @@ test('the runtime: opt-in per battle, effects after the native step, and the app
   assert.match(runtime, /getSkillCards\(\) \{ return session&&!session\.ended\?skillCards\.snapshot\(session\.frame\):null; \},/);
   assert.match(runtime, /\.\.\.\(skillCards\.on\?\{skillCards:skillCards\.rewards\(\)\}:\{\}\),/, 'no hand: the settlement is unchanged');
   const app = source('src/championship/app/championshipStandaloneApp.js');
-  assert.match(app, /getBattleSkillHand\(mode\)\{\s+if\(!session\|\|tutorialBaseline\)return null;/);
+  assert.match(app, /getBattleSkillHand\(mode,\{canBurst=true\}=\{\}\)\{\s+if\(!session\|\|tutorialBaseline\)return null;/);
   assert.match(source('src/championship/app/main.js'), /skillCards: app\?\.getBattleSkillHand\?\.\(options\.mode, \{ canBurst: BATTLE_BURST_POLICY !== \"OFF\" && team\(options\.playerIndividuals\)\.some\(Boolean\) \}\) \?\? null, \.\.\.options \}\);/);
   assert.match(source('src/championship/battle/battleBurst.js'), /boostTeam\(team, percent\) \{/);
 });

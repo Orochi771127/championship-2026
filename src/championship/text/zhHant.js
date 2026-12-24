@@ -201,7 +201,7 @@ export const BATTLE_FACE_TAGLINES = deepFreeze({
   HUB_WORLD: "野外生存・撤離",
   WORLD_MAP: "野外生存・撤離",
   JOURNEY: "主線・同步之塔・馴獸師",
-  CHAMPIONSHIP: "多輪盃賽・奪取獎牌",
+  CHAMPIONSHIP: "連贏三場・奪下獎盃",
   TITLE_MATCH: "依行事曆開賽・贏得頭銜",
   FREE_BATTLE: "挑選對手・自由開戰",
   LINK_BATTLE: "雙人房間同步自動對戰",
@@ -223,7 +223,7 @@ export const BATTLE_MENU_LABELS = deepFreeze({
   menu: "對戰選單", kicker: "對戰", chooseMatch: "選擇對戰",
   faceNotice: "左右滑動旋轉稜柱，點一面看裡面的模式。",
   availableMatches: "目前可用的對戰", noMatch: "目前沒有開放的對戰。",
-  match: "對戰", noPayout: "無獎金", returnHome: "返回牧場", conference: "多輪賽事"
+  match: "對戰", noPayout: "無獎金", returnHome: "返回牧場", conference: "冠軍賽"
 });
 
 function lookup(table, key, fallback) {

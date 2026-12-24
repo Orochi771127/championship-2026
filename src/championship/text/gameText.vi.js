@@ -69,7 +69,7 @@ export const BATTLE_MENU_LABELS_VI = Object.freeze({
   menu: "Menu chiến đấu", kicker: "Chiến đấu", chooseMatch: "Chọn trận đấu",
   faceNotice: "Vuốt trái phải để xoay lăng trụ, chạm một mặt để xem các chế độ.",
   availableMatches: "Các trận đấu khả dụng", noMatch: "Hiện không có trận đấu nào mở.",
-  match: "Trận đấu", noPayout: "Không có tiền thưởng", returnHome: "Về trang trại", conference: "Giải đấu nhiều vòng"
+  match: "Trận đấu", noPayout: "Không có tiền thưởng", returnHome: "Về trang trại", conference: "Giải vô địch"
 });
 
 export const BATTLE_FACE_TAGLINES_VI = Object.freeze({

@@ -73,7 +73,7 @@ import {createBattleBurstShell} from './battleBurstShell.js';
 import {burstShowMarks,burstShowBeat} from '../../contracts/burstEvolutionTimeline.js';
 import {createBurstEvolutionShow,burstShellRadius,burstShowCloseUp,burstShowFocus,burstShowKnock,burstShowPose,burstShowSwell,BURST_SHOW_Z} from './burstEvolutionShow.js';
 import {GACHA_BLOODLINES} from '../../gacha/cyberGacha.js';
-import {createStarBacklights,positionStarLight} from '../starBattleLook.js';
+import {createStarBacklights,createStarSparks,positionStarLight} from '../starBattleLook.js';
 import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 
 const PALETTE = Object.freeze({
@@ -246,7 +246,7 @@ function drawField(graphic, rect, frame, view, renderedSlots) {
  */
 export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt = null, characterRoster = null, effectArt = null, autoAdvance = true,
   onView = null, dynamicFx = false, fx = null, localTeam = 0, responsiveLayout = false,
-  reducedMotion = prefersReducedMotion(), juicy = false, safeInsets = null, impactAudio = null, getPlaybackSpeed = null, onFault = null }) {
+  reducedMotion = prefersReducedMotion(), juicy = false, safeInsets = null, impactAudio = null, getPlaybackSpeed = null, isHeld = null, onFault = null }) {
   assertDependencies(stage, source);
   responsiveLayout = responsiveLayout && dynamicFx;
   if (fieldArt !== null && (!fieldArt.displayObject || typeof fieldArt.update !== "function"
@@ -465,7 +465,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         entry.actor.sprite.destroy();
         entry.flashSprite?.destroy();
         entry.statusGlow?.destroy();
-        entry.starLight?.destroy();entry.gradeAura?.destroy();
+        entry.starLight?.destroy();entry.starSparks?.destroy();entry.gradeAura?.destroy();
         statusFx?.retire(combatant.slot);
         actors.delete(combatant.slot);
         entry = null;
@@ -501,7 +501,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         nativeRequest:combatant.animationRequest?.nativeRequest===true,
         specialPrelude:Boolean(focus)});
       if (motion?.geometry.blank) {
-        sprite.visible=false;if(entry.flashSprite)entry.flashSprite.visible=false;if(entry.statusGlow)entry.statusGlow.visible=false;entry.gradeAura?.hide();if(entry.starLight)entry.starLight.visible=false;
+        sprite.visible=false;if(entry.flashSprite)entry.flashSprite.visible=false;if(entry.statusGlow)entry.statusGlow.visible=false;entry.gradeAura?.hide();if(entry.starLight)entry.starLight.visible=false;entry.starSparks?.sync(null);
         if(statusFx&&(statusQa[combatant.slot]||combatant.status?.code)){statusFx.hide(combatant.slot);statusShown.add(combatant.slot);}
         rendered.add(combatant.slot);continue;
       }
@@ -662,16 +662,20 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           facing:combatant.stand.facing, team:combatant.team, down:combatant.down, engaged:combatant.engaged,framingBounds,
           left:x-bodyWidth/2, right:x+bodyWidth/2, bottom:y, spread:entry.spreadX});
         // Grade look (Owner 2026-12-01): an owned S partner's gold foil, a UR partner's prism foil, and a ring at its feet.
+        // The look goes dark with the body: a film left bright over a darkened partner hid who it was.
+        const lit=brightness/255;
         if(combatant.star===5 && !combatant.down && sprite.visible){
           if(!entry.starLight) entry.starLight=starLights.add(actorLayer,actorLayer.getChildIndex(sprite));
           if(!entry.starLight.visible || entry.starEntered==null) entry.starEntered=gradeAuraMs;
           entry.starLight.visible=true;entry.starLight.zIndex=sprite.zIndex-.02;
           positionStarLight(entry.starLight,x,y-lift-bodyHeight*.52,bodyWidth,bodyHeight,gradeAuraId(combatant.grade)==='UR',
-            (gradeAuraMs-entry.starEntered)/1000,reducedMotion||currentQualityTier()==='saver');
-        } else if(entry.starLight) entry.starLight.visible=false;
+            (gradeAuraMs-entry.starEntered)/1000,reducedMotion||currentQualityTier()==='saver');entry.starLight.alpha*=lit;
+          (entry.starSparks??=createStarSparks(stage.PIXI,actorLayer)).sync({x,y:y-lift,width:bodyWidth,height:bodyHeight},gradeAuraMs/1000,
+            {still:reducedMotion,few:currentQualityTier()==='saver',zIndex:sprite.zIndex+.02});
+        } else if(entry.starLight) {entry.starLight.visible=false;entry.starSparks?.sync(null);}
         const auraLook = !combatant.down && sprite.visible ? gradeAuraLook(combatant.grade, gradeAuraMs, {reducedMotion}) : null;
         if (auraLook && !entry.gradeAura) entry.gradeAura = createPixiGradeAura(stage.PIXI, actorLayer, {label:'battle grade look', renderer:stage.app.renderer});
-        entry.gradeAura?.sync(auraLook, sprite, {x, y, width:bodyWidth}, {zIndex:sprite.zIndex, alpha:sprite.alpha, texel:2});
+        entry.gradeAura?.sync(auraLook, sprite, {x, y, width:bodyWidth}, {zIndex:sprite.zIndex, alpha:sprite.alpha*lit, texel:2});
         // Status ailment: the loop round the body, then the body's own tint and glow.
         const statusCode = statusQa[combatant.slot] || (combatant.status?.code ?? 0);
         if (statusFx && statusCode && !held) {
@@ -920,7 +924,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     }
     // The battle stops itself: the source's session ends on a wipe or on the
     // clock passing 7200, and a stopped battle is still drawn.
-    if (autoAdvance && !source.getFrame().outcome.ended) {
+    // ROOM_WATCH_20261224: a room battle stands still while the friend is away; the picture stays, no time is saved up.
+    if (autoAdvance && !source.getFrame().outcome.ended && isHeld?.() !== true) {
       const elapsed=ticker?.deltaMS??nativeFrameMs;
       if(!Number.isFinite(elapsed)||elapsed<0)throw new TypeError('BATTLE_INVALID_FRAME_ELAPSED');
       // Slow motion (signature hit, final K.O.) paces the same frames more slowly; none is skipped.
@@ -1005,7 +1010,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         entry.actor.sprite.destroy();
         entry.flashSprite?.destroy();
         entry.statusGlow?.destroy();
-        entry.starLight?.destroy();entry.gradeAura?.destroy();
+        entry.starLight?.destroy();entry.starSparks?.destroy();entry.gradeAura?.destroy();
         statusFx?.retire(slot);
       }
       actors.clear();

@@ -153,3 +153,22 @@ export function createResearchRule(value, evidenceRefs = []) {
     evidenceRefs: [...evidenceRefs]
   });
 }
+
+// What a partner's body wears, as the other player's device needs it (RIVAL_LOOK_20261224, Owner: 「連線對戰是否看得到
+// 對方的炫彩效果」). A look is shown and nothing else: no rule reads it, so a wrong one can never change a fight.
+const LOOK_GRADES = Object.freeze(['S', 'UR']);
+const LOOK_GLOW = /^[1-6]-6$/;
+
+/** { grade: 'S' | 'UR' | null, glow: a gatekeeper's ring or null, star: 1-5 }, whatever came in. */
+export function partnerLook(raw) {
+  const grade = LOOK_GRADES.includes(raw?.grade) ? raw.grade : null;
+  const glow = typeof raw?.glow === 'string' && LOOK_GLOW.test(raw.glow) ? raw.glow : null;
+  const star = Number.isInteger(raw?.star) && raw.star >= 1 && raw.star <= 5 ? raw.star : 1;
+  return Object.freeze({ grade, glow, star });
+}
+
+/** The look of an own partner from the app's two readers: getPartnerAura and getPartnerStar. */
+export const partnerLookOf = (aura, star) => partnerLook({ grade: typeof aura === 'string' ? aura : aura?.grade, glow: aura?.glow, star });
+
+/** The aura a renderer draws for a look; null when the body wears none. */
+export const lookAura = look => look?.grade || look?.glow ? Object.freeze({ grade: look.grade ?? null, glow: look.glow ?? null }) : null;

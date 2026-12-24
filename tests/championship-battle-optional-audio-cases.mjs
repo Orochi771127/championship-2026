@@ -110,7 +110,7 @@ function mountFixture({audioLoad,fieldLoad,vfxLoad,sceneLoad}={}){
   const context=vm.createContext({AbortController,BATTLE_DYNAMIC_FX:false,RESPONSIVE_BATTLE_CANDIDATE:false,activeRuntime:{localTeamIndex:()=>0,markOpeningReady(){order.push('opening-ready');}},location:{href:PUBLIC_PLAYTEST_HTML},root:{dataset:{}},source,view:{render(){}},console:{warn(...args){warnings.push(args);}},
     settings:{audio:{output:()=>({})}},observeBattleFirstRender,recoveryDiagnostics:{record:(type,row)=>diagnostics.push({type,...row})},
     // Stall evidence (2026-12-21): fault rows and the once-a-second watch, which these audio cases never tick.
-    noteBattleFault(){},tutorial:false,waveSettled:false,app:{getScreen:()=>null},CHAMPIONSHIP_SCREENS:{},
+    noteBattleFault(){},roomHeld:()=>false,tutorial:false,waveSettled:false,app:{getScreen:()=>null},CHAMPIONSHIP_SCREENS:{},
     createBattleStallWatch:()=>({sample(){},reported:()=>[]}),ensurePixiStage:async(_host,signal)=>{signal.throwIfAborted();return {app:{renderer:{}}};},
     loadOptionalBattleFieldArt:()=>fieldLoad?fieldLoad():resources.field,
     loadOptionalCharacterReview:async()=>resources.roster,loadRegisteredBattleEffectArt:async()=>resources.effects,

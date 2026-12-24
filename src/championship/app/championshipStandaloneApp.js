@@ -132,7 +132,7 @@ import {createNativeHuntIndividual} from '../hunt/capture/nativeHuntIndividual.j
 import {createNativeRaisingMessages,normalizeNativeRaisingMessages,selectNativeMorningMessages,enqueueNativeRaisingMessage,
   ageNativeRaisingMessages,openNativeRaisingMessage,closeNativeRaisingMessage,nativeRaisingMessageEffect} from '../raising/nativeRaisingMessages.js';
 import {normalizeNativeOpening} from './nativeOpeningState.js';
-import {deepFreeze} from '../contracts/championshipContracts.js';
+import {deepFreeze,partnerLookOf} from '../contracts/championshipContracts.js';
 import {interactiveTutorialInProgress, sameInteractiveTutorialCheckpoint} from './interactiveTutorialCheckpoint.js';
 import {initializeNativeTutorialRaisingActor,requestNativeTutorialHatch,stepNativeTutorialRaisingActor,restoreNativeTutorialHatchedActor,tutorialRaisingIdle,tutorialRaisingPosition as placeNativeTutorialRaisingActor,tutorialRaisingCondition,tutorialRaisingSleep,tutorialRaisingFeed,tutorialRaisingTreat,tutorialRaisingCarry,tutorialRaisingRelease,tutorialRaisingTraining,tutorialRaisingStatus} from '../raising/nativeTutorialRaisingActor.js';
 import {tutorialRaisingStep,TUTORIAL_RAISING_STEPS} from './interactiveTutorialRaisingSteps.js';
@@ -170,7 +170,8 @@ import {normalizeNativeRaisingHome,nativeRaisingRebuiltListOrder} from "../raisi
 import {allocateNativeRaisingWaste} from '../raising/nativeRaisingWaste.js';
 import {projectNativeRaisingCalendar} from '../raising/nativeRaisingCalendar.js';
 import {createNativeTitleProgress,emptyNativeTitleProgress,normalizeNativeTitleProgress,
-  toggleNativeTitleRegistration,toggleNativeChampionshipRegistration,resolveNativeTitleResult,applyNativeBattleRecord} from '../battle/nativeTitleProgression.js';
+  toggleNativeTitleRegistration,toggleNativeChampionshipRegistration,resolveNativeTitleResult,applyNativeBattleRecord,
+  championshipEntryKey,championshipUnlockProgress,openChampionshipByTitles,WORLD_TOURNAMENT_OPEN} from '../battle/nativeTitleProgression.js';
 import {settleNativeRaisingCage,nativeCageConditionEffects} from '../raising/nativeRaisingOvernight.js';
 import { maxGFromInventory } from "../hunt/capture/memoryCardCapacity.js";
 import { createHuntInventory } from "../hunt/loadout/huntInventory.js";
@@ -360,6 +361,9 @@ export function createChampionshipStandaloneApp({
   // ordinary battle; what differs is that its verdict belongs to the run, and
   // the title result waits for the whole run rather than reading one round.
   let championshipAttemptId = null;
+  // CUP_PRIZE_20261224: the battle just judged was a cup round, so leaving its result goes back to the cup's page.
+  let cupRoundJudged = false;
+  let championshipOpenedBy = null;
   const battleRngPreparations = new WeakMap();
   let huntCommitActive = false;
   // One application-owned sequence. Expedition resets never replace it.
@@ -1510,6 +1514,12 @@ export function createChampionshipStandaloneApp({
     savePort.markDirty();
   }
 
+  /** The cup's own two letters: 1 = it has opened, 2 = it was won. Their text is ours (raisingMessages, 270 and 271). */
+  const enqueueChampionshipLetter=notice=>enqueueNativeRaisingMessage(nativeMessages,notice,{textId:269+notice,minutes:-1});
+  /** RIVAL_LOOK_20261224: a team on its way to another player's screen carries its UR, S and 5-star light. */
+  const dressedParty=(individuals,host)=>individuals.map(entry=>Object.freeze({...entry,
+    look:partnerLookOf(host.getPartnerAura(entry.instanceId),host.getPartnerStar(entry.instanceId))}));
+
   function enterPreparedLocalBattle({mode,attemptId,playerInstanceIds=[],passwords=null,linkKey=null,rngPreparation,stayInField=false}){
     requireSession();
     if(battleTransactionActive)return {ok:false,reason:'TRANSACTION_ACTIVE'};
@@ -1526,7 +1536,8 @@ export function createChampionshipStandaloneApp({
       ||(!transientMode&&prepared.individuals.some(p=>JSON.stringify((prepared.freeMatch?.kind==='SPAR'?sparFreshHp:x=>x)(boostBattleProfile(raisingNativeProfile(p.instanceId),p.syncLevel??1,p.moodTier,p.supplyIds??[])))!==JSON.stringify(p.nativeProfile))))
       return {ok:false,reason:'BATTLE_PREPARATION_STALE',message:'隊伍或遊戲進度已更新，請重新選擇。'};
     const result=applyBattleTransaction(beginBattleAttempt(battleEconomy,{attemptId,matchIndex:-1,mode,battleType:0,
-      entryFee:0,payout:mode===2?prepared.freeMatch.payout:0,expectedRounds:1},requireShop().getBits()),[],prepared.rng,[],
+      // ROOM_RNG_20261224: a room battle runs on the room's shared numbers. They used to replace the player's own for good.
+      entryFee:0,payout:mode===2?prepared.freeMatch.payout:0,expectedRounds:1},requireShop().getBits()),[],linkMode?null:prepared.rng,[],
       // A practice-series bout pays only its fixed crystals: no sponsor stake rides it.
       mode===2&&prepared.freeMatch.kind!=='SPAR'&&prepared.freeMatch.kind!=='WAVE'?{begin:attemptId,kind:'FREE'}:null);
     if(!result.ok||result.duplicate)return result;
@@ -3028,6 +3039,9 @@ export function createChampionshipStandaloneApp({
     championshipRun=saved.progression.championshipRun==null?null
       :normalizeNativeChampionshipRun(saved.progression.championshipRun);
     nativeMessages=normalizeNativeRaisingMessages(saved.progression.nativeMessages)??createNativeRaisingMessages();
+    // CUP_OPENS_20261224: a save that holds all ten titles, won out of order, waited for one more win before the Championship opened.
+    if(nativeTitles.championship.stage===0&&championshipUnlockProgress(battleBadgesValue).left===0){
+      nativeTitles=normalizeNativeTitleProgress({...nativeTitles,championship:{...nativeTitles.championship,stage:1}});nativeMessages=enqueueChampionshipLetter(1);}
     nativeOpening=normalizeNativeOpening(saved.progression.nativeOpening);
     registeredSpeciesValue = Object.freeze([...saved.progression.registeredSpecies]);
     battleEconomy = normalizeBattleEconomyState(saved.battleEconomy);
@@ -3181,14 +3195,16 @@ export function createChampionshipStandaloneApp({
         // title result both read the whole run, so settleChampionship resolves
         // it once the last round is in.
         const r=championshipAttemptId===result.receipt.attemptId?null
-          :resolveNativeTitleResult({rank:tamerRankValue,category:result.receipt.mode,matchIndex:result.receipt.matchIndex,
-            won:battleBadgesValue,...nativeTitles,rounds:[result.receipt.won?1:0]});
+          :openChampionshipByTitles(resolveNativeTitleResult({rank:tamerRankValue,category:result.receipt.mode,matchIndex:result.receipt.matchIndex,
+            won:battleBadgesValue,...nativeTitles,rounds:[result.receipt.won?1:0]}));
         if(r){
         // TAMER_RANK_UNIFIED_20261216: the promotion letter goes out only when the one rank the player sees rose.
         const shownRank=tamerRank();
         battleBadgesValue=[...r.won];tamerRankValue=r.rank;
         nativeTitles=normalizeNativeTitleProgress({...nativeTitles,registered:r.registered,championship:r.championship,feeWaiver:r.feeWaiver});
         if(r.rankNotice!==null&&tamerRank()>shownRank)nativeMessages=enqueueNativeRaisingMessage(nativeMessages,r.rankNotice);
+        // The Championship has opened: a letter in the ranch says so.
+        if(r.championshipNotice===1){nativeMessages=enqueueChampionshipLetter(1);championshipOpenedBy=result.receipt.attemptId;}
         }
       }
       // Cyber Gachapon: a won settled match drops tickets, and an armed bounty
@@ -4320,7 +4336,7 @@ export function createChampionshipStandaloneApp({
       if(nativeMessages.morningPending)this.prepareMorningMessages();
       this.deliverRaisingFeast();
       if(!nativeMessages.entryChecked&&c.clockMinutes>=420&&c.clockMinutes<900){
-        const championship=c.season===2&&c.dayOfSeason===4&&nativeTitles.championship[c.year%4===3?'worldEntry':'entry'];
+        const championship=c.season===2&&c.dayOfSeason===4&&nativeTitles.championship[championshipEntryKey(c.year)];
         const registered=this.getTodayBattleRecordIndices().some(id=>nativeTitles.registered.includes(id)&&!battleBadgesValue.includes(id));
         if(championship||registered){nativeMessages=enqueueNativeRaisingMessage(nativeMessages,null,{system:true,textId:94,minutes:900-c.clockMinutes,required:false});}
         nativeMessages=normalizeNativeRaisingMessages({...nativeMessages,entryChecked:true});
@@ -5740,13 +5756,13 @@ export function createChampionshipStandaloneApp({
      * basic, the rest by talent line). Free Battle and Practice take three; title matches and tournaments one to three by
      * title rank; password, link and anything else none. Null when there is no hand.
      */
-    getBattleSkillHand(mode){
+    getBattleSkillHand(mode,{canBurst=true}={}){
       if(!session||tutorialBaseline)return null;
       // GOAL_CHAIN_20261211: no hand until the goal that opens the skill cards is claimed.
       if(firstStepLockOf('SKILL_CARDS'))return null;
       const size=skillCardHandSize(mode,tamerRank());
       if(size<=0)return null;
-      const hand=drawSkillHand(ownedSkillCards(talentState()),size,gachaRandom);
+      const hand=drawSkillHand(ownedSkillCards(talentState()),size,gachaRandom,{canBurst});
       return hand.length?hand:null;
     },
     /** The cards the tamer owns, for the talent tree and the hand. */
@@ -6898,7 +6914,7 @@ export function createChampionshipStandaloneApp({
       try{
         const arenaIndex=FREE_BATTLE_ARENAS[prepared.rng.next(0)%FREE_BATTLE_ARENAS.length];
         const {createChampionshipLinkInvite}=await loadLinkBattle();
-        const invite=createChampionshipLinkInvite({individuals:party.individuals,arenaIndex,transportVersion});
+        const invite=createChampionshipLinkInvite({individuals:dressedParty(party.individuals,this),arenaIndex,transportVersion});
         return {ok:true,inviteCode:invite.code,arenaIndex};
       }catch(error){
         return {ok:false,reason:error?.message??'LINK_BATTLE_INVITE_FAILED',message:'無法建立通訊邀請碼，請重新選擇隊伍。'};
@@ -6913,8 +6929,8 @@ export function createChampionshipStandaloneApp({
         const link=await loadLinkBattle();let packet,responseCode=null,hostIndividuals,guestIndividuals;
         if(role==='GUEST'){
           const party=await this.prepareBattleParty(null,instanceIds);if(!party.ok)return party;
-          const response=link.createChampionshipLinkReply({inviteCode,individuals:party.individuals});responseCode=response.code;
-          packet=link.readChampionshipLinkInvite(inviteCode);hostIndividuals=packet.hostIndividuals;guestIndividuals=party.individuals;
+          const dressed=dressedParty(party.individuals,this),response=link.createChampionshipLinkReply({inviteCode,individuals:dressed});responseCode=response.code;
+          packet=link.readChampionshipLinkInvite(inviteCode);hostIndividuals=packet.hostIndividuals;guestIndividuals=dressed;
         }else{
           packet=link.readChampionshipLinkReply(inviteCode,replyCode);hostIndividuals=packet.hostIndividuals;guestIndividuals=packet.guestIndividuals;
         }
@@ -6929,6 +6945,8 @@ export function createChampionshipStandaloneApp({
         battleRngPreparations.set(rngPreparation,{base:JSON.stringify(gameplayRngSnapshot()),rng,session,localMode:3,linkKey,
           individuals:[...hostIndividuals,...guestIndividuals]});
         return {ok:true,role,inviteCode:packet.code??inviteCode,replyCode:responseCode??replyCode,linkKey,
+          // The code carries no names (one a player typed stays on their own device): with these a host's battle still says its own.
+          localInstanceIds:Object.freeze([...instanceIds]),
           parties:[hostIndividuals,guestIndividuals],localTeamIndex:role==='HOST'?0:1,arenaIndex:packet.arenaIndex,rngPreparation};
       }catch(error){
         const known=/^(?:LINK_BATTLE_|PRODUCT_BATTLE_TRANSPORT_)/.test(error?.message??'');
@@ -7045,13 +7063,19 @@ export function createChampionshipStandaloneApp({
       return NATIVE_CHAMPIONSHIP_CATEGORIES.map(record => Object.freeze({
         category:record.category, id:record.id, rounds:record.rounds, prize:record.prize,
         poolSizes:record.poolSizes, arenaIndex:CHAMPIONSHIP_ARENA_INDEX,
-        unlocked:stage>=record.category+1,
+        // WORLD_LATER_20261224: `soon` = its multiplayer version is being made; nobody can enter it yet.
+        soon:record.category===1&&!WORLD_TOURNAMENT_OPEN,
+        unlocked:stage>=record.category+1&&(record.category===0||WORLD_TOURNAMENT_OPEN),
+        progress:record.category===0&&stage<1?championshipUnlockProgress(battleBadgesValue):null,
         // REWARD_LOOPHOLES_20261221: stage 2 / 3 is the Championship / World won; its prize was paid then.
         won:stage>=record.category+2,
         registered:(record.category===0?nativeTitles.championship.entry:nativeTitles.championship.worldEntry)===1,
         active:championshipRun?.category===record.category,
       }));
     },
+
+    /** True on the result page of the very title match that opened the Championship. */
+    didOpenChampionship(attemptId) { return championshipOpenedBy !== null && championshipOpenedBy === attemptId; },
 
     /** The tournament in progress, with the round it is waiting on. */
     getChampionshipRun() {
@@ -7078,6 +7102,7 @@ export function createChampionshipStandaloneApp({
       if(championshipRun)return Object.freeze({ok:false,reason:'CHAMPIONSHIP_ALREADY_RUNNING'});
       const record=NATIVE_CHAMPIONSHIP_CATEGORIES[category];
       if(!record)return Object.freeze({ok:false,reason:'UNKNOWN_CATEGORY'});
+      if(record.category===1&&!WORLD_TOURNAMENT_OPEN)return Object.freeze({ok:false,reason:'WORLD_NOT_OPEN'});
       if(nativeTitles.championship.stage<record.category+1)
         return Object.freeze({ok:false,reason:'CHAMPIONSHIP_LOCKED'});
       const entered=(record.category===0?nativeTitles.championship.entry:nativeTitles.championship.worldEntry)===1;
@@ -7175,7 +7200,7 @@ export function createChampionshipStandaloneApp({
       nativeTitles=normalizeNativeTitleProgress({...nativeTitles,registered:r.registered,
         championship:r.championship,feeWaiver:r.feeWaiver});
       if(r.rankNotice!==null&&tamerRank()>shownRank)nativeMessages=enqueueNativeRaisingMessage(nativeMessages,r.rankNotice);
-      if(r.championshipNotice)nativeMessages=enqueueNativeRaisingMessage(nativeMessages,r.championshipNotice);
+      if(r.championshipNotice)nativeMessages=enqueueChampionshipLetter(r.championshipNotice);
       // creditBits throws on an invalid amount and otherwise reports the wallet;
       // the descriptor prize is always a valid amount, so a throw here is a bug
       // rather than a refusal, and the title result is rolled back with it.
@@ -7339,7 +7364,7 @@ export function createChampionshipStandaloneApp({
       // A round fought under a run writes its flag here, from the same verdict
       // the economy just settled on, so nothing judges the round twice.
       if(championshipAttemptId===attemptId){
-        championshipAttemptId=null;
+        championshipAttemptId=null;cupRoundJudged=true;
         if(championshipRun&&nativeChampionshipContinues(championshipRun)){
           championshipRun=recordNativeChampionshipRound(championshipRun,
             {verdict:result.receipt.won?BATTLE_OUTCOME_TEAM_ZERO_AHEAD:BATTLE_OUTCOME_TEAM_ONE_AHEAD}).run;
@@ -7376,11 +7401,12 @@ export function createChampionshipStandaloneApp({
         }
       }
       battlePartyIds = null;
-      championshipAttemptId = null;
+      // CUP_PRIZE_20261224: only a cup round goes back to the cup's page, and it does so after the last one too: the prize
+      // is claimed there. Any other battle fought while a cup runs used to land there as well.
+      const cupRound = cupRoundJudged || championshipAttemptId !== null;
+      championshipAttemptId = null; cupRoundJudged = false;
       screens.exit();
-      // A run still owed a round sends the player back to its board rather than
-      // to Home. The judged round is behind the reset either way.
-      if (championshipRun && nativeChampionshipContinues(championshipRun)
+      if (cupRound && championshipRun
         && screens.current() === CHAMPIONSHIP_SCREENS.RAISING_HOME) {
         screens.enter(CHAMPIONSHIP_SCREENS.BATTLE_SELECT);
         screens.enter(CHAMPIONSHIP_SCREENS.CHAMPIONSHIP);
