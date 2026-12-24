@@ -2590,8 +2590,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const damageBonus = caster === player ? playerDealtScale(ultimate) : 1;
     // Trial: a power move hits for at most about twice an ordinary move (its total was 3.3x the median, up to 90 % of a
     // bar in one go; review 2026-11-30). The reference has no power moves; this keeps ours a highlight, not a KO.
-    const damageScale = (caster === player ? stat.skillDamage : caster.damageScale ?? 1) * damageBonus * (pbRules && ultimate ? TRIAL_ULT_DAMAGE : 1)
-      * (caster.remote && ultimate ? rivalDealtScale(true) / rivalDealtScale(false) : 1);
+    // `castBonus` is that rule for every kind of blow: a shot works out its caster's own scale when it leaves, so it takes this part only.
+    const powerShare = pbRules && ultimate ? TRIAL_ULT_DAMAGE : 1;
+    const castBonus = damageBonus * powerShare * (caster.remote && ultimate ? rivalDealtScale(true) / rivalDealtScale(false) : 1);
+    const damageScale = (caster === player ? stat.skillDamage : caster.damageScale ?? 1) * castBonus;
     const arenaElement = relayMode ? coverElement(caster, moveId) : null, attackElement = relayMode ? attackElementOf(caster, moveId) : null;
     if (relayMode && (move.confuseLight || move.coffinGrip)) {
       const target=chainFoeOf(caster);
@@ -3015,7 +3017,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const count = Math.max(2, move.burstShots.count ?? 3);
       const dt = Math.max(0.08, move.burstShots.dt ?? 0.35);
       const dts = Array.isArray(move.burstShots.dts) ? move.burstShots.dts : null;
-      const extra = { actionId, moveId, arenaElement, attackElement, damageBonus: damageBonus / count, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: 0, knockback: move.knockback ?? 0 };
+      const extra = { actionId, moveId, arenaElement, attackElement, damageBonus: castBonus / count, powerShare, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: 0, knockback: move.knockback ?? 0 };
       if (move.burstShots.fanWidth || move.burstShots.fanLanes) {
         extra.fanFocus = Math.max(54,distance(caster.x,caster.y,aimX,aimY)-caster.radius-28);
       }
@@ -3026,10 +3028,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // PB_MOVE_BY_MOVE_20261127: moves staged from a single-dash reference strike once (no follow-up dash).
     const v2SecondDash = Boolean(v2?.v2Archetype === "MULTI_DASH") && !move.singleDash;
     switch (move.type) {
-      case "BOLT": case "WAVE": shootBolt(caster, move, angle, { actionId, moveId, arenaElement, attackElement, damageBonus, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: move.type === "BOLT" && !lostRecallTarget ? v2Homing : 0, lostRecallTarget: Boolean(lostRecallTarget), knockback: v2?.v2Archetype === "DRAG_WAVE" ? Math.max(move.knockback ?? 0, 340) : (move.knockback ?? 0) }); break;
+      case "BOLT": case "WAVE": shootBolt(caster, move, angle, { actionId, moveId, arenaElement, attackElement, damageBonus: castBonus, powerShare, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: move.type === "BOLT" && !lostRecallTarget ? v2Homing : 0, lostRecallTarget: Boolean(lostRecallTarget), knockback: v2?.v2Archetype === "DRAG_WAVE" ? Math.max(move.knockback ?? 0, 340) : (move.knockback ?? 0) }); break;
       case "SPREAD": case "LANCE":
         // Trial: a one-shot lance flies straight (classic divides by count - 1 = 0, and the shot is born NaN and vanishes).
-        for (let i = 0; i < move.count; i++) shootBolt(caster, move, pbRules && move.count <= 1 ? angle : angle - move.spread / 2 + (move.spread * i) / (move.count - 1), { actionId, moveId, arenaElement, attackElement, damageBonus, moveType: move.type, isBasic, guardBreak: v2GuardBreak });
+        for (let i = 0; i < move.count; i++) shootBolt(caster, move, pbRules && move.count <= 1 ? angle : angle - move.spread / 2 + (move.spread * i) / (move.count - 1), { actionId, moveId, arenaElement, attackElement, damageBonus: castBonus, powerShare, moveType: move.type, isBasic, guardBreak: v2GuardBreak });
         break;
       case "LUNGE": {
         const lungeSpeed = brawlerLungeSpeed(move, { relayMode });
@@ -5124,7 +5126,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (douses(a, b) || douses(b, a)) { a.dead = b.dead = true; chain('STEAM', x, y); emit({ type: 'CANCEL', rule: 'STEAM_CLASH', x, y }); emit({ type: 'CLASH', kind: 'STEAM_CLASH', x, y }); continue; }
         const wave = (p) => p.moveType === 'WAVE';
         if (wave(a) !== wave(b)) { (wave(a) ? b : a).dead = true; emit({ type: 'CANCEL', rule: 'WAVE_SWALLOWS_SHOT', x, y }); emit({ type: 'CLASH', kind: 'WAVE_CLASH', x, y }); continue; }
-        const weight = (p) => p.radius * 4 + p.damage;
+        const weight = (p) => p.radius * 4 + p.damage / (p.powerShare ?? 1); // the rule for power moves lowers what a shot does to a fighter, not its weight in the air
         if (Math.abs(weight(a) - weight(b)) < 1e-6) { a.dead = b.dead = true; emit({ type: 'CANCEL', rule: 'SHOTS_TRADE', x, y }); emit({ type: 'CLASH', kind: 'SHOT_CLASH', x, y }); continue; }
         const [big, small] = weight(a) > weight(b) ? [a, b] : [b, a];
         small.dead = true;
