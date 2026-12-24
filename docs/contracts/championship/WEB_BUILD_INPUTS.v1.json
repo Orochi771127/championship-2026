@@ -61483,7 +61483,7 @@
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
-        "sha256": "20c81a71409c89264e9735b7ddeb3e64460ad3f7d862136b998fd7768c99477c"
+        "sha256": "56afe6d2cc722fdc26279bec15dba30c0855e5d1178369b7da5bfd6ad567703f"
       },
       {
         "path": "src/championship/app/ui/arcadeMotion.css",
@@ -62923,7 +62923,7 @@
       },
       {
         "path": "src/championship/presentation/gameSfxSampleBank.js",
-        "sha256": "d67ae03e9cfe36ccaefbb07285df00b72b768eb41a50fc9228dbf02a56c986e8"
+        "sha256": "c58236c6c74386bd7fd70181dccb4278d7e523b1bab714841b621d234dbfc5c4"
       },
       {
         "path": "src/championship/presentation/grounding/actorFootprint.js",

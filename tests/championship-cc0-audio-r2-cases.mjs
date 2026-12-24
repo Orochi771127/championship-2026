@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { UI_PREWARM_KEYS,
+import { FIRST_PRESS_KEYS, UI_PREWARM_KEYS,
   GAME_SFX_LOAD_CONCURRENCY,
   GAME_SFX_R3_TAKES,
   GAME_SFX_SAMPLE_PATHS,
@@ -744,6 +744,38 @@ test("the press that unlocks the page's sound is heard once it runs, a slow unlo
     await new Promise(done => setTimeout(done, wait + 20));
     assert.equal(events.bufferSources.length, heard);
   }
+});
+
+test("the files of the first press come before there is a context, and that press only decodes them", async () => {
+  const asked = [], fetchImpl = async (url, init) => { asked.push([url.split("/").at(-1), init?.priority ?? "auto"]); return { ok: !url.includes("back"), arrayBuffer: async () => new ArrayBuffer(8) }; };
+  const bank = createGameSfxSampleBank({ fetchImpl: () => fetchImpl, baseUrl: () => "https://example.test/", concurrency: 2 });
+  await bank.fetchAhead("ui", FIRST_PRESS_KEYS);
+  assert.deepEqual(asked.map(([file]) => file), FIRST_PRESS_KEYS.map(key => `${key}_a.mp3`));
+  assert.ok(asked.every(([, priority]) => priority === "low"), "the title's pictures come first");
+  asked.length = 0;
+  await bank.fetchAhead("ui", FIRST_PRESS_KEYS);
+  assert.deepEqual(asked, [], "once is enough");
+  const page = () => { const mock = makeMockAudioContext(); mock.context.decodeAudioData = async bytes => { assert.equal(bytes.byteLength, 8); structuredClone(bytes, { transfer: [bytes] }); return { numberOfChannels: 1, duration: 0.5 }; }; return mock; };
+  const first = page(), second = page();
+  await Promise.all([bank.primeSample("ui", "tap", first.output), bank.primeSample("ui", "tap", second.output), bank.primeSample("ui", "back", first.output)]);
+  assert.equal(bank.isReady(first.context, "ui", "tap") && bank.isReady(second.context, "ui", "tap"), true);
+  assert.deepEqual(asked.map(([file]) => file).sort(), ["back_a.mp3", "tap_a.mp3"], "a lost file is asked for again, and what one context emptied is fetched for the other");
+  assert.equal(bank.isReady(first.context, "ui", "back"), false);
+});
+
+test("a press while the files are still coming waits for its own file, not for a free place", async () => {
+  const gates = new Map(), fetchImpl = url => new Promise(done => gates.set(url.split("/").at(-1), () => done({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) })));
+  const bank = createGameSfxSampleBank({ fetchImpl: () => fetchImpl, baseUrl: () => "https://example.test/", concurrency: 2 }), { context, output } = makeMockAudioContext();
+  context.decodeAudioData = async () => ({ numberOfChannels: 1, duration: 0.5 });
+  void bank.fetchAhead("ui", ["tap", "hover", "toggle", "open"]);
+  await new Promise(done => setTimeout(done, 0));
+  const all = ["open", "toggle", "hover", "tap"].map(key => bank.primeSample("ui", key, output));
+  gates.get("tap_a.mp3")();
+  await all[3];
+  assert.equal(bank.isReady(context, "ui", "tap"), true, "three others are still on their way");
+  for (const file of ["hover_a.mp3", "toggle_a.mp3", "open_a.mp3"]) { while (!gates.has(file)) await new Promise(done => setTimeout(done, 0)); gates.get(file)(); }
+  await Promise.all(all);
+  assert.equal(bank.getStats().active + bank.getStats().queued, 0);
 });
 
 test("the decoded cache has a ceiling, drops what was unused for longest, and a new visit loads it again", async () => {

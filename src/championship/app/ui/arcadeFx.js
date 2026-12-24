@@ -18,7 +18,7 @@
 // gacha-tumble · gacha-drop (detail.ticks) · gacha-rattle · gacha-crack (detail.rarity) ·
 // gacha-card (detail.rarity) · gacha-smelt · gacha-slot · gacha-use
 
-import { GACHA_PREWARM_KEYS, UI_PREWARM_KEYS, playGameSfxSample, primeGameSfxGroup, resolveGameSfxPath } from "../../presentation/gameSfxSampleBank.js";
+import { FIRST_PRESS_KEYS, GACHA_PREWARM_KEYS, UI_PREWARM_KEYS, fetchGameSfxAhead, playGameSfxSample, primeGameSfxGroup, resolveGameSfxPath } from "../../presentation/gameSfxSampleBank.js";
 
 const INK = "#14141f";
 
@@ -116,6 +116,8 @@ export class ArcadeSound {
     src.start(t, Math.random() * 0.5);
     src.stop(t + dur + 0.03);
   }
+  /** Before the first press there is no context to decode for: only the files come. */
+  fetchAhead() { void fetchGameSfxAhead("ui", FIRST_PRESS_KEYS); }
   /** Ask once per context for the sounds every screen needs. Decoding works before the page may be heard. */
   warm(output) {
     if (this.warmed.has(output.context)) return;
@@ -704,6 +706,7 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
       default: break;
     }
   }
+  sound.fetchAhead?.();
   doc.addEventListener("pointerover", onPointerOver, { passive: true });
   doc.addEventListener("pointerdown", onPointerDown, { passive: true });
   doc.addEventListener("click", onClick, true);

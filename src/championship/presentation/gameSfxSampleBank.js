@@ -95,6 +95,8 @@ export const UI_PREWARM_KEYS = Object.freeze([
   // The world map strikes without a word before.
   "hit", "damage", "danger", "burst", "curse"
 ]);
+/** What the title page can answer a press with (about 90 KB): fetched ahead, so that the page's very first press has its recording too. */
+export const FIRST_PRESS_KEYS = Object.freeze(["tap", "hover", "toggle", "open", "back", "card", "denied", "notice", "chirp"]);
 export const GACHA_PREWARM_KEYS = Object.freeze(Object.keys(GAME_SFX_SAMPLE_PATHS.ui).filter((key) => key.startsWith("gacha")));
 
 export function resolveGameSfxPath(group, key) {
@@ -126,6 +128,8 @@ export function createGameSfxSampleBank({
   const maxConcurrent = Math.max(1, Number(concurrency) || GAME_SFX_LOAD_CONCURRENCY);
   let active = 0;
   const queue = [];
+  /** Files fetched before the page may have a context: path -> their bytes, or null when they did not come. */
+  const ahead = new Map();
 
   function stateFor(context) {
     let entry = ctxCaches.get(context);
@@ -199,13 +203,19 @@ export function createGameSfxSampleBank({
     const url = resolveRequestUrl(relPath, resolvedBase);
     if (typeof fetcher !== "function" || !url) return Promise.resolve(null);
 
+    const early = ahead.get(relPath);
     const promise = new Promise((resolve) => {
-      queue.push(async () => {
+      const load = async () => {
         try {
           if (context.state === "closed") { resolve(null); return; }
-          const response = await fetcher(url);
-          if (!response?.ok) { fail(); resolve(null); return; }
-          const bytes = await response.arrayBuffer();
+          let bytes = await early;
+          ahead.delete(relPath);
+          // They did not come, or another context has decoded them, which empties them.
+          if (!bytes?.byteLength) {
+            const response = await fetcher(url);
+            if (!response?.ok) { fail(); resolve(null); return; }
+            bytes = await response.arrayBuffer();
+          }
           if (context.state === "closed") { resolve(null); return; }
           const decoded = await context.decodeAudioData(bytes);
           if (decoded) { keep(cache, relPath, decoded); cache.failed.delete(relPath); }
@@ -217,12 +227,37 @@ export function createGameSfxSampleBank({
         } finally {
           cache.pending.delete(relPath);
         }
-      });
-      pump();
+      };
+      // What is here, or on its way, does not wait for a free place among the downloads.
+      if (early) void load();
+      else { queue.push(load); pump(); }
     });
 
     cache.pending.set(relPath, promise);
     return promise;
+  }
+
+  /** Fetch files without a context: browsers give the page one only at its first press, too late to begin a download for that press. */
+  function fetchAhead(group, keys, options = {}) {
+    const fetcher = options.fetchImpl ?? (typeof fetchImpl === "function" ? fetchImpl() : fetchImpl);
+    const base = options.baseUrl ?? (typeof baseUrl === "function" ? baseUrl() : baseUrl);
+    if (typeof fetcher !== "function") return Promise.resolve();
+    const waits = [];
+    for (const key of keys) {
+      const relPath = resolvePath(group, key), url = relPath && resolveRequestUrl(relPath, base);
+      if (!url || ahead.has(relPath)) continue;
+      const bytes = new Promise((resolve) => queue.push(async () => {
+        try {
+          // The pictures of the title come first.
+          const response = await fetcher(url, { priority: "low" });
+          resolve(response?.ok ? await response.arrayBuffer() : null);
+        } catch { resolve(null); }
+      }));
+      ahead.set(relPath, bytes);
+      waits.push(bytes);
+    }
+    pump();
+    return Promise.all(waits).then(() => undefined);
   }
 
   function primeSample(group, key, output, options = {}) {
@@ -418,6 +453,7 @@ export function createGameSfxSampleBank({
     play,
     primeSample,
     primeGroup,
+    fetchAhead,
     getBuffer,
     isReady,
     setBuffer,
@@ -429,6 +465,7 @@ export const defaultGameSfxBank = createGameSfxSampleBank();
 
 export const playGameSfxSample = (group, key, output, options) => defaultGameSfxBank.play(group, key, output, options);
 export const primeGameSfxGroup = (group, output, options) => defaultGameSfxBank.primeGroup(group, output, options);
+export const fetchGameSfxAhead = (group, keys, options) => defaultGameSfxBank.fetchAhead(group, keys, options);
 export const primeGameSfxSample = (group, key, output, options) => defaultGameSfxBank.primeSample(group, key, output, options);
 export const setGameSfxBuffer = (context, group, key, buffer) => defaultGameSfxBank.setBuffer(context, group, key, buffer);
 export const getGameSfxBuffer = (context, group, key) => defaultGameSfxBank.getBuffer(context, group, key);
