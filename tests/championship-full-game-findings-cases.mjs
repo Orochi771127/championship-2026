@@ -112,7 +112,7 @@ test('the result names each fighter as the match first showed it, not by a later
 });
 
 test("a tower floor's first-clear reward is listed on the result", () => {
-  assert.match(main, /const matchNotes = tower\?\.won && tower\.rewards \? \[`\$\{journeyText\('tower\.rewards'\)\}/);
+  assert.match(main, /const matchNotes = cupRun\?\.payable \? .+ : tower\?\.won && tower\.rewards \? \[`\$\{journeyText\('tower\.rewards'\)\}/);
   for (const key of ['tower.crystals', 'tower.tickets', 'tower.diamonds']) assert.ok(main.includes(`journeyText('${key}'`), key);
   assert.match(main, /\n\s*matchTitle,\r?\n\s*matchNotes,/);
   const view = source('src/championship/app/vs5Screens.js');

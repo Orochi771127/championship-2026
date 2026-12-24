@@ -21,6 +21,9 @@ const POLL_MS = 3000;
  * `cm_link=<provider>` so an error return still names the provider (the
  * Redirect URLs allow-list entry ends in `**`, see the setup guide).
  */
+/** Who is in the room, by the role each page tracked; the key it is filed under is only the fallback. */
+export const rolesPresent = (state) => [...new Set(Object.entries(state ?? {}).flatMap(([key, metas]) => (Array.isArray(metas) && metas.length ? metas.map((meta) => meta?.role ?? key) : [key])))];
+
 export function oauthReturnUrl(win = globalThis, provider = null) {
   const location = win?.location;
   if (!location?.origin || !location.pathname) return undefined;
@@ -181,7 +184,8 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
     /** Tells the other side to re-read the match row. */
     async announce(matchId) {
       // `client.channel(topic)` hands back the channel subscribeMatch already joined: removing that one would end presence and broadcasts for the room.
-      try { const topic = `pvp:${matchId}`, channel = client.channel(topic, { config: { private: true } }); await channel.httpSend?.("state", { at: Date.now() }); if (!liveTopics.has(topic)) client.removeChannel(channel); } catch { /* polling covers it */ }
+      // One opened only for this nudge is gone before the caller goes on: subscribeMatch would be handed it back, without a role to be present under.
+      try { const topic = `pvp:${matchId}`, channel = client.channel(topic, { config: { private: true } }); await channel.httpSend?.("state", { at: Date.now() }); if (!liveTopics.has(topic)) await client.removeChannel(channel); } catch { /* polling covers it */ }
     },
     /**
      * Room updates: a Broadcast nudge re-reads the row (a slow poll covers a lost
@@ -190,31 +194,39 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
      */
     subscribeMatch(matchId, listener, { presence = null, onPresence = null } = {}) {
       let last = null, disposed = false;
-      const push = match => { if (disposed || !match) return; const key = JSON.stringify([match.status, match.hostReady, match.guestReady, Boolean(match.replyCode), match.winnerId]); if (key !== last) { last = key; listener(match); } };
+      const push = match => { if (disposed || !match) return; const key = JSON.stringify([match.status, match.hostReady, match.guestReady, Boolean(match.replyCode), match.winnerId, Boolean(match.hostResult), Boolean(match.guestResult)]); if (key !== last) { last = key; listener(match); } };
       const refresh = async () => { try { push(await this.getMatch(matchId)); } catch { /* next tick */ } };
-      let channel = null;
+      let channel = null, here = true;
       try {
         channel = client.channel(`pvp:${matchId}`, { config: { private: true, broadcast: { self: false }, ...(presence ? { presence: { key: presence.role ?? "player" } } : {}) } });
         liveTopics.set(`pvp:${matchId}`, (liveTopics.get(`pvp:${matchId}`) ?? 0) + 1);
         channel.on("broadcast", { event: "state" }, () => { void refresh(); });
         if (presence && typeof onPresence === "function") channel.on("presence", { event: "sync" }, () => {
           if (disposed) return;
-          try { onPresence(Object.keys(channel.presenceState?.() ?? {})); } catch { /* presence is advisory */ }
+          try { onPresence(rolesPresent(channel.presenceState?.())); } catch { /* presence is advisory */ }
         });
-        const join = () => channel.subscribe(status => { if (status === "SUBSCRIBED" && presence && !disposed) void channel.track?.({ role: presence.role ?? "player", at: Date.now() }); });
+        const join = () => channel.subscribe(status => { if (status === "SUBSCRIBED" && presence && here && !disposed) void channel.track?.({ role: presence.role ?? "player", at: Date.now() }); });
         // A private channel needs the session's JWT first; join either way so a missing setAuth never leaves the room unsubscribed.
         const auth = client.realtime?.setAuth?.();
         if (typeof auth?.then === "function") auth.then(join, join); else join();
       } catch { channel = null; }
       const poll = setIntervalFn(refresh, POLL_MS);
       void refresh();
-      return () => {
+      const leave = () => {
         if (disposed) return;
         disposed = true; clearIntervalFn(poll);
         if (!channel) return;
         const topic = `pvp:${matchId}`, left = (liveTopics.get(topic) ?? 1) - 1;
         if (left > 0) liveTopics.set(topic, left); else { liveTopics.delete(topic); client.removeChannel(channel); }
       };
+      /** The page went off the screen (or came back): the other player sees this one gone (or here). */
+      leave.present = on => {
+        if (disposed || !channel || !presence || on === here) return;
+        here = on;
+        try { void (on ? channel.track?.({ role: presence.role ?? "player", at: Date.now() }) : channel.untrack?.()); } catch { /* presence is advisory */ }
+        if (on) void refresh();
+      };
+      return leave;
     },
     async deleteMyData() { return rpc("delete_my_online_data"); },
     /** Paid goods (Owner 2026-12-21): the ECPay card form for one product; the server sets the price. */

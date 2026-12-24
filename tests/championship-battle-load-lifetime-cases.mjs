@@ -25,7 +25,7 @@ function fixture(loads={}){
     source:{getFrame:()=>({combatants:[]})},view:{render(){}},console:{warn(...args){warnings.push(args);}},
     settings:{audio:{output:()=>({})}},observeBattleFirstRender:()=>()=>{},recoveryDiagnostics:{record(){}},
     // Stall evidence (2026-12-21): fault rows and the once-a-second watch, which this lifetime case never ticks.
-    noteBattleFault(){},tutorial:false,waveSettled:false,app:{getScreen:()=>null},CHAMPIONSHIP_SCREENS:{},
+    noteBattleFault(){},roomHeld:()=>false,tutorial:false,waveSettled:false,app:{getScreen:()=>null},CHAMPIONSHIP_SCREENS:{},
     createBattleStallWatch:()=>({sample(){},reported:()=>[]}),
     ensurePixiStage:async()=>({app:{renderer:{}}}),
     loadOptionalBattleFieldArt:()=>load('field'),loadOptionalCharacterReview:()=>load('roster'),

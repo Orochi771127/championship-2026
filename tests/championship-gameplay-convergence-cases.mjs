@@ -501,17 +501,26 @@ test("two-client PvP marks disputed on conflicting reports and handles peer canc
   hostA.dispose();
   guestA.dispose();
 
-  // Scenario B: Host cancels while waiting -> Guest joining gets ROOM_NOT_FOUND, or Peer subscribed transitions to ROOM_CANCELLED
+  // Scenario B: the host closes the room while waiting -> the number is dead for the next guest
   const hostB = createPvpRoomSession({ adapter: relay.clientAdapter("h2", "H2"), game: fakeGame, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
   const guestB = createPvpRoomSession({ adapter: relay.clientAdapter("g2", "G2"), game: fakeGame, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
   const roomB = await hostB.host({ instanceIds: ["a"] });
-  await guestB.join({ roomCode: roomB.roomCode, instanceIds: ["b"] });
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(hostB.state.phase, "countdown");
   await hostB.cancel();
   assert.equal(hostB.state.phase, "cancelled");
+  await guestB.join({ roomCode: roomB.roomCode, instanceIds: ["b"] });
   assert.equal(guestB.state.phase, "failed");
-  assert.equal(guestB.state.reason, "ROOM_CANCELLED");
+  // Scenario C: once the countdown runs the server has started the battle for both, so nobody can leave the other one alone in it
+  const hostC = createPvpRoomSession({ adapter: relay.clientAdapter("h3", "H3"), game: fakeGame, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
+  const guestC = createPvpRoomSession({ adapter: relay.clientAdapter("g3", "G3"), game: fakeGame, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
+  const roomC = await hostC.host({ instanceIds: ["a"] });
+  await guestC.join({ roomCode: roomC.roomCode, instanceIds: ["b"] });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(hostC.state.phase, "countdown");
+  await hostC.cancel();
+  assert.equal(hostC.state.phase, "countdown");
+  assert.equal(guestC.state.phase, "countdown");
+  hostC.dispose();
+  guestC.dispose();
   hostB.dispose();
   guestB.dispose();
 });

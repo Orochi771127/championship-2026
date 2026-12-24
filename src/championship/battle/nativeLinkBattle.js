@@ -3,7 +3,7 @@ import {battleTransportText} from '../text/battleTransportText.js';
 // invite/reply envelope is the web transport chosen for Championship 2026.
 // OVL9 sends one 0x44-byte team followed by up to three 0x1C8-byte individuals,
 // has the host select the arena, then seeds the shared battle RNG with 0x14.
-import {deepFreeze} from '../contracts/championshipContracts.js';
+import {deepFreeze,partnerLook} from '../contracts/championshipContracts.js';
 import {nativeIndividualProfile,NATIVE_INDIVIDUAL_WORDS} from '../raising/nativeIndividualProfile.js';
 import {createChannelRng,BATTLE_RNG_TRACED_MASTER_SEED} from './battleRngChannel.js';
 import {getProductExtension} from '../contracts/productSpeciesExtensions.js';
@@ -54,11 +54,12 @@ function assertTransportSpecies(index,version){
   if(getProductExtension(index))throw linkError('V2_REQUIRED');
   if(!Number.isInteger(index)||index<0||index>227)throw linkError('PROFILE_SPECIES');
 }
+// The name a player typed for their first partner is in its profile; a room's code (v2) leaves it empty.
 function compactProfile(profile,version=1){
   assertTransportSpecies(profile?.fields?.['000'],version);
   if(version===1&&hasProductAncestry(profile?.fields))throw linkError('V2_REQUIRED');
   const value=nativeIndividualProfile(profile);
-  return [WORDS.map(key=>value.fields[key]),NARROW.map(key=>value.narrowFields[key]),value.name];
+  return [WORDS.map(key=>value.fields[key]),NARROW.map(key=>value.narrowFields[key]),version===2?'':value.name];
 }
 function expandProfile(value,version=1){
   if(!Array.isArray(value)||value.length!==3||!Array.isArray(value[0])||value[0].length!==WORDS.length
@@ -114,16 +115,27 @@ export function createNativeLinkBattleRng(){return createChannelRng(NATIVE_LINK_
 // bytes. A host may explicitly choose version 2 before inviting a v2 guest.
 // The exact catalog manifest is the negotiated capability set; a mismatched
 // reply is rejected before profiles are admitted or battle state is changed.
+// LINK_BUILD_20261224: both devices work out the whole battle themselves, so both must run the same page. A tab left open
+// over an update used to fight a newer one: 4-50 of 60 trial battles went another way, some with another winner. The name of
+// the page's own bundle says which build it is; it changes by itself with every update, so nobody has to remember a number.
+export const linkBuild=(doc=globalThis.document)=>doc?.querySelector?.('script[type="module"][src]')?.getAttribute?.('src')?.match(/main-[A-Z0-9]+\.js/)?.[0]??'source';
+// RIVAL_LOOK_20261224: UR, S and 5 stars, shown on the other device. No rule reads it.
+const compactLooks=individuals=>individuals.map(entry=>{const {grade,glow,star}=partnerLook(entry?.look);return [grade,glow,star];});
+const dressTeam=(team,looks)=>Object.freeze(team.map((entry,index)=>{const row=Array.isArray(looks)&&Array.isArray(looks[index])?looks[index]:[];
+  return Object.freeze({...entry,look:partnerLook({grade:row[0],glow:row[1],star:row[2]})});}));
 const hasProductSpecies=individuals=>Array.isArray(individuals)&&individuals.some(entry=>getProductExtension(entry?.nativeProfile?.fields?.['000'])||hasProductAncestry(entry?.nativeProfile?.fields));
-function assertProductLinkPayload(value,kind){
+function assertProductLinkPayload(value,kind,build=linkBuild()){
   const tail=kind==='INVITE'?['arenaIndex','host']:['inviteId','guest'];
-  if(!exactTransportKeys(value,['version','catalogRevision','catalog','kind',...tail])||value.kind!==kind)throw linkError('CODE_KIND');
+  if(value?.kind!==kind)throw linkError('CODE_KIND');
+  // A code without a build is an older page's.
+  if(value.build!==build)throw linkError('BUILD_MISMATCH');
+  if(!exactTransportKeys(value,['version','catalogRevision','catalog','kind','build','looks',...tail]))throw linkError('CODE_KIND');
 }
 export function createChampionshipLinkInvite({individuals,arenaIndex,transportVersion=hasProductSpecies(individuals)?2:1}={}){
   if(transportVersion===1)return createNativeLinkInvite({individuals,arenaIndex});
   if(transportVersion!==2)throw linkError('UNSUPPORTED_VERSION');
   if(!NATIVE_LINK_ARENAS.includes(arenaIndex))throw linkError('ARENA');
-  const payload={...productTransportHeader('INVITE'),arenaIndex,host:compactTeam(individuals,2)};
+  const payload={...productTransportHeader('INVITE'),build:linkBuild(),arenaIndex,host:compactTeam(individuals,2),looks:compactLooks(individuals)};
   const code=encodeProductBattleEnvelope(PRODUCT_LINK_PREFIX,payload),id=code.split('.')[1];
   return deepFreeze({evidence:LINK_PACKET_EVIDENCE,transport:PRODUCT_BATTLE_TRANSPORT_EVIDENCE,
     version:2,catalogRevision:PRODUCT_BATTLE_CATALOG_REVISION,catalog:PRODUCT_BATTLE_CATALOG,id,code,arenaIndex});
@@ -131,9 +143,9 @@ export function createChampionshipLinkInvite({individuals,arenaIndex,transportVe
 export function readChampionshipLinkInvite(code){
   if(typeof code!=='string'||code.trim().startsWith(PREFIX))return readNativeLinkInvite(code);
   const decoded=decodeProductBattleEnvelope(PRODUCT_LINK_PREFIX,code);assertProductLinkPayload(decoded.payload,'INVITE');
-  const {arenaIndex,host}=decoded.payload;if(!NATIVE_LINK_ARENAS.includes(arenaIndex))throw linkError('ARENA');
+  const {arenaIndex,host,looks}=decoded.payload;if(!NATIVE_LINK_ARENAS.includes(arenaIndex))throw linkError('ARENA');
   return deepFreeze({id:decoded.id,code:decoded.code,version:2,catalogRevision:PRODUCT_BATTLE_CATALOG_REVISION,
-    catalog:PRODUCT_BATTLE_CATALOG,arenaIndex,hostIndividuals:expandTeam(host,'link-host',2)});
+    catalog:PRODUCT_BATTLE_CATALOG,arenaIndex,hostIndividuals:dressTeam(expandTeam(host,'link-host',2),looks)});
 }
 export function createChampionshipLinkReply({inviteCode,individuals}={}){
   const invite=readChampionshipLinkInvite(inviteCode);
@@ -141,7 +153,7 @@ export function createChampionshipLinkReply({inviteCode,individuals}={}){
     if(hasProductSpecies(individuals))throw linkError('V2_INVITE_REQUIRED');
     return createNativeLinkReply({inviteCode,individuals});
   }
-  const payload={...productTransportHeader('REPLY'),inviteId:invite.id,guest:compactTeam(individuals,2)};
+  const payload={...productTransportHeader('REPLY'),build:linkBuild(),inviteId:invite.id,guest:compactTeam(individuals,2),looks:compactLooks(individuals)};
   return deepFreeze({evidence:LINK_PACKET_EVIDENCE,transport:PRODUCT_BATTLE_TRANSPORT_EVIDENCE,
     version:2,catalogRevision:PRODUCT_BATTLE_CATALOG_REVISION,catalog:PRODUCT_BATTLE_CATALOG,
     inviteId:invite.id,code:encodeProductBattleEnvelope(PRODUCT_LINK_PREFIX,payload),arenaIndex:invite.arenaIndex,hostIndividuals:invite.hostIndividuals});
@@ -157,7 +169,7 @@ export function readChampionshipLinkReply(inviteCode,replyCode){
   if(decoded.payload.inviteId!==invite.id)throw linkError('REPLY_FOR_DIFFERENT_INVITE');
   return deepFreeze({inviteId:invite.id,version:2,catalogRevision:PRODUCT_BATTLE_CATALOG_REVISION,
     catalog:PRODUCT_BATTLE_CATALOG,arenaIndex:invite.arenaIndex,hostIndividuals:invite.hostIndividuals,
-    guestIndividuals:expandTeam(decoded.payload.guest,'link-guest',2)});
+    guestIndividuals:dressTeam(expandTeam(decoded.payload.guest,'link-guest',2),decoded.payload.looks)});
 }
 export const CHAMPIONSHIP_LINK_V2_NOTICE=Object.freeze({prefix:PRODUCT_LINK_PREFIX,version:2,catalogRevision:PRODUCT_BATTLE_CATALOG_REVISION,
   get message(){return battleTransportText('LINK_V2_NOTICE');}});

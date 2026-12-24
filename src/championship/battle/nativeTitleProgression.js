@@ -3,6 +3,26 @@
 import {titleEventAt} from './titleEventSchedule.js';
 
 export const NATIVE_TITLE_RANK_RULES=Object.freeze([[0,2],[0,4],[1,3],[1,6],[2,3],[2,7],[3,3]].map(Object.freeze));
+// WORLD_LATER_20261224 (Owner: 「世界大賽我也打算先鎖起來，等我們之後做好比較多人」): the World tournament waits for its
+// multiplayer version. Its own registration year is the Championship's meanwhile, so the Championship opens every year
+// of the calendar, which on the real clock is every month.
+export const WORLD_TOURNAMENT_OPEN=false;
+export const championshipEntryKey=year=>WORLD_TOURNAMENT_OPEN&&year%4===3?'worldEntry':'entry';
+// What stage 1 asks for, in title wins per class: the first two and the next two rules above, taken together.
+export const CHAMPIONSHIP_TITLE_NEEDS=Object.freeze([[0,4],[1,6]].map(Object.freeze));
+export function championshipUnlockProgress(won=[]){
+  const parts=CHAMPIONSHIP_TITLE_NEEDS.map(([tier,need])=>{
+    const have=Math.min(need,new Set([...won].filter(i=>i>=0&&i<61&&titleEventAt(i)?.unlockThreshold===tier)).size);
+    return Object.freeze({rank:tier*2,have,need});});
+  const have=parts.reduce((sum,part)=>sum+part.have,0),need=parts.reduce((sum,part)=>sum+part.need,0);
+  return Object.freeze({have,need,left:need-have,parts:Object.freeze(parts)});
+}
+// The original rank climbs one step a win, so titles won out of order leave it behind the count the page shows: the last
+// title of the ten opens the Championship either way.
+export function openChampionshipByTitles(result){
+  if(result.championship.stage>=1||championshipUnlockProgress(result.won).left>0)return result;
+  return Object.freeze({...result,championship:Object.freeze({...result.championship,stage:1}),championshipNotice:1});
+}
 const fail=()=>{throw new TypeError('INVALID_NATIVE_TITLE_PROGRESS_SAVE');};
 export function normalizeNativeTitleProgress(input){
   if(input===undefined||input===null)return null;
@@ -55,7 +75,7 @@ export function toggleNativeTitleRegistration(state,{recordIndex,rank,won=[]}){
 }
 export function toggleNativeChampionshipRegistration(state,year){
   if(state.championship.stage<1||!Number.isInteger(year)||year<0)return null;
-  const key=year%4===3?'worldEntry':'entry';
+  const key=championshipEntryKey(year);
   return normalizeNativeTitleProgress({...state,championship:{...state.championship,[key]:1-state.championship[key]}});
 }
 export function resolveNativeTitleResult({rank,category,matchIndex,won,registered,championship,rounds,feeWaiver=false}){

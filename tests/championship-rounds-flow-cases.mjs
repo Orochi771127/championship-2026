@@ -3,7 +3,10 @@ import fs from "node:fs";
 import test from "node:test";
 import { createChampionshipStandaloneApp } from "../src/championship/app/championshipStandaloneApp.js";
 import { CHAMPIONSHIP_MODERN_SAVE_KEY } from "../src/championship/app/championshipStandaloneSave.js";
-import { NATIVE_CHAMPIONSHIP_CATEGORIES } from "../src/championship/battle/nativeChampionshipRounds.js";
+import { createNativeChampionshipRun, NATIVE_CHAMPIONSHIP_CATEGORIES } from "../src/championship/battle/nativeChampionshipRounds.js";
+import { championshipUnlockProgress, createNativeTitleProgress, openChampionshipByTitles, toggleNativeChampionshipRegistration } from "../src/championship/battle/nativeTitleProgression.js";
+import { titleEventAt } from "../src/championship/battle/titleEventSchedule.js";
+import { projectWeeklyRaisingCalendar, WEEKLY_CHAMPIONSHIP } from "../src/championship/time/weeklyTitleSchedule.js";
 import { BATTLE_OUTCOME_TEAM_ZERO_AHEAD, BATTLE_OUTCOME_TEAM_ONE_AHEAD } from "../src/championship/battle/battleOutcome.js";
 
 // OVL19 0210E280: on the ordinary battle types a round is won on verdict 4.
@@ -62,8 +65,8 @@ test("a tournament refuses to open until its stage is reached and its entry is t
 
   const unentered = await appAtStage(memoryStorage(), { stage: 1, entry: 0 });
   assert.equal(unentered.beginChampionship(0).reason, "CHAMPIONSHIP_NOT_ENTERED");
-  // The World tournament needs its own stage, not the Championship's.
-  assert.equal(unentered.beginChampionship(1).reason, "CHAMPIONSHIP_LOCKED");
+  // WORLD_LATER_20261224: the World tournament waits for its multiplayer version, whatever the stage.
+  assert.equal(unentered.beginChampionship(1).reason, "WORLD_NOT_OPEN");
   assert.equal(unentered.beginChampionship(7).reason, "UNKNOWN_CATEGORY");
 });
 
@@ -99,8 +102,8 @@ test("a clean sweep pays the descriptor prize once and moves the championship st
   assert.equal(app.getShopFrame().bits, wallet + 50000);
   assert.equal(app.getChampionshipRun(), null);
   assert.equal(app.settleChampionship().reason, "NO_CHAMPIONSHIP_RUNNING");
-  // Winning the Championship is what opens the World tournament.
-  assert.deepEqual(app.getChampionshipCategories().map((c) => c.unlocked), [true, true]);
+  // WORLD_LATER_20261224: the World tournament stays shut and says why.
+  assert.deepEqual(app.getChampionshipCategories().map((c) => [c.unlocked, c.soon]), [[true, false], [false, true]]);
 });
 
 test("a lost round ends the run where it stands and pays nothing", async () => {
@@ -146,12 +149,13 @@ test("a run survives Save and Continue, and settles on the other side", async ()
   assert.equal(settled.prize, 50000);
 });
 
-test("the World tournament runs its own five rounds off its own stage", async () => {
-  const app = await appAtStage(memoryStorage(), { stage: 2, entry: 0, worldEntry: 1 });
-  assert.equal(app.beginChampionship(0).reason, "CHAMPIONSHIP_NOT_ENTERED");
-  const opened = app.beginChampionship(1);
-  assert.equal(opened.ok, true);
-  assert.equal(opened.run.totalRounds, 5);
+test("nobody enters the World tournament yet, but a run already under way still ends and pays", async () => {
+  const shut = await appAtStage(memoryStorage(), { stage: 2, entry: 0, worldEntry: 1 });
+  assert.equal(shut.beginChampionship(0).reason, "CHAMPIONSHIP_NOT_ENTERED");
+  assert.equal(shut.beginChampionship(1).reason, "WORLD_NOT_OPEN");
+  assert.equal(shut.getChampionshipRun(), null);
+  const app = await appAtStage(memoryStorage(), { stage: 2, entry: 0, worldEntry: 1, run: createNativeChampionshipRun(1) });
+  assert.equal(app.getChampionshipRun().totalRounds, 5);
   for (let round = 0; round < 5; round += 1) {
     assert.equal(app.drawChampionshipOpponent().opponent.poolSize,
       NATIVE_CHAMPIONSHIP_CATEGORIES[1].poolSizes[round]);
@@ -186,10 +190,10 @@ test("a tournament won before pays nothing the second time (REWARD_LOOPHOLES_202
   assert.equal(app.getChampionshipRun(), null);
 
   // The World tournament, won before, the same way.
-  const world = await appAtStage(memoryStorage(), { stage: 3, entry: 0, worldEntry: 1 });
+  const world = await appAtStage(memoryStorage(), { stage: 3, entry: 0, worldEntry: 1, run: createNativeChampionshipRun(1) });
   assert.deepEqual(world.getChampionshipCategories().map((c) => c.won), [true, true]);
   const worldWallet = world.getShopFrame().bits;
-  sweep(world, 1, 5);
+  for (let round = 0; round < 5; round += 1) world.recordChampionshipRound(WON);
   assert.deepEqual([world.getChampionshipRun().prizeOwed, world.getChampionshipRun().payable], [false, false]);
   const worldSettled = world.settleChampionship();
   assert.deepEqual([worldSettled.swept, worldSettled.payable, worldSettled.prize, worldSettled.gachaTickets], [true, false, 0, 0]);
@@ -261,4 +265,106 @@ test("a tournament without a run refuses to start a round", async () => {
   const app = await appAtStage(memoryStorage(), { stage: 1 });
   app.openBattle(); app.openChampionship();
   assert.equal(app.enterChampionshipRound({ attemptId: "battle:1" }).reason, "NO_CHAMPIONSHIP_RUNNING");
+});
+
+// ---- CUP_PRIZE_20261224: from the last round straight to the prize ------------------------------------------------
+/** Days go by until a title of this class is on. */
+function titleOpenToday(app, threshold) {
+  for (let day = 0; day < 40; day += 1) {
+    const found = app.getAvailableBattleRecordIndices().find((i) => titleEventAt(i).unlockThreshold === threshold);
+    if (found !== undefined) return found;
+    app.advanceClock({ units: 1440 * 400 });
+  }
+  throw new Error("NO_TITLE_OPEN");
+}
+const fight = (app, id, won) => app.finishMatch({ attemptId: id, ended: true, mode: 0, battleType: 0, matchIndex: 0, outcomeEntries: [won ? 1 : 0] });
+
+test("leaving a cup round goes back to the cup's page, after the last round and after a lost one too", async () => {
+  const app = await appAtStage(memoryStorage(), { stage: 1 });
+  app.openBattle(); app.openChampionship(); app.beginChampionship(0);
+  for (let round = 0; round < 3; round += 1) {
+    app.enterChampionshipRound({ attemptId: `battle:${round + 1}` });
+    assert.equal(fight(app, `battle:${round + 1}`, true).ok, true);
+    assert.equal(app.exitBattle(), "CHAMPIONSHIP", `round ${round + 1}`);
+  }
+  assert.equal(app.getChampionshipRun().payable, true, "the prize waits on the page the player lands on");
+  assert.equal(app.settleChampionship().bitsGained, 50000);
+
+  const lost = await appAtStage(memoryStorage(), { stage: 1 });
+  lost.openBattle(); lost.openChampionship(); lost.beginChampionship(0);
+  lost.enterChampionshipRound({ attemptId: "battle:1" }); fight(lost, "battle:1", false);
+  assert.equal(lost.exitBattle(), "CHAMPIONSHIP");
+  assert.equal(lost.getChampionshipRun().continues, false);
+});
+
+test("another battle fought while a cup runs leaves to the ranch, not to the cup", async () => {
+  const app = await appAtStage(memoryStorage(), { stage: 1 });
+  app.openBattle(); app.openChampionship(); app.beginChampionship(0);
+  app.enterChampionshipRound({ attemptId: "battle:1" }); fight(app, "battle:1", true);
+  assert.equal(app.exitBattle(), "CHAMPIONSHIP");
+  app.leaveScreen(); app.leaveScreen(); assert.equal(app.getScreen(), "RAISING_HOME");
+  const title = titleOpenToday(app, 0); app.creditBits(100000); app.openBattle();
+  assert.equal((await app.enterMatch({ attemptId: "battle:2", recordIndex: title, mode: 1, battleType: 0 })).ok, true);
+  assert.equal(app.finishMatch({ attemptId: "battle:2", ended: true, mode: 1, battleType: 0, matchIndex: title, outcomeEntries: [1] }).ok, true);
+  assert.equal(app.exitBattle(), "RAISING_HOME");
+  // The result card's other keys start from there: the partner list opens at once.
+  assert.equal(app.openPartnerList(), "PARTNER_LIST");
+  assert.equal(app.getChampionshipRun().round, 1, "the cup waits where it was");
+});
+
+test("the Championship can be registered every month, and says what still opens it", () => {
+  const open = { ...createNativeTitleProgress(), championship: { stage: 1, entry: 0, worldEntry: 0 } };
+  for (const year of [0, 1, 2, 3, 7, 11]) assert.deepEqual({ ...toggleNativeChampionshipRegistration(open, year).championship }, { stage: 1, entry: 1, worldEntry: 0 }, `month ${year}`);
+  assert.equal(toggleNativeChampionshipRegistration(createNativeTitleProgress(), 0), null);
+
+  const tier = (n) => Array.from({ length: 61 }, (_, i) => i).filter((i) => titleEventAt(i).unlockThreshold === n);
+  const shown = (won) => { const p = championshipUnlockProgress(won); return [p.left, ...p.parts.map((x) => `${x.rank}:${x.have}/${x.need}`)]; };
+  assert.deepEqual(shown([]), [10, "0:0/4", "2:0/6"]);
+  assert.deepEqual(shown([...tier(0).slice(0, 7), ...tier(1).slice(0, 2), ...tier(2)]), [4, "0:4/4", "2:2/6"], "more of one class, or a harder class, does not stand in for the other");
+  // Won out of order the original rank is behind; the tenth title opens the cup all the same.
+  const result = { rank: 2, won: [...tier(0).slice(0, 4), ...tier(1).slice(0, 6)], championship: { stage: 0, entry: 0, worldEntry: 0 }, championshipNotice: 0 };
+  assert.deepEqual([openChampionshipByTitles(result).championship.stage, openChampionshipByTitles(result).championshipNotice], [1, 1]);
+  const short = { ...result, won: result.won.slice(1) }; assert.equal(openChampionshipByTitles(short), short);
+});
+
+test("a save that already holds the ten titles finds the Championship open, with one letter, and the calendar leaves the World out", async () => {
+  const tier = (n) => Array.from({ length: 61 }, (_, i) => i).filter((i) => titleEventAt(i).unlockThreshold === n);
+  const load = async (badges) => {
+    const storage = memoryStorage(), seed = appFor(storage); await seed.newGame(); seed.save();
+    const save = JSON.parse(storage.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)); save.progression.battleBadges = [...badges].sort((a, b) => a - b);
+    storage.setItem(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(save));
+    const app = appFor(storage); await app.continueGame(); return { app, storage };
+  };
+  const ten = [...tier(0).slice(0, 4), ...tier(1).slice(0, 6)];
+  assert.equal((await load(ten.slice(1))).app.getChampionshipCategories()[0].unlocked, false);
+  const { app, storage } = await load(ten);
+  assert.equal(app.getChampionshipCategories()[0].unlocked, true); assert.equal(app.getChampionshipCategories()[1].unlocked, false);
+  app.save(); const letters = () => JSON.stringify(JSON.parse(storage.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression.nativeMessages), once = letters();
+  const again = appFor(storage); await again.continueGame(); again.save();
+  assert.equal(JSON.parse(storage.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression.nativeTitles.championship.stage, 1);
+  assert.equal(letters().match(/"textId":270/g)?.length, once.match(/"textId":270/g)?.length, "loading again sends no second letter");
+
+  const days = (championship) => projectWeeklyRaisingCalendar({ year: 0, season: WEEKLY_CHAMPIONSHIP.season, dayOfSeason: 0, progressCounter: 0, championship }).days[WEEKLY_CHAMPIONSHIP.dayOfSeason].registered;
+  assert.equal(days({ stage: 2, entry: 1, worldEntry: 0 }) - days({ stage: 2, entry: 0, worldEntry: 1 }), 1);
+});
+
+test("the tenth title opens the Championship, says so on that result and leaves a letter", async () => {
+  const tier = (n) => Array.from({ length: 61 }, (_, i) => i).filter((i) => titleEventAt(i).unlockThreshold === n);
+  const withBadges = async (badges) => {
+    const storage = memoryStorage(), seed = appFor(storage); await seed.newGame(); seed.save();
+    const save = JSON.parse(storage.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY));
+    save.progression.battleBadges = [...badges].sort((a, b) => a - b); save.progression.tamerRank = 3;
+    storage.setItem(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(save));
+    const app = appFor(storage); await app.continueGame(); app.creditBits(100000); return app;
+  };
+  const last = titleOpenToday(await withBadges([]), 1);
+  const app = await withBadges([...tier(0).slice(0, 4), ...tier(1).filter((i) => i !== last).slice(0, 5)]);
+  assert.equal(titleOpenToday(app, 1), last);
+  assert.equal(app.getChampionshipCategories()[0].progress.left, 1);
+  app.openBattle();
+  assert.equal((await app.enterMatch({ attemptId: "battle:1", recordIndex: last, mode: 1, battleType: 0 })).ok, true);
+  assert.equal(app.finishMatch({ attemptId: "battle:1", ended: true, mode: 1, battleType: 0, matchIndex: last, outcomeEntries: [1] }).ok, true);
+  assert.deepEqual([app.didOpenChampionship("battle:1"), app.didOpenChampionship("battle:0")], [true, false]);
+  assert.deepEqual([app.getChampionshipCategories()[0].unlocked, app.getChampionshipCategories()[0].progress], [true, null]);
+  assert.ok(app.getRaisingMailbox().queue.some((q) => q.textId === 270 && q.minutes === -1));
 });

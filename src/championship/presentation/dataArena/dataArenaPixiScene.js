@@ -63,7 +63,8 @@ import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '
 import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
-import {createStarBacklights,positionStarLight,paintStarHealth} from '../starBattleLook.js';
+import {createStarBacklights,createStarSparks,positionStarLight,paintStarHealth} from '../starBattleLook.js';
+import {lookAura} from '../../contracts/championshipContracts.js';
 import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 const ARENA_BURST_SHATTER_SECONDS = 0.4;
 const smoothstep = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
@@ -165,7 +166,7 @@ export function prepareArenaContact({ PIXI, renderer, edgeTexture, makeText, num
   }
 }
 
-export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null, landscapeRelay = false, gradeOf = () => null, starOf = () => 1, sound = null }) {
+export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null, landscapeRelay = false, gradeOf = () => null, starOf = () => 1, rivalLookOf = () => null, sound = null }) {
   // Construction is transactional: even a renderer failure before a scene is
   // returned must release this scene's resources, not the shared Application.
   const rollback = [];
@@ -826,7 +827,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
 
     // Grade aura (Owner 2026-12-01): a faint glow behind the player's own S (gold) or UR (rainbow) partner.
     let auraGrade = null;
+    // RIVAL_LOOK_20261224: another player's partner wears its own look; an AI rival has none to show.
+    const rivalLook = role === 'PLAYER' ? null : rivalLookOf(body) ?? null;
     if (role === 'PLAYER') { try { auraGrade = gradeOf(member?.partnerId ?? partnerId) ?? null; } catch { auraGrade = null; } }
+    else auraGrade = lookAura(rivalLook);
     const gradeAura = gradeAuraLook(auraGrade) ? createPixiGradeAura(PIXI, container, {label: 'arena grade look', renderer: gradeRenderer}) : null;
     // The ring goes under the body, the foil (an additive copy of the frame) over it.
     if (gradeAura) {
@@ -836,8 +840,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // A slim follow bar under a rival's feet; its named bar lives in the HUD strip (Owner 2026-11-02).
     const healthGfx = landscapeRelay || role === "PLAYER" || role === "MATE" ? null : new PIXI.Graphics();
     if (healthGfx) container.addChild(healthGfx);
-    const fiveStar=(role==='PLAYER' ? starOf(body.partnerId??member?.partnerId??partnerId) : (body.star??member?.star))===5;
+    const fiveStar=(role==='PLAYER' ? starOf(body.partnerId??member?.partnerId??partnerId) : (rivalLook?.star??body.star??member?.star))===5;
     const light=fiveStar?starLights.add(container,container.getChildIndex(sprite)):null;
+    const sparks=fiveStar?createStarSparks(PIXI,container):null;
     let starAge=0;
     let healthShown = -1, flightZ = 0, flightBob = 0;
     const ringGfx = role === "PLAYER" ? new PIXI.Graphics() : null;
@@ -846,6 +851,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       destroy() {
         if (gradeAuras.delete(gradeAura)) gradeAura.destroy();
         if (gradeAuras.delete(edge)) edge.destroy();
+        sparks?.destroy();
         container.destroy({ children: true });
       },
       fiveStar, role, roleHeight, speciesId: member?.speciesId, canFly: Boolean(reviewedArena?.canFly), container, sprite, flashSprite, shadow, ringGfx, healthGfx, scale, controller, hasArt: Boolean(bundle),
@@ -919,6 +925,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           light.visible=!body.burrowed&&body.hp>0;
           positionStarLight(light,sprite.x,-lift-roleHeight*.48,roleHeight*.88,roleHeight,gradeAuraId(auraGrade)==='UR'||gradeAuraId(body.grade)==='UR',starAge,reducedMotion||!rich);
           starAge+=dtMs/1000;
+          sparks.sync(light.visible?{x:sprite.x,y:-lift,width:roleHeight*.8,height:roleHeight}:null,starAge,{still:reducedMotion,few:!rich});
         }
         if (body.burrowed) {
           dashSample = null; dashRemainder = 0;
@@ -4913,6 +4920,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // The player's foil follows the final rendered pose, including hit-stop,
     // vortex rotation and the separation applied to overlapping impact silhouettes.
     playerView.syncGradeAura();
+    for (const view of rivalViews.values()) if (view.container.visible) view.syncGradeAura();
     if (state.gameMode === 'RELAY' && !(impactFlashTimer > 0 && impactStyle)) drawArenaStatus('player', state.player, playerView, 'PLAYER', 0);
     statusFx?.retireExcept(statusShown); statusShown.clear();
     // Run elementFx AFTER actor views update so follow() / visualX / visualY have zero 1-frame lag!
