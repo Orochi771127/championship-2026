@@ -60,6 +60,16 @@ test("runtime has no unapproved external repository, CDN, or research import", (
       const {origin,assetOrigin,legacyOrigins,...rest}=policy;
       return EXTERNAL_DEPENDENCY.test(JSON.stringify(rest));
     }
+    if (relative(file) === 'championship.html') {
+      // Owner 2026-12-24: a shared link shows a card. Facebook and LINE need full addresses, so exactly these two
+      // meta lines may name one, and only the game's own public origin. The page itself loads neither.
+      const { origin, basePath } = JSON.parse(fs.readFileSync('src/data/championship/public-playtest-runtime.v1.json', 'utf8'));
+      return EXTERNAL_DEPENDENCY.test(['"og:url" content="', '"og:image" content="'].reduce((page, name) => {
+        const line = `<meta property=${name}${origin}${basePath}${name.includes('image') ? 'assets/production/web-app/share-card.jpg' : ''}">`;
+        assert.equal(page.split(line).length, 2, line);
+        return page.replace(line, '');
+      }, text));
+    }
     if(relative(file)==='src/championship/presentation/publicMetadata.js'){
       // The only URL literal is the controlled-reader loopback default.
       assert.match(text,/'http:\/\/localhost\/'/);
