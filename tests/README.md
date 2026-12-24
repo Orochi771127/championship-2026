@@ -1,5 +1,7 @@
 # Verification
 
+Pull requests start only `Championship 2026 CI`. It runs the five boss fight simulation files only when the change touches a file they import (`scripts/lib/ci-heavy-selection.mjs`); `npm run test:ci` by hand always runs everything. The nine browser checks run on request: before a deploy, `node scripts/run-release-checks.mjs [branch]` starts them on GitHub, waits, and lists PASS or FAIL.
+
 The bounded 2026-10-19 public ranch adaptation is covered by `node --test tests/championship-cage100-instances-cases.mjs tests/championship-ranch-row-dialog-cases.mjs tests/championship-friends-playtest-cases.mjs`. It preserves the first fifty stable cell IDs, starts with twenty open cells and sixteen residents, supports up to one hundred total cells and independent copies of cage templates, and grants the larger test wallets only when creating a new save. Template prices and native rules are unchanged. These cases are in `test:ci`.
 
 After `npm run build:playtest` and `npm run validate:playtest`, run `node tests/championship-cage100-browser.cjs` for a fresh isolated public UI flow: onboarding, eight land confirmations, three paid purchases, independent placement/move/withdrawal and real save/reload. Set `CAGE100_TARGET=live` to verify the actual published site, without local asset interception. It never opens a persistent browser profile or injects a save. Reports go to `.tmp/browser-qa/cage100/`, with live results in its `live/` subdirectory.

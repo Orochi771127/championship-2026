@@ -1,13 +1,7 @@
 name: CM07 candidate renderer review
+# Runs by hand, before a deploy: node scripts/run-release-checks.mjs
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/cm07-renderer-review.yml'
-      - 'tests/championship-cm07-renderer-review.mjs'
-      - 'tests/fixtures/cm07-review/**'
-      - 'src/championship/presentation/cm07Ambient.js'
-      - 'src/championship/presentation/ranchThreeScene.js'
 permissions:
   contents: read
 jobs:

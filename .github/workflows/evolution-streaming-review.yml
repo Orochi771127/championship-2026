@@ -1,14 +1,7 @@
 name: Evolution streaming freeze actual browser gate
+# Runs by hand, before a deploy: node scripts/run-release-checks.mjs
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/evolution-streaming-review.yml'
-      - 'tests/championship-evolution-streaming-browser.cjs'
-      - 'src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js'
-      - 'src/championship/app/main.js'
-      - 'src/championship/app/raisingHomeP1RView.js'
-      - 'src/championship/app/intRh2Styles.css'
 permissions:
   contents: read
 jobs:
