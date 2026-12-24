@@ -1,14 +1,13 @@
-name: Deploy Championship to GitHub Pages
+name: Old GitHub address (moved page)
 
+# The game is played on https://cyberpartnergame.com only (Owner, 2026-12-24). The old GitHub Pages address shows one
+# page that says so and links there. It holds no game files; ci.yml builds and validates the game on every change.
 on:
-  # Owner explicitly authorized this public playtest on 2026-09-10, and on
-  # 2026-09-12 asked for main to publish itself instead of waiting on the
-  # button. The approval record still decides what ships: the selected file
-  # list must cover the published set exactly and every file must match its
-  # reviewed bytes, so an unreviewed change fails the run instead of going
-  # live. The button stays for republishing without a new commit.
   push:
     branches: [main]
+    paths:
+      - 'github-moved/**'
+      - '.github/workflows/github-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -21,46 +20,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-      - name: Use Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - name: Install
-        run: npm ci
-      - name: Test
-        run: npm run test:ci
-      - name: Build static game
-        run: npm run build:playtest -- --external-characters
-      - name: Validate static game
-        run: npm run validate:playtest -- --external-characters
-      - name: Validate the exact upload payload has no private authority or metadata
-        run: node scripts/assert-public-payload.mjs dist/github-playtest
-      - name: Build and validate the selected neutral deployment payload
-        run: node scripts/public-identity/build-neutral-pages.mjs
-      - name: Verify published animation files over HTTPS
-        run: node scripts/public-identity/verify-live-assets.mjs
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: dist/github-playtest-neutral
-
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            github-moved
+            assets/production/web-app
+      - name: Put the page at every address players may have saved
+        run: |
+          mkdir site
+          for name in index championship 404; do cp github-moved/index.html "site/$name.html"; done
+          cp github-moved/privacy.html site/privacy.html
+          cp assets/production/web-app/icon-192.png site/icon-192.png
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
