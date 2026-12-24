@@ -73,6 +73,7 @@ import { loadReviewedDomFrames } from "../presentation/reviewedSelection.js";
 import { CONTROL_MODES, DEFAULT_AI_SETTINGS } from "../modes/dataArena/dataArenaUnifiedAI.js";
 import { DATA_ARENA_TACTICAL_ARTS, TACTICAL_ART_IDS, tacticalArtById } from "../modes/dataArena/dataArenaTacticalArts.js";
 import { ARENA_NET_VERSION, arenaLoadout, readArenaLoadout } from "../modes/dataArena/dataArenaRemote.js";
+import { partnerLookOf } from "../contracts/championshipContracts.js";
 import { createArenaRoomLink } from "../online/arenaRoomLink.js";
 import { createArenaMatchSync } from "../online/arenaMatchSync.js";
 import { createArenaRoomPanel } from "./arenaRoomPanel.js";
@@ -2516,7 +2517,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // Grade aura: the grade of the owned partner behind a roster id (a Dex-only or rental entry has none).
     const partnerGradeOf = id => { const instanceId = entryOf(gameMode, id)?.instanceId ?? entryOf('RELAY', id)?.instanceId ?? null;
       try { return instanceId && typeof gradeOf === 'function' ? gradeOf(instanceId) ?? null : null; } catch { return null; } };
-    scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt, gradeOf: partnerGradeOf, starOf:id=>{const entry=entryOf(gameMode,id)??entryOf('RELAY',id);return entry?.instanceId?starOf?.(entry.instanceId):1;}, landscapeRelay: gameMode === "RELAY",
+    scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt, gradeOf: partnerGradeOf, starOf:id=>{const entry=entryOf(gameMode,id)??entryOf('RELAY',id);return entry?.instanceId?starOf?.(entry.instanceId):1;},
+      // RIVAL_LOOK_20261224: the other player's UR, S and 5-star shine, as their page sent it.
+      rivalLookOf: body => { const team = typeof onlineMatch !== "undefined" ? onlineMatch?.team : null; return team?.looks?.[team.ids.indexOf(body?.definitionId)] ?? null; }, landscapeRelay: gameMode === "RELAY",
       // Burst shell beats and send-in films play their own sounds (the screen's `audio` may be replaced between matches).
       sound: {
         cue: (name, opts) => { const older = () => audio?.play?.(name, opts); if (audio?.fight?.play(sceneSoundOf(name), { pan: opts?.pan, fallback: older }) !== true) older(); },
@@ -4297,9 +4300,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const team = readArenaLoadout(hello.team);
     return { name, team, problem: team ? null : "TEAM" };
   }
+  const partnerLookOfEntry = id => { const instanceId = (entryOf("RELAY", id) ?? entryOf(gameMode, id))?.instanceId ?? null;
+    try { return instanceId ? partnerLookOf(gradeOf?.(instanceId) ?? null, starOf?.(instanceId) ?? 1) : null; } catch { return null; } };
   const myHello = () => {
     const team = relayTeamIds(partnerId, relayReserveId, relayThirdId);
     return { v: ARENA_NET_VERSION, name: myTamerName, team: arenaLoadout({ teamIds: team, relayLoadouts, partnerPower, relayProfiles: relayProfilesOf(), tacticalArt: tacticalArtPref,
+      looks: Object.fromEntries(team.map(id => [id, partnerLookOfEntry(id)])),
       relayBurstPlans: Object.fromEntries(team.map(id => [id, relayBurstPlanOf(id)]).filter(([, plan]) => plan)) }) };
   };
   function hearRoom({ type, result: called, wasPlaying }) {

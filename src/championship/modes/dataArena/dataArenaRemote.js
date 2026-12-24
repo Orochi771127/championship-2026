@@ -9,6 +9,7 @@
 //   r recall     w next one in b burst begins     e burst ends
 //   O energy orb appears (seat 0 only)            o energy orb taken     f fate bond
 import { relayPartner } from './dataArenaRelayRoster.js';
+import { partnerLook } from '../../contracts/championshipContracts.js';
 
 /** Changed whenever two builds could not fight each other; both sides must bring the same one. */
 export const ARENA_NET_VERSION = 4; // 4 (2026-12-24): an evolution holds the fight 4 s or 5 s; an older tab goes on after 1.7 s. 3 (2026-12-23): the 3v3 range is larger; an older tab fights on the small field. 2 (2026-12-22): moves without damage settle on the device of the one they touch; an older tab would not
@@ -27,11 +28,13 @@ export const netMoveId = value => typeof value === 'string' && MOVE_ID.test(valu
 const round = (value, per) => Math.round((Number(value) || 0) * per) / per;
 
 /** The player's own team as the other device needs it to show and feel it. Built from this match's options. */
-export function arenaLoadout({ teamIds, relayLoadouts = {}, partnerPower = {}, relayProfiles = {}, relayBurstPlans = {}, relayCompanionSpecies = [], tacticalArt = null }) {
+export function arenaLoadout({ teamIds, relayLoadouts = {}, partnerPower = {}, relayProfiles = {}, relayBurstPlans = {}, relayCompanionSpecies = [], tacticalArt = null, looks = {} }) {
   const pick = (source, id) => source?.[id] ?? null;
   return { ids: [...teamIds], companions: [...relayCompanionSpecies], art: tacticalArt,
     moves: teamIds.map(id => pick(relayLoadouts, id)), power: teamIds.map(id => pick(partnerPower, id) ?? 1),
-    profiles: teamIds.map(id => pick(relayProfiles, id)), bursts: teamIds.map(id => pick(relayBurstPlans, id)) };
+    profiles: teamIds.map(id => pick(relayProfiles, id)), bursts: teamIds.map(id => pick(relayBurstPlans, id)),
+    // Shown only (UR, S, 5 stars): an older page does not send it and does not read it.
+    looks: teamIds.map(id => partnerLook(pick(looks, id))) };
 }
 
 /** A well-formed team whatever the other device sent, or null when it is no team at all. */
@@ -57,7 +60,8 @@ export function readArenaLoadout(raw) {
     moves: Object.freeze(raw.ids.map((_, i) => { const list = listed(raw.moves, i); return Array.isArray(list) ? Object.freeze(list.map(netMoveId).filter(Boolean).slice(0, 8)) : Object.freeze([]); })),
     power: Object.freeze(raw.ids.map((_, i) => netNumber(listed(raw.power, i), 0.5, 3, 1))),
     profiles: Object.freeze(raw.ids.map((_, i) => profileOf(listed(raw.profiles, i)))),
-    bursts: Object.freeze(raw.ids.map((_, i) => burstOf(listed(raw.bursts, i)))) });
+    bursts: Object.freeze(raw.ids.map((_, i) => burstOf(listed(raw.bursts, i)))),
+    looks: Object.freeze(raw.ids.map((_, i) => partnerLook(listed(raw.looks, i)))) });
 }
 
 // What the owner's device alone decides about a fighter. Put back after every step of the watching device, so a hit it

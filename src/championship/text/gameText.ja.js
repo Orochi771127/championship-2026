@@ -69,7 +69,7 @@ export const BATTLE_MENU_LABELS_JA = Object.freeze({
   menu: "バトルメニュー", kicker: "バトル", chooseMatch: "対戦を選択",
   faceNotice: "左右にスワイプしてプリズムを回し、面をタップするとモードが並びます。",
   availableMatches: "参加可能な対戦", noMatch: "現在開催中の対戦はありません。",
-  match: "対戦", noPayout: "賞金なし", returnHome: "牧場に戻る", conference: "勝ち抜き大会"
+  match: "対戦", noPayout: "賞金なし", returnHome: "牧場に戻る", conference: "チャンピオンシップ"
 });
 
 export const BATTLE_FACE_TAGLINES_JA = Object.freeze({

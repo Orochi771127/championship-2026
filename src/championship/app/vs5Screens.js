@@ -1270,7 +1270,7 @@ function combatantCard(combatant, compact,hudArt=null, floatingHud=false, onBurs
  * The match. `mountField` attaches the Pixi scene to the host this creates; the
  * DOM carries the words the scene cannot draw and nothing else.
  */
-export function createBattleFieldView({ root, frame, mountField, onExit,onLoadErrorExit=null,hudArt=null,localTeamIndex=0, askToLeave=null, loadingProgress=null, dynamicFx=false, responsiveLayout=false, ceremonies=null, resonance=null, onBurst=null, fighterBadge=null, bindBurstPress=null, playbackSpeed=1, onPlaybackSpeed=null }) {
+export function createBattleFieldView({ root, frame, mountField, onExit,onLoadErrorExit=null,hudArt=null,localTeamIndex=0, askToLeave=null, loadingProgress=null, dynamicFx=false, responsiveLayout=false, ceremonies=null, createBody=null, resonance=null, onBurst=null, fighterBadge=null, bindBurstPress=null, playbackSpeed=1, onPlaybackSpeed=null }) {
   if (!frame || !Array.isArray(frame.combatants)) throw new TypeError("The Battle field view requires a battle frame");
   if (typeof mountField !== "function") throw new TypeError("The Battle field view requires the published field mounter");
   if(![0,1].includes(localTeamIndex))throw new TypeError('The Battle field view requires a local team');
@@ -1354,18 +1354,22 @@ export function createBattleFieldView({ root, frame, mountField, onExit,onLoadEr
   const progress=loadingProgress?.createView?.({steps:[{id:'engine',key:'LOAD_STEP_ENGINE'},{id:'arena',key:'LOAD_STEP_ARENA'},
     {id:'fighters',key:'LOAD_STEP_FIGHTERS'},{id:'effects',key:'LOAD_STEP_EFFECTS'},{id:'scene',key:'LOAD_STEP_SCENE'}]})??null;
   // While the arena loads, the card is a versus board: both sides' names and
-  // HP / TP from the frame, the arena badge, then the real progress below.
+  // HP from the frame, the arena badge, then the real progress below.
   const board=element('div','cm-vs5-vsboard');board.setAttribute('aria-hidden','true');
   const boardSide=(mine)=>{
     const side=element('div',`cm-vs5-vsboard__side cm-vs5-vsboard__side--${mine?'player':'opponent'}`);
-    side.append(element('span','cm-vs5-vsboard__team',mine?'我方':'對手'));
+    const head=element('div','cm-vs5-vsboard__head'),crew=element('div','cm-vs5-vsboard__crew');
+    head.append(element('span','cm-vs5-vsboard__team',mine?'我方':'對手'));side.append(head,crew);
     // Faction resonance each side carries into the match (Owner 2026-10-29); the caller supplies the renderer.
-    const lit=resonance?.[mine?'player':'opponent']??[];if(lit.length&&resonance.render)side.append(resonance.render(lit));
+    const lit=resonance?.[mine?'player':'opponent']??[];if(lit.length&&resonance.render)head.append(resonance.render(lit));
     for(const c of frame.combatants.filter(c=>c.present!==false&&(c.team===localTeamIndex)===mine)){
       const member=element('div','cm-vs5-vsboard__member');
+      // VS_CARD_20261224 (Owner: 「這個比例也拉得太醜了吧」): the partners themselves run in from their own side and wait, alive.
+      const figure=element('div','cm-vs5-vsboard__figure'),body=createBody?.({species:c.speciesId,facing:mine?1:-1,lazy:false,snug:true,className:'cm-vs5-vsboard__body'});
+      if(body&&body.dataset?.state!=='none'){figure.append(body);member.append(figure);}
       member.append(element('strong','cm-vs5-vsboard__name',c.displayName??uiText(`SLOT ${c.slot+1}`),false),
-        element('span','cm-vs5-vsboard__stats',`HP ${c.hp?.maximum??'—'} · TP ${c.resource?.maximum??'—'}`,false));
-      side.append(member);
+        element('span','cm-vs5-vsboard__stats',`HP ${c.hp?.maximum??'—'}`,false));
+      crew.append(member);
     }
     return side;
   };
@@ -1676,7 +1680,7 @@ function resultSummary(summary, winningTeam) {
  * grew, what was earned as short chips, one piece of advice, the keys. Damage tables and counted facts fold
  * away under 詳細. Every figure still comes from the app's settled receipt; this view computes no reward.
  */
-export function createBattleResultView({ root, outcome, receipt = null, party = [], matchTitle = null, matchNotes = [], progression=null, unlocks=[], gachaDrop=null, walletNow=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, ceremonies = null, titles = null, brag = null, summary = null, sponsor = null, tacticRecord = null, diagnosis = null, loopActions = null, pvpMeta = null, reducedMotion = false }) {
+export function createBattleResultView({ root, outcome, receipt = null, party = [], matchTitle = null, matchNotes = [], prizeLater = false, opened = null, progression=null, unlocks=[], gachaDrop=null, walletNow=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, ceremonies = null, titles = null, brag = null, summary = null, sponsor = null, tacticRecord = null, diagnosis = null, loopActions = null, pvpMeta = null, reducedMotion = false }) {
   if (!outcome || typeof outcome !== "object") throw new TypeError("The Battle result requires an outcome");
   let disposed = false;
   const won = outcome.winningTeam === 0;
@@ -1707,7 +1711,8 @@ export function createBattleResultView({ root, outcome, receipt = null, party = 
       const total = receipt.credited + extraBits;
       if (total > 0) chip(`+${formatBits(total)} ${uiText("位元幣")}`, "gold", null, { credited: String(receipt.credited) });
       if (receipt.clamped) chip(uiText("持有金額已達上限"), "down");
-      else if (won && total === 0) chip(uiText("本場沒有獲得獎金。"), "plain");
+      // CUP_ROUTE_20261224: a cup pays once, at its end, and a room battle never: these do not read as wins that went unpaid.
+      else if (won && total === 0 && !prizeLater) chip(uiText("本場沒有獲得獎金。"), "plain");
       if (extraBits > 0) {
         money.push(uiText("獎金 {bits} 位元幣", { bits: receipt.credited }));
         for (const [text, bits] of parts) money.push(uiText(text, { bits }));
@@ -1866,15 +1871,22 @@ export function createBattleResultView({ root, outcome, receipt = null, party = 
   // Ceremonies play over the card once it has landed: the medal, then the rank. Both are already saved.
   let medalCeremony = null, rankCeremony = null, ceremonyTimer = 0;
   const presentRank = () => { if (!disposed && rankUp) rankCeremony = ceremonies?.rankUp?.({ host: root }) ?? null; };
+  // The win that opened the Championship: its trophy arrives between the medal and the rank.
+  const presentOpened = () => {
+    if (disposed) return;
+    if (!opened || !ceremonies?.medal) { presentRank(); return; }
+    medalCeremony = ceremonies.medal({ host: root, label: opened.title, kicker: uiText("新解鎖"), title: opened.title, meta: opened.meta, medal: opened.art, hint: uiText("輕觸繼續"),
+      onDone: () => { medalCeremony = null; presentRank(); } }) ?? null;
+  };
   function present() {
     if (disposed) return;
-    if (!earned.length || !ceremonies?.medal) { presentRank(); return; }
+    if (!earned.length || !ceremonies?.medal) { presentOpened(); return; }
     const names = earned.map((title) => title.name).join(uiText("、"));
     medalCeremony = ceremonies.medal({ host: root, label: uiText("取得頭銜：{title}", { title: names }),
       kicker: uiText("徽章獲得"), title: names,
       meta: earned.length > 1 ? uiText("一次取得 {count} 個頭銜", { count: earned.length }) : uiText("頭銜賽勝利紀錄"),
       medal: hudArt?.getMedal?.(earned[0].id) ?? null, hint: uiText("輕觸繼續"),
-      onDone: () => { medalCeremony = null; presentRank(); } }) ?? null;
+      onDone: () => { medalCeremony = null; presentOpened(); } }) ?? null;
   }
   let landed = false, prepareTimer = 0, skipTap = false;
   function skipHighlight() {
@@ -1896,7 +1908,7 @@ export function createBattleResultView({ root, outcome, receipt = null, party = 
     document.removeEventListener?.("keydown", onSkipKey, true);
     card.play();
     void syncPanel?.play?.();
-    if (rankUp || earned.length) ceremonyTimer = setTimeout(present, reducedMotion ? 200 : BATTLE_RESULT_CEREMONY_DELAY_MS);
+    if (rankUp || earned.length || opened) ceremonyTimer = setTimeout(present, reducedMotion ? 200 : BATTLE_RESULT_CEREMONY_DELAY_MS);
   }
 
   let entrance = null;

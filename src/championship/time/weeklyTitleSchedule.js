@@ -144,7 +144,7 @@ export function projectWeeklyRaisingCalendar({ year, season, dayOfSeason, progre
     if (registeredSet.has(entry.recordIndex)) days[entry.dayOfSeason].registered++;
     else if (!wonSet.has(entry.recordIndex)) days[entry.dayOfSeason].unwon++;
   }
-  if ((championship?.stage ?? 0) >= 1 && season === WEEKLY_CHAMPIONSHIP.season && (championship.entry || championship.worldEntry)) {
+  if ((championship?.stage ?? 0) >= 1 && season === WEEKLY_CHAMPIONSHIP.season && championship.entry) {
     days[WEEKLY_CHAMPIONSHIP.dayOfSeason].registered++;
   }
   return Object.freeze({ year, season, dayOfSeason, countdown: null, weekly: true, days: Object.freeze(days.map(Object.freeze)) });

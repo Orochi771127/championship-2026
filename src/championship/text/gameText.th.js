@@ -69,7 +69,7 @@ export const BATTLE_MENU_LABELS_TH = Object.freeze({
   menu: "เมนูการต่อสู้", kicker: "การต่อสู้", chooseMatch: "เลือกการต่อสู้",
   faceNotice: "ปัดซ้ายขวาเพื่อหมุนปริซึม แตะด้านที่สนใจเพื่อดูโหมดข้างใน",
   availableMatches: "การต่อสู้ที่เล่นได้ตอนนี้", noMatch: "ตอนนี้ยังไม่มีการต่อสู้ที่เปิดให้เล่น",
-  match: "การต่อสู้", noPayout: "ไม่มีเงินรางวัล", returnHome: "กลับสู่ฟาร์ม", conference: "ทัวร์นาเมนต์หลายรอบ"
+  match: "การต่อสู้", noPayout: "ไม่มีเงินรางวัล", returnHome: "กลับสู่ฟาร์ม", conference: "แชมเปียนชิป"
 });
 
 export const BATTLE_FACE_TAGLINES_TH = Object.freeze({

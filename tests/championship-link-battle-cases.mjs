@@ -12,6 +12,9 @@ import {createBattleRuntime} from '../src/championship/app/battleRuntime.js';
 const individual=(species,index)=>({instanceId:`owned-${index}`,nativeProfile:nativeIndividualProfile(
   createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(species),rng:{next:channel=>(index*17+channel)%103},nameOverride:`獸${index}`}))});
 
+/** A room's code (v2) carries everything but the name a player typed. */
+const nameless=profile=>({...profile,name:''});
+
 test('Link invite and reply preserve original individual fields and host arena',()=>{
   const host=[individual(34,1),individual(72,2)],guest=[individual(85,3)];
   const invite=createNativeLinkInvite({individuals:host,arenaIndex:7});
@@ -58,9 +61,9 @@ test('two apps exchange Link teams, run one canonical battle and persist no Link
     const invitation=await host.createLinkBattleInvite([hostId]);assert.equal(invitation.ok,true,invitation.message);
     const guestPrepared=await guest.prepareLinkBattle({role:'GUEST',inviteCode:invitation.inviteCode,instanceIds:[guestId]});
     assert.equal(guestPrepared.ok,true,guestPrepared.message);assert.equal(guestPrepared.localTeamIndex,1);
-    const hostPrepared=await host.prepareLinkBattle({role:'HOST',inviteCode:invitation.inviteCode,replyCode:guestPrepared.replyCode});
-    assert.equal(hostPrepared.ok,true,hostPrepared.message);assert.equal(hostPrepared.localTeamIndex,0);
-    assert.deepEqual(hostPrepared.parties.map(team=>team.map(entry=>entry.nativeProfile)),guestPrepared.parties.map(team=>team.map(entry=>entry.nativeProfile)));
+    const hostPrepared=await host.prepareLinkBattle({role:'HOST',inviteCode:invitation.inviteCode,replyCode:guestPrepared.replyCode,instanceIds:[hostId]});
+    assert.equal(hostPrepared.ok,true,hostPrepared.message);assert.deepEqual([...hostPrepared.localInstanceIds],[hostId],'a host finds the names of its own partners');assert.equal(hostPrepared.localTeamIndex,0);
+    assert.deepEqual(hostPrepared.parties.map(team=>team.map(entry=>nameless(entry.nativeProfile))),guestPrepared.parties.map(team=>team.map(entry=>nameless(entry.nativeProfile))));
     hostRuntime=createBattleRuntime({mode:3,battleType:0,playerIndividuals:hostPrepared.parties[0],opponentIndividuals:hostPrepared.parties[1],localTeamIndex:0,rng:hostPrepared.rngPreparation.rng});
     guestRuntime=createBattleRuntime({mode:3,battleType:0,playerIndividuals:guestPrepared.parties[0],opponentIndividuals:guestPrepared.parties[1],localTeamIndex:1,rng:guestPrepared.rngPreparation.rng});
     for(const [runtime,prepared] of [[hostRuntime,hostPrepared],[guestRuntime,guestPrepared]]){runtime.chooseLinkBattle({arenaIndex:prepared.arenaIndex});runtime.startMatch();}

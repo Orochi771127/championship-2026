@@ -241,7 +241,7 @@ const HELP_ROWS = [
   ["Practice Battle", "Split your partners into teams and let them fight! Each match adds to their battle count and affects their win rate. Great for racking up battles to unlock evolutions! (No prize money.)"],
   ["Free Battle", "Open any time you qualify! Opponents change every day, and you earn Bits while testing your team. Check their strength first."],
   ["Title Match", "Every title has its own entry requirements and a set match day. Miss it and you'll wait a whole tournament year, so keep an eye on the schedule!"],
-  ["Championship", "The biggest tournament of all, held just once per tournament year! Win a qualifier to earn your spot, then fight through the knockout rounds for the championship!"],
+  ["Championship", "The biggest tournament of all, open for registration every month! Win three in a row to take the champion's trophy and 50,000 Bits!"],
   ["Link Battle", "Battle a friend on another device with a link code and see whose ace is better!"],
   ["Password Battle", "Enter a team password to battle a saved lineup! Its strength stays the same, so it's perfect for practice or taking on a friend's team from afar."],
   ["Auto battle", "Pick a team and go. Partners choose their own moves based on personality, training and remaining TP."],

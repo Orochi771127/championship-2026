@@ -319,7 +319,7 @@ const HELP_ROWS = [
   ["Đấu luyện tập", "Cho bạn đồng hành của mình chia đội đấu với nhau! Vẫn tính số trận và tỉ lệ thắng, rất tiện để cày đủ số trận cho tiến hóa (không có tiền thưởng)."],
   ["Đấu tự do", "Đủ điều kiện là đấu được bất cứ lúc nào! Đối thủ đổi mỗi ngày, vừa kiếm Bit vừa thử sức. Nhớ xem kỹ thực lực đối thủ trước khi đấu."],
   ["Tranh danh hiệu", "Mỗi danh hiệu có điều kiện và ngày thi đấu riêng. Lỡ mất thì phải đợi cả một năm thi đấu, nhớ theo dõi lịch!"],
-  ["Giải vô địch", "Giải cao quý nhất, mỗi năm thi đấu chỉ mở một lần! Vô địch vòng loại để lấy vé, rồi đấu loại trực tiếp đến ngôi vô địch!"],
+  ["Giải vô địch", "Giải cao quý nhất, tháng nào cũng đăng ký được! Thắng liền ba trận để giành cúp vô địch và 50.000 Bit!"],
   ["Đấu liên kết", "Dùng mã liên kết để đấu với bạn bè trên máy khác, xem át chủ bài của ai mạnh hơn!"],
   ["Đấu bằng mật khẩu", "Nhập mật khẩu đội để gọi ra đội hình đã lưu! Sức mạnh đối thủ cố định, rất hợp để tập luyện hoặc so tài từ xa."],
   ["Tự động chiến đấu", "Chọn đội là ra sân được ngay. Bạn đồng hành tự chọn chiêu theo tính cách, cách nuôi dưỡng và TP còn lại."],

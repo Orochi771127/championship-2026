@@ -4,7 +4,7 @@ import {createRanchCastShadows} from './ranchCastShadows.js';
 import {attachRanchActorLight,createRanchActorLightState,ranchRimDirection,updateRanchActorLightState} from './ranchActorLight.js';
 import {createRanchSelectionRing,createRanchBloodlineRings,ranchSelectionRingPlacement,RANCH_SELECTION_RING,RANCH_BLOODLINE_RING} from './ranchSelectionRing.js';
 import {createRanchDecalFloorGrid,ranchDecalFloorHeight} from './ranchDecalFloor.js';
-import {starLightCanvas} from './starBattleLook.js';
+import {starLightCanvas,createRanchStarSparks} from './starBattleLook.js';
 import {createRanchGradeAuras} from './ranchGradeAura.js';
 import {createCm07Ambient} from './cm07Ambient.js';
 import {SUPPORT_METADATA_SHA,loadSupportMetadata,validateSupportGeometry,supportCandidateMeshes,eligibleSupportOwner,encodeProjectedTriangle,projectedTriangleTouchesBox,SUPPORT_MAX_TRIANGLES} from './ranchPhysicalSupport.js';
@@ -125,10 +125,12 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   // Grade aura (Owner 2026-12-01): S gold / UR rainbow glow behind an owned partner.
   const starLights=new Map();
   let starTexture=null;
+  const starSparks=createRanchStarSparks(THREE,scene);
   function ranchStarLight(id,mesh){
     let light=starLights.get(id);
     if(!mesh?.visible || getStar?.(id)!==5){
       if(light){scene.remove(light);light.material.dispose();starLights.delete(id);}
+      starSparks.sync(id,null);
       return;
     }
     if(!light){
@@ -136,10 +138,11 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       light=new THREE.Sprite(new THREE.SpriteMaterial({map:starTexture,transparent:true,depthWrite:false,toneMapped:false}));
       scene.add(light);starLights.set(id,light);
     }
-    const grade=getGrade?.(id);light.material.opacity=(grade?.grade??grade)==='UR' ? .15 : .23;
+    const grade=getGrade?.(id);light.material.opacity=(grade?.grade??grade)==='UR' ? .18 : .38;
     light.position.copy(mesh.position);light.translateZ(-.01);
     light.scale.set(mesh.scale.x*1.25,mesh.scale.y*1.15,1);
     light.renderOrder=mesh.renderOrder-1;light.visible=true;
+    starSparks.sync(id,mesh,{still:prefersReducedMotion()});
   }
   const gradeAuras=createRanchGradeAuras(scene,{view,getGrade:typeof getGrade==='function'?getGrade:()=>null,reducedMotion:()=>prefersReducedMotion()});
   const modelBitmaps=new Set();
@@ -1111,7 +1114,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     }
     bloodlineRings.prune();bloodlineRings.animate(effectiveDeltaMS,{still:covered||prefersReducedMotion()});
     for(const [id,light] of starLights)if(!light.visible)ranchStarLight(id,null);
-    gradeAuras.prune();gradeAuras.animate(effectiveDeltaMS,{still:covered||prefersReducedMotion()});
+    gradeAuras.prune();gradeAuras.animate(effectiveDeltaMS,{still:covered||prefersReducedMotion()});starSparks.animate(effectiveDeltaMS,{still:covered||prefersReducedMotion()});
     selectionRing.prune();selectionRing.animate(effectiveDeltaMS,{still:covered||prefersReducedMotion()});castShadows.prune();groundShadows.prune();
     renderer.render(scene,camera);frames++;lastRenderMs=performance.now()-start;
     // Diagnostics ride on the canvas. Each write is a DOM mutation (style invalidation and a
@@ -1134,7 +1137,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     return true;
   }
   function dispose(){
-    if(disposed)return;qualityObserver?.disconnect();globalThis.removeEventListener?.('cm-ui-zoom',markPixelRatioStale);disposed=true;groundShadows.dispose();selectionRing.dispose();groundTouch.dispose();sunShade?.dispose();bloodlineRings.dispose();gradeAuras.dispose();for(const [id] of starLights)ranchStarLight(id,null);starTexture?.dispose();castShadows.dispose();autoCareProps.dispose();plinth?.dispose();plinth=null;supportOwnerResolver?.dispose();supportOwnerResolver=null;
+    if(disposed)return;qualityObserver?.disconnect();globalThis.removeEventListener?.('cm-ui-zoom',markPixelRatioStale);disposed=true;groundShadows.dispose();selectionRing.dispose();groundTouch.dispose();sunShade?.dispose();bloodlineRings.dispose();gradeAuras.dispose();for(const [id] of starLights)ranchStarLight(id,null);starSparks.dispose();starTexture?.dispose();castShadows.dispose();autoCareProps.dispose();plinth?.dispose();plinth=null;supportOwnerResolver?.dispose();supportOwnerResolver=null;
     cm07Ambient?.dispose();cm07Ambient=null;cageProps.dispose();
     for(const water of outdoorWater.splice(0))water.dispose();
     lavaMaterials.clear();dynamicShaders.clear();smokeNodes.length=0;

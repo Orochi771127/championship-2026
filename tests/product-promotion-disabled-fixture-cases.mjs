@@ -61,7 +61,7 @@ test('disabled fixture: every public password/link entry rejects new forms',()=>
  assert.throws(()=>password.encodeChampionshipPasswordTeam(team),/SPECIES_NOT_READY/);
  assert.throws(()=>password.decodeChampionshipPasswordTeam(encodeProductPasswordData(team)),/SPECIES_NOT_READY/);
  const narrow=['03c','03d','044','046','194'],wire=p=>[NATIVE_INDIVIDUAL_WORDS.map(k=>p.fields[k]),narrow.map(k=>p.narrowFields[k]),p.name];
- const code=encodeProductBattleEnvelope(PRODUCT_LINK_PREFIX,{...productTransportHeader('INVITE'),arenaIndex:0,host:[wire(profile(229)),wire(profile(230))]});
+ const code=encodeProductBattleEnvelope(PRODUCT_LINK_PREFIX,{...productTransportHeader('INVITE'),build:link.linkBuild(),looks:[],arenaIndex:0,host:[wire(profile(229)),wire(profile(230))]});
  assert.throws(()=>link.readChampionshipLinkInvite(code),/SPECIES_NOT_READY/);
 });
 test('disabled fixture: no live alternate assets or new Dex preview leakage',async()=>{
