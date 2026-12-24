@@ -16,16 +16,16 @@ import {syncExpRequired, syncBattleExp} from '../src/championship/contracts/prod
 
 const read = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 
-test('the tree costs 125 points: four lines of three tiers, nine points a tier (the trader first tier ten with the magnet), and a four-point keystone', () => {
-  assert.equal(TALENT_NODES.length, 37); assert.equal(TALENT_KEYSTONES.length, 8);
+test('the tree costs 122 points: four lines of three tiers, nine points a tier (the trader first tier ten with the magnet, the commander first tier six), and a four-point keystone', () => {
+  assert.equal(TALENT_NODES.length, 36); assert.equal(TALENT_KEYSTONES.length, 8);
   for (const line of TALENT_LINES) {
     const nodes = TALENT_NODES.filter(node => node.line === line);
     // WAVE_RUN_20261118: the magnet (one rank, one point) joins the trader's first tier.
-    for (const tier of [1, 2, 3]) assert.equal(nodes.filter(node => node.tier === tier).reduce((sum, node) => sum + node.max * node.cost, 0), line === 'trader' && tier === 1 ? 10 : 9, `${line} tier ${tier}`);
+    for (const tier of [1, 2, 3]) assert.equal(nodes.filter(node => node.tier === tier).reduce((sum, node) => sum + node.max * node.cost, 0), tier === 1 && line === 'trader' ? 10 : tier === 1 && line === 'commander' ? 6 : 9, `${line} tier ${tier}`);
     assert.equal(TALENT_KEYSTONES.filter(key => key.line === line).length, 2);
   }
   assert.equal(TALENT_NODES.reduce((sum, node) => sum + node.max * node.cost, 0) + 4 * 4, TALENT_TREE_POINTS);
-  assert.equal(new Set(TALENT_NODES.map(node => node.key)).size, 37, 'one effect key a node');
+  assert.equal(new Set(TALENT_NODES.map(node => node.key)).size, 36, 'one effect key a node');
 });
 
 test('points are worked out from the level, the title rank and the Dex, about 76 at the top', () => {
@@ -99,16 +99,16 @@ test('title matches count only the first 6 + 3 x rank commander points, in the t
   const state = {version: 1, level: 50, exp: 0, respecs: 0, keystones: {commander: 'commander.triColor'},
     nodes: {...Object.fromEntries(TALENT_NODES.filter(node => node.line === 'commander').map(node => [node.id, 3])), 'hunter.memory': 3}};
   const rank0 = commanderCappedTalents(state, 0);
-  // Six points: one rank of each tier-one node, then the second rank of each.
+  // Six points: both tier-one nodes in full (好心情 is gone since CARD_TALENT_BALANCE_20261224).
   assert.deepEqual(Object.entries(rank0.nodes).filter(([id]) => id.startsWith('commander.')),
-    [['commander.syncTraining', 2], ['commander.opening', 2], ['commander.goodMood', 2]]);
+    [['commander.syncTraining', 3], ['commander.opening', 3]]);
   assert.equal(rank0.keystones.commander, undefined);
   assert.equal(rank0.nodes['hunter.memory'], 3, 'the other lines are not battle talents and are left alone');
   assert.equal(talentValue(commanderCappedTalents(state, 1), 'syncExpPercent'), 15, 'nine points cover all of tier one');
   const rank7 = commanderCappedTalents(state, 7);
-  assert.equal(Object.entries(rank7.nodes).filter(([id]) => id.startsWith('commander.')).reduce((sum, [, rank]) => sum + rank, 0), 27);
-  assert.equal(rank7.keystones.commander, undefined, '27 points leave none of the four a keystone costs');
-  assert.equal(commanderCappedTalents(state, 9).keystones.commander, 'commander.triColor', '33 points: the whole line');
+  assert.equal(Object.entries(rank7.nodes).filter(([id]) => id.startsWith('commander.')).reduce((sum, [, rank]) => sum + rank, 0), 24);
+  assert.equal(rank7.keystones.commander, undefined, 'three points are left, a keystone costs four');
+  assert.equal(commanderCappedTalents(state, 9).keystones.commander, 'commander.triColor', '33 points: the whole line (28)');
 });
 
 test('the wired effects change what the rules work out, inside their caps', () => {

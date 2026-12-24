@@ -202,13 +202,14 @@ export function selectBattlePursuitTarget(entries,distances){
   return index;
 }
 
-/** 021164C8. Entry target/move selection is bound by battleNormalRuntime. */
+/** 021164C8. Entry target/move selection is bound by battleNormalRuntime. `held`: a tamer's stop card; the provoked foe
+ * keeps its target and waits (it never passes the action gate, where every other state is stopped). */
 export function stepBattlePursuit(c,h){
   if(!h.target||actionInterrupted(h.target)){h.gate();return;}
   const a=h.angle,[x,y]=h.point,[tx,ty]=h.targetPoint;
   c.field44=battleAngleIndex(ty-y,tx+((a<0x4000||a>=0xc000)?-65536:65536)-x);
   if(h.distance>=48*4096)h.notify(7);
-  else if(!verticalAngle(a)&&h.distance<32*4096&&hasFreeLaunchSlot(h.launchSlots)&&c.field24<=0){enter(c,14);return;}
+  else if(!verticalAngle(a)&&h.distance<32*4096&&hasFreeLaunchSlot(h.launchSlots)&&c.field24<=0&&!h.held?.()){enter(c,14);return;}
   c.statePeriod=4;
 }
 

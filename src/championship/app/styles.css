@@ -1251,6 +1251,9 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 .cm-talents__name { font-weight: 900; color: #ffe98a; }
 .cm-talents__effect { font-weight: 800; font-variant-numeric: tabular-nums; }
 .cm-talents__note { flex: 1 0 100%; color: #ff9d9d; font-size: var(--fs-label, 12px); font-weight: 800; }
+.cm-talents__card { flex: 1 0 100%; color: #bfe6ff; font-size: var(--fs-label, 12px); font-weight: 800; }
+.cm-talents__card[data-got="true"] { color: #ffe98a; }
+.cm-talents__reading[data-empty="true"] .cm-talents__card { text-align: center; }
 /* JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the four lines are one web, the partner at its root. The board is a
    window onto it: a drag pans, two fingers pinch, the wheel and two keys zoom; nothing else on the page moves. */
 .cm-talents__board { position: relative; height: clamp(300px, calc(54 * var(--cm-dvh, 1dvh)), 600px); overflow: hidden; border: 2px solid #0e101a; border-radius: 16px;
@@ -2077,9 +2080,12 @@ body[data-day-period="NIGHT"] .int-rh2-field-host::after { background-color: rgb
 .cm-skill-card[data-state="THROWN"] { pointer-events: none; z-index: 4; }
 .cm-skill-hand__burst { position: absolute; left: calc(50% - 60px); bottom: calc(40 * var(--cm-vh, 1vh)); width: 120px; height: 120px; border: 6px solid #ffe98a; border-radius: 50%; pointer-events: none;
   box-shadow: 0 0 30px rgba(255, 233, 138, 0.9); }
-.cm-skill-hand__toast { position: absolute; left: 50%; bottom: 170px; transform: translate(-50%, 8px); margin: 0; padding: 6px 16px; border: 3px solid #0e101a; border-radius: 999px;
-  background: #ffc531; color: #0e101a; font-weight: 900; font-size: calc(16px * var(--text-scale, 1)); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 160ms ease, transform 160ms ease; }
-.cm-skill-hand__toast[data-shown="true"] { opacity: 1; transform: translate(-50%, 0); }
+/* CARD_CALL_FLOATS_20261224: words alone, no plate; they start above the party's bars and rise (battleSkillHand.js say). */
+.cm-skill-hand__toast { position: absolute; left: 50%; bottom: 250px; transform: translate(-50%, 0); margin: 0; color: #ffe45c; font-weight: 900; line-height: 1.2;
+  font-size: calc(24px * var(--text-scale, 1)); white-space: nowrap; -webkit-text-stroke: 6px #0e101a; paint-order: stroke fill; text-shadow: 0 3px 0 #0e101a;
+  opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+.cm-skill-hand__toast[data-shown="true"] { opacity: 1; }
+@media (max-height: 500px) { .cm-skill-hand__toast { bottom: 176px; } }
 @keyframes cm-skill-ready { from { box-shadow: 0 5px 0 #0e101a, 0 0 0 0 transparent; } to { box-shadow: 0 5px 0 #0e101a, 0 0 0 3px #ffe98a, 0 0 16px rgba(255, 233, 138, 0.85); } }
 :root[data-motion="reduced"] .cm-skill-card { transition: none; animation: none; }
 @media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .cm-skill-card { transition: none; animation: none; } }
