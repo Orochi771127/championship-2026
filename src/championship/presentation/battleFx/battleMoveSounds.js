@@ -43,7 +43,9 @@ const AILMENTS = Object.freeze({
   charmed: "a/more/charm", rage: "a/more/rage", confused: "a/more/confuse", petrified: "a/more/stone", cursed: "a/more/curse", bleeding: "a/more/bleed"
 });
 /** Asked for in every battle, most needed first. */
-const START_KEYS = Object.freeze(["f/ultimate", "f/ultimatefoe", "a/more/crit", "f/ko", "f/down", "m/land/1", "a/more/card", "f/paralyze", "f/burn", "m/main/pb-129", "f/wallslam"]);
+const START_KEYS = Object.freeze(["f/ultimate", "f/ultimatefoe", "a/more/crit", "f/ko", "f/down", "m/land/1", "a/more/card", "f/paralyze", "f/burn", "m/main/pb-129", "f/wallslam", "f/burstgo", "f/burstfoe"]);
+/** The descent of a second-tier evolution: asked for as its shell closes. */
+const HALO_KEYS = Object.freeze(["f/halo1", "f/halo2", "f/halo3", "f/halo4", "f/halo5", "f/pillar"]);
 
 const own = (table, key) => (key != null && Object.hasOwn(table, key) ? table[key] : null);
 const isPb = (sound) => /^\d{3}$/.test(sound);
@@ -212,7 +214,7 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
       row.end += held;
       // It leaves in this very frame: from here on only its way counts.
       if (waits && leftCaster(view, row.cast)) row.end = frame + row.way(view);
-      const still = row.born < frame && frame - from <= held, left = secondsFor(row.end - frame, view?.nativeLifecycle?.timing, rate);
+      const still = past.frame === frame || (row.born < frame && frame - from <= held), left = secondsFor(row.end - frame, view?.nativeLifecycle?.timing, rate);
       if (row.handle) {
         if (left <= 0) windups.delete(row);
         else if (left - (row.endsAt - clock()) > STALL_SECONDS) { stats.stalled += 1; row.handle.stop({ fade: 0.15 }); row.handle = null; }
@@ -229,6 +231,7 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
   /** Load what the fighters on the field can play; a new form or the next wave loads its own. */
   function field(view) {
     const wanted = [];
+    let halo = [];
     for (const fighter of view?.combatants ?? []) {
       if (!fighter?.present) continue;
       const wrapping = fighter.burst?.phase === "WRAP" && Number.isInteger(fighter.burst.form);
@@ -239,12 +242,13 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
       try { moves = movesOf(species) ?? []; } catch { moves = []; }
       wanted.push(...moves.map((moveId) => ({ basic: battleMoveSound(moveId)?.weight === 0, keys: keysOf(moveId) })));
       if (wrapping) wanted.push({ basic: true, keys: [fighter.team === view.localTeam ? "f/burstgo" : "f/burstfoe", "f/burstboom"] });
+      if (wrapping && fighter.burst.tier === 2) halo = HALO_KEYS;
     }
     if (!wanted.length) return null;
     // The basic attacks open a battle: theirs first. Of each lot the blows, then the wind-ups, then the rest.
     const keys = [];
     for (const basic of [true, false]) for (let i = 0; i < 4; i += 1) for (const row of wanted) if (row.basic === basic && row.keys[i]) keys.push(row.keys[i]);
-    return keys;
+    return [...keys, ...halo];
   }
 
   function blow(group, view, ctx) {
@@ -271,6 +275,12 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
     return cast.heard;
   }
 
+  function afresh() {
+    for (const row of [...windups]) drop(row);
+    casts.clear(); shows.clear();
+    supported = -1000; launcher = null;
+    past = { frame: null, pause: 0, slowdown: 0, locked: false };
+  }
   /** Once a drawn frame, before the pictures of the same events. Returns the events that have their sound. */
   function observe(events, { view = null, localTeam = 0 } = {}) {
     if (disposed) return NONE;
@@ -278,6 +288,8 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
     const fighters = view?.combatants ?? [], teamOf = (slot) => fighters[slot]?.team ?? (slot > 2 ? 1 : 0);
     const down = (slot) => !fighters[slot]?.present || fighters[slot].down === true;
     const sideOf = (slot) => (teamOf(slot) === localTeam ? -1 : 1), ctx = { localTeam };
+    // The next wave counts its frames from the start again.
+    if (past.frame !== null && frame < past.frame) afresh();
     const keys = field(view && { combatants: fighters, localTeam });
     if (keys) void load(keys);
     const covered = new Set(), blows = new Map();
@@ -291,13 +303,18 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
         if (support) {
           const windup = `m/cast/${MOVE_SOUNDS[`pb-${support}`].cast}`;
           void load([`m/main/pb-${support}`, windup]);
+          // The older voice answers a launch whose wind-up is not here yet.
+          if (!ready(windup)) continue;
           plan({ cast, born: frame, key: windup, lead: lengthOf(windup), end: frame + SUPPORT_FRAMES, pan, gain: 0.7 });
-          if (ready(`m/main/pb-${support}`)) covered.add(event);
+          covered.add(event);
           continue;
         }
         const move = battleMoveSound(moveId);
         if (!move) continue;
         void load(keysOf(moveId));
+        // Its wind-up and, for an ultimate, the call: both are heard, or the older voice answers the launch.
+        if (!ready(move.cast) || (move.weight === 2 && !call(teamOf(slot) === localTeam ? "f/ultimate" : "f/ultimatefoe", { pan: pan / 2 }))) continue;
+        covered.add(event);
         const target = view?.nativeLifecycle?.normalFlow?.slots?.[slot]?.targetSlot, gain = WEIGHT_GAIN[move.weight];
         const flight = (now) => battleFlightFrames(move, battleDistance(now?.combatants?.[slot], now?.combatants?.[target]));
         const leaves = frame + move.release, lands = leaves + flight(view);
@@ -305,21 +322,24 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
         const flies = move.fly && (lands - leaves) / (BATTLE_RULE_FPS * speed()) > 0.2;
         plan({ cast, born: frame, key: move.cast, lead: move.lead, end: flies ? leaves : lands, way: flies ? () => 0 : flight, pan, gain });
         if (flies) plan({ cast, born: frame, key: move.fly, lead: move.flyLength, end: lands, way: flight, pan: 0, gain });
-        if (move.weight === 2) call(teamOf(slot) === localTeam ? "f/ultimate" : "f/ultimatefoe", { pan: pan / 2 });
-        if (ready(move.last) || ready(move.hit)) covered.add(event);
       } else if (event.type === "HIT") {
-        if (!Number.isInteger(event.moveId)) {
+        // A heal in the same tick hides whose blow it was: the contact still says so.
+        const strikes = Number.isInteger(event.moveId) ? [event] : events.filter(({ type, contact }) => type === "MOVE_CONTACT" && contact?.targetSlot === event.slot && battleMoveSound(contact.moveId))
+          .map(({ contact }) => ({ frame: contact.frame, attackerSlot: contact.slot, moveId: contact.moveId, critical: contact.critical }));
+        if (!strikes.length) {
           // The field itself hurts (a hazard, a mark): no move, a plain knock.
           if (event.sound !== false && call("f/wallslam", { pan: 0.2 * sideOf(event.slot), gain: 0.65 })) covered.add(event);
           continue;
         }
-        const key = `${event.frame}:${event.attackerSlot}:${event.moveId}`;
-        const group = blows.get(key) ?? { frame: event.frame, attackerSlot: event.attackerSlot, moveId: event.moveId, team: teamOf(event.slot), ratio: 0, critical: false, fell: false, targets: new Set(), events: [] };
-        group.events.push(event); group.targets.add(event.slot); group.bodies = group.targets.size;
-        group.ratio = Math.max(group.ratio, event.ratio ?? 0);
-        group.critical ||= event.critical === true;
-        group.fell ||= event.hpAfter === 0;
-        blows.set(key, group);
+        for (const strike of strikes) {
+          const key = `${strike.frame}:${strike.attackerSlot}:${strike.moveId}`;
+          const group = blows.get(key) ?? { frame: strike.frame, attackerSlot: strike.attackerSlot, moveId: strike.moveId, team: teamOf(event.slot), ratio: 0, critical: false, fell: false, targets: new Set(), bodies: 0, events: [] };
+          group.events.push(event); group.targets.add(event.slot); group.bodies = group.targets.size;
+          group.ratio = Math.max(group.ratio, event.ratio ?? 0);
+          group.critical ||= strike.critical === true;
+          group.fell ||= event.hpAfter === 0;
+          blows.set(key, group);
+        }
       } else if (event.type === "SUPPORT" || event.type === "NEUTRAL_RELEASE") {
         const moveId = event.receipt?.moveId ?? event.moveId ?? null, support = moveId >= 1 && moveId <= 30 ? SUPPORT[moveId - 1] : null;
         const pan = 0.2 * sideOf(event.slot);

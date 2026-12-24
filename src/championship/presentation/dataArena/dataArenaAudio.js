@@ -10,7 +10,7 @@ import { createCombatMoveAudioEngine } from "../combatMoveAudioEngine.js";
 import { isMartialMove } from "./dataArenaPbPartLibrary.js";
 import { createMoveSounds } from "./dataArenaMoveSounds.js";
 import { createFightSounds } from "./dataArenaFightSounds.js";
-import { bossZoneOf, createBossSounds } from "./dataArenaBossSounds.js";
+import { createBossSounds } from "./dataArenaBossSounds.js";
 
 // Multi-hit PB moves also use non-martial sprite packs. Attenuate only their
 // metallic overtone, leaving each attack's punch, noise transient and timing intact.
@@ -159,8 +159,8 @@ export function createDataArenaAudio({ bus, bossStage = false, relay = false, bo
   // Preload alongside the existing combat mix. No delayed callbacks own a beat.
   void primeGameSfxGroup('arena',output);
   // The gatekeeper's own layered sounds; the foley below and the engine answer for a file that is not here.
-  const boss=createBossSounds({output});
-  void boss?.prime(bossId);
+  const boss=createBossSounds({output,mechanicId:bossId});
+  void boss?.prime();
   const voices=new Set();
   let release, duck;
   function stop() {
@@ -182,7 +182,6 @@ export function createDataArenaAudio({ bus, bossStage = false, relay = false, bo
   }
   function cue(name,level=1) {
     clear(name);
-    if (bossZoneOf(name) && boss?.enter(name)) return;
     for (const [key,playbackRate,gain,fadeBy,delay=0] of BOSS_FOLEY[name]??[]) {
       const handle=playGameSfxSample('arena',key,output,{gain:gain*level,playbackRate,delay,fadeBy,pitchVariance:0,onStop:()=>voices.delete(handle)});
       if(handle) voices.add(handle);
@@ -201,6 +200,14 @@ export function createDataArenaAudio({ bus, bossStage = false, relay = false, bo
       // The lantern's own flame goes on beside the sound of its going out.
       if (boss.zone()==='b6' && (event.beat==='KNEEL' || event.beat==='LAMP' && event.move!=='snuff')) playLamp();
       return true;
+    },
+    /** The gatekeeper stands before the team. False, or `older` a moment later: its file is not here. */
+    bossEnter: (older=null)=>boss?.enter(older)??false,
+    playBossStroke(stroke) {
+      const older=()=>mix.playBossStroke?.(stroke)??false;
+      // The new warnings lead up to the blow by themselves; the body that is hit has the knock of the 3v3 fight.
+      if (stroke.release) return Boolean(boss?.warns()) || older();
+      return 'shape' in stroke && mix.fight?.play('wallslam',{pan:stroke.pan,gain:.8,fallback:older}) || older();
     },
     suspend(){ stop(); mix.suspend(true); },
     dispose(){ stop(); boss?.dispose(); mix.dispose(); },

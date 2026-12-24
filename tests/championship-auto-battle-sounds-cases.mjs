@@ -169,6 +169,57 @@ test("a sound that is not here yet leaves its event to the older voice; one that
   assert.match(layer, /sounded = impactAudio\?\.observe\?\.\(events, .+\n\s+handle\(events, ctx\);/);
 });
 
+test("a launch is answered whole or left to the older voice: its wind-up and an ultimate's call", () => {
+  const move = battleMoveSound(ULTIMATE), launch = { type: "LAUNCH", slot: 0, moveId: ULTIMATE };
+  for (const missing of [move.cast, "f/ultimate"]) {
+    const { sounds, played } = rig({ ready: (key) => key !== missing });
+    assert.equal(sounds.observe([launch], { view: stage() }).size, 0, missing);
+    assert.equal(played.length, 0, "nothing beside the older voice");
+  }
+  assert.equal(rig().sounds.observe([launch], { view: stage() }).size, 1);
+});
+
+test("the next wave starts afresh, a heal does not hide a blow, and an evolution has its sounds from the first one on", async () => {
+  const { sounds, played, asked, to } = rig({ ready: (key) => !/burst|halo|pillar/.test(key) }), view = stage({ animationFrame: 2500 }), support = { type: "SUPPORT", slot: 0, receipt: { moveId: 1 } };
+  assert.equal(sounds.observe([support], { view }).size, 1);
+  to(10); view.animationFrame = 4;
+  played.length = 0;
+  assert.equal(sounds.observe([support, { type: "HEAL", slot: 0 }], { view }).size, 2);
+  assert.equal(played.length, 1, "a skill of the second wave is heard");
+  // A blow whose number a heal of the same tick changed.
+  to(12); view.animationFrame = 100; played.length = 0;
+  const blow = hit(100, null, { attackerSlot: null });
+  assert.equal(sounds.observe([{ type: "MOVE_CONTACT", contact: { frame: 100, slot: 0, moveId: SHOT, targetSlot: 3, critical: true } }, blow], { view }).has(blow), true);
+  assert.deepEqual(played.map((voice) => voice.key), [battleMoveSound(SHOT).last, "a/more/crit"]);
+  await sounds.prime(view);
+  assert.ok(asked.has("f/burstgo") && asked.has("f/burstfoe"));
+  assert.equal(asked.has("f/pillar"), false);
+  view.combatants[1].burst = { phase: "WRAP", form: 12, tier: 2, wrapFrame: 0 };
+  sounds.observe([], { view });
+  for (const key of ["f/burstboom", "f/halo1", "f/halo5", "f/pillar"]) assert.ok(asked.has(key), key);
+});
+
+test("a wind-up whose rules stop in its first frame starts once more, not again and again", () => {
+  const { sounds, played, to } = rig(), view = stage(), launch = { type: "LAUNCH", slot: 0, moveId: ULTIMATE }, cast = battleMoveSound(ULTIMATE).cast;
+  sounds.observe([launch], { view });
+  for (let i = 1; i < 240; i += 1) { to(i / 60); sounds.observe([], { view }); }
+  for (let i = 1; i < 90; i += 1) { to(4 + i / 60); view.animationFrame = i; sounds.observe([], { view }); }
+  assert.ok(played.filter((voice) => voice.key === cast).length <= 2, String(played.filter((voice) => voice.key === cast).length));
+});
+
+test("recordings that cannot be had leave the battle to the older layer for good", async () => {
+  const context = { currentTime: 0, state: "running", decodeAudioData: async () => null }, output = { context, destination: {} };
+  let here = false;
+  const bank = { isReady: () => here, primeSample: async () => (here ? {} : null), play: () => ({ stop() {} }) };
+  const audio = createBattleImpactAudio({ getOutput: () => output });
+  const view = stage(); view.combatants[0].speciesId = "species-1";
+  assert.equal(await audio.begin({ view, movesOf: () => [SHOT], pace: () => 1, bank }), false);
+  here = true;
+  assert.equal(audio.observe([hit(1, SHOT)], { view }), null, "the older layer hears this hit by itself");
+  assert.equal(await audio.begin({ view, movesOf: () => [SHOT], pace: () => 1, bank }), true);
+  assert.equal(audio.observe([hit(1, SHOT)], { view }).size, 1);
+});
+
 test("whole battles of the real rules: every blow is heard in the frame it lands, and its wind-up ends there", async () => {
   const individual = (id, species, seed) => {
     const profile = structuredClone(nativeIndividualProfile(createNativeHuntIndividual({ species: nativeHuntSpeciesByIndex(species), rng: { next: (n) => Math.floor(seeded(seed)() * (n ?? 216)) } })));

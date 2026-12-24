@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { BOSS_SOUNDS, bossSoundOf, bossZoneOf, createBossSounds } from "../src/championship/presentation/dataArena/dataArenaBossSounds.js";
-import { createDataArenaAudio } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
+import { BOSS_SOUNDS, bossCacheBytes, bossSoundOf, bossZoneOf, createBossSounds } from "../src/championship/presentation/dataArena/dataArenaBossSounds.js";
+import { BOSS_FOLEY, createDataArenaAudio } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
 import { bossSound } from "../src/championship/presentation/dataArena/dataArenaBossView.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { campaignMechanic, campaignRivals } from "../src/championship/contracts/productCampaign.js";
@@ -13,7 +13,7 @@ const NAMES = Object.keys(BOSS_SOUNDS);
 const MANIFEST = readJson("assets/production/original-boss-sfx-r3/manifest.json");
 const IDS = ["DUEL", "TIDE", "FOOT", "SHIELD", "FARSIGHT", "LAMP"];
 
-function rig({ ready = () => true, seconds = 1 } = {}) {
+function rig(mechanicId, { ready = () => true, seconds = 1 } = {}) {
   const context = { currentTime: 0 }, played = [], stops = [], primed = [];
   const bank = {
     isReady: (_context, _group, name) => ready(name),
@@ -25,7 +25,7 @@ function rig({ ready = () => true, seconds = 1 } = {}) {
       return voice;
     }
   };
-  const boss = createBossSounds({ output: { context, destination: {} }, bank, random: () => 0 });
+  const boss = createBossSounds({ output: { context, destination: {} }, mechanicId, bank, random: () => 0 });
   return { boss, context, played, stops, primed, take: () => played.splice(0).map((voice) => voice.name) };
 }
 
@@ -63,21 +63,21 @@ test("each part of a blow has its own file, and the beats without a sound stay q
 
 test("a warning ends on its blow whatever the countdown, and stops when the blow, a kneel, a phase or a rest comes", () => {
   for (const windup of [0.5, 0.9, 1, 1.4, 2.4]) {
-    const { boss, played, stops, context } = rig({ seconds: 1.4 });
-    void boss.prime("DUEL");
+    const { boss, played, stops, context } = rig("DUEL", { seconds: 1.4 });
     assert.equal(boss.beat({ beat: "WARN", move: "roots", windup }), true);
     const [voice] = played, ends = (1.4 - 0.02 - voice.from) / voice.playbackRate;
     assert.ok(voice.playbackRate >= 1 && voice.playbackRate <= 1.35, `rate ${voice.playbackRate}`);
     assert.ok(Math.abs(ends - Math.min(windup, 1.38)) < 0.001, `${windup}: ends after ${ends}`);
+    assert.equal(boss.warns(), true, "so the older swish before a blow stays quiet");
     context.currentTime = windup;
     assert.equal(boss.beat({ beat: "LAND", move: "roots", part: 0 }), true);
+    assert.equal(boss.warns(), false);
     assert.deepEqual(stops, [["b1-roots-warn", { fade: 0.05 }]]);
     assert.equal(played.at(-1).name, "b1-roots-land");
     assert.equal(played.at(-1).at, windup, "in the frame of the blow");
   }
   for (const beat of ["KNEEL", "PHASE", "REST"]) {
-    const { boss, stops } = rig();
-    void boss.prime("TIDE");
+    const { boss, stops } = rig("TIDE");
     boss.beat({ beat: "WARN", move: "sweep", windup: 1 }); boss.beat({ beat });
     assert.equal(stops[0][0], "b2-sweep-warn", beat);
   }
@@ -85,9 +85,7 @@ test("a warning ends on its blow whatever the countdown, and stops when the blow
 
 test("a file that is not here leaves the beat to the older voice, and is asked for", () => {
   let here = false;
-  const { boss, primed, take } = rig({ ready: () => here });
-  void boss.prime("SHIELD");
-  primed.length = 0;
+  const { boss, primed, take } = rig("SHIELD", { ready: () => here });
   assert.equal(boss.answers({ beat: "PHASE" }), false);
   assert.deepEqual(primed, ["b4-phase"]);
   assert.deepEqual(take(), []);
@@ -98,14 +96,37 @@ test("a file that is not here leaves the beat to the older voice, and is asked f
   assert.equal(createBossSounds({ output: null }), null);
 });
 
-test("one gatekeeper loads its own files only; the last one brings its transformation", () => {
+test("one gatekeeper loads its own files only; the last one brings its transformation", async () => {
   for (const [i, id] of IDS.entries()) {
-    const { boss, primed } = rig({ ready: () => false });
-    void boss.prime(id);
-    assert.ok(primed.length > 15 && primed[0] === `b${i + 1}-enter`, id);
-    assert.equal(primed.some((name) => name.startsWith("c-")), id === "LAMP", id);
-    assert.ok(primed.every((name) => name.startsWith(`b${i + 1}-`) || name.startsWith("c-")), id);
+    const { boss, primed } = rig(id, { ready: () => false });
+    const all = boss.prime();
+    assert.deepEqual(primed, [`b${i + 1}-enter`], "its landing first, alone on the line");
+    await all;
+    const flame = primed.filter((name) => name.startsWith("c-"));
+    assert.ok(primed.length > 15 && primed.every((name) => name.startsWith(`b${i + 1}-`) || flame.includes(name)), id);
+    assert.deepEqual(flame.sort(), id === "LAMP" ? ["c-out", "c-tap", "c-wick"] : [], id);
+    primed.length = 0;
+    boss.answers({ beat: "PHASE" });
+    assert.equal(primed.includes("c-break") && primed.includes("c-gust"), id === "LAMP", "its transformation comes after its first change of stance");
   }
+  // Whatever takes a fight draws, both of each sound fit: nothing that was loaded is dropped before it is heard.
+  const bytes = new Map();
+  for (const sound of MANIFEST.sounds) { const name = sound.src.split("/").pop().slice(0, -6); bytes.set(name, [...(bytes.get(name) ?? []), sound.sampleFrames * 8].sort((a, b) => b - a).slice(0, 2)); }
+  for (let zone = 1; zone <= 6; zone += 1) {
+    const need = [...bytes].filter(([name]) => name.startsWith(`b${zone}-`) || (zone === 6 && name.startsWith("c-"))).flatMap(([, takes]) => takes).reduce((a, b) => a + b, 0);
+    assert.ok(need < bossCacheBytes(`b${zone}`), `b${zone}: ${need}`);
+  }
+});
+
+test("the gatekeeper's entrance sounds as it stands before the team, never as it falls", () => {
+  const { boss, take } = rig("FOOT");
+  assert.equal(boss.enter(), true);
+  assert.deepEqual(take(), ["b3-enter"]);
+  assert.equal(rig(null).boss.enter(), false);
+  const mix = fs.readFileSync("src/championship/presentation/dataArena/dataArenaAudio.js", "utf8");
+  assert.equal(mix.match(/boss\?\.enter\(/g).length, 1);
+  assert.match(mix, /bossEnter: \(older=null\)=>boss\?\.enter\(older\)\?\?false/);
+  for (const id of IDS) assert.ok(BOSS_FOLEY[id]?.length > 0, `${id} falls with its own weight`);
 });
 
 test("the arena's mix: the new sound alone when it is here, the older voices when it is not", () => {
@@ -117,15 +138,18 @@ test("the arena's mix: the new sound alone when it is here, the older voices whe
   const output = { context: { state: "suspended", currentTime: 0 }, destination: {} }, bus = { output: () => output };
   assert.equal(createDataArenaAudio({ bus, relay: true }).bossBeat, undefined, "only a gatekeeper's stage has them");
   assert.equal(typeof createDataArenaAudio({ bus, relay: true, bossStage: true, bossId: "DUEL" }).bossBeat, "function");
+  // The older swish before a blow only where no new warning leads up to it; the partner's own fallback stays the engine's.
+  const mix = fs.readFileSync("src/championship/presentation/dataArena/dataArenaAudio.js", "utf8");
+  assert.match(mix, /if \(stroke\.release\) return Boolean\(boss\?\.warns\(\)\) \|\| older\(\);/);
+  assert.match(mix, /return 'shape' in stroke && mix\.fight\?\.play\('wallslam',\{pan:stroke\.pan,gain:\.8,fallback:older\}\) \|\| older\(\);/);
 });
 
 test("whole boss fights of the real rules: every beat has its sound in the frame it is reported", () => {
   const team = ["ember-lizard", "frost-drake", "corona-cub"], heard = new Set();
   for (let zone = 1; zone <= 6; zone += 1) for (const power of [1.1, 2.6]) {
-    const mechanic = campaignMechanic(zone, 6, power > 2 ? "HARD" : "NORMAL"), { boss, context, played } = rig({ seconds: 1.4 });
+    const mechanic = campaignMechanic(zone, 6, power > 2 ? "HARD" : "NORMAL"), { boss, context, played } = rig(mechanic.id, { seconds: 1.4 });
     const sim = createDataArenaSimulation({ seed: 31 + zone, mode: "RELAY", relayRules: "pb", moveSystem: "v2", relayArenaId: "field_bm02_01", relayMechanic: mechanic, relayRivals: campaignRivals(zone, 6),
       relayFieldControls: true, relayManualBurst: false, controlMode: "AUTO", partnerId: team[0], relayReserveId: team[1], relayThirdId: team[2], relayPlayerSide: "left", partnerPower: Object.fromEntries(team.map((id) => [id, power])) });
-    void boss.prime(mechanic.id);
     let beats = 0, warned = null;
     for (let frame = 0; frame < 60 * 45; frame += 1) {
       sim.step({});

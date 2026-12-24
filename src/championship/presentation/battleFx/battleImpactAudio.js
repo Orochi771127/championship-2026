@@ -46,8 +46,10 @@ export function createBattleImpactAudio({ getOutput, now = () => Date.now() } = 
   function begin({ view, movesOf, pace, bank = null } = {}) {
     if (disposed) return Promise.resolve(false);
     sounds?.dispose();
-    sounds = createBattleMoveSounds({ output: getOutput?.() ?? null, movesOf, pace, bank });
-    return sounds?.prime(view) ?? Promise.resolve(false);
+    const own = sounds = createBattleMoveSounds({ output: getOutput?.() ?? null, movesOf, pace, bank });
+    if (!own) return Promise.resolve(false);
+    // The older layer hears every event itself: once it is asked for, these recordings must not come back beside it.
+    return own.prime(view).then((here) => { if (!here && sounds === own) { own.dispose(); sounds = null; } return here; });
   }
 
   function playMove({ moveId = null, element = null, archetype = null, ultimate = false, pan = 0 } = {}) {

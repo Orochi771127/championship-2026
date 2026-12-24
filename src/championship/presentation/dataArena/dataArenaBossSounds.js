@@ -6,8 +6,8 @@
 import { createGameSfxSampleBank } from "../gameSfxSampleBank.js";
 
 const ROOT = "assets/production/original-boss-sfx-r3/";
-// One gatekeeper is about 40 files, 6 to 8 MB decoded; the last one with its transformation about 14.
-export const BOSS_SFX_CACHE_BYTES = 14 * 1024 * 1024;
+// One gatekeeper is 9 to 13 MB decoded; the last one with its transformation 23.
+export const bossCacheBytes = (zone) => (zone === "b6" ? 23 : 14) * 1024 * 1024;
 const MAX_VOICES = 14;
 
 /** name: takes on disk. b1 to b6: one gatekeeper each; c: the last fight's own beats. */
@@ -41,6 +41,8 @@ const PARTS = Object.freeze({
 });
 // Beats that stay without a sound of their own: held music, a line that is spoken, a tap that skips.
 const SILENT = new Set(["DUCK", "READY", "VOICE", "SKIP", "HOLD"]);
+/** What the lantern does from the first second on. */
+const FLAME = new Set(["c-tap", "c-wick", "c-out"]);
 /** Beats that end the running warning. */
 const ENDS_WARNING = new Set(["LAND", "KNEEL", "PHASE", "REST"]);
 /** Wicks come in quick series: the same one again only after this long. */
@@ -67,7 +69,7 @@ export function bossSoundOf({ beat, move = null, part = 0 }, zone) {
 
 const pathOf = (name, take) => `${ROOT}${name}_${"abcd"[take]}.mp3`;
 
-export function createBossSounds({ output, bank = null, random = Math.random } = {}) {
+export function createBossSounds({ output, mechanicId = null, bank = null, random = Math.random } = {}) {
   if (!output?.context) return null;
   // Every take of one fight is drawn once, so that the cache holds the same files from beginning to end.
   const drawn = new Map(), byFirst = new Map();
@@ -76,14 +78,14 @@ export function createBossSounds({ output, bank = null, random = Math.random } =
     const paths = Object.freeze(Array.from({ length: Math.min(2, takes) }, (_, i) => pathOf(name, (first + i) % takes)));
     drawn.set(name, paths); byFirst.set(paths[0], paths);
   }
-  const sounds = bank ?? createGameSfxSampleBank({ cacheBytes: BOSS_SFX_CACHE_BYTES, resolvePath: (_group, name) => drawn.get(name)?.[0] ?? null, takesOf: (path) => byFirst.get(path) });
+  const sounds = bank ?? createGameSfxSampleBank({ cacheBytes: bossCacheBytes(bossZoneOf(mechanicId)), resolvePath: (_group, name) => drawn.get(name)?.[0] ?? null, takesOf: (path) => byFirst.get(path) });
   const voices = new Set(), last = new Map(), stats = { played: 0, missed: 0 };
-  let zone = null, warning = null, disposed = false;
+  let zone = bossZoneOf(mechanicId), warning = null, disposed = false;
   const clock = () => Number(output.context.currentTime) || 0;
   const load = (names) => Promise.all(names.map((name) => sounds.primeSample("boss", name, output)));
   const endWarning = (fade = 0.05) => { warning?.stop({ fade }); warning = null; };
 
-  function start(name, { pan = 0, from = 0, playbackRate = 1, gain = 1 } = {}) {
+  function start(name, { pan = 0, from = 0, playbackRate = 1, gain = 1, onMiss = null } = {}) {
     if (disposed || voices.size >= MAX_VOICES) return null;
     const context = output.context, side = Math.max(-0.45, Math.min(0.45, (Number(pan) || 0) * 0.6)), nodes = [];
     let destination = output.destination, handle = null, over = false;
@@ -101,7 +103,7 @@ export function createBossSounds({ output, bank = null, random = Math.random } =
       nodes.push(destination = door);
     }
     handle = sounds.play("boss", name, output, {
-      gain: 0.9 * gain / Math.sqrt(1 + 0.12 * voices.size), from, playbackRate, destination,
+      gain: 0.9 * gain / Math.sqrt(1 + 0.12 * voices.size), from, playbackRate, destination, late: Boolean(onMiss), onMiss,
       onStop() { over = true; voices.delete(handle); for (const node of nodes) node.disconnect?.(); }
     });
     if (!handle) { for (const node of nodes) node.disconnect?.(); return null; }
@@ -112,17 +114,22 @@ export function createBossSounds({ output, bank = null, random = Math.random } =
 
   return Object.freeze({
     /** Load the files of this gatekeeper, its entrance and first warnings before the rest. */
-    prime(mechanicId) {
-      zone = bossZoneOf(mechanicId) ?? zone;
+    prime() {
       if (!zone) return Promise.resolve([]);
-      const names = Object.keys(BOSS_SOUNDS).filter((name) => name.startsWith(`${zone}-`) || (zone === "b6" && name.startsWith("c-")));
-      const rank = (name) => (/-enter$/.test(name) ? 0 : name === "c-wick" || name === "c-tap" ? 1 : /-warn$/.test(name) ? 2 : /-land|-step|-block|-left|-last|-rays/.test(name) ? 3 : 4);
-      return load(names.sort((a, b) => rank(a) - rank(b)));
+      const names = Object.keys(BOSS_SOUNDS).filter((name) => name.startsWith(`${zone}-`) || (zone === "b6" && FLAME.has(name)));
+      const rank = (name) => (/-enter$/.test(name) ? 0 : FLAME.has(name) ? 1 : /-warn$/.test(name) ? 2 : /-land|-step|-block|-left|-last|-rays/.test(name) ? 3 : 4);
+      const [entrance, ...rest] = names.sort((a, b) => rank(a) - rank(b));
+      // It lands within a second of the start: alone on the line first.
+      const first = load([entrance]);
+      return first.then(async (here) => (disposed ? here : [...here, ...await load(rest)]));
     },
     zone: () => zone,
     /** True: this beat has its sound here, or is meant to be silent. False: the older voice answers it. */
     answers(event) {
       const name = zone ? bossSoundOf(event, zone) : undefined;
+      if (ENDS_WARNING.has(event.beat)) endWarning();
+      // The last fight's transformation comes after its first change of stance: its sounds load there.
+      if (zone === "b6" && event.beat === "PHASE") void load(Object.keys(BOSS_SOUNDS).filter((key) => key.startsWith("c-")));
       if (name === null) return true;
       if (name === undefined) return false;
       if (sounds.isReady(output.context, "boss", name)) return true;
@@ -148,10 +155,12 @@ export function createBossSounds({ output, bank = null, random = Math.random } =
       warning = start(name, { pan, playbackRate, from: Math.max(0, have - event.windup * playbackRate) });
       return Boolean(warning) || voices.size >= MAX_VOICES;
     },
-    enter(mechanicId) {
-      zone = bossZoneOf(mechanicId) ?? zone;
-      return this.beat({ beat: "ENTER" });
+    /** The landing at the start. A file still on its way may be a moment late; after that `older` answers. */
+    enter(older = null) {
+      return Boolean(zone && start(`${zone}-enter`, { onMiss: older }));
     },
+    /** A warning is sounding: it leads up to its blow by itself. */
+    warns: () => warning !== null && voices.has(warning),
     tap: (gain = 1) => Boolean(zone === "b6" && sounds.isReady(output.context, "boss", "c-tap") && start("c-tap", { gain })),
     stop() { for (const voice of [...voices]) voice.stop(); voices.clear(); warning = null; },
     dispose() { this.stop(); disposed = true; },
