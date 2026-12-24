@@ -50,6 +50,7 @@ import { createStageFieldArt, drawStagePatches, drawStageThorns, stageGroundKey 
 import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js';
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
 import { reviewedDirection } from '../reviewedCharacterAnimation.js';
+import { flashScale } from '../presentationPreferences.js';
 import { pbActorBody, pbMoveBody, pbStandingAim } from './dataArenaPbMoveScripts.js';
 import { reviewedReleasePoint, releaseOffset, reviewedIdleBreath, reviewedWinHop, reviewedMoveRate } from './dataArenaReviewedMotion.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayKit, relaySequence, relayEffectStyle, relayAnimPlan,
@@ -213,6 +214,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const bridge = new PIXI.Graphics(); bridge.label = "arena bridge";
   const groundVfx = new PIXI.Container({ label: "arena ground vfx" });
   const marks = new PIXI.Graphics(); marks.label = "arena telegraphs";
+  // Where a rival's move is about to land. Painted, not added as light: light turned it white on water and yellow on
+  // sand (2026-12-24), so the red area was gone on the bright fields.
+  const dangerMarks = new PIXI.Graphics(); dangerMarks.label = "arena danger areas";
   const objects = new PIXI.Container({ label: "arena objects", sortableChildren: true });
   const shotGlow = new PIXI.Container({ label: "arena shot glow" });
   const shots = new PIXI.Container({ label: "arena shots" });
@@ -233,7 +237,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const storm = new PIXI.Graphics(); storm.label = "arena storm";
   // The way back: an arrow at the player's feet toward the circle's centre, shown near the edge or outside.
   const stormArrow = new PIXI.Graphics(); stormArrow.label = "arena storm arrow"; stormArrow.visible = false;
-  world.addChild(groundChunks, tactical, water, cellFx, bridge, groundVfx, marks, zoneSigils, objects, shotGlow, shots, beams, particles, lights, storm, stormArrow, numberLayer);
+  world.addChild(groundChunks, tactical, water, cellFx, bridge, groundVfx, dangerMarks, marks, zoneSigils, objects, shotGlow, shots, beams, particles, lights, storm, stormArrow, numberLayer);
   const burstShell = createBattleBurstShell({ PIXI, layer: objects, reducedMotion });
   rollback.push(() => burstShell.dispose());
   // Status ailments (STATUS_AILMENT_VFX_20261110): the battle's pixel loops on a
@@ -398,7 +402,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     ground.label = 'stage field'; front.label = 'stage contact'; sky.label = 'stage sky';
     zoneSigils.addChild(ground);
     particles.addChild(front);
-    world.addChildAt(sky, world.getChildIndex(marks));
+    world.addChildAt(sky, world.getChildIndex(dangerMarks));
     return createStageFieldArt({ PIXI, ground, front, sky, reducedMotion, rich });
   }
   const field = state.gameMode === 'RELAY' && !MAP.bossCourt && typeof createStageFieldArt === 'function' ? mountField() : null;
@@ -1863,7 +1867,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           bossArt.pose(sprite, state.relay.boss, body);
         }
-        if (wingSprite || silverWing) syncSteelWing(impactFlashTimer > 0 ? 0 : silverWing, facing);
+        if (wingSprite || silverWing) syncSteelWing(impactFlashTimer > 0 && flashPeak === 1 ? 0 : silverWing, facing);
         const blinkBright = hurtLeft > 0 && Math.floor(hurtLeft / 0.055) % 2 === 0;
         // Slowed (Owner 2026-12-01: the frozen-gauge icon read as nothing): the body itself turns frost blue.
         if ((body.soundShiverUntil ?? 0) > state.time && !reducedMotion) {
@@ -2751,7 +2755,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const decoyArt = {player: -9, rival: -9}; // when a move last drew its own decoy there; without that picture the plain one is shown
   const decoyDrawn = side => elapsed - decoyArt[side] < 0.25;
   const hazardVisualDelayUntil = { player: 0, rival: 0 };
+  // 閃光強度 柔和 (read once per match): the full-screen frame of a heavy blow keeps to its dark phase at a third of the
+  // strength. No white frame, no flicker, and nothing on the field is hidden for it.
+  const flashPeak = flashScale();
   const triggerImpactFrame = (wx, wy, sec = 0.085, style = null, meta = null) => {
+    if (flashPeak < 1) style = null;
     if (reducedMotion || !rich || impactGfx.renderable === false || pbMoveBody(meta?.moveId)?.localImpact) return;
     if (!style && elapsed - lastImpactAt < 1.0) return; // PB-Rank 60f (1.0s) impact-frame cooldown prevents strobe spam
     impactStyle = style;
@@ -4382,9 +4390,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
   function drawImpactFrame(viewport) {
     if (impactQueued && elapsed >= impactQueued.at) { const q = impactQueued; impactQueued = null; triggerImpactFrame(q.wx, q.wy, 0.085, q.style, { angle: q.angle, side: q.side, moveId: q.moveId }); }
-    if ((impactFlashTimer <= 0 && elapsed < sceneDimUntil) && !reducedMotion && rich) {
+    // Under 柔和 a running dim stays: the weaker frame in its place would light the field up for a moment.
+    if (((impactFlashTimer <= 0 || flashPeak < 1) && elapsed < sceneDimUntil) && !reducedMotion && rich) {
       // The scene dims behind the fighters while a staged move charges.
-      impactGfx.visible = true; impactGfx.clear();
+      impactGfx.visible = true; impactGfx.alpha = 1; impactGfx.clear();
       const z = view?.zoom || 1; impactGfx.scale.set(1 / z); impactGfx.position.set(-(view?.x ?? 0) / z, -(view?.y ?? 0) / z);
       impactGfx.rect(0, 0, viewport.width, viewport.height).fill({ color: 0x07080f, alpha: 0.46 * clamp((sceneDimUntil - elapsed) / 0.15, 0, 1) });
       return;
@@ -4396,6 +4405,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       for (const ch of objects.children) if (!keep.has(ch) && ch.visible) { ch.visible = false; impactHiddenObjects.add(ch); }
     }
     impactGfx.visible = true;
+    impactGfx.alpha = flashPeak;
     impactGfx.clear();
     // Drawn in screen pixels from inside the world: undo the camera transform.
     const zoom = view?.zoom || 1;
@@ -4403,7 +4413,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const t = clamp(impactFlashTimer / Math.max(0.01, impactFlashMax), 0, 1);
     const fx = impactFocus ? worldToScreen(impactFocus.x, impactFocus.y) : { x: viewport.width * 0.5, y: viewport.height * 0.5 };
     // PB-Rank 46-Wedge High-Contrast Anime Impact Frame: alternating ink (#0d0c12) & off-white (#f6f1e6) strobe!
-    const darkPhase = impactStyle ? impactStyle === 'black' : Math.floor(impactFlashTimer * 45) % 2 === 0;
+    const darkPhase = flashPeak < 1 || (impactStyle ? impactStyle === 'black' : Math.floor(impactFlashTimer * 45) % 2 === 0);
     const bgCol = darkPhase ? 0x0d0c12 : 0xf6f1e6;
     const wedgeCol = darkPhase ? 0xf6f1e6 : 0x0d0c12;
     const solid = impactStyle ? 1 / Math.max(0.01, t) : 1;
@@ -4893,11 +4903,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       applyInkSilhouette(playerView, null);
       for (const view of rivalViews.values()) applyInkSilhouette(view, null);
       if (impactHiddenObjects) { for (const ch of impactHiddenObjects) if (!ch.destroyed) ch.visible = true; impactHiddenObjects = null; }
-      particles.visible = shots.visible = shotGlow.visible = beams.visible = groundVfx.visible = marks.visible = zoneSigils.visible = cellFx.visible = numberLayer.visible = true;
+      particles.visible = shots.visible = shotGlow.visible = beams.visible = groundVfx.visible = dangerMarks.visible = marks.visible = zoneSigils.visible = cellFx.visible = numberLayer.visible = true;
       impactSilhouette = false;
     }
     playerView.sprite.tint = statusTint(state.player, playerView.sprite.tint);
-    if (impactFlashTimer > 0 && !reducedMotion && rich) {
+    if (impactFlashTimer > 0 && !reducedMotion && rich && flashPeak === 1) {
       impactSilhouette = true;
       const baseInk = impactStyle === 'black' ? 'white' : 'black';
       const atkInk = impactStyle ? baseInk : 'attacker-black';
@@ -4915,7 +4925,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         rView.sprite.x += sx * 12 * shift;
         rView.sprite.y += sy * 6 * shift;
       }
-      if (impactStyle) particles.visible = shots.visible = shotGlow.visible = beams.visible = groundVfx.visible = marks.visible = zoneSigils.visible = cellFx.visible = numberLayer.visible = false;
+      if (impactStyle) particles.visible = shots.visible = shotGlow.visible = beams.visible = groundVfx.visible = dangerMarks.visible = marks.visible = zoneSigils.visible = cellFx.visible = numberLayer.visible = false;
     }
     // The player's foil follows the final rendered pose, including hit-stop,
     // vortex rotation and the separation applied to overlapping impact silhouettes.
@@ -5159,6 +5169,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // short direction chevrons; while a thumb points a move, one guide shows its direction and where it lands. Rival
   // warnings stay.
   let aimGuide = null;
+  const DANGER_RED = 0xff1c3c, DANGER_RIM = 0xff5a72, DANGER_EDGE = 0x3a0612;
   function drawAimGuide(g) {
     const body = state.player.state === "RIDING" && state.mate ? state.mate : state.player;
     if (!aimGuide || !body) return;
@@ -5266,6 +5277,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const g = marks;
     g.blendMode = "add";
     g.clear();
+    dangerMarks.clear();
     drawAimGuide(g);
     // Telegraphs: dual-layer additive energy arrays with rotating rune ticks.
     for (const t of state.telegraphs) {
@@ -5297,49 +5309,43 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
       } else if (t.kind === "LINE") {
         const ex = t.x + Math.cos(t.angle) * t.length, ey = t.y + Math.sin(t.angle) * t.length;
-        // LoL / Hades danger lane: crisp outer border + sweeping inner fill + final release beat flash.
+        // LoL / Hades danger lane: dark edge + bright rim + sweeping inner fill + final release beat flash.
         const nx = -Math.sin(t.angle) * (t.width / 2 + 4), ny = Math.cos(t.angle) * (t.width / 2 + 4);
         const snap = p >= 0.85;
-        const rimColor = snap ? 0xfff0c2 : 0xff4c6a;
-        g.poly([t.x + nx, t.y + ny, ex + nx, ey + ny, ex - nx, ey - ny, t.x - nx, t.y - ny])
-          .fill({ color: 0xff3b5c, alpha: 0.12 + 0.12 * p })
-          .stroke({ width: snap ? 2.6 : 1.8, color: rimColor, alpha: snap ? 0.92 : 0.65 });
+        const lane = (x, y) => [t.x + nx, t.y + ny, x + nx, y + ny, x - nx, y - ny, t.x - nx, t.y - ny];
+        dangerMarks.poly(lane(ex, ey)).fill({ color: DANGER_RED, alpha: 0.32 }).stroke({ width: 5, color: DANGER_EDGE, alpha: 0.55 });
         const fx = t.x + Math.cos(t.angle) * t.length * p, fy = t.y + Math.sin(t.angle) * t.length * p;
-        g.poly([t.x + nx, t.y + ny, fx + nx, fy + ny, fx - nx, fy - ny, t.x - nx, t.y - ny])
-          .fill({ color: snap ? 0xff9e5e : 0xff2f4a, alpha: snap ? 0.34 : 0.24 });
+        dangerMarks.poly(lane(fx, fy)).fill({ color: snap ? 0xff5a1e : DANGER_RED, alpha: snap ? 0.6 : 0.42 });
+        dangerMarks.poly(lane(ex, ey)).stroke({ width: snap ? 2.8 : 2.2, color: snap ? 0xfff0c2 : DANGER_RIM });
       } else if (t.kind === "CONE") {
         // Filled warning fan with crisp outer rim + advancing inner sweep for readable sidestepping.
         const a0 = t.angle - t.spread / 2 - 0.06, a1 = t.angle + t.spread / 2 + 0.06;
         const snap = p >= 0.85;
-        g.moveTo(t.x, t.y).arc(t.x, t.y, t.length, a0, a1).lineTo(t.x, t.y)
-          .fill({ color: 0xff7a2a, alpha: 0.11 + 0.09 * p })
-          .stroke({ width: snap ? 2.5 : 1.8, color: snap ? 0xfff0c2 : 0xff9442, alpha: snap ? 0.92 : 0.68 });
-        const reach = t.length * (0.28 + 0.72 * p);
-        g.moveTo(t.x, t.y).arc(t.x, t.y, reach, a0, a1).lineTo(t.x, t.y)
-          .fill({ color: snap ? 0xffb36b : 0xff5a2a, alpha: snap ? 0.32 : 0.22 });
+        const fan = (r) => dangerMarks.moveTo(t.x, t.y).arc(t.x, t.y, r, a0, a1).lineTo(t.x, t.y);
+        fan(t.length).fill({ color: DANGER_RED, alpha: 0.32 }).stroke({ width: 5, color: DANGER_EDGE, alpha: 0.55 });
+        fan(t.length * (0.28 + 0.72 * p)).fill({ color: snap ? 0xff5a1e : DANGER_RED, alpha: snap ? 0.6 : 0.42 });
+        fan(t.length).stroke({ width: snap ? 2.8 : 2.2, color: snap ? 0xfff0c2 : DANGER_RIM });
       } else if (t.kind === "RING") {
         for (let i = 0; i < t.count; i++) {
           const a = (i / t.count) * TAU;
           const gap = t.gaps.some((ga) => Math.abs(((a - ga + Math.PI) % TAU + TAU) % TAU - Math.PI) < 1e-6);
-          g.circle(t.x + Math.cos(a) * (t.radius * (0.6 + 0.4 * p)), t.y + Math.sin(a) * (t.radius * (0.6 + 0.4 * p)), gap ? 5 : 7)
+          dangerMarks.circle(t.x + Math.cos(a) * (t.radius * (0.6 + 0.4 * p)), t.y + Math.sin(a) * (t.radius * (0.6 + 0.4 * p)), gap ? 5 : 7)
             .fill({ color: gap ? 0x6dffb3 : 0xff5cd6, alpha: gap ? 0.9 : 0.4 + 0.5 * p });
         }
       } else if (t.kind === "CIRCLE") {
         // Enemy AoE / NOVA / ZONE cast telegraph: stays clean and unobtrusive even in purePixelFx so
         // players always get a readable dodge/parry window before heavy ground impacts land.
-        const color = t.danger ? 0xff3b5c : 0xffa13b;
+        const color = t.danger ? DANGER_RED : 0xff8a1f;
         const snap = p >= 0.85;
-        const rimColor = snap ? 0xfff0c2 : color;
-        g.circle(t.x, t.y, t.radius)
-          .fill({ color, alpha: purePixelFx ? (0.08 + 0.08 * p) : 0.12 })
-          .stroke({ width: snap ? 2.8 : 2.2, color: rimColor, alpha: snap ? 0.94 : 0.78 });
-        g.circle(t.x, t.y, t.radius * Math.max(0.18, p))
-          .fill({ color, alpha: t.danger ? (snap ? 0.28 : 0.18) : 0.14 })
-          .stroke({ width: 1.5, color: 0xffd0d8, alpha: 0.55 });
+        dangerMarks.circle(t.x, t.y, t.radius)
+          .fill({ color, alpha: 0.28 }).stroke({ width: 5, color: DANGER_EDGE, alpha: 0.55 });
+        dangerMarks.circle(t.x, t.y, t.radius * Math.max(0.18, p))
+          .fill({ color, alpha: snap ? 0.46 : 0.36 }).stroke({ width: 1.5, color: 0xffd0d8, alpha: 0.75 });
+        dangerMarks.circle(t.x, t.y, t.radius).stroke({ width: snap ? 2.8 : 2.2, color: snap ? 0xfff0c2 : t.danger ? DANGER_RIM : 0xffb45a });
         if (!purePixelFx) {
           for (let i = 0; i < 6; i++) {
             const a0 = -elapsed * 2.2 + (i * TAU) / 6;
-            arcPath(g, t.x, t.y, t.radius - 5, a0, a0 + 0.28).stroke({ width: 2.2, color: 0xffd0d8, alpha: 0.65 });
+            arcPath(dangerMarks, t.x, t.y, t.radius - 5, a0, a0 + 0.28).stroke({ width: 2.2, color: 0xffd0d8, alpha: 0.65 });
           }
         }
       }
@@ -5751,7 +5757,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // The ink-frame cleanup changes visibility during a cast. Keep the QA mask
       // independent so the remainder of a body-only take stays free of effects.
       const visible = Boolean(on);
-      for (const layer of [cellFx, groundVfx, marks, zoneSigils, shotGlow, shots, beams, particles, impactGfx, numberLayer]) {
+      for (const layer of [cellFx, groundVfx, dangerMarks, marks, zoneSigils, shotGlow, shots, beams, particles, impactGfx, numberLayer]) {
         layer.renderable = visible;
       }
       if (!visible) impactFlashTimer = 0;

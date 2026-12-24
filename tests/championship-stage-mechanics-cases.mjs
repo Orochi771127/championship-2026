@@ -400,7 +400,7 @@ test('each field effect uses real atlas pixels with at most 10% procedural cover
       q.review.stage({ px:x-160, py:y, rx:x+190, ry:y });
       const layers = world.children.filter(n => [
         'arena cell fx','arena ground vfx','arena zone sigils','arena particles','arena shots',
-        'arena shot glow','arena beams','arena telegraphs','stage sky'
+        'arena shot glow','arena beams','arena danger areas','arena telegraphs','stage sky'
       ].includes(n.label));
       const read = () => app.renderer.extract.pixels({ target:app.stage, frame:app.screen.clone(), resolution:1 }).pixels;
       const results = [];

@@ -2167,8 +2167,8 @@ export function createPbTemplateEngine(api, px) {
           }
           if(age>=0.73 && age<1.45) {
             const u=(age-0.73)/0.72, width=50*Math.min(1,(1-u)*2.7);
-            const flash=Math.max(0,1-u*2.4);
-            if(!api.reducedMotion) g.top.rect(p.x-1250,ground-1000,2500,2000).fill({color:0xfff4bd,alpha:0.70*flash});
+            const flash=Math.max(0,1-u*2.4)*(api.flashPeak??(api.reducedMotion?0:1));
+            if(flash>0) g.top.rect(p.x-1250,ground-1000,2500,2000).fill({color:0xfff4bd,alpha:0.70*flash});
             for(const [w,color] of [[width,0xf9ae28],[width*0.72,0xffe963],[width*0.35,0xffffc8]]) {
               g.top.rect(snap2(p.x-w/2),ground-300,Math.max(2,snap2(w)),300).fill({color,alpha:0.73});
             }
