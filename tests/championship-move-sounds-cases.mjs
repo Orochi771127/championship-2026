@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { MOVE_SFX_CACHE_BYTES, createMoveSounds, fightTakes, moveSoundKeys } from "../src/championship/presentation/dataArena/dataArenaMoveSounds.js";
+import { MOVE_SFX_CACHE_BYTES, createMoveSounds, basicSoundKeys, fightTakes, moveSoundKeys } from "../src/championship/presentation/dataArena/dataArenaMoveSounds.js";
 import { MOVE_SOUNDS } from "../src/championship/presentation/dataArena/dataArenaMoveSoundTable.js";
+import { BASIC_SOUNDS, basicSoundOf } from "../src/championship/presentation/dataArena/dataArenaBasicSounds.js";
+import { RELAY_ROSTER } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
 import { playMoveBlow, playRelayImpact, relayAudioFrame } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
-import { RELAY_TRIAL_KIT_SIZE, relayKit } from "../src/championship/modes/dataArena/dataArenaRelay.js";
+import { RELAY_ACTION_PROFILES, RELAY_TRIAL_KIT_SIZE, relayKit } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 import { createGameSfxSampleBank } from "../src/championship/presentation/gameSfxSampleBank.js";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -238,10 +240,46 @@ test("the field's moves load once, and again when somebody else steps in", () =>
   moves.primeField(undefined);
 });
 
+test("a basic attack borrows an approved move of the fighter's element: wind-up, travel, one light blow for each contact", () => {
+  const kinds = new Set(Object.values(RELAY_ACTION_PROFILES).map((profile) => profile.basic)), elements = new Set(RELAY_ROSTER.map((one) => one.element10));
+  assert.deepEqual([...kinds].sort(), Object.keys(BASIC_SOUNDS).sort());
+  assert.equal(elements.size, 10);
+  for (const moveId of kinds) for (const element of elements) {
+    const [id, trim] = basicSoundOf(moveId, element), [hit, cast, fly] = basicSoundKeys(moveId, element), { moves, played, take, stops } = rig();
+    assert.ok(Object.hasOwn(BASIC_SOUNDS[moveId], element.toLowerCase()) && trim <= 1 && trim >= -10, `${moveId} ${element}`);
+    assert.ok(MOVE_SOUNDS[id].cast.startsWith(element.toLowerCase()), `${moveId} ${element} ${id}`);
+    assert.equal(moves.cast({ moveId, actionId: 1, windup: 0.3, element }), true);
+    assert.equal(moves.release({ moveId, actionId: 1 }), true);
+    assert.equal(moves.blow({ moveId, actionId: 1, at: 1 }), true);
+    assert.equal(moves.blow({ moveId, actionId: 1, at: 1.02, final: true }), true);
+    assert.ok(played.at(-1).gain < 0.7 * 1.13, "never over a move");
+    assert.deepEqual(take(), [cast, ...(fly ? [fly] : []), hit]);
+    assert.ok(stops.every(([, how]) => how === undefined || how.after <= 0.6), "no long tail");
+    // Three shots of one breath that land apart are three blows; a guard answers for itself.
+    moves.blow({ moveId, actionId: 1, at: 1.2 }); moves.blow({ moveId, actionId: 1, at: 1.4, silent: true });
+    assert.deepEqual(take(), [hit]);
+  }
+  const both = rig();
+  both.moves.cast({ moveId: "relayRam", actionId: 1, windup: 0.3, element: "FIRE" });
+  both.moves.cast({ moveId: "relayRam", actionId: 2, windup: 0.3, element: "ICE" });
+  both.take();
+  both.moves.blow({ moveId: "relayRam", actionId: 1, at: 1 }); both.moves.blow({ moveId: "relayRam", actionId: 2, at: 1 });
+  assert.deepEqual(both.take(), [basicSoundKeys("relayRam", "FIRE")[0], basicSoundKeys("relayRam", "ICE")[0]], "each side sounds after its own fighter");
+  const empty = rig({ loaded: () => false }).moves;
+  for (const answer of [empty.cast({ moveId: "relayRam", actionId: 1, element: "FIRE" }), empty.release({ moveId: "relayRam", actionId: 1 }), empty.blow({ moveId: "relayRam", actionId: 1 })]) assert.equal(answer, false, "the engine's voice answers");
+});
+
+test("a winged fighter's stroke is the recording of the wing moves; without it the engine answers", () => {
+  const { moves, take } = rig(), empty = rig({ loaded: () => false });
+  assert.equal(moves.wing({ pan: 0.2 }), true);
+  assert.deepEqual(take(), ["cast/wind-wing-20"]);
+  assert.equal(empty.moves.wing(), false);
+});
+
 test("a long fight of any pair stays in the cache: every blow is ready, nothing is fetched twice", async () => {
   const frames = new Map(readJson("assets/production/original-move-sfx-r3/manifest.json").sounds.map((sound) => [sound.src, sound.sampleFrames]));
   const pool = Array.from({ length: 232 }, (_, i) => `relay-species-${String(i + 1).padStart(3, "0")}`)
-    .map((id) => { try { return relayKit(id, undefined, RELAY_TRIAL_KIT_SIZE); } catch { return null; } }).filter((kit) => kit?.moves?.length);
+    .map((id) => { try { return { ...relayKit(id, undefined, RELAY_TRIAL_KIT_SIZE), basic: [RELAY_ACTION_PROFILES[id].basic, RELAY_ROSTER.find((one) => one.id === id).element10] }; } catch { return null; } }).filter((kit) => kit?.moves?.length);
   let seed = 7, refetched = 0, casts = 0, missed = 0, most = 0;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let pair = 0; pair < 60; pair += 1) {
@@ -255,7 +293,7 @@ test("a long fight of any pair stays in the cache: every blow is ready, nothing 
       fetchImpl: () => async (url) => { const src = new URL(url).pathname.slice(1), bytes = new ArrayBuffer(8); held.set(bytes, frames.get(src)); asked.push(src); return { ok: true, arrayBuffer: async () => bytes }; } });
     const moves = createMoveSounds({ output, bank }), kits = [0, 1].map(() => pool[Math.floor(random() * pool.length)]);
     const ids = kits.flatMap((kit) => [...kit.moves, kit.ultimate]).filter(Boolean);
-    moves.primeField({ player: { kit: kits[0] }, rivals: [{ active: true, kit: kits[1] }] });
+    moves.primeField({ player: { kit: kits[0] }, rivals: [{ active: true, kit: kits[1] }] }, kits.map((kit) => kit.basic));
     await new Promise((done) => setTimeout(done, 2));
     for (let i = 1; i <= 60; i += 1) {
       const moveId = ids[Math.floor(random() * ids.length)], strikes = MOVE_SOUNDS[moveId]?.strikes.filter((time) => time > 0) ?? [];
@@ -265,6 +303,9 @@ test("a long fight of any pair stays in the cache: every blow is ready, nothing 
       if (!moves.covers(moveId)) missed += 1;
       moves.release({ moveId, actionId: i });
       strikes.forEach((time, k) => moves.blow({ moveId, actionId: i, at: i * 4 + time, final: k === strikes.length - 1 }));
+      const [basic, element] = kits[i % 2].basic;
+      if (!moves.cast({ moveId: basic, actionId: 1000 + i, windup: 0.3, element })) missed += 1;
+      moves.release({ moveId: basic, actionId: 1000 + i }); moves.blow({ moveId: basic, actionId: 1000 + i, at: i * 4 + 3 });
       await new Promise((done) => setImmediate(done));
     }
     refetched += asked.length - new Set(asked).size;

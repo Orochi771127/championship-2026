@@ -1695,6 +1695,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // The 3v3 fight's own sound for an event of the rules. `older`: the engine's voice, for other modes and for a file that is not here yet.
   const fightSound = (event, older) => { if (audio?.fight?.answer(event, panOf(event.x), older) !== true) older(); };
   const voiceOf = (event) => ({ moveId: event.moveId, actionId: event.actionId, pan: panOf(event.x) });
+  // The two on the field, [basic attack, element of its card]: a basic attack sounds after the one who throws it.
+  const fieldBasics = (state = sim.getState()) => {
+    const rival = state.rivals?.find((entry) => entry.active) ?? state.rivals?.[0], partner = relayPartner(state.player?.formPartnerId ?? state.player?.partnerId);
+    return [[RELAY_ACTION_PROFILES[partner?.id]?.basic, partner?.element10], [rival?.basic, RELAY_ROSTER.find((entry) => entry.speciesId === rival?.speciesId)?.element10]];
+  };
   // A beam strikes for as long as it burns and somebody stands in it: does another blow fit after this one?
   const beamLeft = (event) => {
     const contact = event.contact;
@@ -1852,7 +1857,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     scene?.handleEvents(events);
     // Each zone emits its damage events immediately before its own ZONE_BURST.
     let meteorImpact = null;
-    if (gameMode === "RELAY") audio?.moves?.primeField(sim.getState());
+    if (gameMode === "RELAY") audio?.moves?.primeField(sim.getState(), fieldBasics());
     audio?.moves?.setPace(root.dataset.state === "REPLAY" ? replaySpeed : spectatorMode ? spectatorSpeed : 1);
     const relayAudio = gameMode === "RELAY" && events.length ? relayAudioFrame(events) : null;
     for (const event of events) {
@@ -2139,7 +2144,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "ULT_READY": fightSound(event, () => audio?.play("level")); buttonFlag("ult", t("btn.ready"), { tone: "good" }); break;
         case "CAST":
           if (gameMode === "RELAY" && event.moveId) {
-            if (audio?.moves?.cast({ ...voiceOf(event), windup: event.windup })) break;
+            if (audio?.moves?.cast({ ...voiceOf(event), windup: event.windup, element: RELAY_BASIC_IDS.has(event.moveId) ? fieldBasics()[event.team === "player" ? 0 : 1][1] : null })) break;
             const spec = moveAudioSpec(event.moveId, event.team);
             audio?.playWindup?.({ ...spec, duration: event.windup ?? 0.2, pan: panOf(event.x) });
           }
@@ -2522,7 +2527,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       rivalLookOf: body => { const team = typeof onlineMatch !== "undefined" ? onlineMatch?.team : null; return team?.looks?.[team.ids.indexOf(body?.definitionId)] ?? null; }, landscapeRelay: gameMode === "RELAY",
       // Burst shell beats and send-in films play their own sounds (the screen's `audio` may be replaced between matches).
       sound: {
-        cue: (name, opts) => { const older = () => audio?.play?.(name, opts); if (audio?.fight?.play(sceneSoundOf(name), { pan: opts?.pan, fallback: older }) !== true) older(); },
+        cue: (name, opts) => { const older = () => audio?.play?.(name, opts); if (name === "wing" && audio?.moves?.wing(opts)) return; if (audio?.fight?.play(sceneSoundOf(name), { pan: opts?.pan, fallback: older }) !== true) older(); },
         // The shockwave of a tag-in belongs to the landing that has just sounded.
         move: spec => { const older = () => audio?.playMove?.(spec); if (audio?.fight?.play('landin', { fallback: older }) !== true) older(); }
       } });
@@ -2807,7 +2812,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (audio?.moves && Boolean(audio.fight) !== (gameMode === "RELAY")) { audio.dispose(); audio = null; }
     audio ??= createDataArenaAudio({ bus: audioBus, bossStage, relay: gameMode === "RELAY", bossId: campaign?.mechanic?.id });
     // The fielded partners' move sounds load behind the start; a blow whose file is not here yet keeps the engine's voice.
-    if (gameMode === "RELAY") { audio.moves?.primeField(sim.getState()); void audio.fight?.prime(); }
+    if (gameMode === "RELAY") { audio.moves?.primeField(sim.getState(), fieldBasics()); void audio.fight?.prime(); }
     mountScene();
     result = null;
     paused = false;

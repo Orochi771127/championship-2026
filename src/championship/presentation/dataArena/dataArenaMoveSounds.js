@@ -5,16 +5,21 @@
 // it by its drawn distance. Each call answers false when it has nothing loaded; the caller then plays the engine's voice.
 import { createGameSfxSampleBank } from "../gameSfxSampleBank.js";
 import { MOVE_SOUNDS } from "./dataArenaMoveSoundTable.js";
+import { basicSoundOf } from "./dataArenaBasicSounds.js";
 
 const ROOT = "assets/production/original-move-sfx-r3/";
 // The bank of one fight; it goes with the fight. Two takes of everything the two partners on the field can
-// play are about 14 MB, 19 at most (48 kHz stereo is about 0.37 MB a second). Phones end a page that grows.
-export const MOVE_SFX_CACHE_BYTES = 20 * 1024 * 1024;
+// play are about 15 MB, 22 at most (48 kHz stereo is about 0.37 MB a second). Phones end a page that grows.
+export const MOVE_SFX_CACHE_BYTES = 23 * 1024 * 1024;
 // Two contacts of one cast closer than this are one blow (several bodies, or a hit and its burst).
 const SAME_BLOW_SECONDS = 0.07;
 const MAX_VOICES = 14;
 const KEEP_CASTS = 24;
 const GAIN = 0.7;
+// A basic attack is over before the next one: the longest of the borrowed blows rings for more than a second.
+const BASIC_TAIL_SECONDS = 0.5;
+// The stroke of the approved wing moves, for a winged fighter that leaves or meets the ground.
+const WING_STROKE = "cast/wind-wing-20";
 
 const pathOf = (key, take = 0) => `${ROOT}${key}_${"abc"[take]}.mp3`;
 /** Two of the three takes for one fight, so that they stay in the cache together; the second one changes from fight to fight. */
@@ -40,6 +45,14 @@ export function moveSoundKeys(moveId) {
   ];
 }
 
+/** The files of a basic attack of a fighter of this element, most needed first. */
+export function basicSoundKeys(moveId, element) {
+  const basic = basicSoundOf(moveId, element);
+  if (!basic) return [];
+  const row = MOVE_SOUNDS[basic[0]];
+  return [`hit/${basic[0]}`, `cast/${row.cast}`, ...(row.fly ? [`fly/${row.fly}`] : [])];
+}
+
 export function createMoveSounds({ output, bank = null } = {}) {
   if (!output?.context) return null;
   const sounds = bank ?? createGameSfxSampleBank({ cacheBytes: MOVE_SFX_CACHE_BYTES, resolvePath: (_group, key) => pathOf(key), takesOf: fightTakes() });
@@ -57,7 +70,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
     const key = actionId ?? moveId;
     let state = casts.get(key);
     if (!state || state.moveId !== moveId) {
-      state = { moveId, wind: null, fly: null, released: false, counted: 0, at: -10, done: false };
+      state = { moveId, basic: null, wind: null, fly: null, released: false, counted: 0, at: -10, done: false };
       casts.set(key, state);
       if (casts.size > KEEP_CASTS) casts.delete(casts.keys().next().value);
     }
@@ -86,6 +99,13 @@ export function createMoveSounds({ output, bank = null } = {}) {
     return handle;
   }
 
+  /** One part of a basic attack: at its own level, and cut short, for the next one follows in half a second. */
+  function light(key, trim, { gain = 1, last = BASIC_TAIL_SECONDS, ...options }) {
+    const handle = start(key, { ...options, gain: gain * 10 ** (trim / 20) });
+    handle?.stop({ after: (options.delay ?? 0) / pace + last, fade: 0.12 });
+    return handle;
+  }
+
   /** The closing blow falls back to the plain one while its own file is on its way. */
   function strike(closing, moveId, options) {
     const own = closing && ready(`last/${moveId}`);
@@ -94,19 +114,21 @@ export function createMoveSounds({ output, bank = null } = {}) {
   }
 
   return Object.freeze({
-    /** Load the first take of everything these moves can ask for; the other takes follow once a sound was used. */
+    /** Load the first take of everything these moves ([basic attack, element] for the light ones) can ask for; the other takes follow once a sound was used. */
     prime(moveIds) {
-      const lists = [...new Set(moveIds)].map(moveSoundKeys);
+      const lists = [...new Set(moveIds)].map((id) => (Array.isArray(id) ? basicSoundKeys(...id) : moveSoundKeys(id)));
       const keys = new Set();
       for (let i = 0; i < 5; i += 1) for (const list of lists) if (list[i]) keys.add(list[i]);
       return Promise.all([...keys].filter((key) => !ready(key)).map((key) => sounds.primeSample("moves", key, output)));
     },
-    /** Only the moves of the two on the field are kept decoded; a switch, a new form or the next rival loads theirs. */
-    primeField(state) {
+    /** `basics`: their two [basic attack, element]. Only the moves of the two on the field are kept decoded; a switch, a new form or the next rival loads theirs. */
+    primeField(state, basics = []) {
       const kits = [state?.player?.kit, (state?.rivals?.find((rival) => rival.active) ?? state?.rivals?.[0])?.kit];
-      if (kits.every((kit, i) => kit === fielded[i])) return;
-      fielded = kits;
-      void this.prime(kits.flatMap((kit) => [...(kit?.moves ?? []), kit?.ultimate]).filter(Boolean));
+      const now = [...kits, ...basics.flat()];
+      if (now.length === fielded.length && now.every((one, i) => one === fielded[i])) return;
+      fielded = now;
+      void sounds.primeSample("moves", WING_STROKE, output);
+      void this.prime([...kits.flatMap((kit) => [...(kit?.moves ?? []), kit?.ultimate]).filter(Boolean), ...basics]);
     },
     /** True for a move that has its own sounds and whose main sound is here. */
     covers(moveId) {
@@ -115,10 +137,23 @@ export function createMoveSounds({ output, bank = null } = {}) {
     isSupport: (moveId) => rowOf(moveId)?.strikes.length === 0,
     setPace(value) { pace = Number(value) > 0 ? Number(value) : 1; },
     hush(on) { if (on && !hushed) this.stop(); hushed = Boolean(on); },
+    wing: ({ pan = 0 } = {}) => ready(WING_STROKE) && Boolean(light(WING_STROKE, -5, { pan })),
     /** A support move has just sounded: the events it sets off (weather, a decoy, a stance) stay quiet. */
     supportNow: () => clock() - supportAt < 0.12,
     /** The wind-up: it ends on the release, whatever the length of this cast. */
-    cast({ moveId, actionId, windup = 0.2, pan = 0 }) {
+    cast({ moveId, actionId, windup = 0.2, pan = 0, element = null }) {
+      const basic = basicSoundOf(moveId, element);
+      if (basic) {
+        casts.delete(actionId ?? moveId);
+        void this.prime([[moveId, element]]);
+        // Its blow is not here yet: the engine answers for the whole attack.
+        if (!ready(`hit/${basic[0]}`)) return false;
+        const state = stateOf(moveId, actionId), { cast, lead } = MOVE_SOUNDS[basic[0]];
+        state.basic = basic;
+        state.wind = light(`cast/${cast}`, basic[1], { gain: 0.6, pan, from: Math.max(0, lead - windup / pace), delay: Math.max(0, windup - lead * pace), last: Math.min(lead, windup / pace) });
+        if (state.wind) stats.cast += 1;
+        return true;
+      }
       const row = rowOf(moveId);
       if (!row) return false;
       // A new match counts its actions from the start again.
@@ -131,6 +166,14 @@ export function createMoveSounds({ output, bank = null } = {}) {
       return Boolean(state.wind);
     },
     release({ moveId, actionId, pan = 0 }) {
+      const { basic } = casts.get(actionId ?? moveId) ?? {};
+      if (basic) {
+        const state = stateOf(moveId, actionId), { fly } = MOVE_SOUNDS[basic[0]];
+        if (fly && !state.released && !state.counted) state.fly = light(`fly/${fly}`, basic[1], { gain: 0.6, pan, last: 0.25 });
+        if (state.fly) stats.travel += 1;
+        state.released = true;
+        return true;
+      }
       const row = rowOf(moveId);
       if (!row) return false;
       const state = stateOf(moveId, actionId);
@@ -150,6 +193,14 @@ export function createMoveSounds({ output, bank = null } = {}) {
     /** A contact, or the burst of a shot that met nobody. `silent`: a guard answers with its own sound.
      *  `open`: more blows follow for sure (a beam that still burns), however many the table counts. */
     blow({ moveId, actionId, final = false, pan = 0, gain = 1, silent = false, open = false, at = null }) {
+      const { basic } = casts.get(actionId ?? moveId) ?? {};
+      if (basic) {
+        const state = stateOf(moveId, actionId), when = Number.isFinite(at) ? at : clock();
+        const same = Math.abs(when - state.at) < SAME_BLOW_SECONDS;
+        if (!same) { state.counted += 1; state.at = when; state.fly?.stop(); state.fly = null; }
+        if (!same && !silent && light(`hit/${basic[0]}`, basic[1], { pan, gain })) stats.blow += 1;
+        return true;
+      }
       const row = rowOf(moveId);
       if (!row) return false;
       const here = silent || this.covers(moveId);
