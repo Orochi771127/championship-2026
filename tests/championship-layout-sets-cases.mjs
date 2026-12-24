@@ -206,3 +206,15 @@ test('the two new palettes keep words legible on their panels (電子生命, 晴
     assert.ok(contrast(p['--ax-ink'], p['--c-void']) >= 1.15, `${tone}: ink against the stage is ${contrast(p['--ax-ink'], p['--c-void']).toFixed(2)}`);
   }
 });
+
+test('online 3v3 result on a phone held sideways: the faces take only their own width, so the friend keeps a name', () => {
+  // `.da-room__faces` is 100% wide for the upright card. In the one-line row that pushed VS out of the box and the name to nothing (12-24).
+  const css = source('src/championship/app/dataArena.css');
+  const row = css.slice(css.indexOf('/* A phone on its side: the other side is one line'));
+  const faces = row.match(/\.da-panel--online \.da-rc-rival \.da-room__faces \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(faces, /flex:none/);
+  assert.match(faces, /width:auto/);
+  // A longer name ends in dots inside the box; it does not push the keys off the panel.
+  const box = row.match(/\.da-panel--online \.da-rc-rival \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(box, /min-width:0/);
+});

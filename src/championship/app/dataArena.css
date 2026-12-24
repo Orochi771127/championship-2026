@@ -2356,10 +2356,10 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 /* A phone on its side: the other side is one line (VS, the name, the faces), so all three keys are on the screen. */
 @media (orientation: landscape) and (max-height: 520px) {
   .da-panel--online .da-rc-rival:not([hidden]) { display:flex; }
-  .da-panel--online .da-rc-rival { align-items:center; justify-content:center; gap:10px; padding:5px 10px; }
+  .da-panel--online .da-rc-rival { align-items:center; justify-content:center; gap:10px; min-width:0; padding:5px 10px; }
   .da-panel--online .da-rc-rival .da-room__name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .da-panel--online .da-rc-rival .da-room__faces { flex:none; margin:0; gap:4px; min-height:0; }
-  .da-panel--online .da-rc-rival .da-room__face { flex:0 0 46px; width:46px; height:46px; }
+  .da-panel--online .da-rc-rival .da-room__faces { flex:none; width:auto; margin:0; gap:4px; min-height:0; }
+  .da-panel--online .da-rc-rival .da-room__face { --face:min(46px, calc(5.6 * var(--cm-vw, 1vw))); flex:0 0 var(--face); width:var(--face); height:var(--face); }
 }
 /* ESPORTS_BOOTH_20261224 (Owner: 「背景可不可以變成好像那種數位電競房的感覺」): the two sides stand in dark booths with light bars, a wall of
    screens and a grid floor. --team is the side's light; it is low until the player is ready. The beam moves in arenaRoomPanel.js. */
