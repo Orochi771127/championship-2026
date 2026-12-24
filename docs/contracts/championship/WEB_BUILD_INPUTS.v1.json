@@ -18176,7 +18176,8 @@
     "assets/production/original-auto-sfx-r3/more/stone_b.mp3",
     "src/championship/presentation/dataArena/dataArenaBossSounds.js",
     "src/championship/presentation/battleFx/battleMoveSounds.js",
-    "src/championship/presentation/battleFx/battleMoveSoundTable.js"
+    "src/championship/presentation/battleFx/battleMoveSoundTable.js",
+    "src/championship/presentation/dataArena/dataArenaBasicSounds.js"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -61140,7 +61141,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "4d8bed86210910e8a686e1b5d49d2ccd242dc8b032128699ae037152dbe0347e"
+        "sha256": "236fe7382ae7cc3abcbd46ea02f3ceba91d9369819f0ec591cc77f5d5f1a8f7f"
       },
       {
         "path": "src/championship/app/founderPurchase.js",
@@ -62916,7 +62917,7 @@
       },
       {
         "path": "src/championship/presentation/gameSfxSampleBank.js",
-        "sha256": "9fa740be5278a22c6283537284d97d403d2d2f43e6fc555b64f979bfc1f67ed1"
+        "sha256": "d67ae03e9cfe36ccaefbb07285df00b72b768eb41a50fc9228dbf02a56c986e8"
       },
       {
         "path": "src/championship/presentation/grounding/actorFootprint.js",
@@ -83632,7 +83633,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveSounds.js",
-        "sha256": "29cf2328ef2accba9ab57a9f5cac43815dc982a318db8484251bc5d14adc1eac"
+        "sha256": "f7c6bbb40988c61b094b965aa29d1748b59e81cae9565587661c443690ad089e"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveSoundTable.js",
@@ -87309,6 +87310,10 @@
       {
         "path": "src/championship/presentation/battleFx/battleMoveSoundTable.js",
         "sha256": "500a61773d5971434d94c35ff3c4a6a4bb2568c1fcc0d75c6886e7a81606a73f"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaBasicSounds.js",
+        "sha256": "05957f1bb90c113960ba8b15910b3f8feb4f864a2cde83db97715d7f2a10c09f"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

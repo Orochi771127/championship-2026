@@ -13,7 +13,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = 'docs/contracts/championship/WEB_BUILD_INPUTS.v1.json';
 const ALLOW = 'docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json';
 const MANIFESTS = ['game', 'move', 'fight', 'boss', 'auto'].map(set => `assets/production/original-${set}-sfx-r3/manifest.json`);
-const PLAYERS = ['dataArena/dataArenaMoveSounds', 'dataArena/dataArenaMoveSoundTable', 'dataArena/dataArenaFightSounds', 'dataArena/dataArenaBossSounds',
+const PLAYERS = ['dataArena/dataArenaMoveSounds', 'dataArena/dataArenaMoveSoundTable', 'dataArena/dataArenaBasicSounds', 'dataArena/dataArenaFightSounds', 'dataArena/dataArenaBossSounds',
   'battleFx/battleMoveSounds', 'battleFx/battleMoveSoundTable'].map(name => `src/championship/presentation/${name}.js`);
 const REPLACED = /^assets\/production\/(?:original-(?:field|opening)-sfx-r1\/|original-game-sfx-r2\/(?:ui|ceremony-story)\/)[^/]+\.wav$/;
 
