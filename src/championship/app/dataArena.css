@@ -2359,7 +2359,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-panel--online .da-rc-rival { align-items:center; justify-content:center; gap:10px; min-width:0; padding:5px 10px; }
   .da-panel--online .da-rc-rival .da-room__name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .da-panel--online .da-rc-rival .da-room__faces { flex:none; width:auto; margin:0; gap:4px; min-height:0; }
-  .da-panel--online .da-rc-rival .da-room__face { --face:min(46px, calc(5.6 * var(--cm-vw, 1vw))); flex:0 0 var(--face); width:var(--face); height:var(--face); }
+  .da-panel--online .da-rc-rival .da-room__face { --face-size:min(46px, calc(5.6 * var(--cm-vw, 1vw))); flex:0 0 var(--face-size); width:var(--face-size); height:var(--face-size); }
 }
 /* ESPORTS_BOOTH_20261224 (Owner: 「背景可不可以變成好像那種數位電競房的感覺」): the two sides stand in dark booths with light bars, a wall of
    screens and a grid floor. --team is the side's light; it is low until the player is ready. The beam moves in arenaRoomPanel.js. */

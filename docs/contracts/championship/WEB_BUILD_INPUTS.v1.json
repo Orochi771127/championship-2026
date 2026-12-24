@@ -61136,7 +61136,7 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "10a8ffa7abbcd33aa2b0710273f1f388bda76a3bfd26657eac68ab08fdd6bbe0"
+        "sha256": "c49ed611ce25df824594ac1852e55233fda2a98dde31a292780cc9de8bd41b80"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
@@ -61588,7 +61588,7 @@
       },
       {
         "path": "src/championship/app/ui/online.css",
-        "sha256": "1677db7bc5548a675cc38f5d88c06ea006068ac6ddbd1b23e4f607685996d6ce"
+        "sha256": "6f85b1ac5fa17f2d805e8173a4a295669b93b0d698f54bb64d6a6e6056f6a9c9"
       },
       {
         "path": "src/championship/app/ui/overLimitPress.js",
