@@ -62,6 +62,7 @@ test("the first line says whether anybody from outside plays, and never counts o
   assert.deepEqual(first(0), { tone: "bad", text: "開服後還沒有玩家。測試帳號 9 個不算在內。" });
   assert.deepEqual(first(3), { tone: "good", text: "玩家 3 位。測試帳號 9 個不算在內。" });
   assert.deepEqual(first(0, { activity: { ...activity, accounts: { guests: 12, linked: 3 } } }), { tone: "warn", text: "還沒有同意統計的玩家，但新開了 15 個帳號。測試帳號 9 個不算在內。" });
+  assert.equal(first(0, { days: 7, nowMs: Date.parse("2027-02-01T00:00:00Z") }).text, "最近 7 天沒有玩家。測試帳號 9 個不算在內。");
   assert.doesNotMatch(first(0, { appVersion: "main-AAAAAAAA.js" }).text, /開服後還沒有玩家/, "one version without players says nothing about the game");
   assert.match(first(0, { nowMs: Date.parse("2026-12-24T10:00:00Z") }).text, /還沒開服，現在來的都算測試（測試帳號 9 個）/);
   assert.doesNotMatch(first(3, { trafficClass: "all" }).text, /^玩家 3 位/, "with our own traffic in the figures the line would be wrong");
@@ -77,6 +78,8 @@ test("old saves that hunt without hatching do not hide the new players lost befo
   assert.match(buildHighlights({ dashboard, activity: { players: [...fresh, ...old] } }).map(item => item.text).join(), /「孵出第一顆蛋」到「第一次狩獵」，20 位少了 16 位（80%）/);
   const cameBack = Array.from({ length: 18 }, () => row(1, 5, { new_games: 0, reached: ["first_hunt_start", "first_capture_success", "first_battle_start", "first_battle_complete"] }));
   assert.match(buildHighlights({ dashboard, activity: { players: [...fresh, ...cameBack] } }).map(item => item.text).join(), /20 位少了 16 位（80%）/, "who hatched before the window must not stand in for who left");
+  const fighters = Array.from({ length: 10 }, () => row(1, 5, { reached: ["first_hatch", "first_battle_start", "first_battle_complete"] }));
+  assert.doesNotMatch(buildHighlights({ dashboard, activity: { players: fighters } }).map(item => item.text).join(), /最多人離開/, "a player who fights before the first hunt has not left");
 });
 
 test("the text for an AI holds the figures, and no tamer code, name, address or phone number", () => {

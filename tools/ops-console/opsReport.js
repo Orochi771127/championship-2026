@@ -83,7 +83,7 @@ export const ENOUGH_PLAYERS = 20;
 const ENOUGH_FIGHTS = 10;
 
 /** The first question of all: does anybody play besides our own tests? Null when the figures are not about players. */
-export function whoPlays({ activity = null, active = 0, trafficClass = "public_player", appVersion = "", nowMs = Date.now() } = {}) {
+export function whoPlays({ activity = null, active = 0, trafficClass = "public_player", appVersion = "", days = 0, nowMs = Date.now() } = {}) {
   const own = activity?.own;
   if (!own || trafficClass !== "public_player" || appVersion) return null;
   const ours = `測試帳號 ${num(own.browsers)} 個不算在內。`;
@@ -91,14 +91,14 @@ export function whoPlays({ activity = null, active = 0, trafficClass = "public_p
   if (active > 0) return { tone: "good", text: `玩家 ${active} 位。${ours}` };
   // Only players who agreed to the statistics can be counted: a new account is the other sign that somebody came.
   const accounts = num(activity.accounts?.guests) + num(activity.accounts?.linked);
-  return accounts > 0 ? { tone: "warn", text: `還沒有同意統計的玩家，但新開了 ${accounts} 個帳號。${ours}` } : { tone: "bad", text: `開服後還沒有玩家。${ours}` };
+  return accounts > 0 ? { tone: "warn", text: `還沒有同意統計的玩家，但新開了 ${accounts} 個帳號。${ours}` } : { tone: "bad", text: `${days > 0 && nowMs - days * 86400000 > Date.parse(activity.opened_at ?? "") ? `最近 ${days} 天沒有玩家` : "開服後還沒有玩家"}。${ours}` };
 }
 
 /** What a person should look at first, worst on top: [{ tone: "good" | "bad" | "warn" | "info", text }]. Never a claim from a handful of players. */
-export function buildHighlights({ dashboard = null, stages = null, matches = null, activity = null, trafficClass = "public_player", appVersion = "", nowMs = Date.now() } = {}) {
+export function buildHighlights({ dashboard = null, stages = null, matches = null, activity = null, trafficClass = "public_player", appVersion = "", days = 0, nowMs = Date.now() } = {}) {
   const out = [];
   const say = (tone, text) => out.push({ tone, text });
-  const active = num(dashboard?.overview?.active_players), lead = whoPlays({ activity, active, trafficClass, appVersion, nowMs });
+  const active = num(dashboard?.overview?.active_players), lead = whoPlays({ activity, active, trafficClass, appVersion, days, nowMs });
   const opening = lead ?? (active === 0 ? { tone: "info", text: "這段期間還沒有玩家資料。" } : null);
   if (active > 0 && active < ENOUGH_PLAYERS) say("info", `只有 ${active} 位玩家，樣本太少，下面的比例先當參考。`);
 
@@ -119,7 +119,8 @@ export function buildHighlights({ dashboard = null, stages = null, matches = nul
     const from = FUNNEL_STEPS[i - 1][0], to = FUNNEL_STEPS[i][0];
     // Counted player by player: somebody who hatched last month and hunts now must not stand in for one who left.
     const before = fresh ? fresh.filter(row => did(row, from)).length : num(funnel[from]);
-    const lost = fresh ? fresh.filter(row => did(row, from) && !did(row, to)).length : before - num(funnel[to]);
+    // Who fights before the first hunt has not left: only a player who did none of the later steps has.
+    const lost = fresh ? fresh.filter(row => did(row, from) && !FUNNEL_STEPS.slice(i).some(([key]) => did(row, key))).length : before - num(funnel[to]);
     if (before >= 5 && lost > 0 && (!worst || lost / before > worst.rate)) worst = { rate: lost / before, lost, before, from: FUNNEL_STEPS[i - 1][1], to: FUNNEL_STEPS[i][1] };
   }
   if (worst && worst.rate >= 0.2) say(worst.rate >= 0.5 ? "bad" : "warn", `最多人離開的地方：「${worst.from}」到「${worst.to}」，${worst.before} 位少了 ${worst.lost} 位（${pct(worst.rate)}）。`);

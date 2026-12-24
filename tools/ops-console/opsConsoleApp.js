@@ -416,7 +416,7 @@ function table(heads, rows) {
 
 function renderHighlights() {
   const list = el("ul", "ops-highlights");
-  for (const { tone, text } of buildHighlights({ dashboard: lastDashboard, ...found, trafficClass: lastDashboard?.traffic_class ?? getFilters().trafficClass, appVersion: getFilters().appVersion })) { const li = el("li", "", text); li.dataset.tone = tone; list.append(li); }
+  for (const { tone, text } of buildHighlights({ dashboard: lastDashboard, ...found, trafficClass: lastDashboard?.traffic_class ?? getFilters().trafficClass, appVersion: lastDashboard?.app_version || "", days: getFilters().days })) { const li = el("li", "", text); li.dataset.tone = tone; list.append(li); }
   clearAndAppend($("panel-highlights"), [list]);
 }
 
@@ -537,8 +537,9 @@ async function fetchSupabaseMatches() {
   renderHighlights();
   if (everything || found.matches) return;
   // A search is open: the highlights and the text for the AI still speak about all matches.
+  const shown = lastDashboard;
   const all = await askDatabase("get_ops_online_matches", { p_days: getFilters().days, p_mode: null, p_tamer_code: null, p_limit: 1 }, "all matches");
-  if (!all.current || !all.res?.ok || found.matches) return;
+  if (!all.current || !all.res?.ok || found.matches || lastDashboard !== shown) return;
   found.matches = all.body;
   renderHighlights();
 }
