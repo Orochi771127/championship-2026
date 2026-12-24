@@ -21,7 +21,7 @@ const ROOT = "assets/production/original-";
 const SETS = Object.freeze({ m: "move-sfx-r3/", a: "auto-sfx-r3/", f: "fight-sfx-r3/" });
 // Six fighters' moves, calls and ailments are about 20 MB decoded (48 kHz stereo is 0.37 MB a second). The bank goes
 // with the battle; what is unused for longest leaves first and comes back from the browser's own cache.
-export const BATTLE_SFX_CACHE_BYTES = 24 * 1024 * 1024;
+export const BATTLE_SFX_CACHE_BYTES = 26 * 1024 * 1024;
 export const BATTLE_RULE_FPS = 59.826;
 /** Contacts of one move closer than this are one blow. The table counts blows by the same rule. */
 export const SAME_BLOW_FRAMES = 4;
@@ -38,12 +38,19 @@ const STALL_SECONDS = 0.12;
 
 /** Special skills 1 to 30: the 3v3 support move each sounds like. */
 const SUPPORT = Object.freeze("292 129 184 225 280 288 125 227 227 036 031 151 164 005 290 034 039 282 282 221 221 172 172 017 017 047 047 320 320 036".split(" "));
+const supportWindup = (support) => `m/cast/${MOVE_SOUNDS[`pb-${support}`].cast}`;
+/** No view tells who carries which special skill: their wind-ups are all here (3 MB), a skill itself loads as it is launched. */
+const SUPPORT_WINDUPS = Object.freeze([...new Set(SUPPORT.map(supportWindup))]);
 const AILMENTS = Object.freeze({
   stunned: "f/paralyze", electrified: "f/paralyze", frozen: "f/freeze", slowed: "f/slow", poisoned: "f/poison", sleep: "f/sleep", burning: "f/burn",
   charmed: "a/more/charm", rage: "a/more/rage", confused: "a/more/confuse", petrified: "a/more/stone", cursed: "a/more/curse", bleeding: "a/more/bleed"
 });
+/** The common attack: the rivals of the ranks strike with it too, though it stands in no list but one species'. */
+const COMMON_MOVE = 31;
 /** Asked for in every battle, most needed first. */
 const START_KEYS = Object.freeze(["f/ultimate", "f/ultimatefoe", "a/more/crit", "f/ko", "f/down", "m/land/1", "a/more/card", "f/paralyze", "f/burn", "m/main/pb-129", "f/wallslam", "f/burstgo", "f/burstfoe"]);
+/** What every battle loads after its fighters' own. */
+export const BATTLE_COMMON_KEYS = Object.freeze([...START_KEYS, ...SUPPORT_WINDUPS]);
 /** The descent of a second-tier evolution: asked for as its shell closes. */
 const HALO_KEYS = Object.freeze(["f/halo1", "f/halo2", "f/halo3", "f/halo4", "f/halo5", "f/pillar"]);
 
@@ -245,6 +252,7 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
       if (wrapping && fighter.burst.tier === 2) halo = HALO_KEYS;
     }
     if (!wanted.length) return null;
+    wanted.push({ basic: true, keys: keysOf(COMMON_MOVE) });
     // The basic attacks open a battle: theirs first. Of each lot the blows, then the wind-ups, then the rest.
     const keys = [];
     for (const basic of [true, false]) for (let i = 0; i < 4; i += 1) for (const row of wanted) if (row.basic === basic && row.keys[i]) keys.push(row.keys[i]);
@@ -301,7 +309,7 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
         for (const [key, old] of casts) if (old.slot === slot) { dropOf(old, 0.08); if (key === `${slot}:${moveId}`) casts.delete(key); }
         casts.set(`${slot}:${moveId}`, cast);
         if (support) {
-          const windup = `m/cast/${MOVE_SOUNDS[`pb-${support}`].cast}`;
+          const windup = supportWindup(support);
           void load([`m/main/pb-${support}`, windup]);
           // The older voice answers a launch whose wind-up is not here yet.
           if (!ready(windup)) continue;
@@ -388,7 +396,7 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
       const keys = [...new Set(field(view) ?? [])], first = keys.slice(0, 6);
       const loaded = await load(first.length ? first : START_KEYS.slice(0, 2));
       if (disposed) return false;
-      void load([...keys, ...START_KEYS]);
+      void load([...keys, ...BATTLE_COMMON_KEYS]);
       return loaded.length === 0 || loaded.some(Boolean);
     },
     observe,

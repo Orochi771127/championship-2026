@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { battleDistance, battleFlightFrames, battleMoveSound, battleSoundPath, createBattleMoveSounds, drawBattleTakes, BATTLE_RULE_FPS, BATTLE_SFX_CACHE_BYTES } from "../src/championship/presentation/battleFx/battleMoveSounds.js";
+import { BATTLE_COMMON_KEYS, battleDistance, battleFlightFrames, battleMoveSound, battleSoundPath, createBattleMoveSounds, drawBattleTakes, BATTLE_RULE_FPS, BATTLE_SFX_CACHE_BYTES } from "../src/championship/presentation/battleFx/battleMoveSounds.js";
 import { BATTLE_MOVE_SOUNDS } from "../src/championship/presentation/battleFx/battleMoveSoundTable.js";
 import { createBattleImpactAudio } from "../src/championship/presentation/battleFx/battleImpactAudio.js";
 import { createBattleFxEventTracker } from "../src/championship/presentation/battleFx/battleFxEvents.js";
@@ -269,14 +269,27 @@ test("whole battles of the real rules: every blow is heard in the frame it lands
   assert.ok(most <= 18, `${most} voices`);
 });
 
-test("the sounds of one battle's six fighters fit the bank", () => {
-  for (let seed = 1; seed <= 20; seed += 1) {
-    const random = seeded(seed * 104729), takes = drawBattleTakes(random), files = new Set();
+test("the common attack of the ranks' rivals is loaded before the battle, though no fighter lists it", async () => {
+  const { sounds, asked } = rig({ ready: () => false, movesOf: () => [SHOT] }), view = stage(), common = battleMoveSound(31);
+  view.combatants[4].speciesId = "species-042";
+  assert.equal(battleFxMovesOf(42).includes(31), false);
+  await sounds.prime(view);
+  assert.ok(asked.has(common.hit) && asked.has(common.cast));
+  // Nor does a view tell who carries which special skill: every wind-up of theirs is here.
+  assert.equal([...asked].filter((key) => BATTLE_COMMON_KEYS.includes(key) && key.startsWith("m/cast/")).length, 15);
+});
+
+test("what one battle loads ahead fits the bank, and so do both takes of what its six fighters play", () => {
+  const bytes = (files) => [...files].reduce((sum, path) => sum + SECONDS.get(path) * 48000 * 8, 0), most = { ahead: 0, played: 0 };
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const random = seeded(seed * 104729), takes = drawBattleTakes(random), keys = new Set();
     for (let i = 0; i < 6; i += 1) for (const moveId of battleFxMovesOf(1 + Math.floor(random() * 216))) {
       const move = battleMoveSound(moveId);
-      for (const key of move ? [move.cast, move.hit, move.last, move.fly].filter(Boolean) : []) for (const path of takes.takesOf(takes.pathOf(key))) files.add(path);
+      for (const key of move ? [move.cast, move.hit, move.last, move.fly].filter(Boolean) : []) keys.add(key);
     }
-    const bytes = [...files].reduce((sum, path) => sum + SECONDS.get(path) * 48000 * 8, 0);
-    assert.ok(bytes < BATTLE_SFX_CACHE_BYTES, `${(bytes / 1048576).toFixed(1)} MB`);
+    most.played = Math.max(most.played, bytes(new Set([...keys].flatMap((key) => takes.takesOf(takes.pathOf(key))))));
+    most.ahead = Math.max(most.ahead, bytes(new Set([...keys, ...BATTLE_COMMON_KEYS].map((key) => takes.pathOf(key)))));
   }
+  for (const [what, need] of Object.entries(most)) assert.ok(need < BATTLE_SFX_CACHE_BYTES, `${what}: ${(need / 1048576).toFixed(1)} MB`);
+  if (process.env.SHOW) console.log(Object.fromEntries(Object.entries(most).map(([what, need]) => [what, (need / 1048576).toFixed(1)])));
 });
