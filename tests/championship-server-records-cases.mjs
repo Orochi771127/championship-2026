@@ -61,6 +61,8 @@ test("the first line says whether anybody from outside plays, and never counts o
   const first = (active, more = {}) => buildHighlights({ dashboard: { overview: { active_players: active } }, activity, nowMs, ...more })[0];
   assert.deepEqual(first(0), { tone: "bad", text: "開服後還沒有玩家。測試帳號 9 個不算在內。" });
   assert.deepEqual(first(3), { tone: "good", text: "玩家 3 位。測試帳號 9 個不算在內。" });
+  assert.deepEqual(first(0, { activity: { ...activity, accounts: { guests: 12, linked: 3 } } }), { tone: "warn", text: "還沒有同意統計的玩家，但新開了 15 個帳號。測試帳號 9 個不算在內。" });
+  assert.doesNotMatch(first(0, { appVersion: "main-AAAAAAAA.js" }).text, /開服後還沒有玩家/, "one version without players says nothing about the game");
   assert.match(first(0, { nowMs: Date.parse("2026-12-24T10:00:00Z") }).text, /還沒開服，現在來的都算測試（測試帳號 9 個）/);
   assert.doesNotMatch(first(3, { trafficClass: "all" }).text, /^玩家 3 位/, "with our own traffic in the figures the line would be wrong");
   const matches = { summary: [{ mode: "arena_3v3", matches: 20, broken_off: 8, load_failed: 0, contradicting: 0 }] };
@@ -73,6 +75,8 @@ test("old saves that hunt without hatching do not hide the new players lost befo
   const old = Array.from({ length: 16 }, () => row(1, 5, { origin: "existing_save", new_games: 0, reached: ["first_hunt_start"] }));
   const dashboard = { overview: { active_players: 36 }, funnel: { new_game_start: 20, first_hatch: 20, first_hunt_start: 20 } };
   assert.match(buildHighlights({ dashboard, activity: { players: [...fresh, ...old] } }).map(item => item.text).join(), /「孵出第一顆蛋」到「第一次狩獵」，20 位少了 16 位（80%）/);
+  const cameBack = Array.from({ length: 18 }, () => row(1, 5, { new_games: 0, reached: ["first_hunt_start", "first_capture_success", "first_battle_start", "first_battle_complete"] }));
+  assert.match(buildHighlights({ dashboard, activity: { players: [...fresh, ...cameBack] } }).map(item => item.text).join(), /20 位少了 16 位（80%）/, "who hatched before the window must not stand in for who left");
 });
 
 test("the text for an AI holds the figures, and no tamer code, name, address or phone number", () => {
@@ -87,6 +91,11 @@ test("the text for an AI holds the figures, and no tamer code, name, address or 
   assert.equal(data.accounts.guests, 5);
   assert.equal(data.window.since, "2026-12-24", "a date is not a phone number");
   assert.equal(data.mode_usage[0].app_version, "vr-20261224");
+  const withTests = buildAiReport({ dashboard: { traffic_class: "all", versions: [{ app_version: "main-5P6KXALS.js" }, { app_version: "call 0912345678" }] }, activity: { players: [], own: { browsers: 2 } } });
+  assert.match(withTests, /包含我們自己的測試/);
+  assert.doesNotMatch(withTests, /測試帳號已經排除|0912345678/);
+  assert.match(withTests, /main-5P6KXALS\.js/);
+  assert.equal(JSON.parse(withTests.split("\n").at(-1)).test_devices_left_out, null);
   assert.equal(data.online_matches.summary[0].matches, 1);
   assert.equal(data.feedback.recent[0].note, "信箱 [信箱] 電話 [號碼] 很好玩");
   assert.equal(maskNote("第 12 關打了 30 次"), "第 12 關打了 30 次");

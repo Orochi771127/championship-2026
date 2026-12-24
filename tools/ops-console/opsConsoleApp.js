@@ -416,7 +416,7 @@ function table(heads, rows) {
 
 function renderHighlights() {
   const list = el("ul", "ops-highlights");
-  for (const { tone, text } of buildHighlights({ dashboard: lastDashboard, ...found, trafficClass: getFilters().trafficClass })) { const li = el("li", "", text); li.dataset.tone = tone; list.append(li); }
+  for (const { tone, text } of buildHighlights({ dashboard: lastDashboard, ...found, trafficClass: lastDashboard?.traffic_class ?? getFilters().trafficClass, appVersion: getFilters().appVersion })) { const li = el("li", "", text); li.dataset.tone = tone; list.append(li); }
   clearAndAppend($("panel-highlights"), [list]);
 }
 
@@ -432,7 +432,7 @@ function renderPlayers(activity, emptyText = NO_DATA_LABEL) {
     })));
     if (rows.some(row => row.code) && getFilters().trafficClass === "public_player") nodes.push(table(["玩家裝置（最近 50 台）", "種類", "分鐘", "天數", "最後來", ""],
       [...rows].sort((a, b) => String(b.last_day).localeCompare(String(a.last_day)) || Number(b.minutes) - Number(a.minutes)).slice(0, 50).map(row => [
-        `${row.code}・${DEVICES[row.device] ?? row.device}${row.installed ? "（桌面 App）" : ""}`, PLAYER_KINDS.find(kind => kind.key === playerKind(row)).label,
+        `${row.code}・${DEVICES[row.device] ?? row.device}${row.installed ? "（桌面 App）" : ""}${/github\.io$/.test(row.site ?? "") ? "・GitHub 舊網址" : ""}`, PLAYER_KINDS.find(kind => kind.key === playerKind(row)).label,
         Number(row.minutes) || 0, Number(row.days) || 0, String(row.last_day), ownKey(row.code, true, "標為測試")])));
   } else nodes.push(emptyBlock(emptyText));
   const acc = activity.accounts;
@@ -463,7 +463,7 @@ function renderOwn(own, emptyText = NO_DATA_LABEL) {
 const OWN_ANSWERS = { TAMER_NOT_FOUND: "找不到這個馴獸師編號", BROWSER_NOT_FOUND: "找不到這個分析 ID，那台裝置可能沒有同意統計", MORE_THAN_ONE: "這個代碼對到兩台裝置，請貼完整的 ID", BAD_CODE: "請輸入 8 碼分析 ID 或 9 位數馴獸師編號" };
 async function markOwn(code, own) {
   if (!authSession) { setStatus("請先登入。", "error"); return; }
-  const { res, body, current } = await askDatabase("ops_mark_own", { p_code: code, p_own: own });
+  const { res, body, current } = await askDatabase("ops_mark_own", { p_code: code, p_own: own }, `ops_mark_own:${code}`);
   if (!current) return;
   if (!res?.ok || !body?.ok) { setStatus(OWN_ANSWERS[body?.reason] ?? stageTableNotice(res, body, "010_match_log_save_history.sql"), "error"); return; }
   if ($("own-code")) $("own-code").value = "";
@@ -531,12 +531,15 @@ async function fetchSupabaseMatches() {
   if (typed && code.length !== 9) { renderMatches(null, "馴獸師編號是 9 位數字"); return; }
   const { res, body, current } = await askDatabase("get_ops_online_matches", { p_days: getFilters().days, p_mode: $("match-mode")?.value || null, p_tamer_code: code || null, p_limit: 50 });
   if (!current) return;
-  if (res?.ok && !code && !$("match-mode")?.value) found.matches = body;
-  else if (!found.matches) { // a search is open: the highlights and the text for the AI still speak about all matches
-    const all = await askDatabase("get_ops_online_matches", { p_days: getFilters().days, p_mode: null, p_tamer_code: null, p_limit: 1 }, "all matches");
-    if (all.current && all.res?.ok) found.matches = all.body;
-  }
+  const everything = !code && !$("match-mode")?.value;
+  if (res?.ok && everything) found.matches = body;
   renderMatches(res?.ok ? body : null, res?.ok && body?.reason === "TAMER_NOT_FOUND" ? "找不到這個馴獸師編號" : stageTableNotice(res, body, "010_match_log_save_history.sql"));
+  renderHighlights();
+  if (everything || found.matches) return;
+  // A search is open: the highlights and the text for the AI still speak about all matches.
+  const all = await askDatabase("get_ops_online_matches", { p_days: getFilters().days, p_mode: null, p_tamer_code: null, p_limit: 1 }, "all matches");
+  if (!all.current || !all.res?.ok || found.matches) return;
+  found.matches = all.body;
   renderHighlights();
 }
 
@@ -552,20 +555,9 @@ async function fetchSupabaseDashboard() {
   const { trafficClass, appVersion, days } = getFilters();
   setStatus("正在向 Supabase 查詢即時營運指標…", "info");
   try {
-    const res = await fetch(`${authSession.url}/rest/v1/rpc/get_playtest_ops_dashboard`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: authSession.anonKey,
-        Authorization: `Bearer ${authSession.accessToken}`
-      },
-      body: JSON.stringify({
-        p_traffic_class: trafficClass,
-        p_app_version: appVersion || null,
-        p_days: days
-      })
-    });
-    const body = await res.json().catch(() => null);
+    const { res, body, current } = await askDatabase("get_playtest_ops_dashboard", { p_traffic_class: trafficClass, p_app_version: appVersion || null, p_days: days });
+    if (!current) return;
+    if (!res) throw new Error("無法連線");
     if (!res.ok) {
       const msg = body?.message || body?.error_description || `HTTP ${res.status}`;
       setStatus(`查詢失敗：${msg}（請確認此帳號已加入 playtest_ops_admins）`, "error");
