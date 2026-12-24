@@ -104,7 +104,8 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
         if (!allowGuest) throw Object.assign(new Error("SIGNED_OUT"), { reason: "SIGNED_OUT" });
         // A driven browser on the shipped project is one of our own page checks, never a player: no guest account for it.
         // A check that needs an account names its own project in the page config.
-        if (win?.navigator?.webdriver === true && !win[ONLINE_RUNTIME_CONFIG_KEY]) throw Object.assign(new Error("AUTOMATED"), { reason: "NETWORK" });
+        const own = win?.[ONLINE_RUNTIME_CONFIG_KEY];
+        if (win?.navigator?.webdriver === true && !(own?.url ?? own?.supabaseUrl)) throw Object.assign(new Error("AUTOMATED"), { reason: "NETWORK" });
         const { data, error } = await client.auth.signInAnonymously();
         if (error) throw Object.assign(new Error(error.message), { reason: "ANONYMOUS_SIGNIN_FAILED" });
         user = data.user;

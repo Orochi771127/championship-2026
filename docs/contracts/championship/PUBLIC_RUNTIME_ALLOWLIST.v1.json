@@ -155152,7 +155152,7 @@
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "4a4cc08296f75d9e1dfd9463ac7c777343838d8aa97fec87119575c155a2ebd4"
+      "sha256": "8040bcaf2a9f979af42414e9ce06df97d31498c3f222fe12c937294b79d458b6"
     },
     {
       "path": "src/championship/app/founderPurchase.js",
@@ -156584,7 +156584,7 @@
     },
     {
       "path": "src/championship/online/arenaMatchReport.js",
-      "sha256": "ff37c5ceeb54c033087707be593ba476b68f8167f31e4ab99c615d3c8babddc9"
+      "sha256": "55183ac2e5543c68ab20aa94eb9fe478baa3d1a0dfaa65512dab9d21e1e7fd4b"
     },
     {
       "path": "src/championship/online/arenaRoomLink.js",
@@ -156600,7 +156600,7 @@
     },
     {
       "path": "src/championship/online/supabaseMode.js",
-      "sha256": "9cc93b92c0404446740d6fdfe9fd62ef8922f32dcdc4cdef1791d185efae7615"
+      "sha256": "b9521c338ab5447ed98a4eec196c960ffd38efb2b441b6457de53fd1b6521bc9"
     },
     {
       "path": "src/championship/presentation/acceptedDatabasePortraits.js",

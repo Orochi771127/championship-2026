@@ -9,10 +9,14 @@ const OUTCOMES = Object.freeze({ me: "win", peer: "lose", draw: "draw" });
 const PARTNER = /^[a-z0-9-]{1,48}$/;
 const partners = ids => (Array.isArray(ids) ? ids : []).filter(id => typeof id === "string" && PARTNER.test(id)).slice(0, 3);
 
-/** What log_arena_match takes, or null when there is no called match to tell. `result` is the room's: { winner: me | peer | draw, reason }. */
-export function arenaMatchReport({ code, seed, match, seat, result, seconds = 0, team = [], rivalTeam = [], build = "" } = {}) {
+/**
+ * What log_arena_match takes, or null when there is nothing to tell. `result` is the room's: { winner: me | peer | draw,
+ * reason }. `began`: the room said "go". A friend who leaves while the match still loads has lost no fight, so that is
+ * not written down; a match that could not be loaded is, under its own reason.
+ */
+export function arenaMatchReport({ code, seed, match, seat, began = false, result, seconds = 0, team = [], rivalTeam = [], build = "" } = {}) {
   const outcome = OUTCOMES[result?.winner];
-  if (!outcome || !REASONS.has(result.reason) || !/^\d{6}$/.test(code ?? "") || (seat !== 0 && seat !== 1)
+  if (!outcome || !REASONS.has(result.reason) || (!began && result.reason !== "LOAD") || !/^\d{6}$/.test(code ?? "") || (seat !== 0 && seat !== 1)
     || !Number.isInteger(match) || match < 1 || !Number.isFinite(seed)) return null;
   return Object.freeze({
     p_match_key: `a3:${code}-${(seed >>> 0).toString(36)}-${match}`, p_side: seat, p_outcome: outcome, p_end_reason: result.reason,
@@ -22,18 +26,19 @@ export function arenaMatchReport({ code, seed, match, seat, result, seconds = 0,
 }
 
 /**
- * Sends a report and forgets it: never throws, never waits for the player. A line that is down is tried once more;
- * the server keeps one row per side, so telling it twice changes nothing.
+ * Sends a report and forgets it: never throws, never waits for the player. A line that is down is tried again twice,
+ * the second time late enough for a phone that lost its signal; the server keeps one row per side, so telling it
+ * more than once changes nothing.
  */
-export async function sendArenaMatchReport(report, send, { wait = ms => new Promise(resolve => setTimeout(resolve, ms)), pauseMs = 5000 } = {}) {
+export async function sendArenaMatchReport(report, send, { wait = ms => new Promise(resolve => setTimeout(resolve, ms)), pausesMs = [5000, 30000] } = {}) {
   if (!report || typeof send !== "function") return false;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    if (attempt) await wait(pauseMs);
+  for (let attempt = 0; attempt <= pausesMs.length; attempt++) {
+    if (attempt) await wait(pausesMs[attempt - 1]);
     try {
       const answer = await send(report);
       if (answer?.ok === true) return true;
       if (["INVALID_MATCH", "TOO_MANY"].includes(answer?.reason)) return false;
-    } catch { /* once more */ }
+    } catch { /* again, if a try is left */ }
   }
   return false;
 }
