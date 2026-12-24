@@ -154658,8 +154658,12 @@
       "sha256": "52a7cda33fe5d2efc082f37cab48c8b08d0579f4ea23fe8d580bd0a73d8d0baf"
     },
     {
+      "path": "assets/production/web-app/share-card.jpg",
+      "sha256": "8688672f775a7aa0bfc1a78abe893acbb850a3bf2a5259b938102ab6fc27a04c"
+    },
+    {
       "path": "championship.html",
-      "sha256": "42bad107e43adc1c9f027c2a266dc8a6bfdf0188223a15c50327818b999dd63e"
+      "sha256": "ff2b953a3017aee016c45aa81e928ece00b4a4436e8b1b291bdd2d950700e074"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -167528,7 +167532,7 @@
     },
     {
       "path": "src/data/championship/announcements.v1.json",
-      "sha256": "ef122e0c335c9a90bf2eccf2410816ba6086a5c19cbaf0e9fe16ffbc28c515fb",
+      "sha256": "cf49e764672a36b97aa07870a320005d17596a7fa426efc52ec38a32ae633ab9",
       "jsonFields": [
         "date",
         "en",
