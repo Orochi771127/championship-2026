@@ -186224,7 +186224,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/battleMoveSounds.js",
-      "sha256": "5f0353d4302da6e77a8d0abace58454715037c89eeea03fdd88732e96a65a701"
+      "sha256": "fc4d8eab5850d3374fde2467cdb15dd76cff190d0c41bd90c25039267000a9fe"
     },
     {
       "path": "src/championship/presentation/battleFx/battleMoveSoundTable.js",

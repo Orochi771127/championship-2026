@@ -218,6 +218,27 @@ test("one long drawn frame moves the wind-up by the time it cost, and by no more
   assert.ok(Math.abs(planned(windup, move.lead) - landed) < 0.05, `${(planned(windup, move.lead) - landed).toFixed(3)} s off`);
 });
 
+test("a device that stumbles all the time is measured as a slow one", () => {
+  // Every fourth frame takes 0.2 s, in which the rules run six frames of twelve.
+  const { sounds, played, to } = rig(), move = battleMoveSound(ULTIMATE);
+  let time = 0, frame = 60, turn = 0;
+  const look = (events = []) => { const long = turn++ % 4 === 3; to(time += long ? 0.2 : 1 / BATTLE_RULE_FPS); frame += long ? 6 : 1; sounds.observe(events, { view: stage({ animationFrame: frame }) }); };
+  while (time < 6) look();
+  const starts = [], late = [];
+  for (let cast = 0; cast < 4; cast += 1) {
+    look([{ type: "LAUNCH", slot: 0, moveId: ULTIMATE }]);
+    const blow = frame + move.release, before = played.length;
+    while (frame < blow) look();
+    const windups = played.slice(before).filter((voice) => voice.key === move.cast);
+    starts.push(windups.length);
+    late.push(Math.abs(planned(windups.at(-1), move.lead) - time));
+    look([hit(frame, ULTIMATE)]);
+    while (frame < blow + 120) look();
+  }
+  assert.ok(Math.max(...starts) <= 3, `${starts} starts`);
+  assert.ok(Math.max(...late) < 0.2, `${late.map((seconds) => seconds.toFixed(3))} s off`);
+});
+
 test("a wind-up whose rules stop in its first frame starts once more, not again and again", () => {
   const { sounds, played, to } = rig(), view = stage(), launch = { type: "LAUNCH", slot: 0, moveId: ULTIMATE }, cast = battleMoveSound(ULTIMATE).cast;
   sounds.observe([launch], { view });

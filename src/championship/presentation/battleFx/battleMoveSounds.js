@@ -124,7 +124,7 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
   // `ruled`: how many sounds the rules had reported by the last look.
   let supported = -1000, disposed = false, ruled = null;
   // The view before this one: what it holds still decides which frames count for a planned blow.
-  let past = { frame: null, pause: 0, slowdown: 0, locked: false }, launcher = null, flow = { frame: 0, at: -10, pace: 1, share: 1, last: 0, moved: -10, usual: 0.02 };
+  let past = { frame: null, pause: 0, slowdown: 0, locked: false }, launcher = null, flow = { frame: 0, at: -10, pace: 1, share: 1, last: 0, moved: -10, usual: 0.02, odd: 0 };
 
   const clock = () => Number(output.context.currentTime) || 0;
   const ready = (key) => sounds.isReady(output.context, "battle", key);
@@ -208,8 +208,10 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
     else {
       if (moved) {
         // One long drawn frame (a cut-in is made ready) loses rule frames once: that time is over and says nothing about the next.
+        // Two at once, then one a second: a device that stumbles all the time is a slow one.
         const gap = now - flow.moved, steps = frame - flow.last;
-        if (gap > 2.5 * flow.usual && steps < gap * BATTLE_RULE_FPS * pace - 1.5) { flow.at += gap; flow.frame += steps; }
+        flow.odd = Math.max(0, flow.odd - gap);
+        if (gap > 2.5 * flow.usual && steps < gap * BATTLE_RULE_FPS * pace - 1.5 && flow.odd < 1.5) { flow.at += gap; flow.frame += steps; flow.odd += 1; }
         flow.usual += (gap - flow.usual) / 4;
         flow.last = frame; flow.moved = now;
       }
