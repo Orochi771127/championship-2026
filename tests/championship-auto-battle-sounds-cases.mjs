@@ -230,19 +230,23 @@ test("whole battles of the real rules: every blow is heard in the frame it lands
     profile.fields["050"] = profile.fields["058"] = 3000; profile.fields["054"] = profile.fields["05c"] = 900;
     return { instanceId: id, tactic: 1, nativeProfile: profile };
   };
-  const ends = []; let blows = 0, most = 0;
+  const ends = []; let blows = 0, most = 0, blocked = 0;
   for (const [index, [left, right]] of [[[173, 113, 161], [74, 217, 23]], [[81, 40, 120], [15, 66, 190]], [[5, 98, 150], [33, 131, 204]]].entries()) {
     const pace = [1, 2, 0.5][index], runtime = createBattleRuntime({ mode: 5, battleType: 0, seed: 21 + index, personalityPolicy: "ORIGINAL", aiPolicy: "IMPROVED_V1", castPolicy: "COMMITTED_V1", taxonomyPolicy: "TAXONOMY_V1",
       playerIndividuals: left.map((species, k) => individual(`A${k}`, species, index * 10 + k + 1)), opponentIndividuals: right.map((species, k) => individual(`B${k}`, species, index * 10 + k + 4)) });
     runtime.choosePracticeBattle({ arenaIndex: 7 });
     const source = runtime.startMatch(), tracker = createBattleFxEventTracker(), { sounds, played, live, to } = rig({ pace, movesOf: battleFxMovesOf }), launched = new Map();
     await sounds.prime(source.getView());
+    let ruled = 0;
     for (let tick = 1; tick < 1800; tick += 1) {
       source.tick();
       const view = source.getView(), time = tick / BATTLE_RULE_FPS / pace, before = played.length;
       to(time);
       const events = tracker.consume(view), covered = sounds.observe(events, { view, localTeam: 0 }), now = played.slice(before);
       most = Math.max(most, live.length);
+      const reports = view.nativeLifecycle.sound, dull = reports.events.filter((event) => event.id > ruled && event.soundId === 0x211 && event.moveId > 30);
+      ruled = reports.emitted;
+      if (dull.length && !events.some(({ type }) => type === "HEAL" || type === "HIT")) { blocked += 1; assert.ok(played.some((voice) => voice.key === "f/block" && time - voice.at < 0.1), `blocked ${dull[0].moveId}`); }
       for (const event of events) {
         if (event.type === "LAUNCH") launched.set(`${event.slot}:${event.moveId}`, { time, heard: -1 });
         if (event.type !== "HIT") continue;
@@ -264,9 +268,30 @@ test("whole battles of the real rules: every blow is heard in the frame it lands
   }
   ends.sort((a, b) => a - b);
   assert.ok(blows > 60, `${blows} blows`);
+  assert.ok(blocked > 0, "some blows took nothing");
+  if (process.env.SHOW) console.log("blocked", blocked);
   assert.ok(Math.abs(ends[ends.length >> 1]) <= 0.034, `middle ${ends[ends.length >> 1]}`);
   assert.ok(ends.filter((end) => Math.abs(end) <= 0.1).length >= ends.length * 0.8, JSON.stringify(ends.map((end) => Number(end.toFixed(2)))));
   assert.ok(most <= 18, `${most} voices`);
+});
+
+test("a blow that takes nothing is heard as blocked, once, and never on top of a hit or a heal", () => {
+  const { sounds, played, to } = rig(), move = battleMoveSound(31), blocks = () => played.filter((voice) => voice.key === "f/block").length;
+  const look = (frame, events, ids, moveId = 31, at = frame) => { to(at / BATTLE_RULE_FPS); const view = stage({ animationFrame: frame });
+    view.nativeLifecycle.sound = { emitted: Math.max(0, ...ids), events: ids.map((id) => ({ id, frame, moveId, soundId: 0x211, kind: "SEQUENCE" })) }; sounds.observe(events, { view }); };
+  look(1, [], [1, 2]);
+  assert.equal(blocks(), 0, "what the rules said before the first look is over");
+  look(10, [{ type: "LAUNCH", slot: 0, moveId: 31 }], [1, 2]);
+  look(10 + move.release, [], [1, 2, 3]);
+  assert.equal(blocks(), 1);
+  look(40, [], [2, 3]);
+  assert.equal(blocks(), 1, "one report, one sound");
+  look(60, [hit(60, 31)], [3, 4]);
+  look(80, [{ type: "HEAL", slot: 3 }], [4, 5]);
+  look(100, [], [5, 6], 5);
+  assert.equal(blocks(), 1, "a hit, a heal and a special skill have their own sounds");
+  look(2, [], [1], 31, 200);
+  assert.equal(blocks(), 2, "the next wave counts from one again");
 });
 
 test("the common attack of the ranks' rivals is loaded before the battle, though no fighter lists it", async () => {

@@ -47,8 +47,10 @@ const AILMENTS = Object.freeze({
 });
 /** The common attack: the rivals of the ranks strike with it too, though it stands in no list but one species'. */
 const COMMON_MOVE = 31;
+/** The rules' own sound for a blow that takes nothing: they report such a blow in no other way. */
+const RULE_BLOCKED = 0x211;
 /** Asked for in every battle, most needed first. */
-const START_KEYS = Object.freeze(["f/ultimate", "f/ultimatefoe", "a/more/crit", "f/ko", "f/down", "m/land/1", "a/more/card", "f/paralyze", "f/burn", "m/main/pb-129", "f/wallslam", "f/burstgo", "f/burstfoe"]);
+const START_KEYS = Object.freeze(["f/ultimate", "f/ultimatefoe", "a/more/crit", "f/ko", "f/down", "m/land/1", "a/more/card", "f/paralyze", "f/burn", "m/main/pb-129", "f/wallslam", "f/block", "f/burstgo", "f/burstfoe"]);
 /** What every battle loads after its fighters' own. */
 export const BATTLE_COMMON_KEYS = Object.freeze([...START_KEYS, ...SUPPORT_WINDUPS]);
 /** The descent of a second-tier evolution: asked for as its shell closes. */
@@ -117,8 +119,9 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
   const takes = drawBattleTakes(random);
   const sounds = bank ?? createGameSfxSampleBank({ cacheBytes: BATTLE_SFX_CACHE_BYTES, resolvePath: (_group, key) => takes.pathOf(key), takesOf: takes.takesOf });
   const voices = new Set(), windups = new Set(), casts = new Map(), heard = new Map(), fielded = new Map(), shows = new Map();
-  const stats = { cast: 0, blow: 0, closing: 0, support: 0, other: 0, missed: 0, stalled: 0 };
-  let supported = -1000, disposed = false;
+  const stats = { cast: 0, blow: 0, closing: 0, support: 0, other: 0, missed: 0, stalled: 0, blocked: 0 };
+  // `ruled`: how many sounds the rules had reported by the last look.
+  let supported = -1000, disposed = false, ruled = null;
   // The view before this one: what it holds still decides which frames count for a planned blow.
   let past = { frame: null, pause: 0, slowdown: 0, locked: false }, launcher = null, flow = { frame: 0, at: -10, pace: 1, share: 1, last: 0, moved: -10 };
 
@@ -283,7 +286,23 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
     return cast.heard;
   }
 
+  /** The blows of this frame that took nothing: heard as blocked, unless the same move also hurt somebody or was drunk in. */
+  function blockedBlows(view, events, blows, sideOf) {
+    const rules = view?.nativeLifecycle?.sound, from = ruled;
+    if (!rules) return;
+    ruled = rules.emitted ?? 0;
+    // The first look at a battle, or a new count: what was reported before is over.
+    if (from === null || ruled < from || events.some((event) => event.type === "HEAL")) return;
+    for (const { id, soundId, moveId } of rules.events ?? []) {
+      if (id <= from || soundId !== RULE_BLOCKED || !battleMoveSound(moveId) || [...blows.values()].some((group) => group.moveId === moveId)) continue;
+      const own = [...casts.values()].filter((cast) => cast.moveId === moveId), cast = own.length === 1 ? own[0] : null;
+      if (cast?.count === 0) for (const row of [...windups]) if (row.cast === cast && (!row.handle || row.endsAt - clock() > 0.06)) drop(row, 0.05);
+      if (call("f/block", { pan: cast ? -0.24 * sideOf(cast.slot) : 0, gain: 0.85 })) stats.blocked += 1;
+    }
+  }
+
   function afresh() {
+    ruled = 0;
     for (const row of [...windups]) drop(row);
     casts.clear(); shows.clear();
     supported = -1000; launcher = null;
@@ -368,6 +387,7 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
     }
     for (const event of events) if (event.type === "HEAL" && (frame - supported < 20 || call("m/main/pb-129", { pan: 0.2 * sideOf(event.slot), gain: 0.8 }))) covered.add(event);
     for (const group of blows.values()) if (blow(group, view, ctx)) for (const event of group.events) covered.add(event);
+    blockedBlows(view, events, blows, sideOf);
     evolutions(fighters, localTeam);
     tick(view, frame, down);
     const timing = view?.nativeLifecycle?.timing;
