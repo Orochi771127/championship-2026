@@ -453,6 +453,8 @@ export function createArcadeJuice({ doc = globalThis.document, view = globalThis
     }
     el.animate(frames, { duration: big ? 1100 : 850, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" }).onfinish = () => el.remove();
   }
+  /** The numbers live on their own layer: the battle page calls its last ones back when it closes. */
+  function clearNumbers() { layer?.replaceChildren(); }
   function shake(el, strength = 10, duration = 320) {
     if (!el?.animate || reducedMotion(doc)) return;
     const frames = [];
@@ -483,7 +485,7 @@ export function createArcadeJuice({ doc = globalThis.document, view = globalThis
     canvas?.remove(); layer?.remove(); toasts?.remove();
     canvas = ctx = layer = toasts = null;
   }
-  return Object.freeze({ burst, dustRing, floatText, shake, jelly, toast, dispose, particleCount: () => particles.length });
+  return Object.freeze({ burst, dustRing, floatText, clearNumbers, shake, jelly, toast, dispose, particleCount: () => particles.length });
 }
 
 const centerOf = (el) => {
@@ -597,6 +599,7 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
     const { kind, text } = event.detail ?? {};
     if (kind === "blocked" || kind === "care-failed") { sound.play("denied"); return; }
     if (kind === "hunt-prime" || kind === "ranch-prime" || kind === "gacha-prime") { prime(kind); return; }
+    if (kind === "battle-over") { juice.clearNumbers?.(); return; }
     if (Object.hasOwn(propSounds, kind)) {
       const output = sound.out?.();
       if (!output || output.context.currentTime - (lastField.get(kind) ?? -1) < .12) return;

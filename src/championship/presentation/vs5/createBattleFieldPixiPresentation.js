@@ -1096,7 +1096,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       const shadowDisposal=groundShadows?.dispose();
       contactShadows?.dispose();
       castShadows?.dispose();
-      for (const entry of actors.values()) entry.gradeAura?.destroy();
+      for (const entry of actors.values()) { entry.starSparks?.destroy(); entry.gradeAura?.destroy(); }
       scene.destroy({ children: true });
       starLights.dispose();
       actors.clear();

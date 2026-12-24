@@ -58,9 +58,12 @@ const near = (a, b, slack) => a.length === b.length && a.every((value, i) => Mat
   const own = snap => snap.relay.team.map(member => Math.round(member.hp));
   const seen = snap => snap.relay.rivalTeam.map(member => Math.round(member.hp));
 
-  const off = await device("off", "無", { viewport: { width: 844, height: 390 } }, "");
-  note("without a server the key is not there", await off.page.locator('[data-room="enter"]').count() === 0);
-  await off.context.close();
+  // A published site brings its own server address, so this only means something on a local copy.
+  if (!REAL) {
+    const off = await device("off", "無", { viewport: { width: 844, height: 390 } }, "");
+    note("without a server the key is not there", await off.page.locator('[data-room="enter"]').count() === 0);
+    await off.context.close();
+  }
 
   const a = await device("phone", "阿光", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   const b = await device("desk", "小美", { viewport: { width: 1280, height: 720 } });
@@ -134,12 +137,17 @@ const near = (a, b, slack) => a.length === b.length && a.every((value, i) => Mat
     await a.page.setViewportSize({ width: 844, height: 390 });
     note("held upright: asked to turn, the other one waits, then it starts", turn === true && /等對手載入/.test(waits) && await fighting() === true, waits);
     await sleep(2500); await a.shot("11-second"); await b.shot("11-second");
-    // Played to the end by itself (both on Auto).
+    // Every fight opens in the player's hands (Owner 2026-12-19): both are put on Auto, or they would stand still until time runs out.
+    await a.page.locator(".da-hud__mode:visible").first().click(); await b.page.keyboard.press("t"); await sleep(600);
+    const modes = (await Promise.all(both.map(side => side.snap()))).map(snap => snap?.controlMode);
+    note("both fight on Auto now", modes.every(mode => mode === "AUTO"), modes.join(" / "));
+    const fresh = await compare();
     const ended = await until(async () => (await a.state()) === "RESULT" && (await b.state()) === "RESULT", 240000); await sleep(1800);
     await a.shot("12-end"); await b.shot("12-end");
     const outcomes = await Promise.all(both.map(side => side.page.evaluate(() => document.querySelector(".da-root").dataset.outcome)));
     const last = await compare();
     note("played to the end: one result for both", ended === true && [["VICTORY", "DEFEAT"], ["DEFEAT", "VICTORY"], ["DRAW", "DRAW"]].some(pair => pair.join() === outcomes.join()), `${outcomes.join(" / ")} ${JSON.stringify(last.hp)}`);
+    note("it was a real fight: health was lost", [...last.hp[0], ...last.hp[2]].reduce((sum, hp) => sum + hp, 0) < [...fresh.hp[0], ...fresh.hp[2]].reduce((sum, hp) => sum + hp, 0) * 0.7, JSON.stringify([fresh.hp[0], fresh.hp[2]]));
     note("and the same health left", near(last.hp[0], last.hp[1], 25) && near(last.hp[2], last.hp[3], 25), JSON.stringify(last.hp));
 
     await a.page.getByText("換隊伍", { exact: true }).click(); await sleep(600); await a.shot("13-change-team");
