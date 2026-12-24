@@ -82,6 +82,63 @@ test("one moment is one sound: repeats too close stay quiet, and never wake the 
   assert.equal(fight.answer({ type: "ROUND_WON" }), false, "not one of these sounds");
 });
 
+test("a body thrown against the wall is one sound, the wall's; so are a landing partner and a reaction of the ground", () => {
+  const { fight, take } = rig(), old = [], audio = { fight, moves: null, playImpact: (options) => { old.push(options); return true; } };
+  for (const event of [{ type: "PLAYER_HIT", source: "SLAM" }, { type: "RIVAL_HIT", cause: "SLAM" }, { type: "PLAYER_HIT", source: "TAG_BURST", contact: { moveId: null } }, { type: "RIVAL_HIT", cause: "SURFACE_REACT" }]) assert.equal(playRelayImpact(audio, event, { guarded: false, amount: 14 }), null);
+  assert.deepEqual(old, [], "the receipt adds no older thud");
+  fight.answer({ type: "WALL_SLAM", target: "player" });
+  assert.deepEqual(take(), ["wallslam"]);
+  assert.equal(fightSoundOf({ type: "RELAY_TAG_BURST" }), "landin");
+  assert.equal(playRelayImpact(audio, { type: "PLAYER_HIT", source: "SLAM" }, { guarded: true, amount: 5 }), null);
+  assert.deepEqual(take(), ["block"], "a guard keeps its own answer");
+  // Damage that nothing else speaks for keeps the engine's voice, and so does every mode without these sounds.
+  playRelayImpact(audio, { type: "RIVAL_HIT", cause: "WATER" }, { guarded: false, amount: 12 });
+  playRelayImpact({ ...audio, fight: null }, { type: "RIVAL_HIT", cause: "SLAM" }, { guarded: false, amount: 14 });
+  assert.equal(old.length, 2);
+});
+
+test("in the 3v3 rules every damage of a wall hit comes with the wall's own event", () => {
+  let slams = 0;
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard",
+      controlMode: "AUTO", seed, relayRules: "pb", relayRivalDraft: false });
+    for (let i = 0; i < 1200; i += 1) sim.step({});
+    sim.drainEvents();
+    const { player, rivals } = sim.getState();
+    for (const body of [player, rivals[0]]) {
+      if (!(body?.hp > 0)) continue;
+      Object.assign(body, { x: 3, kbx: -900, kby: 0, invulnerable: 0, guardTimer: 0 });
+      sim.step({});
+      const events = sim.drainEvents(), hurt = events.filter((event) => /^(PLAYER|RIVAL)_HIT$/.test(event.type) && (event.source ?? event.cause) === "SLAM");
+      if (hurt.length) assert.ok(events.some((event) => fightSoundOf(event) === "wallslam"));
+      slams += hurt.length;
+    }
+  }
+  assert.ok(slams > 0, "the rules were asked");
+});
+
+test("in the 3v3 rules the damage of a partner's landing comes with the landing's own event", () => {
+  let hits = 0;
+  for (const seed of [1, 2, 3, 4]) {
+    const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard",
+      controlMode: "MANUAL", seed, relayRules: "pb", relayRivalDraft: false });
+    for (let i = 0; i < 600; i += 1) sim.step({});
+    sim.drainEvents();
+    let events = [];
+    // The one on the field is called back first; the rival waits beside it.
+    for (let i = 0; i < 180 && !events.some((event) => event.type === "RELAY_SWITCH"); i += 1) {
+      const { player, rivals } = sim.getState();
+      Object.assign(rivals[0], { x: player.x + 60, y: player.y, invulnerable: 0, guardTimer: 0 });
+      sim.step(i ? {} : { switchPartner: 2 });
+      events = sim.drainEvents();
+    }
+    const hurt = events.filter((event) => event.type === "RIVAL_HIT" && event.cause === "TAG_BURST");
+    if (hurt.length) assert.ok(events.some((event) => event.type === "RELAY_TAG_BURST") && events.some((event) => event.type === "RELAY_SWITCH"));
+    hits += hurt.length;
+  }
+  assert.ok(hits > 0, "the rules were asked");
+});
+
 test("a file that is not here leaves the moment to the engine's older voice, also when it comes too late", () => {
   const none = rig({ loaded: () => false }), old = [];
   assert.equal(none.fight.answer({ type: "DASH" }), false);
