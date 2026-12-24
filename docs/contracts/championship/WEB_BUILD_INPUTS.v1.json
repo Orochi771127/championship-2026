@@ -60423,7 +60423,7 @@
       },
       {
         "path": "src/championship/app/championshipScreen.js",
-        "sha256": "0063f26c96ad93480d4082394ef43af42ef3dfbaaf8ead6124ed3d8a23c5a84f"
+        "sha256": "904fc82225cc3a1af135662df819af39feb5dcdb036c6ddd5dfa352f3578a040"
       },
       {
         "path": "src/championship/app/championshipScreenStack.js",
@@ -61927,7 +61927,7 @@
       },
       {
         "path": "src/championship/online/pvpRoomSession.js",
-        "sha256": "9e4f2cf33c4d6700e647cae12bbe55039d8cb9af46c7526399e59b3174e39440"
+        "sha256": "1f66d9eb06f0d66baceb6efa9f94a429b9ba61536fab204b9bdfc5f2309bf126"
       },
       {
         "path": "src/championship/online/supabaseLoader.js",

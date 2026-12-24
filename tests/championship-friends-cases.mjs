@@ -341,18 +341,20 @@ function duel() {
     const jobs = new Map(); let next = 1, turned = null;
     const side = sides[role] = { up: true, shown: true, listener: null, jobs };
     const page = { hidden: false, addEventListener: (_, fn) => { turned = fn; }, removeEventListener: () => { turned = null; } };
-    const call = fn => async (...args) => { if (!side.up) return { ok: false, reason: 'RPC_ERROR' }; const out = fn(...args); tell(); return out; };
+    // `held`: the answer waits until the test lets it go. `lost`: the server did it, the answer never came. `drop`: neither, and it takes a while.
+    const call = fn => async (...args) => { if (!side.up) return { ok: false, reason: 'RPC_ERROR' }; if (side.drop) { await side.drop; return { ok: false, reason: 'RPC_ERROR' }; } const held = side.held, lost = side.lost; const out = fn(...args); tell(); if (held) await held; return lost ? { ok: false, reason: 'RPC_ERROR' } : out; };
     const adapter = {
       createRoom: call(() => ({ ok: true, matchId: 'm1', roomCode: '123456', hostId: 'h' })),
-      joinRoom: call(() => { Object.assign(row, { status: 'joined', guestId: 'g' }); return { ok: true, matchId: 'm1', roomCode: '123456', inviteCode: 'INV', host: { userId: 'h' }, guestId: 'g' }; }),
+      joinRoom: call(() => { Object.assign(row, { status: 'joined', guestId: 'g' }); return { ok: true, matchId: 'm1', roomCode: '123456', inviteCode: 'INV', host: { tamerName: 'Host' }, guestId: 'g' }; }),
       submitReply: call((_, code) => { row.replyCode = code; row.status = 'ready'; return { ok: true }; }),
       setReady: call(() => { row[`${role}Ready`] = true; if (row.hostReady && row.guestReady) row.status = 'playing'; return { ok: true, status: row.status }; }),
       getMatch: async () => { if (!side.up) throw refused('NETWORK'); return { ...row }; },
       cancelRoom: call(() => { if (!['open', 'joined', 'ready'].includes(row.status)) return { ok: false }; row.status = 'cancelled'; return { ok: true }; }),
       reportResult: call((_, result) => {
         reports.push([role, result.winnerId, result.reason]); if (row.status !== 'playing') return { ok: true, status: row.status, winnerId: row.winnerId };
-        row[`${role}Result`] = result;
-        if (row.hostResult && row.guestResult) Object.assign(row, row.hostResult.winnerId === row.guestResult.winnerId ? { status: 'finished', winnerId: result.winnerId } : { status: 'disputed' });
+        // As the SQL does: one result a side, the first one.
+        row[`${role}Result`] ??= result;
+        if (row.hostResult && row.guestResult) Object.assign(row, row.hostResult.winnerId === row.guestResult.winnerId ? { status: 'finished', winnerId: row.hostResult.winnerId } : { status: 'disputed' });
         return { ok: true, status: row.status, winnerId: row.winnerId ?? null };
       }),
       subscribeMatch: (_, listener, { onPresence }) => { Object.assign(side, { listener, onPresence }); presence(); const leave = () => { side.listener = side.onPresence = null; presence(); }; leave.present = on => { side.shown = on; presence(); }; return leave; }
@@ -384,6 +386,24 @@ test('the call that somebody walked away reaches the room first, and one battle 
   g.host.up = true; await g.pass(PVP_READY_RETRY_MS * 2); assert.equal(g.host.session.state.verdict?.reason, 'PEER_GONE');
   // The guest is refused or leaves before the battle: the host does not read that "the host" closed the room.
   const h = duel(); await h.host.session.host({ instanceIds: ['a'] }); h.row.status = 'cancelled'; h.host.listener({ ...h.row }); await flush(3); assert.equal(h.host.session.state.reason, 'ROOM_LEFT');
+});
+
+test('a bad line at the moment of the call: the page and the room still say the same', async () => {
+  const start = async () => { const d = duel(); await d.start(); d.guest.hide(true); return d; }, gate = () => { let open; const held = new Promise(resolve => { open = resolve; }); return { held, open }; };
+  // Lost as fought, the friend back while the call is still on its way: the page waits for the answer.
+  const a = await start(), door = gate(); let told = null; void a.host.session.conclude('peer').then(out => { told = out; }); await a.pass(PVP_GONE_MS - 100); a.host.held = door.held; await a.pass(200);
+  assert.equal(a.row.hostResult?.reason, 'PEER_GONE'); a.guest.hide(false); await flush(3); assert.equal(told, null); a.host.held = null; door.open(); await flush(5); assert.deepEqual({ ...told }, { winner: 'me', reason: 'PEER_GONE' });
+  assert.deepEqual({ ...await a.guest.session.conclude('me') }, { winner: 'peer', reason: 'SELF_GONE' }); await flush(5); assert.equal(a.row.status, 'finished'); assert.equal(a.row.winnerId, 'h');
+  // The call arrived, its answer did not.
+  const b = await start(); await b.pass(PVP_GONE_MS - 100); b.host.lost = true; await b.pass(200); b.host.lost = false; b.guest.hide(false); await flush(5);
+  assert.deepEqual({ ...b.host.session.state.verdict }, { winner: 'me', reason: 'PEER_GONE' }); assert.deepEqual({ ...b.guest.session.state.verdict }, { winner: 'peer', reason: 'SELF_GONE' });
+  // The same, and the line stays down for a while.
+  const c = await start(); await c.pass(PVP_GONE_MS - 100); c.host.lost = true; const slow = gate(); c.host.held = slow.held; await c.pass(200); c.line(c.host, false); slow.open(); await flush(5); c.host.held = null; c.host.lost = false; c.guest.hide(false); await c.pass(3000);
+  assert.equal(c.host.session.state.verdict, null); c.line(c.host, true); await flush(5); assert.equal(c.host.session.state.verdict?.winner, 'me'); assert.equal(c.guest.session.state.verdict?.winner, 'peer');
+  // The call never arrived and the friend is back: the result as fought is sent with all its tries.
+  const e = await start(); await e.pass(PVP_GONE_MS - 100); const stuck = gate(), send = e.host; let answer = null; send.drop = stuck.held; await e.pass(200); e.guest.hide(false); await flush(3);
+  void e.host.session.conclude('me').then(out => { answer = out; }); await flush(3); send.drop = null; stuck.open(); await e.pass(PVP_READY_RETRY_MS); assert.deepEqual({ ...answer }, { winner: 'me', reason: null });
+  assert.equal(e.row.hostResult?.outcome, 'SETTLED'); assert.equal(e.host.session.state.reportStatus, 'WAITING_PEER'); await e.guest.session.conclude('peer'); await flush(5); assert.equal(e.row.status, 'finished'); assert.equal(e.row.winnerId, 'h');
 });
 
 test('a room nobody joins ends on the host\'s page when the server closes it, and so does one whose guest left before showing a team', async () => {
