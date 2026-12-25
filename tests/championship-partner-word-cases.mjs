@@ -1,6 +1,6 @@
 // PARTNER_WORD_20261215: the game says 拍檔, not 夥伴. Every authored zh string shown through uiText() resolves to
-// 拍檔; the other languages keep their own text, a player's nickname is never rewritten, and the protected
-// prologue and letter (Owner: never changed unless named) keep their words.
+// 拍檔; the other languages keep their own text and a player's nickname is never rewritten. (The old letter
+// with 夥伴 left the game with the new prologue, Owner 2026-12-25.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { TEXT_EN } from '../src/championship/text/uiText.en.js';
 import { scanLiterals } from '../scripts/check-locale-coverage.mjs';
 import { tutorialLine, TUTORIAL_TEXT_IDS } from '../src/championship/text/tutorialMessages.zhHant.js';
 
-const PROTECTED = ['src/championship/text/openingStoryText.js', 'src/championship/app/openingPresentation.js'];
+const PROTECTED = ['src/championship/app/openingPresentation.js'];
 const zh = fn => { const previous = getLocale(); try { setLocale('zh-Hant'); return fn(); } finally { setLocale(previous); } };
 const read = rel => readFileSync(new URL('../' + rel, import.meta.url), 'utf8');
 
@@ -32,9 +32,9 @@ test('other languages keep their translations and nicknames are not rewritten', 
   } finally { setLocale(previous); }
 });
 
-test('zh-only tables say 拍檔, the protected prologue and letter are unchanged', () => {
+test('zh-only tables say 拍檔, the prologue too', () => {
   for (const id of TUTORIAL_TEXT_IDS) assert.doesNotMatch(String(tutorialLine(id)), /夥伴/, String(id));
   assert.doesNotMatch(read('src/championship/text/interactiveTutorialPreviewText.js').split('\n').filter(l => l.includes('"zh-Hant":')).join('\n'), /夥伴/);
   assert.match(read('src/championship/text/dataArenaText.js'), /帶著拍檔與潮汐搭檔/);
-  assert.match(read('src/championship/text/openingStoryText.js'), /與夥伴一起，朝冠軍賽優勝邁進吧！/);
+  assert.doesNotMatch(read('src/championship/text/aiChanStoryText.js'), /夥伴/);
 });

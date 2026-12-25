@@ -1,16 +1,9 @@
 name: Verify external character delivery
 
+# Owner 2026-12-25: the GitHub copy of the game only has to be kept, not served; players use cyberpartnergame.com.
+# This checks the reduced copy made for GitHub Pages and its 1 GB limit, so it no longer runs on every pull request.
+# ci.yml still tests, builds and validates the game each time. Run this by hand before serving that copy again.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - .github/workflows/character-asset-bridge.yml
-      - docs/contracts/championship/EXTERNAL_CHARACTER_*.json
-      - scripts/**
-      - src/championship/**
-      - src/data/championship/**
-      - tests/championship-*character*.mjs
-      - tests/championship-external-character-browser.cjs
   workflow_dispatch:
 
 permissions:

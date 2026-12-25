@@ -1,70 +1,98 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
-import {OPENING_CARD_SOUNDS,OPENING_PAGE_SOUNDS,createOpeningSound} from '../src/championship/app/openingSound.js';
-import {OPENING_STORY_BEATS} from '../src/championship/app/openingStoryScript.js';
-import {OPENING_TAP_AGAIN_MS,OPENING_TAP_MS} from '../src/championship/app/openingStoryScenes.js';
-import {GAME_SFX_SAMPLE_PATHS} from '../src/championship/presentation/gameSfxSampleBank.js';
+import {OPENING_CARD_SOUNDS,OPENING_FILM_SOUNDS,createOpeningSound} from '../src/championship/app/openingSound.js';
+import {OPENING_BOX_FILM,OPENING_CARD_FILM,OPENING_FILM_CLIPS,OPENING_RANCH_FILM,OPENING_STORY_BEATS} from '../src/championship/app/openingStoryScript.js';
+import {GAME_SFX_R3_TAKES,GAME_SFX_SAMPLE_PATHS} from '../src/championship/presentation/gameSfxSampleBank.js';
 
-const cues=[...Object.values(OPENING_PAGE_SOUNDS),...Object.values(OPENING_CARD_SOUNDS)];
+const cues=[...Object.values(OPENING_FILM_SOUNDS).flat(),...Object.values(OPENING_CARD_SOUNDS)];
+const parts=[...OPENING_STORY_BEATS.map(beat=>beat.film),OPENING_CARD_FILM,OPENING_BOX_FILM,OPENING_RANCH_FILM];
+const beat=id=>OPENING_STORY_BEATS.find(row=>row.id===id).film;
 function rig({loaded=true}={}){
   const played=[],stopped=[],document={hidden:false};let ready=loaded,clock=0,resolve;
   const sound=createOpeningSound({doc:document,output:()=>({}),now:()=>clock,
     play:(group,key,out,options)=>{if(!ready)return null;played.push({group,key,options});return {stop:()=>stopped.push(key)};},
     prime:()=>new Promise(done=>{resolve=done;}),primeGroup:()=>Promise.resolve()});
-  return {sound,played,stopped,document,keys:()=>played.map(row=>row.key),arrive(at){clock=at;ready=true;resolve();return new Promise(done=>setImmediate(done));}};
+  /** Every frame of the film from one second to another, at 24 a second. */
+  const run=(clip,from,to)=>{for(let at=from;at<to;at+=1/24)sound.film(clip,at);};
+  return {sound,played,stopped,document,run,keys:()=>played.map(row=>row.key),arrive(at){clock=at;ready=true;resolve();return new Promise(done=>setImmediate(done));}};
 }
 
-test('every opening cue names a real page and a recording, and every recording is used',()=>{
-  const pages=new Set(OPENING_STORY_BEATS.map(beat=>beat.id));
-  for(const id of Object.keys(OPENING_PAGE_SOUNDS))assert.ok(pages.has(id),id);
+test('every cue names a real recording and a moment some page shows, and every opening recording is used',()=>{
+  assert.deepEqual(Object.keys(OPENING_FILM_SOUNDS).sort(),Object.keys(OPENING_FILM_CLIPS).sort());
+  for(const {group,key} of cues){const path=GAME_SFX_SAMPLE_PATHS[group]?.[key];assert.ok(path,`${group}/${key}`);for(const file of [path].flat())assert.ok(existsSync(file),file);}
+  for(const [clip,rows] of Object.entries(OPENING_FILM_SOUNDS)){
+    assert.deepEqual(rows.map(row=>row.at),rows.map(row=>row.at).toSorted((a,b)=>a-b),clip+' in order');
+    for(const row of rows)assert.ok(parts.some(part=>part.clip===clip&&row.at>=part.range[0]&&row.at<part.range[1]),`${clip} ${row.at} ${row.key}`);
+  }
   const routes=GAME_SFX_SAMPLE_PATHS.opening;
-  assert.deepEqual([...new Set(cues.map(cue=>cue.key))].sort(),Object.keys(routes).sort());
-  for(const path of Object.values(routes))assert.ok(existsSync(path),path);
+  assert.deepEqual([...new Set(cues.filter(cue=>cue.group==='opening').map(cue=>cue.key))].sort(),Object.keys(routes).sort());
 });
 
-test('the two taps are heard when the paw touches the palm, and only then',t=>{
-  t.mock.timers.enable({apis:['setTimeout','setInterval']});
-  assert.equal(OPENING_PAGE_SOUNDS['replay-tap'].at,OPENING_TAP_MS);
-  const {sound,keys}=rig();
-  sound.page('replay-tap');t.mock.timers.tick(OPENING_TAP_MS-1);assert.deepEqual(keys(),[]);
-  t.mock.timers.tick(1);assert.deepEqual(keys(),['knock-palm']);
-  // A reader who turns the page first never hears it behind the next picture.
-  sound.page('replay-tap');sound.page('call-partner');t.mock.timers.tick(5000);assert.deepEqual(keys(),['knock-palm']);
+test('a sound comes with its own frame: the first step, then the second, once each',()=>{
+  const {sound,run,keys}=rig();sound.page(beat('walk-poster'));
+  run('river',4.3,4.66);assert.deepEqual(keys(),[]);
+  run('river',4.66,5.2);assert.deepEqual(keys(),['step']);run('river',5.2,6);assert.deepEqual(keys(),['step','step']);
 });
 
-test('the phone rings until it is answered',t=>{
-  t.mock.timers.enable({apis:['setTimeout','setInterval']});
-  const {sound,keys,stopped}=rig();
-  sound.page('river-ring');t.mock.timers.tick(5200);assert.deepEqual(keys(),['phone-ring','phone-ring','phone-ring']);
-  sound.page('call-cat');assert.equal(stopped.length,3);t.mock.timers.tick(9000);
-  assert.deepEqual(keys().slice(3),['pick-up']);
+test('a page turned early keeps its later sounds, and what still rings in it is stopped',()=>{
+  const {sound,run,keys,stopped}=rig();
+  sound.page(beat('river-watch'));run('river',16.08,17);assert.deepEqual(keys(),['crowd-chant']);
+  sound.page(beat('river-dark'));assert.deepEqual(stopped,['crowd-chant']);
+  run('river',26.29,27.2);assert.deepEqual(keys(),['crowd-chant'],'the cheer of the page before never comes');
 });
 
-test('a new cue replaces the last one, a silent page lets it ring, leaving stops it',()=>{
-  const {sound,played,stopped}=rig();
-  sound.page('replay-win');sound.page('river-wish');assert.deepEqual(stopped,[]);
-  sound.card('mail');assert.deepEqual(stopped,['crowd-win']);
-  sound.stop();assert.deepEqual(stopped,['crowd-win','mail-ding']);assert.equal(played.length,2);
+test('straight on in the same film nothing is cut: the next page is the same scene',()=>{
+  const {sound,run,stopped}=rig();
+  sound.page(beat('poster-forgot'));run('river',10.92,16.07);sound.page(beat('river-watch'));run('river',16.08,21.5);
+  sound.page(beat('river-wish'));assert.deepEqual(stopped,[]);
+});
+
+test('the phone rings until it is answered',()=>{
+  const {sound,run,keys,stopped}=rig();
+  sound.page(beat('call-ring'));for(let round=0;round<3;round++)run('call',0,3);
+  assert.deepEqual(keys(),['phone-ring','phone-ring','phone-ring']);
+  sound.page(beat('call-cat'));assert.equal(stopped.length,3);run('call',3,6);assert.deepEqual(keys().slice(3),['pick-up']);
+});
+
+test('a jump of the film, or a frame far too late, plays nothing that has gone by',()=>{
+  const {sound,run,keys}=rig();sound.page(beat('river-dark'));
+  sound.film('river',26.3);sound.film('river',33);run('river',33,34.5);assert.deepEqual(keys(),[]);
+  sound.film('call',3.45);assert.deepEqual(keys(),[],'the film that loads behind is not heard');
+});
+
+test('a page that does not move plays its one telling sound',()=>{
+  const {sound,keys}=rig();sound.page(beat('call-ring'),{still:true});sound.page(beat('call-form'),{still:true});sound.page(beat('call-want'),{still:true});
+  assert.deepEqual(keys(),['phone-ring','change']);
 });
 
 test('a slow download plays when it arrives in time, and never over a later page or a hidden screen',async()=>{
-  const quick=rig({loaded:false});quick.sound.page('replay-hit');await quick.arrive(400);assert.deepEqual(quick.keys(),['replay-hit']);
-  const late=rig({loaded:false});late.sound.page('replay-hit');await late.arrive(4000);assert.equal(late.played.length,0);
-  const left=rig({loaded:false});left.sound.page('replay-hit');left.sound.page('call-partner');await left.arrive(100);assert.equal(left.played.length,0);
-  const hidden=rig();hidden.document.hidden=true;hidden.sound.page('replay-hit');assert.equal(hidden.played.length,0);
+  const quick=rig({loaded:false});quick.sound.card('stamp');await quick.arrive(400);assert.deepEqual(quick.keys(),['impact']);
+  const late=rig({loaded:false});late.sound.card('stamp');await late.arrive(4000);assert.equal(late.played.length,0);
+  const left=rig({loaded:false});left.sound.card('stamp');left.sound.page(beat('call-ring'));await left.arrive(100);assert.equal(left.played.length,0);
+  const hidden=rig();hidden.document.hidden=true;hidden.sound.card('stamp');assert.equal(hidden.played.length,0);
   const none=createOpeningSound({doc:{hidden:false},output:()=>null});
-  assert.doesNotThrow(()=>{none.prime();none.page('replay-hit');none.card('egg');none.stop();});
+  assert.doesNotThrow(()=>{none.prime();none.page(beat('call-ring'));none.film('call',0);none.card('egg');none.stop();});
 });
 
-test('the paw touches the palm twice, as far apart as in the picture',()=>{
-  // Hit times of the r3 mix (seconds): the two contacts of knock-palm.
-  assert.equal(OPENING_TAP_AGAIN_MS,315);
+test('a name is heard while it is written: a finger on the licence, a pencil on the note, three takes of each',()=>{
+  const {sound,keys}=rig();sound.card('sign');sound.card('pencil');assert.deepEqual(keys(),['sign','pencil']);
+  assert.deepEqual([GAME_SFX_R3_TAKES.opening.sign,GAME_SFX_R3_TAKES.opening.pencil],[3,3]);
+  const manifest=JSON.parse(readFileSync('assets/production/original-game-sfx-r3/manifest.json','utf8')),page=readFileSync('src/championship/app/openingPresentation.js','utf8');
+  for(const [name,longest] of [['sign',.65],['pencil',.85]]){
+    const row=manifest.sounds.find(item=>item.id===`opening/${name}`),ms=Number(new RegExp(`sound:'${name}',ms:(\\d+)`).exec(page)[1]),seconds=row.sampleFrames/row.sampleRate;
+    assert.ok(seconds<longest&&Math.abs(seconds*1000-ms)<80,`${name}: ${seconds} s of sound over ${ms} ms of writing`);
+  }
+});
+
+test('leaving the opening stops everything',()=>{
+  const {sound,stopped}=rig();sound.card('stamp');sound.card('egg');sound.stop();assert.deepEqual(stopped,['impact','knock-egg']);
+});
+
+test('the opening recordings are the ones in the sound manifest, and one ring ends before the next',()=>{
   const manifest=JSON.parse(readFileSync('assets/production/original-game-sfx-r3/manifest.json','utf8'));
-  const rows=manifest.sounds.filter(row=>row.group==='opening'||row.id.startsWith('opening/'));
+  const rows=manifest.sounds.filter(row=>row.id.startsWith('opening/')&&row.take==='a');
   assert.deepEqual(rows.map(row=>row.src).sort(),Object.values(GAME_SFX_SAMPLE_PATHS.opening).sort());
-  const seconds=key=>{const row=rows.find(item=>item.id===`opening/${key}`);return row.sampleFrames/row.sampleRate;};
-  assert.ok(seconds('knock-palm')>OPENING_TAP_AGAIN_MS/1000);
-  // The phone stops ringing before it rings again.
-  assert.ok(seconds('phone-ring')*1000<OPENING_PAGE_SOUNDS['river-ring'].repeat);
+  const ring=rows.find(item=>item.id==='opening/phone-ring'),[from,to]=beat('call-ring').range;
+  assert.ok(ring.sampleFrames/ring.sampleRate<to-from);
 });

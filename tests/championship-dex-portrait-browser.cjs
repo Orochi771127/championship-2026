@@ -263,7 +263,7 @@ async function checkPolicy(repo) {
     sourceHashes: files.map(file => ({ file, sha256: sha256(fs.readFileSync(path.join(repo, file))) })) };
 }
 // The comic can advance itself between visibility inspection and an optional tap.
-// Accept removal only with an observed next envelope or a still-visible comic panel.
+// Accept removal only with an observed next scene or a still-visible comic panel.
 async function clickOptionalComicControl(page, control, options = {}) {
   if (!await control.isVisible()) return;
   try {
@@ -274,7 +274,7 @@ async function clickOptionalComicControl(page, control, options = {}) {
       && await page.locator('.cm-opening-story').isVisible()) return;
     if (error.name !== 'TimeoutError'
       || await page.locator('.cm-opening-story').count() !== 0
-      || !await page.locator('.cm-opening__envelope').isVisible()) throw error;
+      || !await page.locator('.cm-live').isVisible()) throw error;
   }
 }
 async function main() {
@@ -611,11 +611,11 @@ async function main() {
 }
 async function selfTestOptionalComicClick() {
   const timeout = Object.assign(new Error('obsolete comic control'), { name: 'TimeoutError' });
-  const testCase = ({ visible = true, error = null, storyCount = 0, envelopeVisible = true } = {}) => {
+  const testCase = ({ visible = true, error = null, storyCount = 0, nextSceneVisible = true } = {}) => {
     const calls = [];
     const control = { isVisible: async () => visible, click: async options => { calls.push(options); if (error) throw error; } };
     const page = { locator: selector => selector === '.cm-opening-story'
-      ? { count: async () => storyCount } : { isVisible: async () => envelopeVisible } };
+      ? { count: async () => storyCount } : { isVisible: async () => nextSceneVisible } };
     return { page, control, calls };
   };
   const normal = testCase();
@@ -630,7 +630,7 @@ async function selfTestOptionalComicClick() {
   nextPanel.page.locator = selector => selector === '.cm-opening-story'
     ? { count: async () => 1, isVisible: async () => true } : { isVisible: async () => false };
   await clickOptionalComicControl(nextPanel.page, nextPanel.control);
-  for (const options of [{ storyCount: 1 }, { envelopeVisible: false }, { storyCount: 1, envelopeVisible: false }]) {
+  for (const options of [{ storyCount: 1 }, { nextSceneVisible: false }, { storyCount: 1, nextSceneVisible: false }]) {
     const blocked = testCase({ error: timeout, ...options });
     await assert.rejects(() => clickOptionalComicControl(blocked.page, blocked.control), error => error === timeout);
   }

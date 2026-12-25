@@ -1,234 +1,294 @@
+// DOM-only opening presentation. The application receives the confirmed names once; this view has no Save,
+// gameplay RNG, gameplay state, router or ticker. (The name suggestion keys draw from Math.random: display only.)
+//
+// Owner 2026-12-25: the player signs and names INSIDE the new prologue, never on separate naming screens.
+// One film (openingStoryFilm.js) stays on screen from the first step on the path to the ranch gate:
+//   story > the licence card (your name) > the box of eight eggs > the egg falls into your hands > it answers
+//   your tap > the paper note (its name) > the walk to the ranch.
+// Owner 2026-12-18/19: the egg, not a creature in a film, is the player's partner. The player taps the shell
+// once and it answers twice, then it gets its name.
+// Hooks other code and the browser gates rely on: .cm-opening__name with one submit, #cm-opening-name,
+// input[name=starterEgg], [data-egg-confirm], [data-egg-tap], [data-egg-name], [data-live-next].
 import { taxonomyGlyph } from "../presentation/taxonomyBadgeArt.js";
 import { withGameIcon } from "../presentation/uiIconArt.js";
-
-function eggIcon(slot, key) {
-  if (key.startsWith('element.')) slot.prepend(taxonomyGlyph(key, 18));
-  else withGameIcon(slot, key, 18);
-  return slot;
-}
-
-// DOM-only opening presentation. The application receives the confirmed names
-// once; this view has no Save, gameplay RNG, gameplay state, router or ticker.
-// (The name suggestion keys draw from Math.random: display copy only.)
-//
-// Owner 2026-10-28: one visual language from the prologue to the ranch. The
-// tamer name is a licence terminal, gift letters are holographic mail, the
-// eight eggs sit in an elemental incubator, and the egg is named in a hatching
-// pod that shows the egg actually chosen.
-// Owner 2026-12-18/19: the egg, not the film's creature, is the player's partner.
-// The player taps the chosen shell once and it answers twice, then it gets its name.
-// Order: story > envelope > licence (name, confirm) > envelope > gift letter >
-// eight eggs > the egg answers > egg name. Hooks other code and the browser gates
-// rely on: .cm-opening__envelope, .cm-opening__letter with one button,
-// .cm-opening__name with one submit, #cm-opening-name, .cm-opening__choices,
-// input[name=starterEgg], [data-egg-confirm], [data-egg-tap] and [data-egg-name].
-import {createOpeningStoryPresentation} from './openingStoryPresentation.js';
-import {createOpeningStoryFx} from './openingStoryFx.js';
-import {OPENING_STORY_PICTURES} from './openingStoryScript.js';
+import {AI_CHAN_APPEARANCES} from '../presentation/aiChanGuide.js';
+import {createOpeningStoryPresentation,openingMotionReduced} from './openingStoryPresentation.js';
+import {createOpeningStoryFilm,openingBoxLook} from './openingStoryFilm.js';
+import {OPENING_BOX_FILM,OPENING_CARD_FILM,OPENING_EGG_NESTS,OPENING_EGG_PLACES,OPENING_FILM_STILLS,OPENING_RANCH_FILM,OPENING_SIT_FRONT,
+  OPENING_STORY_PICTURES,openingStillSrc} from './openingStoryScript.js';
 import {createOpeningSound} from './openingSound.js';
 import {uiText} from '../text/uiText.js';
 import {openingEggChoices} from './openingEggChoices.js';
 import {openingEggText} from '../text/openingEggText.js';
-import {openingStoryText} from '../text/openingStoryText.js';
 import {onboardingText,fillOnboardingText} from '../text/onboardingText.js';
-import {aiChanStoryText} from '../text/aiChanStoryText.js';
-import {getActiveGameTitle} from '../text/brandTerms.js';
+import {aiChanStoryText,fillAiChanText} from '../text/aiChanStoryText.js';
 import {getLocale} from '../text/locale.js';
 import {openingNameMax} from './nativeOpeningState.js';
 import {fixedNameText} from '../text/zhHant.js';
 
 /** The egg answers this long after the player's tap; its two knocks and its two pushes share the recording's rhythm. */
 const EGG_ANSWER_MS=850,EGG_ANSWERED_MS=800;
+const CARD_IN_MS=1650,STAMP_MS=360,EGGS_IN_MS=620,FLY_MS=460,FALL_MS=620,NOTE_MS=620;
+const TYPE_MS=34;
+/** A name is written, not switched on: a finger on the phone, a pencil on the note. As long as its recording. */
+const WRITE=Object.freeze({trainer:Object.freeze({sound:'sign',ms:540}),egg:Object.freeze({sound:'pencil',ms:740})});
 
 const pick=(list,current)=>{const options=list.filter(name=>name!==current);return options[Math.floor(Math.random()*options.length)]??list[0];};
+const letters=text=>typeof Intl?.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text)].map(row=>row.segment):Array.from(text);
 
 // guide: the Ai-chan story hooks (appearance, choose, resume, progress, started),
 // backed by the preference store in main.js. The opening itself stores nothing.
 export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEggChoice=false,guide={},sound=createOpeningSound()}){
-  let trainerName='',eggName='',eggSpeciesIndex=0,busy=false,story=null,eggLight=null;
-  // Copy is resolved when each card is built, so the language the player
+  let trainerName='',eggName='',eggSpeciesIndex=0,busy=false,story=null,film=null,deck=null,chosen='',scene=0;
+  // Copy is resolved when each scene is built, so the language the player
   // chose on the title is the language of the whole opening.
-  const el=(tag,className,text)=>{const n=document.createElement(tag);n.className=className;if(text!==undefined)n.textContent=uiText(text);return n;};
-  const raw=(tag,className,text)=>{const n=document.createElement(tag);n.className=className;if(text!==undefined)n.textContent=text;return n;};
-  const dim=()=>{eggLight?.dispose();eggLight=null;};
-  // The world the player has just seen stays behind every card after the story.
-  let world=null;
-  function backdrop(){
-    if(!world){world=raw('img','cm-opening__world');world.alt='';world.draggable=false;world.decoding='async';world.src=OPENING_STORY_PICTURES.world.src;}
-    return world;
-  }
-  const show=n=>{dim();host.hidden=false;if(world?.parentNode===host){for(const old of [...host.children])if(old!==world)old.remove();host.append(n);}else host.replaceChildren(backdrop(),n);};
-  const chosenEgg=()=>openingEggChoices().find(egg=>egg.speciesIndex===eggSpeciesIndex)??null;
-  function eggImage(egg,className){
-    const image=raw('img',className);
-    image.src=new URL(egg.src,document.baseURI).href;image.alt='';image.width=egg.width;image.height=egg.height;image.decoding='async';image.draggable=false;
+  const raw=(tag,className,text)=>{const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n;};
+  const button=(className,text,data={})=>{const n=raw('button',className,text);n.type='button';Object.assign(n.dataset,data);return n;};
+  const reduced=()=>openingMotionReduced();
+  const form={get:()=>chosen,choose(id){chosen=id;guide.choose?.(id);}};
+  const look=()=>chosen||'cat';
+  const chosenEgg=()=>openingEggChoices().find(egg=>egg.speciesIndex===eggSpeciesIndex)??openingEggChoices()[0];
+  const fine=()=>globalThis.matchMedia?.('(pointer: coarse)')?.matches!==true;
+  function picture(art,className=''){
+    const image=raw('img',className);image.src=new URL(art.src,document.baseURI).href;image.alt='';image.decoding='async';image.draggable=false;
+    if(art.width){image.width=art.width;image.height=art.height;}
     return image;
   }
-  function envelope(next,{arrived=false}={}){
-    const b=el('button','cm-opening__envelope');b.type='button';b.setAttribute('aria-label',uiText('開啟信件'));
-    const beacon=raw('span','cm-opening__envelope-beacon');beacon.setAttribute('aria-hidden','true');
-    beacon.append(raw('span','cm-opening__envelope-ring'),raw('span','cm-opening__envelope-ring'),raw('span','cm-opening__envelope-glyph','✉'));
-    b.append(beacon,raw('span','cm-opening__envelope-label',onboardingText().mailKicker));
-    b.addEventListener('click',next,{once:true});show(b);b.focus({preventScroll:true});if(!arrived)sound.card('mail');
+  /** An egg standing on a point of the film: foot x, foot y and height in film units. */
+  function eggAt(egg,[x,y,height],className){
+    const image=picture(egg,className),width=height*egg.width/egg.height;
+    Object.assign(image.style,{left:`${x-width/2}px`,top:`${y-height}px`,width:`${width}px`,height:`${height}px`});
+    return image;
   }
-  // The gift egg: the mystery egg before the incubator, or the fixed gift egg
-  // on a single-egg build, lifted on a hatching pedestal.
-  function giftEgg(){
-    const stage=raw('div','cm-opening__gift');stage.setAttribute('aria-hidden','true');
-    stage.append(raw('span','cm-opening__gift-halo'),raw('span','cm-opening__gift-base'));
-    const egg=allowEggChoice?null:chosenEgg();
-    if(egg){stage.dataset.element=egg.element.key;stage.style.setProperty('--egg-aura',egg.element.color);stage.append(eggImage(egg,'cm-opening__gift-egg'));}
-    else {stage.dataset.mystery='true';stage.append(raw('span','cm-opening__egg'),raw('span','cm-opening__gift-mark','?'));}
-    return stage;
+  const animate=(node,frames,options)=>{if(!reduced()&&node.animate)return node.animate(frames,{fill:'both',...options});for(const [key,value]of Object.entries(frames.at(-1)))if(key!=='offset'&&key!=='easing')node.style[key]=value;return null;};
+
+  // ---- One scene: a layer for the words and keys, and whatever stands on the film ------------------------
+  function open(name,{line='',who='ai'}={}){
+    const id=++scene,alive=()=>id===scene&&film!==null;
+    film.lock(false);film.layer.replaceChildren();film.listen({onTime:(clip,seconds)=>sound.film(clip,seconds)});
+    const words=aiChanStoryText(),root=raw('section',`cm-live cm-live--${name}`),aside=raw('div','cm-live__side'),body=raw('div','cm-live__body');
+    root.dataset.scene=name;root.dataset.typing='false';root.setAttribute('role','group');
+    const say=raw('div','cm-cutscene__dialogue cm-live__say cm-vn__box'),plate=raw('div','cm-vn__plate'),speaker=raw('p','cm-cutscene__speaker cm-vn__name'),text=raw('p','cm-cutscene__line cm-vn__line');
+    text.setAttribute('aria-live','polite');plate.append(speaker);say.append(plate,text);aside.append(body,say);root.append(aside);
+    let next=null,typing=null;
+    const more=button('cm-live__next','',{liveNext:'true'});
+    more.setAttribute('aria-label',onboardingText().tapToContinue);more.append(raw('span','cm-vn__cue'));more.hidden=true;say.append(more);
+    const typed=()=>{clearTimeout(typing);typing=null;root.dataset.typing='false';say.dataset.phase='done';if(!next)return;more.hidden=false;if(fine())more.focus({preventScroll:true});};
+    const go=event=>{
+      if(event?.target?.closest?.('button:not([data-live-next]), input, label, form'))return;
+      if(typing){typed();return;}
+      if(!next)return;const turn=next;next=null;more.hidden=true;turn();
+    };
+    root.addEventListener('click',go);
+    const api={id,root,body,say,words,alive,
+      /** Words appear letter by letter; `then` runs on the reader's next tap. */
+      speak(value,{who:by='ai',then=null}={}){
+        next=then;more.hidden=true;speaker.textContent=by==='ai'?words.name:words.player;plate.hidden=!by;
+        text.replaceChildren();text.setAttribute('aria-label',value);let step=0;
+        for(const letter of letters(value)){if(letter==='\n'){text.append(raw('br'));continue;}const glyph=raw('span','cm-cutscene__char',letter);glyph.style.setProperty('--c',String(step++));glyph.setAttribute('aria-hidden','true');text.append(glyph);}
+        root.dataset.typing='true';say.dataset.phase='typing';clearTimeout(typing);typing=setTimeout(typed,reduced()?0:step*TYPE_MS+200);
+      },
+      later(run,ms){setTimeout(()=>{if(alive())run();},reduced()?0:ms);},
+      play(part,onEnd=null){
+        // Only a film that was really shown turns the page; without one the words wait for the reader's tap.
+        if(onEnd)film.listen({onTime:(clip,seconds)=>sound.film(clip,seconds),onEnd:(shown,{seen})=>{if(alive()&&shown===part&&seen)onEnd();}});
+        sound.page(part,{still:reduced()});film.play(part,{turns:Boolean(onEnd)});
+      }};
+    if(line)api.speak(line,{who});
+    deck.replaceChildren(root);return api;
   }
-  function letter(text,next,{egg=false}={}){
-    const copy=onboardingText(),n=el('section','cm-opening__letter');n.setAttribute('aria-label',uiText('信件'));n.setAttribute('role','dialog');
-    const header=raw('header','cm-opening__letter-head');
-    header.append(raw('span','cm-opening__letter-icon','✉'),raw('span','cm-opening__letter-kicker',copy.mailKicker),raw('span','cm-opening__letter-from',aiChanStoryText().scene.caller));
-    n.append(header);
-    if(egg)n.append(giftEgg());
-    n.append(raw('p','cm-opening__letter-body',fillOnboardingText(openingStoryText(text),{tamer:trainerName})));
-    const b=el('button','cm-onboard-cta','確認');b.type='button';b.addEventListener('click',next,{once:true});n.append(b);show(n);b.focus({preventScroll:true});
-  }
-  // One name slot for both names: a glowing input, a character count and a
-  // random-name key that never submits.
-  function nameSlot(kind,input){
-    const copy=onboardingText(),slot=raw('div','cm-name-slot'),count=raw('p','cm-name-slot__count');
-    count.setAttribute('aria-live','polite');
-    if(kind==='egg')slot.append(withGameIcon(raw('span','cm-name-slot__pen'), 'pen', 22));
-    const dice=raw('button','cm-name-slot__dice cm-arcade-key');dice.type='button';dice.dataset.randomName=kind;
-    dice.append(withGameIcon(raw('span','cm-name-slot__dice-icon'), 'dice', 22),raw('span','',kind==='trainer'?copy.randomName:copy.randomPartner));
-    const sync=()=>{count.textContent=fillOnboardingText(copy.nameCount,{n:input.value.length,max:openingNameMax(getLocale())});slot.dataset.filled=String(input.value.length>0);};
+  /** Sideways the picture keeps the left part of the screen and the words the right; upright `portrait` says where to look. */
+  const beside=(rect,portrait=null)=>(width,height,shape)=>shape==='landscape'?{rect,free:[0,0,width*.54,height]}:portrait?.(width,height)??null;
+  const leaveKey=()=>{const key=button('cm-live__leave cm-vn__key',aiChanStoryText().leave,{openingCancel:'true'});key.addEventListener('click',leave);return key;};
+  function leave(){close();onCancel();}
+  function close(){scene+=1;sound.stop();story?.dispose();story=null;film?.dispose();film=null;deck=null;host.replaceChildren();host.hidden=true;}
+
+  // ---- A name written by hand: the field, a suggestion key and one 決定 ----------------------------------
+  function nameForm(kind,live,{label,placeholder,value,confirm}){
+    const copy=onboardingText(),max=openingNameMax(getLocale()),n=raw('form',`cm-opening__name cm-sign cm-sign--${kind==='trainer'?'card':'note'}`);
+    n.dataset.kind=kind;n.noValidate=true;
+    const input=raw('input','');input.id='cm-opening-name';input.name=kind;input.maxLength=max;input.required=true;input.autocomplete='off';
+    input.autocapitalize='off';input.spellcheck=false;input.enterKeyHint='done';input.value=value;input.placeholder=placeholder;
+    const caption=raw('label','cm-sign__label',label);caption.htmlFor=input.id;
+    const paper=raw('div','cm-sign__paper'),slot=raw('div','cm-name-slot cm-sign__slot');slot.append(caption,input);
+    const dice=button('cm-name-slot__dice cm-arcade-key','',{randomName:kind});
+    dice.append(withGameIcon(raw('span','cm-name-slot__dice-icon'),'dice',22),raw('span','',kind==='trainer'?copy.randomName:copy.randomPartner));
+    const submit=raw('button','cm-screen-primary',uiText('決定'));submit.type='submit';
+    const hint=raw('p','cm-name-slot__same');hint.hidden=true;hint.setAttribute('role','status');
+    const keys=raw('div','cm-sign__keys');keys.append(dice,submit);n.append(paper,hint,keys);
+    const write=raw('p','cm-sign__written');write.hidden=true;slot.append(write);
+    const mark=()=>{slot.dataset.filled=String(input.value.length>0);};mark();
     dice.addEventListener('click',()=>{
-      input.value=pick(kind==='trainer'?copy.tamerNames:copy.partnerNames,input.value);input.setCustomValidity('');sync();
-      slot.classList.remove('is-jelly');void slot.offsetWidth;slot.classList.add('is-jelly');input.focus({preventScroll:true});
+      input.value=pick(kind==='trainer'?copy.tamerNames:copy.partnerNames,input.value);hint.hidden=true;mark();sound.card('note');
+      slot.classList.remove('is-jelly');void slot.offsetWidth;slot.classList.add('is-jelly');if(fine())input.focus({preventScroll:true});
     });
-    input.addEventListener('input',sync);slot.addEventListener('animationend',()=>slot.classList.remove('is-jelly'));
-    slot.append(input,dice);sync();
-    return {slot,count};
+    input.addEventListener('input',()=>{hint.hidden=true;mark();});slot.addEventListener('animationend',()=>slot.classList.remove('is-jelly'));
+    let same=null,done=false;
+    n.addEventListener('submit',event=>{
+      event.preventDefault();if(done)return;const name=input.value.trim();
+      const refuse=message=>{hint.textContent=message;hint.hidden=false;input.focus({preventScroll:true});};
+      if(!name||name.length>max||/[\p{Cc}\p{Cf}]/u.test(name)){refuse(uiText('名稱需為 1 至 {max} 個字。',{max}));return;}
+      // The partner's title on the ranch is this name; one named after the trainer reads like a mix-up, so it asks once.
+      if(kind==='egg'&&name===trainerName&&same!==name){same=name;refuse(uiText('這是馴獸師的名字喔！想換一個拍檔名字嗎？再按一次「決定」就用這個名字。'));return;}
+      done=true;input.blur();settle();n.inert=true;write.textContent=name;write.hidden=false;input.hidden=true;write.style.scale=String(Math.min(1,slot.clientWidth*.92/Math.max(1,write.offsetWidth)));hint.hidden=true;keys.classList.add('is-gone');
+      const {sound:hand,ms}=WRITE[kind];sound.card(hand);animate(write,[{clipPath:'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 0 -20% 0)'}],{duration:ms,easing:'linear'});
+      live.later(()=>confirm(name),ms);
+    });
+    // A phone's keyboard covers the lower half: the words step aside so the paper and its keys stay in view, and the
+    // picture does not turn sideways because the screen became short. Whatever offset iOS leaves behind is undone.
+    let timer=null;
+    const settle=()=>{clearTimeout(timer);live.root.classList.remove('is-typing');film?.lock(false);if(globalThis.scrollY||document.scrollingElement?.scrollTop)globalThis.scrollTo?.(0,0);};
+    input.addEventListener('focus',()=>{if(fine())return;clearTimeout(timer);film.lock(true);live.root.classList.add('is-typing');});
+    input.addEventListener('blur',()=>{if(fine())return;clearTimeout(timer);timer=setTimeout(()=>{if(live.alive()&&document.activeElement!==input)settle();},160);});
+    return {form:n,paper,slot,input,keys};
   }
-  function name(kind,next){
-    const copy=onboardingText(),n=el('form',`cm-opening__name ${kind==='trainer'?'cm-license':'cm-pod'}`);n.dataset.kind=kind;
-    const label=el('label','cm-opening__name-label',kind==='trainer'?'請輸入馴獸師姓名':openingStoryText('請替培育蛋取名字'));
-    const input=el('input','');input.id='cm-opening-name';input.name=kind;input.maxLength=openingNameMax(getLocale());input.required=true;input.autocomplete='off';input.value=kind==='trainer'?trainerName:eggName;label.htmlFor=input.id;
-    input.placeholder=kind==='trainer'?copy.namePlaceholder:copy.partnerPlaceholder;input.enterKeyHint='done';
-    const {slot,count}=nameSlot(kind,input);
-    const b=el('button','cm-onboard-cta','決定');b.type='submit';
-    if(kind==='trainer'){
-      const top=raw('div','cm-license__top'),crown=raw('span','cm-license__crown','♛'),heading=raw('div','cm-license__heading');
-      crown.setAttribute('aria-hidden','true');
-      heading.append(raw('p','cm-license__kicker',copy.licenseKicker),raw('h2','cm-license__title',copy.licenseTitle),raw('p','cm-license__org',getActiveGameTitle(getLocale())));
-      top.append(crown,heading);
-      const body=raw('div','cm-license__body'),photo=raw('div','cm-license__photo'),fields=raw('div','cm-license__fields');
-      photo.setAttribute('aria-hidden','true');photo.append(raw('span','cm-license__photo-head'),raw('span','cm-license__photo-body'));
-      const number=raw('p','cm-license__number');number.append(raw('span','',copy.licenseNumber),raw('strong','',copy.licensePending));
-      // The partner's box stays empty: it signs its own name in chapter one.
-      const eggCopy=openingEggText(),partner=raw('p','cm-license__partner');
-      partner.append(raw('span','',eggCopy.partnerBox),raw('em','',eggCopy.partnerNote));
-      fields.append(label,slot,count,partner,number);body.append(photo,fields);
-      const guest=raw('p','cm-guest-badge');guest.dataset.guestMode='true';
-      guest.append(raw('span','cm-guest-badge__dot'),raw('strong','',copy.guestTitle),raw('span','cm-guest-badge__note',copy.guestNote));
-      n.append(top,body,guest,b);
-    }else{
-      const egg=chosenEgg(),pod=raw('div','cm-pod__stage');pod.setAttribute('aria-hidden','true');
-      pod.append(raw('span','cm-pod__beam'),raw('span','cm-pod__ring'),raw('span','cm-pod__base'));
-      for(let i=0;i<6;i++){const mote=raw('i','cm-pod__mote');mote.style.setProperty('--m',String(i));pod.append(mote);}
-      const caption=raw('p','cm-pod__caption');
-      if(egg){
-        n.dataset.element=egg.element.key;n.style.setProperty('--egg-aura',egg.element.color);pod.append(eggImage(egg,'cm-pod__egg'));
-        const formal=raw('strong','',allowEggChoice?fixedNameText(egg.formalName):copy.giftEgg);
-        caption.append(formal);
-        if(allowEggChoice)caption.append(eggIcon(raw('span','cm-pod__element',copy.elements[egg.element.key]),egg.element.icon));
-      }else pod.append(raw('span','cm-opening__egg'));
-      n.append(raw('p','cm-pod__kicker',copy.podKicker),pod,caption,raw('p','cm-cutscene__speaker cm-pod__speaker',aiChanStoryText().name),label,slot,count,b);
-    }
-    if(kind==='egg'&&allowEggChoice){const back=el('button','cm-opening__back',openingEggText().back);back.type='button';back.dataset.eggBack='true';back.addEventListener('click',()=>{eggName=input.value.trim();chooseEgg();});n.append(back);}
-    // The partner's title on the ranch is this egg name. A partner named after
-    // the trainer reads like a mix-up, so the same name asks once (Owner 2026-10-28).
-    let sameNameAsked=null;const sameHint=raw('p','cm-name-slot__same',uiText('這是馴獸師的名字喔！想換一個拍檔名字嗎？再按一次「決定」就用這個名字。'));
-    sameHint.hidden=true;sameHint.setAttribute('role','status');if(kind==='egg')count.after(sameHint);
-    n.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value||value.length>openingNameMax(getLocale())||/[\p{Cc}\p{Cf}]/u.test(value)){input.setCustomValidity(uiText('名稱需為 1 至 {max} 個字。',{max:openingNameMax(getLocale())}));input.reportValidity();return;}
-      if(kind==='egg'&&value===trainerName&&sameNameAsked!==value){sameNameAsked=value;sameHint.hidden=false;input.focus({preventScroll:true});return;}
-      input.setCustomValidity('');if(kind==='trainer')trainerName=value;else eggName=value;next();});
-    input.addEventListener('input',()=>{input.setCustomValidity('');sameHint.hidden=true;});
-    // iOS raises the keyboard over the lower half: the host already follows
-    // the visible viewport, and once it has settled a card taller than that
-    // scrolls itself (never the page) to bring the slot to its middle.
-    // Owner 2026-11-03: on a phone the keyboard pushed the licence / incubator off screen. While a touch
-    // keyboard is up the card goes compact (no photo, badge or pod art), so the name and 決定 fit above it;
-    // when it closes any page offset iOS left behind is undone.
-    const touch=globalThis.matchMedia?.('(pointer: coarse)')?.matches===true;
-    let typingTimer=null;
-    input.addEventListener('focus',()=>{if(!touch)return;clearTimeout(typingTimer);n.classList.add('is-typing');});
-    input.addEventListener('blur',()=>{if(!touch)return;clearTimeout(typingTimer);typingTimer=setTimeout(()=>{
-      if(document.activeElement===input)return;n.classList.remove('is-typing');
-      if(globalThis.scrollY||document.scrollingElement?.scrollTop)globalThis.scrollTo?.(0,0);
-    },160);});
-    input.addEventListener('focus',()=>setTimeout(()=>{
-      if(!input.isConnected||n.scrollHeight<=n.clientHeight+1)return;
-      const card=n.getBoundingClientRect(),target=slot.getBoundingClientRect();
-      n.scrollTo({top:n.scrollTop+(target.top+target.height/2)-(card.top+card.height/2),behavior:'smooth'});
-    },320));
-    show(n);input.focus({preventScroll:true});
+
+  // ---- 「等等！蛋只能送給馴獸師」: the licence card ----------------------------------------------------------
+  function licence({again=false}={}){
+    const live=open('licence'),{live:line,card}=live.words;
+    film.look(beside([240,120,840,1340]),{animate:true});
+    live.speak(line.sign);live.play(OPENING_CARD_FILM);
+    const sign=nameForm('trainer',live,{label:card.tamer,placeholder:onboardingText().namePlaceholder,value:trainerName,confirm(name){
+      trainerName=name;const stamp=picture(OPENING_STORY_PICTURES.stamp,'cm-sign__stamp');sign.paper.append(stamp);
+      animate(stamp,[{transform:'translate(60%,-190%) rotate(14deg)',opacity:0},{transform:'translate(14%,-70%) rotate(8deg)',opacity:1,offset:.55},{transform:'none',opacity:1,easing:'ease-in'}],{duration:STAMP_MS,easing:'ease-in'});
+      live.later(()=>{
+        sound.card('stamp');paper.src=stamped.src;sign.paper.classList.add('is-hit');
+        live.later(()=>{animate(stamp,[{transform:'none',opacity:1},{transform:'translate(40%,-120%) rotate(10deg)',opacity:0}],{duration:300,easing:'ease-out'});sound.card('signed');
+          // This name stays for the whole game: one key to write it again while the card is still here.
+          const rewrite=button('cm-opening__rewrite cm-screen-back',live.words.rewrite,{nameAgain:'true'});rewrite.addEventListener('click',()=>licence({again:true}),{once:true});live.body.append(rewrite);
+          live.speak(fillAiChanText(line.signed,{tamer:trainerName}),{then(){sign.paper.dataset.point='partner';live.speak(line.partnerBox,{then:caught});}});},reduced()?0:420);
+      },STAMP_MS);
+    }});
+    const paper=picture(OPENING_STORY_PICTURES.card,'cm-sign__picture'),stamped=picture(OPENING_STORY_PICTURES.cardStamped);
+    // The partner's box stays empty: it signs its own name in chapter one.
+    const partner=raw('p','cm-sign__partner');partner.append(raw('span','cm-sign__label',card.partner),raw('em','',card.self));
+    sign.paper.append(paper,sign.slot,partner);live.body.append(sign.form);live.root.append(leaveKey());
+    sign.form.dataset.state='away';
+    live.later(()=>{sign.form.dataset.state='here';sound.card('card');if(fine())sign.input.focus({preventScroll:true});},again?120:CARD_IN_MS);
   }
-  function confirmTrainer(){
-    const copy=onboardingText(),n=el('section','cm-opening__name cm-license cm-license--stamp');
-    const card=raw('div','cm-license__top'),crown=raw('span','cm-license__crown','♛'),heading=raw('div','cm-license__heading');
-    crown.setAttribute('aria-hidden','true');heading.append(raw('p','cm-license__kicker',copy.licenseKicker),raw('p','cm-license__stamp-name',trainerName));
-    card.append(crown,heading);
-    n.append(card,el('p','cm-license__question',uiText('馴獸師姓名使用「{name}」嗎？',{name:trainerName})));const row=el('div','cm-opening__choices');
-    for(const [label,next] of [['是',giftMail],['否',()=>name('trainer',confirmTrainer)]]){const b=el('button','',label);b.type='button';b.addEventListener('click',next,{once:true});row.append(b);}n.append(row);show(n);}
-  function giftMail(){envelope(()=>letter(allowEggChoice?'從現在起，你也是拍檔馴獸師了。\n與夥伴一起，朝冠軍賽優勝邁進吧！\n贈禮應該就快送到了。':'這顆培育蛋送給你。\n請替牠取個名字。',
-    ()=>allowEggChoice?chooseEgg():eggAnswer(),{egg:true}));}
+
+  // ---- The box: eight real eggs in the nests of the film -------------------------------------------------
+  // The story has just brought the box, so the painted eggs become the real ones where they lie (`shown`); coming
+  // back from the paper note they drop in. The first choice waits for the signature, a second one is sent at once.
+  function chooseEgg({shown=false}={}){
+    const live=open('eggs'),copy=openingEggText(),names=onboardingText(),nests=OPENING_EGG_NESTS[look()==='catgirl'?'catgirl':'cat'];
+    const n=raw('form','cm-opening__egg-choice');n.id='cm-egg-choice';n.setAttribute('aria-label',copy.title);
+    film.look(openingBoxLook(look()),{animate:true});
+    live.play(OPENING_BOX_FILM);live.speak(live.words.live.pick);
+    const about=raw('p','cm-egg-pick__about'),grid=raw('div','cm-egg-nests'),eggs=openingEggChoices();
+    about.setAttribute('aria-live','polite');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-label',copy.title);grid.dataset.state='away';grid.dataset.shown=String(shown);
+    const tell=()=>{
+      const egg=chosenEgg(),tag=raw('span','cm-egg-card__element',names.elements[egg.element.key]);
+      if(egg.element.icon.startsWith('element.'))tag.prepend(taxonomyGlyph(egg.element.icon,18));else withGameIcon(tag,egg.element.icon,18);
+      about.style.setProperty('--egg-aura',egg.element.color);about.replaceChildren(raw('strong','',fixedNameText(egg.formalName)),tag);
+      for(const option of grid.children)option.dataset.chosen=String(option.dataset.egg===String(eggSpeciesIndex));
+    };
+    eggs.forEach((egg,i)=>{
+      const [x,y,height]=nests.at[i],option=raw('label','cm-opening__egg-option'),input=raw('input','');
+      option.dataset.egg=String(egg.speciesIndex);option.dataset.element=egg.element.key;option.style.setProperty('--egg-aura',egg.element.color);option.style.setProperty('--i',String(i));
+      // The front row covers the feet of the row behind; each keeps a finger's room of its own.
+      const reach=i<4?height+14:height*.86;
+      Object.assign(option.style,{left:`${x-nests.wide/2}px`,top:`${y-reach}px`,width:`${nests.wide}px`,height:`${reach+16}px`});
+      input.type='radio';input.name='starterEgg';input.value=String(egg.speciesIndex);input.checked=egg.speciesIndex===eggSpeciesIndex;input.setAttribute('form',n.id);
+      input.setAttribute('aria-label',`${fixedNameText(egg.formalName)} · ${names.elements[egg.element.key]}`);
+      input.addEventListener('change',()=>{eggSpeciesIndex=egg.speciesIndex;sound.card('pick',{pitchVariance:.06});tell();});
+      const image=picture(egg,'cm-egg-card__egg');image.style.height=`${height}px`;image.style.width=`${height*egg.width/egg.height}px`;
+      option.append(input,image);grid.append(option);
+    });
+    film.layer.append(grid);tell();
+    const confirm=raw('button','cm-screen-primary',copy.confirm);confirm.type='submit';confirm.dataset.eggConfirm='true';confirm.disabled=true;
+    n.append(about,confirm);live.body.append(n);live.root.append(leaveKey());
+    live.later(()=>{grid.dataset.state='here';sound.card('eggs');confirm.disabled=false;if(fine())grid.querySelector('input:checked').focus({preventScroll:true});},EGGS_IN_MS);
+    n.addEventListener('submit',event=>{
+      event.preventDefault();if(confirm.disabled)return;confirm.disabled=true;n.inert=true;grid.inert=true;grid.dataset.state='leaving';
+      const egg=grid.querySelector('[data-chosen="true"] img');
+      if(!trainerName){
+        sound.card('chosen');
+        animate(egg,[{transform:'none'},{transform:'translateY(6px) scale(1.08,.88)',offset:.18},{transform:'translateY(-70px) scale(.97,1.05)',offset:.55,easing:'ease-in'},{transform:'none'}],{duration:FLY_MS,easing:'ease-out'});
+        live.later(licence,FLY_MS+120);return;
+      }
+      sound.card('fly');
+      animate(egg,[{transform:'none',opacity:1},{transform:'translateY(16px) scale(1.06,.92)',opacity:1,offset:.25},{transform:'translateY(-1500px) scale(1.2)',opacity:1}],{duration:FLY_MS,easing:'cubic-bezier(.5,0,.9,.6)'});
+      live.later(caught,FLY_MS);
+    });
+  }
+
+  // ---- The egg falls out of the screen into the player's hands ---------------------------------------------
+  function caught(){
+    const live=open('caught'),egg=chosenEgg(),spot=OPENING_EGG_PLACES.catch;
+    film.look(beside([200,200,880,1180],(width,height)=>({rect:[230,150,850,1000],free:[0,height*.06,width,height*.80]})));film.still('catch');
+    for(const name of OPENING_FILM_STILLS)new Image().src=openingStillSrc(name,film.shape);void film.preload('ranch');
+    const halo=raw('i','cm-film__halo');halo.style.setProperty('--egg-aura',egg.element.color);Object.assign(halo.style,{left:`${spot[0]}px`,top:`${spot[1]-70}px`});
+    const image=eggAt(egg,spot,'cm-film__egg');film.layer.append(halo,image);live.root.dataset.flash='true';
+    animate(image,[{transform:'translateY(-900px) scale(1.5)',easing:'cubic-bezier(.5,0,.9,.7)'},{transform:'none',offset:.62,easing:'ease-out'},{transform:'translateY(6px) scale(1.08,.88)',offset:.7},{transform:'translateY(-26px) scale(.97,1.04)',offset:.84,easing:'ease-in'},{transform:'none'}],{duration:FALL_MS*1.5});
+    live.later(()=>sound.card('caught'),FALL_MS*.93);
+    live.speak(live.words.live.caught,{then(){live.speak(live.words.live.enter,{then:eggAnswer});}});
+  }
   // The player taps the shell once; what is inside pushes back twice. Tapping again plays it again.
   function eggAnswer(){
-    const copy=openingEggText(),egg=chosenEgg(),n=raw('section','cm-opening__egg-answer');n.dataset.state='waiting';
-    if(egg){n.dataset.element=egg.element.key;n.style.setProperty('--egg-aura',egg.element.color);}
-    const shell=raw('button','cm-egg-answer__shell');shell.type='button';shell.dataset.eggTap='true';shell.setAttribute('aria-label',copy.tap);
-    const canvas=raw('canvas','cm-egg-answer__fx');canvas.setAttribute('aria-hidden','true');
-    shell.append(raw('span','cm-egg-answer__halo'),egg?eggImage(egg,'cm-egg-answer__egg'):raw('span','cm-opening__egg'),canvas,raw('span','cm-egg-answer__finger'));
-    // The light for this one egg. It is made on the first tap and leaves with the card.
-    const light=(name,at)=>{
-      if(!eggLight){const fx=createOpeningStoryFx({canvas,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}),turn=()=>fx.resize();
-        addEventListener('resize',turn);eggLight={fx,dispose(){removeEventListener('resize',turn);fx.dispose();}};}
-      eggLight.fx.play(name,{at,color:egg?.element.color});
-    };
-    const say=raw('div','cm-cutscene__dialogue cm-egg-answer__say'),who=raw('p','cm-cutscene__speaker',aiChanStoryText().player),line=raw('p','cm-cutscene__line',copy.tap);
-    line.setAttribute('aria-live','polite');who.hidden=true;say.append(who,line);
-    const go=raw('button','cm-onboard-cta',copy.toName);go.type='button';go.dataset.eggName='true';go.hidden=true;
-    let answering=false;
+    const live=open('answer'),egg=chosenEgg(),copy=openingEggText(),[x,foot,tall,wide]=OPENING_EGG_PLACES.near;
+    // An egg with a wide ring or wings is drawn a little smaller, about the same middle: all of it stays on a phone.
+    const height=Math.min(tall,wide*egg.height/egg.width),width=height*egg.width/egg.height,y=foot-(tall-height)/2;
+    film.look(beside([140,380,940,1560],(w,h)=>({rect:[80,400,1000,1520],free:[0,h*.05,w,h*.76]})));film.still('near');
+    live.root.classList.add('cm-opening__egg-answer');live.root.dataset.state='waiting';
+    const shell=button('cm-egg-answer__shell','',{eggTap:'true'});shell.setAttribute('aria-label',live.words.live.tap);shell.style.setProperty('--egg-aura',egg.element.color);
+    Object.assign(shell.style,{left:`${x-width/2}px`,top:`${y-height}px`,width:`${width}px`,height:`${height}px`});
+    const image=picture(egg,'cm-egg-answer__egg');
+    shell.append(raw('i','cm-egg-answer__halo'),image,raw('i','cm-egg-answer__finger'));film.layer.append(shell);
+    const ring=(left,top,name)=>{if(reduced())return;const wave=raw('i',`cm-egg-answer__ring cm-egg-answer__ring--${name}`);Object.assign(wave.style,{left:`${left*100}%`,top:`${top*100}%`});wave.addEventListener('animationend',()=>wave.remove());shell.append(wave);};
+    live.speak(live.words.live.tap);
+    const go=button('cm-screen-primary',copy.toName,{eggName:'true'});go.hidden=true;go.addEventListener('click',nameEgg,{once:true});live.body.append(go);
+    let answering=false;const mood=state=>{live.root.dataset.state=state;shell.dataset.state=state;};mood('waiting');
     shell.addEventListener('click',()=>{
-      if(answering)return;answering=true;n.dataset.state='tapped';sound.card('tap');light('eggTap',[.5,.56]);
-      setTimeout(()=>{if(!n.isConnected)return;n.dataset.state='answering';sound.card('egg');light('eggAnswer',[.5,.55]);
-        setTimeout(()=>{if(!n.isConnected)return;answering=false;n.dataset.state='answered';
-          if(go.hidden){who.hidden=false;line.textContent=copy.answer;go.hidden=false;go.focus({preventScroll:true});}
+      if(answering)return;answering=true;mood('tapped');sound.card('tap');ring(.5,.56,'tap');
+      setTimeout(()=>{if(!live.alive())return;mood('answering');sound.card('egg');ring(.36,.5,'one');setTimeout(()=>{if(live.alive())ring(.64,.44,'two');},315);
+        setTimeout(()=>{if(!live.alive())return;answering=false;mood('answered');
+          if(go.hidden){live.speak(live.words.live.answered);go.hidden=false;if(fine())go.focus({preventScroll:true});}
         },EGG_ANSWERED_MS);
       },EGG_ANSWER_MS);
     });
-    go.addEventListener('click',()=>name('egg',start),{once:true});
-    n.append(shell,say,go);show(n);shell.focus({preventScroll:true});
+    if(fine())shell.focus({preventScroll:true});
   }
-  function chooseEgg(){
-    const copy=openingEggText(),words=onboardingText(),n=el('form','cm-opening__egg-choice cm-incubator'),title=el('h2','',copy.title),hint=el('p','cm-incubator__hint',copy.hint);
-    title.id='cm-egg-choice-title';n.setAttribute('aria-labelledby',title.id);
-    const grid=el('div','cm-opening__egg-grid');
-    for(const egg of openingEggChoices()){
-      const label=el('label','cm-opening__egg-option'),input=el('input',''),caption=raw('span','cm-egg-card__name',fixedNameText(egg.formalName));
-      label.dataset.element=egg.element.key;label.style.setProperty('--egg-aura',egg.element.color);
-      input.type='radio';input.name='starterEgg';input.value=String(egg.speciesIndex);input.checked=egg.speciesIndex===eggSpeciesIndex;
-      input.setAttribute('aria-label',`${fixedNameText(egg.formalName)} · ${words.elements[egg.element.key]}`);
-      input.addEventListener('change',()=>{eggSpeciesIndex=egg.speciesIndex;sound.card('tap',{pitchVariance:.06});});
-      const pod=raw('span','cm-egg-card__pod');pod.append(eggImage(egg,'cm-egg-card__egg'));
-      const tag=raw('span','cm-egg-card__element');tag.append(eggIcon(raw('span','cm-egg-card__icon'),egg.element.icon),raw('span','',words.elements[egg.element.key]));
-      const badge=raw('span','cm-egg-card__badge',`✓ ${words.locked}`);badge.setAttribute('aria-hidden','true');
-      label.append(input,badge,pod,caption,tag);grid.append(label);
-    }
-    const actions=el('div','cm-opening__egg-actions'),confirm=el('button','cm-onboard-cta',copy.confirm),cancel=el('button','cm-opening__back',copy.cancel);
-    confirm.type='submit';confirm.dataset.eggConfirm='true';cancel.type='button';cancel.dataset.openingCancel='true';
-    cancel.addEventListener('click',()=>{host.replaceChildren();host.hidden=true;onCancel();});actions.append(confirm,cancel);
-    n.append(raw('p','cm-incubator__kicker',words.incubatorKicker),title,hint);
-    n.append(grid,actions);n.addEventListener('submit',e=>{e.preventDefault();eggAnswer();});show(n);grid.querySelector('input:checked').focus({preventScroll:true});
+
+  // ---- The paper note: its name ---------------------------------------------------------------------------
+  function nameEgg(){
+    const live=open('name'),egg=chosenEgg(),line=live.words.live,copy=onboardingText(),[x,y,height]=OPENING_EGG_PLACES.sit;
+    film.look(beside([100,0,980,1240],(w,h)=>({rect:[140,-20,960,1000],free:[0,0,w,h*.5]})));film.still('sit');
+    // The egg sits in the lap, behind the hands that hold it.
+    const lap=raw('div','cm-film__lap'),image=eggAt(egg,[x,y,height],'cm-film__egg'),hands=picture(OPENING_STORY_PICTURES.sitFront,'cm-film__hands');
+    hands.style.left=`${OPENING_SIT_FRONT[0]}px`;hands.style.top=`${OPENING_SIT_FRONT[1]}px`;lap.append(image,hands);film.layer.append(lap);
+    live.speak(line.name);
+    const sign=nameForm('egg',live,{label:live.words.card.partner,placeholder:copy.partnerPlaceholder,value:eggName,confirm(name){
+      eggName=name;sound.card('note');back?.remove();
+      // The note goes to the egg, and the egg nods.
+      animate(sign.paper,[{transform:'none',opacity:1},{transform:'translateY(-30%) scale(.5) rotate(-6deg)',opacity:1,offset:.6},{transform:'translateY(-90%) scale(.16) rotate(4deg)',opacity:0}],{duration:NOTE_MS,easing:'cubic-bezier(.5,0,.6,1)'});
+      live.later(()=>{image.classList.add('is-nodding');sound.card('named');live.speak(line.named,{then:toRanch});},NOTE_MS);
+    }});
+    sign.paper.append(picture(OPENING_STORY_PICTURES.note,'cm-sign__picture'),sign.slot);live.body.append(sign.form);
+    let back=null;
+    if(allowEggChoice){back=button('cm-opening__back cm-screen-back',openingEggText().back,{eggBack:'true'});back.addEventListener('click',()=>{eggName=sign.input.value.trim();chooseEgg();});sign.keys.append(back);}
+    sign.form.dataset.state='away';live.later(()=>{sign.form.dataset.state='here';if(fine())sign.input.focus({preventScroll:true});},60);
   }
-  async function start(){if(busy)return;busy=true;host.inert=true;try{if(await onStart({trainerName,eggName,eggSpeciesIndex})===false){name('egg',start);return;}guide.started?.();host.hidden=true;host.replaceChildren();}finally{busy=false;host.inert=false;}}
-  return {begin(){trainerName='';eggName='';eggSpeciesIndex=0;story?.dispose();sound.prime();story=createOpeningStoryPresentation({host,guide,sound,onCancel(){story=null;host.replaceChildren();host.hidden=true;onCancel();},onComplete(){story=null;envelope(()=>name('trainer',confirmTrainer),{arrived:true});}});},reset(){dim();sound.stop();story?.dispose();story=null;host.replaceChildren();host.hidden=true;host.inert=false;busy=false;}};
+
+  // ---- To the ranch: the gate, the light, the game -----------------------------------------------------------
+  function toRanch(){
+    const live=open('ranch');film.look(null);
+    live.play(OPENING_RANCH_FILM,start);live.speak(live.words.live.go,{then:start});
+  }
+  async function start(){
+    if(busy)return;busy=true;host.inert=true;film?.trim();
+    try{if(await onStart({trainerName,eggName,eggSpeciesIndex})===false){nameEgg();return;}guide.started?.();close();}
+    finally{busy=false;host.inert=false;}
+  }
+
+  return {
+    begin(){
+      close();trainerName='';eggName='';eggSpeciesIndex=0;
+      const stored=guide.appearance?.()??'';chosen=AI_CHAN_APPEARANCES.includes(stored)?stored:'';
+      sound.prime();host.hidden=false;
+      film=createOpeningStoryFilm({form:look,reduced});deck=raw('div','cm-opening__stage');host.replaceChildren(film.root,deck);film.place();
+      story=createOpeningStoryPresentation({host:deck,film,form,guide,sound,onCancel(){story=null;leave();},onComplete(){story=null;if(allowEggChoice)chooseEgg({shown:true});else licence();}});
+    },
+    reset(){close();host.inert=false;busy=false;}
+  };
 }

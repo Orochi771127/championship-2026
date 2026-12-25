@@ -1535,7 +1535,6 @@
 /* The opening overlay is the one child that positions against the panel, so it
    is the one that has to be told the panel is now the game column. */
 :where(:root[data-theme="classic"]) #cm-opening { inset: 0; }
-:where(:root[data-theme="classic"]) .cm-opening__envelope { right: 12%; bottom: 24%; }
 
 /* ---- 10.1 The habitat frame is the ground the ranch sits on ------------- */
 /* The field presentation no longer paints a pale rectangle behind the ranch,

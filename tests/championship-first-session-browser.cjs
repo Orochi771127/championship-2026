@@ -101,12 +101,12 @@ const server=http.createServer((req,res)=>{
       if(await tap('[data-egg-name]')||await tap('[data-egg-tap]')){await sleep(900);continue;}
       const cutscene=await page.evaluate(()=>{const c=document.querySelector('#cm-opening .cm-cutscene');return Boolean(c&&c.getBoundingClientRect().height>0&&!c.closest('[hidden]'));});
       if(cutscene){await tapAt(VIEW.width/2,VIEW.height-52);await sleep(700);continue;}
-      if(await tap('.cm-opening__envelope')){await sleep(1200);continue;}
+      if(await tap('[data-live-next]:not([hidden])')){await sleep(500);continue;}
       const empty=await page.evaluate(()=>{const i=document.querySelector('#cm-opening-name');return Boolean(i&&i.getBoundingClientRect().height>0&&!i.value);});
       if(empty){if(!await tap('.cm-name-slot__dice')){await tap('#cm-opening-name');await page.keyboard.type(named?'Momo':'QA');}named++;await sleep(400);}
       const eggs=await page.evaluate(()=>{const all=[...document.querySelectorAll('input[name=starterEgg]')].filter(e=>e.closest('label,div')?.getBoundingClientRect().height>0);return all.length&&!all.some(e=>e.checked);});
       if(eggs){await tap('label:has(input[name=starterEgg][value="1"])')||await page.evaluate(()=>document.querySelector('input[name=starterEgg][value="1"]')?.click());await sleep(400);}
-      if(await tap('.cm-onboard-cta')){await sleep(1100);continue;}
+      if(await tap('#cm-opening .cm-live .cm-screen-primary:not([hidden])')){await sleep(1100);continue;}
       await sleep(400);
     }
     mark('ranch-invitation');
@@ -207,34 +207,72 @@ const server=http.createServer((req,res)=>{
     facts.partners=[home.creature.speciesId,...home.raising.collection.map(e=>e.speciesId)];
     assert.ok(key.h>=44,`the goal key is finger-sized (${key.h})`);
 
-    // ---- The goal's key -> Story Chapter 1 -> Journey 1-1 -------------------------------------------
-    // One press: the key opens Journey on Zone 1 with Story Chapter 1 marked as the first step.
+    // MODE_CARDS_20261212: the first visit opens a page's three picture cards over it; the player turns them.
+    const turnCards=async(mode,under,seen,name)=>{
+      await page.waitForSelector(`.cm-mode-cards[data-mode="${mode}"]`,{timeout:10000});
+      await sleep(500);
+      const lines=[];
+      for(let card=0;card<3;card+=1){
+        await page.waitForFunction(at=>document.querySelector('.cm-mode-cards')?.dataset.step===String(at),card,{timeout:5000});
+        lines.push(await page.evaluate(()=>document.querySelector('.cm-mode-cards__text').textContent));
+        if(card===0)await shot(name);
+        assert.equal(await find(under),null,'nothing under the cards can be pressed');
+        await waitTap('.cm-mode-cards__next');await sleep(350);
+      }
+      await page.waitForFunction(()=>!document.querySelector('.cm-mode-cards'),null,{timeout:5000});
+      await page.waitForFunction(([KEY,seen])=>JSON.parse(localStorage.getItem(KEY)||'null')?.progression?.firstSteps?.cards?.slice().sort().join()===seen,[KEY,seen],{timeout:15000});
+      await sleep(900);
+      return lines;
+    };
+    // Skipping a story stops wherever the player has to answer, knock back, write or close a card; do that and skip on.
+    const skipOn=async()=>{for(const action of ['back','choice','card-close','board-close','battle-go','knock','write-done','skip'])if(await tap(`[data-vn-action="${action}"]`))return true;return false;};
+    const skipStory=async until=>{
+      await waitTap('[data-vn-action="skip"]');
+      for(const end=Date.now()+60000;!await until();){if(Date.now()>end)throw new Error('the story does not end: '+await where());await skipOn();await sleep(400);}
+    };
+    const goalMet=async id=>{
+      for(const end=Date.now()+30000;await screen()!=='RAISING_HOME'||!await find('.int-rh2-goal__go');){if(Date.now()>end)throw new Error('no goal line back on the ranch: '+await where());await sleep(200);}
+      await page.waitForFunction(id=>{const goal=document.querySelector('.int-rh2-goal');return goal?.dataset.goal===id&&goal.dataset.state==='met';},id,{timeout:15000});
+      await sleep(800);
+    };
+
+    /** One press pays 300 Bits and brings the next goal. */
+    const claimGoal=async(index,next)=>{
+      const before=await save();assert.equal(before.progression.firstSteps.index,index-1,'nothing is paid until the player claims it');
+      await waitTap('.int-rh2-goal__go');
+      await page.waitForFunction(next=>document.querySelector('.int-rh2-goal')?.dataset.goal===next,next,{timeout:15000});
+      await page.waitForFunction(([KEY,index])=>JSON.parse(localStorage.getItem(KEY)||'null')?.progression?.firstSteps?.index===index,[KEY,index],{timeout:15000});
+      assert.equal((await save()).shop.bits,before.shop.bits+300,`${next} follows a claim of 300 Bits`);
+      await page.waitForFunction(()=>!document.querySelector('.cm-goal-unlock'),null,{timeout:10000});await sleep(600);
+    };
+
+    // ---- The goal's key -> the star map -> Story Chapter 1 -> the ranch --------------------------------
+    // Chapter 1 comes before stage 1-1 (Owner 2026-12-24): one press opens the star map with that chapter chosen.
+    await waitTap('.int-rh2-goal__go');
+    await page.waitForSelector('.cm-story-map__play',{state:'attached',timeout:30000});
+    facts.storyCards=await turnCards('STORY','[data-story-map-action="play"]','STORY','07a-story-cards');
+    await shot('07b-star-map');mark('star-map');
+    await waitTap('[data-story-map-action="play"]');
+    await waitTap('[data-vn-action="skip"]');
+    await sleep(700);
+    for(const end=Date.now()+30000;await screen()!=='RAISING_HOME'||!await find('.int-rh2-goal__go');){
+      if(Date.now()>end)throw new Error('could not get back to the ranch from Chapter 1: '+await where());
+      if(!await skipOn())await tap('[data-story-map-action="close"]');
+      await sleep(400);
+    }
+    await goalMet('STORY_ONE');mark('chapter-one-read');
+    await claimGoal(1,'FIRST_BATTLE');
+
+    // ---- The next goal's key -> Journey 1-1 ------------------------------------------------------------
     await waitTap('.int-rh2-goal__go');
     await page.waitForSelector('.cm-journey',{timeout:30000});
-    // MODE_CARDS_20261212: the first visit opens the Journey's three picture cards over it; the player turns them.
-    await page.waitForSelector('.cm-mode-cards[data-mode="JOURNEY"]',{timeout:10000});
-    await sleep(500);
-    facts.journeyCards=[];
-    for(let card=0;card<3;card+=1){
-      await page.waitForFunction(at=>document.querySelector('.cm-mode-cards')?.dataset.step===String(at),card,{timeout:5000});
-      facts.journeyCards.push(await page.evaluate(()=>document.querySelector('.cm-mode-cards__text').textContent));
-      if(card===0)await shot('07a-journey-cards');
-      assert.equal(await find('[data-journey-action="zone"]'),null,'nothing under the cards can be pressed');
-      await waitTap('.cm-mode-cards__next');await sleep(350);
-    }
+    facts.journeyCards=await turnCards('JOURNEY','[data-journey-action="zone"]','JOURNEY,STORY','07c-journey-cards');
     assert.deepEqual(facts.journeyCards,['點關卡，按挑戰','三星：90 秒內無人倒下','巡航每小時送結晶']);
-    await page.waitForFunction(()=>!document.querySelector('.cm-mode-cards'),null,{timeout:5000});
-    await page.waitForFunction(KEY=>JSON.parse(localStorage.getItem(KEY)||'null')?.progression?.firstSteps?.cards?.join()==='JOURNEY',KEY,{timeout:15000});
-    await sleep(900);
     await shot('07-journey');mark('journey');
-    // Read Story Chapter 1 first (chronological onboarding), then challenge 1-1.
-    await waitTap('[data-journey-action="read-next"], [data-journey-action="chapter"][data-chapter="chapter1"]');
-    await waitTap('[data-vn-action="skip"]',null,30000);
-    await sleep(700);
     const challenge=await find('[data-journey-action="zone"]');
-    assert.ok(challenge,'the challenge key is on screen after Chapter 1');
+    assert.ok(challenge,'the challenge key is on screen');
     await tapAt(challenge.x,challenge.y);
-    await waitTap('[data-vn-action="skip"]');
+    await skipStory(()=>find('.da-btn','立即出戰'));
     await waitTap('.da-btn','立即出戰',30000);
     await waitTap('.da-btn','開始挑戰',30000);
     mark('battle-start');
@@ -252,28 +290,19 @@ const server=http.createServer((req,res)=>{
     mark('battle-won');await sleep(1500);await shot('08-battle-result');
     // The first clear now hands back to the map through the stage epilogue.
     await waitTap('.da-actions .da-btn--quiet',null,30000);
-    await waitTap('[data-vn-action="skip"]');
+    await skipStory(()=>find('.cm-journey__back'));
     await waitTap('.cm-journey__back');
     await waitTap('.cm-vs5-exit');
     for(const end=Date.now()+30000;await screen()!=='RAISING_HOME';){if(Date.now()>end)throw new Error('could not get back to the ranch: '+await where());await sleep(300);}
     for(const end=Date.now()+30000;!await find('.int-rh2-goal__go');){if(Date.now()>end)throw new Error('no goal line back on the ranch: '+await where());await sleep(200);}
     mark('home-again');
-    // GOAL_CHAIN_20261211: Chapter 1 and 1-1 are both met; claim STORY_ONE then FIRST_BATTLE.
-    await page.waitForFunction(()=>document.querySelector('.int-rh2-goal')?.dataset.state==='met',null,{timeout:15000});
-    await sleep(800);await shot('09-claim');
+    await goalMet('FIRST_BATTLE');await shot('09-claim');
     facts.claim=await page.evaluate(()=>document.querySelector('.int-rh2-goal__go')?.innerText.replace(/\s+/g,' ')??null);
-    const before=await save();
-    assert.equal(before.progression.firstSteps.index,0,'nothing is paid until the player claims it');
-    await waitTap('.int-rh2-goal__go');
-    await page.waitForFunction(()=>document.querySelector('.int-rh2-goal')?.dataset.goal==='FIRST_BATTLE'&&document.querySelector('.int-rh2-goal')?.dataset.state==='met',null,{timeout:15000});
-    await waitTap('.int-rh2-goal__go');
-    await page.waitForFunction(()=>!document.querySelector('.cm-goal-unlock'),null,{timeout:10000});
-    await page.waitForFunction(()=>document.querySelector('.int-rh2-goal')?.dataset.goal==='CATCH_TWO',null,{timeout:15000});
+    await claimGoal(2,'CATCH_TWO');
     mark('claimed');await sleep(900);await shot('10-next-goal');
     facts.nextGoal=await page.evaluate(()=>document.querySelector('.int-rh2-goal__go')?.innerText.replace(/\s+/g,' ')??null);
     const end=await save();
     assert.equal(end.progression.firstSteps.index,2,'Chapter 1 and 1-1 are claimed: the line moved on to CATCH_TWO');
-    assert.equal(end.shop.bits,before.shop.bits+600,'the two claims paid 300 + 300 Bits');
     assert.ok(end.progression.journey.campaign.stars['1-1']>0);
     assert.ok(1+end.raising.collection.length>=2,'the session ends with at least two partners');
     facts.totalSeconds=clock();

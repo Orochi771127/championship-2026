@@ -13,11 +13,11 @@
 // -------------------
 // The optional NS33 TITLE film precedes LOGIN and has its own Skip intro
 // action. The story described below is the separate New Game onboarding.
-// LOGIN reveals New Game / Continue. New Game then plays the story (since
-// 2026-12-19 a stranger's match, Ai-chan's video call with its answer key and
-// her cat / catgirl choice, and the world the eggs wait in), the envelope, the
-// tamer name and its confirmation, the gift letter, the eight-egg chooser, the
-// tap on the egg that it answers, and finally the egg's name.
+// LOGIN reveals New Game / Continue. New Game then plays the prologue (since
+// 2026-12-25 one film with the player's own scenes inside it): the walk home,
+// Ai-chan's video call with its answer keys and her cat / catgirl choice, the
+// box of eight eggs, the licence card the player signs for one, the tap the egg
+// answers, the paper note with its name, and the walk to the ranch.
 // The gates perform it the way a player does, with the story's own keys:
 // the skip key (which still stops at Ai-chan's form choice until one is
 // made) or tapping page by page, and the call and the choice through their own buttons. They
@@ -96,7 +96,7 @@ async function retireGoalChain(page, { timeout = 15000 } = {}) {
  * story            "skip": the skip key (it stops at Ai-chan's choice while no
  *                  form is chosen yet); "read": tap every page.
  * guideAppearance  the form picked at the choice: "cat" or "catgirl".
- * Returns { pages, choice } as observed: the page ids shown and the form picked.
+ * Returns { pages, choice } as observed: the page ids shown and the form picked. It ends on the box of eggs.
  */
 async function playStory(page, { story = "skip", guideAppearance = "cat", timeout = 90000 } = {}) {
   if (!["skip", "read"].includes(story)) throw new TypeError(`unknown story option: ${story}`);
@@ -108,7 +108,7 @@ async function playStory(page, { story = "skip", guideAppearance = "cat", timeou
   // A tap on the story itself, clear of the top keys and the choice buttons.
   const tap = () => page.locator(".cm-opening-story").click({ position: { x: size.width / 2, y: size.height * 0.42 }, force: true }).catch(() => {});
   while (Date.now() - started < timeout) {
-    if (await page.locator(".cm-opening__envelope").count()) return { pages, choice };
+    if (await page.locator('.cm-live:is([data-scene="eggs"], [data-scene="licence"])').count()) return { pages, choice };
     const state = await page.evaluate(() => {
       const root = document.querySelector(".cm-opening-story");
       return root ? { busy: root.getAttribute("aria-busy"), typing: root.dataset.typing, kind: root.dataset.beatKind,
@@ -116,7 +116,7 @@ async function playStory(page, { story = "skip", guideAppearance = "cat", timeou
     });
     if (!state || state.leaving) { await page.waitForTimeout(100); continue; }
     if (state.busy === "true") {
-      // The background is still loading: after a moment, read the text first, as a player can.
+      // The film is still loading: after a moment, read the text first, as a player can.
       if (Date.now() - started > 3000) await page.locator('[data-story-action="text"]').click().catch(() => {});
       await page.waitForTimeout(150);
       continue;
@@ -133,38 +133,59 @@ async function playStory(page, { story = "skip", guideAppearance = "cat", timeou
   throw new Error(`the New Game story did not finish in ${timeout} ms (pages ${pages.join(",")})`);
 }
 
+/** Read on in a scene the player acts in: a tap finishes the line, the next one turns it. */
+async function readOn(page, scene, { until, timeout = 20000 } = {}) {
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    if (await until()) return;
+    await page.locator(`.cm-live[data-scene="${scene}"][data-typing="false"] [data-live-next]:not([hidden])`).click({ timeout: 400 }).catch(() => {});
+    await page.waitForTimeout(80);
+  }
+  throw new Error(`the ${scene} scene did not go on in ${timeout} ms`);
+}
+const sceneShown = (page, ...names) => async () => names.includes(await page.locator(".cm-live").getAttribute("data-scene", { timeout: 500 }).catch(() => null));
+
 /**
- * From the envelope after the story to the egg's name: the entry form and its confirmation, the gift letter,
- * an egg, the tap it answers, its name. `onEggChoice` may look at the chooser first; returning false stops there.
+ * From the box to the ranch: an egg, the player's name on the licence card, the tap the egg answers, its name.
+ * `onEggChoice` may look at the box first; returning false stops there. `onLicence` may look at the empty card.
  */
-async function finishOpening(page, { trainerName = "測試", eggName = "小蛋", eggSpeciesIndex = 0, onEggChoice = null } = {}) {
-  await page.click(".cm-opening__envelope");
-  await page.fill("#cm-opening-name", trainerName);
-  await page.click(".cm-opening__name button[type=submit]");
-  // 是 / 否 on the tamer name; the first choice accepts it.
-  await page.locator(".cm-opening__choices button").first().click();
-  await page.click(".cm-opening__envelope");
-  await page.click(".cm-opening__letter button");
+async function finishOpening(page, { trainerName = "測試", eggName = "小蛋", eggSpeciesIndex = 0, onEggChoice = null, onLicence = null } = {}) {
+  await page.locator('.cm-live:is([data-scene="eggs"], [data-scene="licence"])').waitFor();
   if (await page.locator(".cm-opening__egg-choice").count()) {
+    await page.locator("[data-egg-confirm]:enabled").waitFor();
     if (onEggChoice && await onEggChoice(page) === false) return { cancelled: true };
-    await page.locator(`input[name="starterEgg"][value="${eggSpeciesIndex}"]`).check();
+    await page.locator(`input[name="starterEgg"][value="${eggSpeciesIndex}"]`).check({ force: true });
     await page.click("[data-egg-confirm]");
   }
+  await signLicence(page, trainerName, onLicence);
+  await readOn(page, "caught", { until: sceneShown(page, "answer") });
   await tapEgg(page);
   await page.fill("#cm-opening-name", eggName);
   await page.click(".cm-opening__name button[type=submit]");
+  await readOn(page, "name", { until: sceneShown(page, "ranch") });
+  // The walk to the ranch ends by itself; a tap goes straight in.
+  await readOn(page, "ranch", { until: async () => await page.locator("#cm-opening").isHidden() || await page.locator(".cm-live").count() === 0 || await page.locator("#cm-opening").evaluate(node => node.inert), timeout: 30000 });
   return { cancelled: false };
+}
+
+/** 「等等！蛋只能送給馴獸師」: write the player's name on the card and read on until the egg falls. */
+async function signLicence(page, trainerName, look = null) {
+  await page.locator('.cm-sign--card[data-state="here"]').waitFor();
+  await look?.(page);
+  await page.fill("#cm-opening-name", trainerName);
+  await page.click(".cm-opening__name button[type=submit]");
+  await readOn(page, "licence", { until: sceneShown(page, "caught") });
 }
 
 /** Tap the egg once; it pushes back twice and then the naming key appears. */
 async function tapEgg(page) {
   await page.click("[data-egg-tap]");
   await page.click("[data-egg-name]");
-  await page.locator("#cm-opening-name").waitFor();
+  await page.locator('.cm-sign--note[data-state="here"] #cm-opening-name').waitFor();
 }
 
 /**
- * Play the New Game opening through to the egg's name.
+ * Play the New Game opening through to the ranch.
  *
  * Assumes LOGIN has already been clicked. Returns the names it entered so a
  * caller can assert on the identity the opening created. The tutorial
@@ -494,7 +515,7 @@ async function leaveHuntField(page, { attempts = 30 } = {}) {
 }
 
 module.exports = {
-  login, playStory, finishOpening, tapEgg, playOpening, declineTutorial, retireGoalChain, startGame, openFreshGame, openHunt, revealQuickEntries, selectEnterableGate,
+  login, playStory, finishOpening, readOn, signLicence, tapEgg, playOpening, declineTutorial, retireGoalChain, startGame, openFreshGame, openHunt, revealQuickEntries, selectEnterableGate,
   liveWilds, selectHuntTool, captureOneWild, leaveHuntField,
   RAISING_HOME, GATE_CONFIRM, WILD_POSITIONS
 };

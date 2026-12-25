@@ -328,14 +328,8 @@
     "status": "OWNER_AUTHORIZED_PUBLIC_PLAYTEST",
     "authorizationRecordedOn": "2026-11-02",
     "ownerInstruction": "讓Claude code做完讓他自我審查後，沒問題就上線整合至main並公開發佈",
-    "scope": "New Game story (Owner-approved Ai-chan layered v3: 16:9 background video, cat/catgirl closed-mouth idle portraits, DOM text) and the interactive tutorial guide's Ai-chan identity and Hexagon Cradles music. Title, logo and NS33 title film unchanged. Source ZIP, PNG masters and the local archive/evidence are not public payload.",
+    "scope": "New Game story (since 2026-12-25 the new prologue of assets/production/opening/new-prologue-r1-20261225; from layered v3 only the cat/catgirl closed-mouth idle portraits remain) and the interactive tutorial guide's Ai-chan identity and Hexagon Cradles music. Title, logo and NS33 title film unchanged. Source ZIP, PNG masters and the local archive/evidence are not public payload.",
     "media": [
-      {
-        "role": "background",
-        "path": "assets/production/opening/ai-chan-layered-v3-20261103/background.mp4",
-        "sha256": "b0962103da22b392fd787e07db81830ffab6930d66bd74aa2e88d6fe5bf075d0",
-        "bytes": 9904450
-      },
       {
         "role": "guideCat",
         "path": "assets/production/opening/ai-chan-layered-v3-20261103/cat_idle.webp",

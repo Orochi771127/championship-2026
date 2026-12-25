@@ -446,6 +446,7 @@
     "tests/championship-alloy-workshop-cases.mjs",
     "tests/championship-metals-evolution-only-cases.mjs",
     "tests/championship-supplements-one-kind-cases.mjs",
+    "tests/championship-new-prologue-cases.mjs",
     "tests/championship-numbers-restraint-cases.mjs",
     "tests/championship-training-battle-step-cases.mjs",
     "tests/championship-onboarding-future-ports-cases.mjs",
