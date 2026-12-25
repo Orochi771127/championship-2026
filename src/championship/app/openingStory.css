@@ -124,6 +124,7 @@
 @keyframes op-hit { 0% { transform: translateY(7px) rotate(.8deg) scale(.985); } 45% { transform: translateY(-3px) rotate(-.4deg); } }
 #cm-opening .cm-sign__keys { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 10px; width: 100%; padding-bottom: 6px; }
 #cm-opening .cm-sign__keys.is-gone { display: none; }
+#cm-opening .cm-opening__rewrite { justify-self: center; min-width: 96px; }
 #cm-opening .cm-sign__keys .cm-screen-primary { flex: 1 1 0; width: auto; min-width: max-content; white-space: nowrap; }
 #cm-opening .cm-sign__keys > :is(.cm-name-slot__dice, .cm-opening__back) { flex: none; }
 #cm-opening .cm-name-slot__dice { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-size: var(--fs-body-sm); }

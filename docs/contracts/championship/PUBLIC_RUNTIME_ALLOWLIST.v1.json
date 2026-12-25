@@ -155216,7 +155216,7 @@
     },
     {
       "path": "src/championship/app/openingPresentation.js",
-      "sha256": "c79f932751e0fc1a43832d9da793c5d1079286e1eee92e2d81456ea3f7cff236"
+      "sha256": "d878d62fbb2c0327e8400acc044c31235e1acdfcbe03cc29ae4e7d01564b900e"
     },
     {
       "path": "src/championship/app/openingSound.js",
@@ -157768,7 +157768,7 @@
     },
     {
       "path": "src/championship/text/aiChanStoryText.js",
-      "sha256": "c0dddd50ea643fc72d2fcfcda27d03e16ebaefd9fe070b5cb6dedac0a7b8dc24"
+      "sha256": "78f86f708044a90b5a919170de4790371a55655ea9f5024a5e050325b41a7914"
     },
     {
       "path": "src/championship/text/battleMoveNames.js",
@@ -186205,11 +186205,11 @@
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/call-landscape.mp4",
-      "sha256": "6b7d61baf5db6357a99c59c0e8fcd3653b378d93c5890b6fe2ef896304d8fc03"
+      "sha256": "43543e112e1f48aa7a7628064191668a1ca7ff72a12e6517c1082210744ae9c4"
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/call-portrait.mp4",
-      "sha256": "7b2f4de0960adf0c9a66114f70a19260612a55cb909e1e531db2f72ae20c4fa7"
+      "sha256": "50619d22d349b2e3c78086d8c997689563324ecdf8bf15e335483e6d608a0d31"
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/card-stamped.webp",
@@ -186229,19 +186229,19 @@
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/desk-cat-landscape.mp4",
-      "sha256": "a52a165ecdbd8ac3d2dda93fbc919050719ea28f07f7d303bac86e8945634822"
+      "sha256": "758e41114954eef0485b966fb27edb7a89ce4744c477f2a717deb5d7c31b8501"
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/desk-cat-portrait.mp4",
-      "sha256": "5339671af15ce4a177341719795a184717359a0a9f2a7080dcb1f836c8de337e"
+      "sha256": "002afceab5732f60d8ad65e290bedf023353c284f3471ad0f6a1cb5b19c0431a"
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/desk-catgirl-landscape.mp4",
-      "sha256": "f671eed948de1ad63d171cff39d5f911d784b75971b93015f3630c37077a9262"
+      "sha256": "f94390a777e65ad89d0b35509073db2e0f549bbf183129e154241f9948a190f8"
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/desk-catgirl-portrait.mp4",
-      "sha256": "9b03bd817fa25fdc2c25a505dc5da44ba7e01a70003c0828c8cee467590ecdbb"
+      "sha256": "31168b022207544e98609b76dad71edd1a7a053d21f37263a635809cd1a5ebd1"
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/near-landscape.webp",
@@ -186265,19 +186265,19 @@
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/ranch-landscape.mp4",
-      "sha256": "d3de04c6fa50fe5d88f859bff199fe2daf321632c74756a47871db6d001bf622"
+      "sha256": "fbe4f57bad3dadc01d4b7963b78832f2b71264807cb18a77f280bf27e5ea0dbd"
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/ranch-portrait.mp4",
-      "sha256": "9f2af958a276fe43675049e510874ddc59f049996e609902010a07f96eb65c90"
+      "sha256": "24ad377a21d612ffbca198a775d84d4e737d13cb204409af08d27ae1e8b946f8"
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/river-landscape.mp4",
-      "sha256": "ef6ea537bfc32353b71cbb688be93eb34ae3640b73396bf9b17c8a8113271e77"
+      "sha256": "08728e8ca53534c62de559893a5c96103fa603e9dbd89cda3424091329d7a9d8"
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/river-portrait.mp4",
-      "sha256": "fc8bacd4331ed98150dc6939eaececc9636a486590d29d9fcbd82d8ebb1da642"
+      "sha256": "23ec47b52d5377061d19dc468d8ba35f5a530262559bca0922efb872983567f5"
     },
     {
       "path": "assets/production/opening/new-prologue-r1-20261225/sit-front.webp",
@@ -186297,11 +186297,11 @@
     },
     {
       "path": "src/championship/app/openingStoryFilm.js",
-      "sha256": "3510ee5060b7fe8d982a715eaba9913001d3bd5438fb57d7470883d704b88d48"
+      "sha256": "0147f21a753001707fbcf6470b7672f2386a58085e8eff384670b180ac277313"
     },
     {
       "path": "src/championship/app/openingStory.css",
-      "sha256": "e611f1c06f7867001a4d462ad850b11748c99b69743ff36d30db223d752ed298"
+      "sha256": "82521896c4189a6a0921bc6fd084e81d113d9f2cb32cca36a48e5bcb6f53a083"
     },
     {
       "path": "assets/production/original-game-sfx-r3/opening/sign_a.mp3",

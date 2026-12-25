@@ -53,7 +53,7 @@ const COPY = withHans({
   answer: {'call-ring': '接聽', 'call-seek': '那我的拍檔在哪裡？'},
   card: {tamer: '馴獸師', partner: '拍檔', self: '留給牠自己簽'},
   choose: {catgirl: '現在這樣很好看', cat: '小貓比較可愛'},
-  previous: '上一頁', replay: '重看', leave: '離開', resumed: '已接續上次看到的地方。',
+  previous: '上一頁', replay: '重看', leave: '離開', rewrite: '重寫', resumed: '已接續上次看到的地方。',
   backdropFailed: '背景影像暫時載入失敗，不過故事依然能順暢閱讀。',
   guideAppearance: '愛醬外觀', guideAppearanceHint: '小貓與貓娘都是同一位愛醬，隨時可自由切換。',
   portraitLabel: '愛醬（{form}）'
@@ -98,7 +98,7 @@ const COPY = withHans({
   answer: {'call-ring': 'Answer', 'call-seek': 'So where\'s my partner?'},
   card: {tamer: 'Tamer', partner: 'Partner', self: 'Theirs to sign'},
   choose: {catgirl: 'This one looks great', cat: 'The kitten\'s cuter'},
-  previous: 'Previous', replay: 'Replay', leave: 'Leave', resumed: 'Picked up right where you left off.',
+  previous: 'Previous', replay: 'Replay', leave: 'Leave', rewrite: 'Rewrite', resumed: 'Picked up right where you left off.',
   backdropFailed: 'The backdrop video hit a snag, but you can read the story without missing a beat.',
   guideAppearance: 'Ai-chan Appearance', guideAppearanceHint: 'Kitten or cat girl, she\'s the same Ai-chan. Switch anytime.',
   portraitLabel: 'Ai-chan ({form})'
@@ -143,7 +143,7 @@ const COPY = withHans({
   answer: {'call-ring': '出る', 'call-seek': 'じゃあ、パートナーはどこにいるの？'},
   card: {tamer: 'テイマー', partner: 'パートナー', self: '本人がサインするよ'},
   choose: {catgirl: '今のままがいい', cat: '子猫のほうがかわいい'},
-  previous: '前へ', replay: '最初から', leave: 'やめる', resumed: '前回の続きから再開したよ。',
+  previous: '前へ', replay: '最初から', leave: 'やめる', rewrite: '書き直す', resumed: '前回の続きから再開したよ。',
   backdropFailed: '背景ムービーの読み込みに失敗しちゃったけど、物語はこのまま読めるよ。',
   guideAppearance: 'アイちゃんの姿', guideAppearanceHint: '子猫でも猫娘でも同じアイちゃん。いつでも自由に切り替えられます。',
   portraitLabel: 'アイちゃん（{form}）'
@@ -188,7 +188,7 @@ const COPY = withHans({
   answer: {'call-ring': 'รับสาย', 'call-seek': 'แล้วคู่หูของฉันอยู่ไหน?'},
   card: {tamer: 'เทมเมอร์', partner: 'คู่หู', self: 'เว้นไว้ให้เจ้าตัวเซ็น'},
   choose: {catgirl: 'แบบนี้ดูดีแล้ว', cat: 'ลูกแมวน่ารักกว่า'},
-  previous: 'ก่อนหน้า', replay: 'เริ่มใหม่', leave: 'ออก', resumed: 'เล่นต่อจากจุดที่ค้างไว้แล้วนะ',
+  previous: 'ก่อนหน้า', replay: 'เริ่มใหม่', leave: 'ออก', rewrite: 'เขียนใหม่', resumed: 'เล่นต่อจากจุดที่ค้างไว้แล้วนะ',
   backdropFailed: 'วิดีโอพื้นหลังโหลดไม่ขึ้นชั่วคราว แต่ยังอ่านเนื้อเรื่องต่อได้ตามปกตินะ',
   guideAppearance: 'รูปลักษณ์ไอจัง', guideAppearanceHint: 'ไม่ว่าจะลูกแมวหรือสาวน้อยหูแมวก็คือไอจังคนเดียวกัน สลับเปลี่ยนได้ทุกเมื่อ',
   portraitLabel: 'ไอจัง ({form})'
@@ -233,7 +233,7 @@ const COPY = withHans({
   answer: {'call-ring': 'Nghe máy', 'call-seek': 'Vậy bạn đồng hành của mình ở đâu?'},
   card: {tamer: 'Tamer', partner: 'Bạn đồng hành', self: 'Để nó tự ký'},
   choose: {catgirl: 'Thế này đẹp rồi', cat: 'Mèo con dễ thương hơn'},
-  previous: 'Trước', replay: 'Xem lại', leave: 'Rời đi', resumed: 'Đã tiếp tục đúng chỗ bạn dừng lần trước.',
+  previous: 'Trước', replay: 'Xem lại', leave: 'Rời đi', rewrite: 'Viết lại', resumed: 'Đã tiếp tục đúng chỗ bạn dừng lần trước.',
   backdropFailed: 'Video nền tạm thời chưa tải được, nhưng bạn vẫn đọc trọn câu chuyện bình thường nhé.',
   guideAppearance: 'Ngoại hình Ai-chan', guideAppearanceHint: 'Mèo con hay cô gái mèo đều là cùng một Ai-chan, đổi tự do bất cứ lúc nào.',
   portraitLabel: 'Ai-chan ({form})'

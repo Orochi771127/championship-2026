@@ -144,7 +144,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
   }
 
   // ---- 「等等！蛋只能送給馴獸師」: the licence card ----------------------------------------------------------
-  function licence(){
+  function licence({again=false}={}){
     const live=open('licence'),{live:line,card}=live.words;
     film.look(beside([240,120,840,1340]),{animate:true});
     live.speak(line.sign);live.play(OPENING_CARD_FILM);
@@ -154,6 +154,8 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
       live.later(()=>{
         sound.card('stamp');paper.src=stamped.src;sign.paper.classList.add('is-hit');
         live.later(()=>{animate(stamp,[{transform:'none',opacity:1},{transform:'translate(40%,-120%) rotate(10deg)',opacity:0}],{duration:300,easing:'ease-out'});sound.card('signed');
+          // This name stays for the whole game: one key to write it again while the card is still here.
+          const rewrite=button('cm-opening__rewrite cm-screen-back',live.words.rewrite,{nameAgain:'true'});rewrite.addEventListener('click',()=>licence({again:true}),{once:true});live.body.append(rewrite);
           live.speak(fillAiChanText(line.signed,{tamer:trainerName}),{then(){sign.paper.dataset.point='partner';live.speak(line.partnerBox,{then:caught});}});},reduced()?0:420);
       },STAMP_MS);
     }});
@@ -162,7 +164,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
     const partner=raw('p','cm-sign__partner');partner.append(raw('span','cm-sign__label',card.partner),raw('em','',card.self));
     sign.paper.append(paper,sign.slot,partner);live.body.append(sign.form);live.root.append(leaveKey());
     sign.form.dataset.state='away';
-    live.later(()=>{sign.form.dataset.state='here';sound.card('card');if(fine())sign.input.focus({preventScroll:true});},CARD_IN_MS);
+    live.later(()=>{sign.form.dataset.state='here';sound.card('card');if(fine())sign.input.focus({preventScroll:true});},again?120:CARD_IN_MS);
   }
 
   // ---- The box: eight real eggs in the nests of the film -------------------------------------------------

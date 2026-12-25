@@ -91,7 +91,7 @@ test('every film and picture of the prologue is in its art manifest, byte for by
   if(picture.film){
    // A phone line and the host's 25 MiB limit; playable before the whole file is there; silent.
    assert.ok(bytes.length<13*1024*1024,file.src+' '+bytes.length);assert.equal(bytes.subarray(4,8).toString(),'ftyp');
-   assert.ok(bytes.indexOf('moov')<bytes.indexOf('mdat'),file.src+' starts at once');assert.equal(bytes.indexOf('soun'),-1,file.src+' is silent');
+   assert.ok(bytes.indexOf('moov')<bytes.indexOf('mdat'),file.src+' starts at once');assert.equal(bytes.subarray(0,bytes.indexOf('mdat')).indexOf('soun'),-1,file.src+' is silent');
    assert.ok(file.seconds>0);
   }else{assert.equal(bytes.subarray(8,12).toString(),'WEBP',file.src);assert.ok(bytes.length<460*1024,file.src);}
  }

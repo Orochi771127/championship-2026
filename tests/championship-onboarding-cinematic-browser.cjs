@@ -329,6 +329,14 @@ async function namesInTheStory(page, out) {
   await page.waitForTimeout(300);
   assert.ok((await box(page, '.cm-sign--card button[type=submit]')).bottom <= 844 * 0.56, 'the keys stay above a keyboard');
   await shot(page, 'portrait-08-licence-typing');
+  // A slip of the finger: the stamped card can be written again before the story goes on.
+  await page.fill('#cm-opening-name', '星夜');
+  await page.click('.cm-sign--card button[type=submit]');
+  await page.locator('[data-name-again]').waitFor({ timeout: 8000 });
+  await inside(page, 'write again', '[data-name-again]', '.cm-cutscene__dialogue');
+  assert.ok((await box(page, '[data-name-again]')).height >= 44);
+  await page.click('[data-name-again]');
+  await page.waitForFunction(() => document.querySelector('.cm-sign--card[data-state="here"] #cm-opening-name')?.value === '星夜');
   await page.fill('#cm-opening-name', '星野');
   await page.click('.cm-sign--card button[type=submit]');
   await page.waitForFunction(() => document.querySelector('.cm-sign__written')?.textContent === '星野' && document.querySelector('.cm-cutscene__line')?.getAttribute('aria-label')?.includes('星野'), null, { timeout: 8000 });

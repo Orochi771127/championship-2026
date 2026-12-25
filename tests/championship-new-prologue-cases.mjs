@@ -147,3 +147,12 @@ test('a jump the browser dropped is asked again, and the hidden player gives its
     void rig.film.preload('desk');assert.ok(rig.of('desk'));rig.film.trim();assert.equal(rig.of('desk'),undefined);assert.ok(rig.of('call'),'the film on the screen stays');
   }finally{rig.end();}
 });
+
+test('a phone that hangs for seconds at the end of a page still ends it, on its own last picture; a loop goes back',()=>{
+  const rig=filmRig();try{
+    let ended=0;rig.film.listen({onEnd(){ended++;}});const page=pageFilm('walk-poster');
+    rig.film.play(page,{turns:true});rig.of('river').arrive();rig.front().show(page.range[1]-.7);assert.equal(ended,0);
+    rig.front().show(page.range[1]+1.6);assert.equal(ended,1);assert.ok(rig.front().time<=page.range[1]&&rig.front().time>page.range[1]-.2,`${rig.front().time}`);
+    const ring=pageFilm('call-ring');assert.equal(ring.loop,true);rig.film.play(ring);rig.of('call').arrive();rig.front().show(ring.range[1]+2);assert.equal(rig.front().time,ring.range[0]);
+  }finally{rig.end();}
+});

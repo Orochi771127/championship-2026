@@ -143,8 +143,13 @@ export function createOpeningStoryFilm({doc = globalThis.document, form = () => 
         lastTime = at; stall(); onTime(clip, at);
       }
       // A frame and a half before the boundary, so the next scene never flashes.
-      if (at >= range[1] - .06 && at < range[1] + 1) {
-        if (!loop) { deck.video.pause(); finish(true); return; }
+      if (at >= range[1] - .06) {
+        if (!loop) {
+          deck.video.pause();
+          // A phone that hung at the boundary is already in the next scene: back to this page's last picture.
+          if (at > range[1] + .1) seek(deck, Math.max(range[0], range[1] - .08));
+          finish(true); return;
+        }
         seek(deck, range[0]);
       }
       watch(deck);

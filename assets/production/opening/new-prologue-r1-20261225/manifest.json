@@ -14,16 +14,16 @@
   "files": [
     {
       "src": "assets/production/opening/new-prologue-r1-20261225/call-landscape.mp4",
-      "bytes": 4497238,
-      "sha256": "6b7d61baf5db6357a99c59c0e8fcd3653b378d93c5890b6fe2ef896304d8fc03",
+      "bytes": 4701476,
+      "sha256": "43543e112e1f48aa7a7628064191668a1ca7ff72a12e6517c1082210744ae9c4",
       "width": 1920,
       "height": 1080,
       "seconds": 21.792
     },
     {
       "src": "assets/production/opening/new-prologue-r1-20261225/call-portrait.mp4",
-      "bytes": 5085765,
-      "sha256": "7b2f4de0960adf0c9a66114f70a19260612a55cb909e1e531db2f72ae20c4fa7",
+      "bytes": 4617578,
+      "sha256": "50619d22d349b2e3c78086d8c997689563324ecdf8bf15e335483e6d608a0d31",
       "width": 1080,
       "height": 1920,
       "seconds": 21.792
@@ -58,32 +58,32 @@
     },
     {
       "src": "assets/production/opening/new-prologue-r1-20261225/desk-cat-landscape.mp4",
-      "bytes": 8766090,
-      "sha256": "a52a165ecdbd8ac3d2dda93fbc919050719ea28f07f7d303bac86e8945634822",
+      "bytes": 8847084,
+      "sha256": "758e41114954eef0485b966fb27edb7a89ce4744c477f2a717deb5d7c31b8501",
       "width": 1920,
       "height": 1080,
       "seconds": 38.625
     },
     {
       "src": "assets/production/opening/new-prologue-r1-20261225/desk-cat-portrait.mp4",
-      "bytes": 9155514,
-      "sha256": "5339671af15ce4a177341719795a184717359a0a9f2a7080dcb1f836c8de337e",
+      "bytes": 8877134,
+      "sha256": "002afceab5732f60d8ad65e290bedf023353c284f3471ad0f6a1cb5b19c0431a",
       "width": 1080,
       "height": 1920,
       "seconds": 38.625
     },
     {
       "src": "assets/production/opening/new-prologue-r1-20261225/desk-catgirl-landscape.mp4",
-      "bytes": 9216024,
-      "sha256": "f671eed948de1ad63d171cff39d5f911d784b75971b93015f3630c37077a9262",
+      "bytes": 9310573,
+      "sha256": "f94390a777e65ad89d0b35509073db2e0f549bbf183129e154241f9948a190f8",
       "width": 1920,
       "height": 1080,
       "seconds": 38.625
     },
     {
       "src": "assets/production/opening/new-prologue-r1-20261225/desk-catgirl-portrait.mp4",
-      "bytes": 10267021,
-      "sha256": "9b03bd817fa25fdc2c25a505dc5da44ba7e01a70003c0828c8cee467590ecdbb",
+      "bytes": 9934816,
+      "sha256": "31168b022207544e98609b76dad71edd1a7a053d21f37263a635809cd1a5ebd1",
       "width": 1080,
       "height": 1920,
       "seconds": 38.625
@@ -125,32 +125,32 @@
     },
     {
       "src": "assets/production/opening/new-prologue-r1-20261225/ranch-landscape.mp4",
-      "bytes": 3678885,
-      "sha256": "d3de04c6fa50fe5d88f859bff199fe2daf321632c74756a47871db6d001bf622",
+      "bytes": 4015562,
+      "sha256": "fbe4f57bad3dadc01d4b7963b78832f2b71264807cb18a77f280bf27e5ea0dbd",
       "width": 1920,
       "height": 1080,
       "seconds": 10.417
     },
     {
       "src": "assets/production/opening/new-prologue-r1-20261225/ranch-portrait.mp4",
-      "bytes": 3024497,
-      "sha256": "9f2af958a276fe43675049e510874ddc59f049996e609902010a07f96eb65c90",
+      "bytes": 3088426,
+      "sha256": "24ad377a21d612ffbca198a775d84d4e737d13cb204409af08d27ae1e8b946f8",
       "width": 1080,
       "height": 1920,
       "seconds": 10.417
     },
     {
       "src": "assets/production/opening/new-prologue-r1-20261225/river-landscape.mp4",
-      "bytes": 10426954,
-      "sha256": "ef6ea537bfc32353b71cbb688be93eb34ae3640b73396bf9b17c8a8113271e77",
+      "bytes": 10491342,
+      "sha256": "08728e8ca53534c62de559893a5c96103fa603e9dbd89cda3424091329d7a9d8",
       "width": 1920,
       "height": 1080,
       "seconds": 52.584
     },
     {
       "src": "assets/production/opening/new-prologue-r1-20261225/river-portrait.mp4",
-      "bytes": 10471093,
-      "sha256": "fc8bacd4331ed98150dc6939eaececc9636a486590d29d9fcbd82d8ebb1da642",
+      "bytes": 9266251,
+      "sha256": "23ec47b52d5377061d19dc468d8ba35f5a530262559bca0922efb872983567f5",
       "width": 1080,
       "height": 1920,
       "seconds": 52.584
