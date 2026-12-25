@@ -98,6 +98,12 @@
       "webpSha256": "036c5ddfbf03c7ae820b98a13f268908fd0333f41dd57e99eb2a5ce6e752aa49",
       "webpBytes": 8434
     },
+    "fall-dust": {
+      "pngSha256": "17dc201a97454494dbb28b7278e2285d2eca90816d4853a43f145a211440b7d8",
+      "pngBytes": 14833,
+      "webpSha256": "aaadc4e2397d84b7abec20d63b1444c93d5d951e487227b4cb56c2c8726a013c",
+      "webpBytes": 7530
+    },
     "fangs": {
       "pngSha256": "e2fdc2b0c752b1f8824604ed80e245ddcb6d355b6092459fadbcca278754eac6",
       "pngBytes": 3965,

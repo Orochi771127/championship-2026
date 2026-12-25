@@ -13013,6 +13013,9 @@
     "assets/production/data-arena/pb-pixel-parts/fae-prism.json",
     "assets/production/data-arena/pb-pixel-parts/fae-prism.png",
     "assets/production/data-arena/pb-pixel-parts/fae-prism.webp",
+    "assets/production/data-arena/pb-pixel-parts/fall-dust.json",
+    "assets/production/data-arena/pb-pixel-parts/fall-dust.png",
+    "assets/production/data-arena/pb-pixel-parts/fall-dust.webp",
     "assets/production/data-arena/pb-pixel-parts/glacier.json",
     "assets/production/data-arena/pb-pixel-parts/glacier.png",
     "assets/production/data-arena/pb-pixel-parts/glacier.webp",
@@ -62651,7 +62654,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveAtlas.js",
-        "sha256": "5d524326f9919351e08836aa1055d6bcf1a8dd3682143c1551b873438c7a5c07"
+        "sha256": "e272ee8cc1e2db4207ecca40b1bdd9d4dad6aef3bec87844f1d1096ceb0a7a34"
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveBindings.js",
@@ -62667,7 +62670,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-        "sha256": "230b3d5d8adf9bdf781c1c3062aa8eeffb97a26c299d4c83cf379ec1f001f14e"
+        "sha256": "9c2459ccd21f82b092f314cc3741cd235fe0ac35247f10ffaff72c83f4c4249b"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -66648,6 +66651,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/fae-prism.webp",
         "sha256": "036c5ddfbf03c7ae820b98a13f268908fd0333f41dd57e99eb2a5ce6e752aa49"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/fall-dust.json",
+        "sha256": "b73456df9b48996ecc8bf14a36e0119b7d2ba0c54c165c378a091cc3554ffcdc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/fall-dust.png",
+        "sha256": "17dc201a97454494dbb28b7278e2285d2eca90816d4853a43f145a211440b7d8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/fall-dust.webp",
+        "sha256": "aaadc4e2397d84b7abec20d63b1444c93d5d951e487227b4cb56c2c8726a013c"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/glacier.json",

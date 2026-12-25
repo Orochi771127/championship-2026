@@ -1,5 +1,5 @@
 // A knockout in the normal battle (Owner 2026-12-25: "超大一塊 … 反而像爆炸炸到"): no burst at the last blow; the body
-// drops, and only when it meets the floor does flat dust open around it.
+// drops, and only when it meets the floor does a small cloud of dust pop up around it.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -71,8 +71,10 @@ test("without its picture a few small puffs stand in, never a cloud", () => {
   assert.ok(Math.max(...counts) > 0 && Math.max(...counts) <= 4, String(Math.max(...counts))); assert.equal(counts.at(-1), 0);
 });
 
-test("the dust is the flat ring the game already ships, little wider than the body and gone in half a second", () => {
-  const data = JSON.parse(fs.readFileSync(`assets/production/data-arena/pb-pixel-parts/${FALL_DUST.pack}.json`, "utf8")), frames = data.clips[FALL_DUST.clip].map((f) => (Array.isArray(f) ? f : data.frames[f]));
-  assert.ok(Math.abs(Math.max(...frames.map((f) => f[2])) - FALL_DUST.px) <= 6, String(Math.max(...frames.map((f) => f[2]))));
-  assert.ok(FALL_DUST.wide <= 1.6 && FALL_DUST.puff <= 0.6 && FALL_DUST.ms <= 500); assert.ok(Math.max(...frames.map((f) => f[3])) * FALL_DUST.wide / FALL_DUST.px < 0.75, "low: never over the body");
+test("the dust is a small cloud with a back and a front, little higher than a lying body and gone in about half a second", () => {
+  const data = JSON.parse(fs.readFileSync(`assets/production/data-arena/pb-pixel-parts/${FALL_DUST.pack}.json`, "utf8")), of = (clip) => data.clips[clip].map((f) => data.frames[f]);
+  const back = of("back"), front = of("front"), all = [...back, ...front], bodies = (px) => px * FALL_DUST.wide / FALL_DUST.px;
+  assert.equal(back.length, front.length, "both halves keep one time"); assert.equal(Math.max(...all.map((f) => f[2])), FALL_DUST.px);
+  assert.ok(FALL_DUST.wide <= 1.7 && FALL_DUST.ms <= 650); assert.ok(bodies(Math.max(...all.map((f) => f[5]))) < 1, "no mushroom cloud: the old one stood three bodies wide and two high");
+  assert.ok(bodies(Math.max(...front.map((f) => f[5]))) < 0.35, "what lies before the body never covers it");
 });

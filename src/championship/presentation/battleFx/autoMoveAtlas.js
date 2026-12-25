@@ -77,9 +77,9 @@ const beamFinishers = new Map([
   [208, {element:'EARTH', packs:['granite','psion'], draw:drawStoneSeal}]
 ]);
 
-// The dust of a body that hits the floor: the widest frame of the clip is `px` art pixels; it opens to `wide` bodies,
-// and a puff of `puff` bodies is pressed out at either end, beside the body and never over it.
-export const FALL_DUST = Object.freeze({pack: 'motion-ink', clip: 'slam-dust', px: 86, wide: 1.5, puff: 0.5, ms: 480, slides: 0.5});
+// The dust a body kicks up as it hits the floor (scripts/vfx/dust): `back` stands behind it, `front` lies before it.
+// The widest frame is `px` art pixels and opens to `wide` bodies.
+export const FALL_DUST = Object.freeze({pack: 'fall-dust', px: 116, wide: 1.65, ms: 620, slides: 0.5, still: 0.3});
 
 // Use the same packed, nearest-sampled parts as the PB player. The native
 // prelude, contact receipts and individual bodies supply the timing and pose.
@@ -516,7 +516,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     task.then(() => loading.delete(task), () => loading.delete(task));
   }
   prepare(FALL_DUST.pack); // any battle can end in a knockout
-  /** A beaten body meets the floor: flat dust opens around it, under the fighters. False while its art is not in yet. */
+  /** A beaten body meets the floor: dust pops up around it. False while its art is not in yet. */
   function settle(body) {
     if (!(body?.width > 0) || !parts.ready(FALL_DUST.pack)) return false;
     falls.push({slot: body.slot, x: body.x, y: body.groundY, width: body.width, age: 0});
@@ -528,10 +528,9 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       if (body?.down && t < FALL_DUST.slides) { fall.x = body.x; fall.y = body.groundY; } // the body still slides a little way
       fall.age += dt;
       if (t >= 1) { falls.splice(i, 1); continue; }
-      const at = reducedMotion ? 0.5 : t, out = 1 - (1 - at) ** 2, unit = fall.width / FALL_DUST.px, alpha = 1 - t * t * t;
-      parts.draw(FALL_DUST.pack, FALL_DUST.clip, at, fall.x, fall.y, {scale: unit * FALL_DUST.wide, alpha, layer: 'under'});
-      for (const side of [-1, 1]) parts.draw(FALL_DUST.pack, FALL_DUST.clip, 0.15 + at * 0.8, fall.x + side * fall.width * (0.42 + 0.26 * out), fall.y - fall.width * 0.03,
-        {scale: unit * FALL_DUST.puff, flip: side, alpha});
+      const at = reducedMotion ? FALL_DUST.still : t, look = {scale: fall.width * FALL_DUST.wide / FALL_DUST.px, alpha: reducedMotion ? 1 - t : 1};
+      parts.draw(FALL_DUST.pack, 'back', at, fall.x, fall.y, {...look, layer: 'under'});
+      parts.draw(FALL_DUST.pack, 'front', at, fall.x, fall.y, look);
     }
   }
   function drawImpact(accent) {

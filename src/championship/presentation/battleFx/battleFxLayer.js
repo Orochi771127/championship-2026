@@ -986,8 +986,8 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
 
   /**
    * A beaten fighter's body meets the floor (Owner 2026-12-25: the old burst was one huge cloud and read as an explosion).
-   * The battle throws it, holds, and lets it drop 0.6 to 1.8 s after the last blow: only then the thud, with flat dust
-   * around the body and never over it. A fighter that sinks where it stands is never in the air.
+   * The battle throws it, holds, and lets it drop 0.6 to 1.8 s after the last blow: only then the thud, with a small
+   * cloud of dust that pops up around the body. A fighter that sinks where it stands is never in the air.
    */
   function updateFalls(view, ctx, dtMs) {
     const held = (view?.nativeLifecycle?.timing?.pause ?? 0) > 0;
