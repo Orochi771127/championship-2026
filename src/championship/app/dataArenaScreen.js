@@ -434,8 +434,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // spotlight on the caster. DOM only; the arena keeps stepping underneath.
   const cutIn = juicyPresentationEnabled(document) ? createSkillCutInLayer({ host: field, spotlight: gameMode !== "RELAY", queue: gameMode === "RELAY", staleMs: Infinity }) : null;
   const hud = el("div", "da-hud");
-  const performanceStrip = el("div", "da-performance-strip");
-  performanceStrip.hidden = true;
+  // The banner shows a power move; the same words stay here for screen readers, which cannot read the banner.
+  const performanceStrip = el("div", cutIn ? "da-spoken" : "da-performance-strip");
+  performanceStrip.hidden = !cutIn;
   performanceStrip.setAttribute("role", "status");
   const overlay = el("div", "da-overlay");
   // Menus and result cards wear the game's arcade paper (ui/tokens.css) under any theme.
@@ -1206,7 +1207,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       performanceStrip.dataset.cues = stripKey;
       performanceStrip.textContent = cues.map(c => t(c.side === "player" ? "relay.power.mine" : "relay.power.foe",
         { move: moveName(c.moveId) })).join("　／　");
-      performanceStrip.hidden = !cues.length || Boolean(cutIn);
+      performanceStrip.hidden = !cues.length && !cutIn;
     }
     const snap = sim.getSnapshot();
     const p = snap.player, m = snap.mate;

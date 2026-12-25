@@ -102,8 +102,10 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
       animations.push(element.animate(keyframes, { fill: "both", ...options }));
     };
     // A longer strip (a held 3v3 power move) comes and goes at the same speed and only stands longer.
-    const more = Math.max(0, length - SKILL_CUT_IN_TIMING.length), S = SKILL_CUT_IN_TIMING;
-    const T = more ? { ...S, length: S.length + more, leave: S.leave + more, dimHold: S.dimHold + more, dimEnd: S.dimEnd + more } : S;
+    // A shorter one (two at once in a 2x replay) runs the whole show faster, so it is gone before the fight goes on.
+    const S = SKILL_CUT_IN_TIMING, more = Math.max(0, length - S.length), fast = Math.min(1, Math.max(200, length) / S.length);
+    const T = more ? { ...S, length: S.length + more, leave: S.leave + more, dimHold: S.dimHold + more, dimEnd: S.dimEnd + more }
+      : fast < 1 ? Object.fromEntries(Object.entries(S).map(([key, ms]) => [key, ms * fast])) : S;
     if (spotlight) {
       const dim = juicyNode(doc, "i", "cm-cutin__dim");
       if (focus && Number.isFinite(focus.x) && Number.isFinite(focus.y)) {
@@ -111,7 +113,7 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
         dim.style.setProperty("--fy", `${Math.round(focus.y)}px`);
       }
       node.append(dim);
-      animate(dim, [{ opacity: 0 }, { opacity: 1, offset: 80 / T.dimEnd }, { opacity: 1, offset: T.dimHold / T.dimEnd }, { opacity: 0 }],
+      animate(dim, [{ opacity: 0 }, { opacity: 1, offset: 80 * fast / T.dimEnd }, { opacity: 1, offset: T.dimHold / T.dimEnd }, { opacity: 0 }],
         { duration: T.dimEnd, easing: "ease-out" });
     }
     const band = juicyNode(doc, "div", "cm-cutin__band");
@@ -168,7 +170,7 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
       animate(band, [
         { opacity: 1, transform: `translateX(${110 * side}%) rotate(-8deg)` },
         { opacity: 1, offset: T.enter / T.length, transform: `translateX(${-4 * side}%) rotate(-8deg)` },
-        { opacity: 1, offset: 230 / T.length, transform: "translateX(0) rotate(-8deg)" },
+        { opacity: 1, offset: 230 * fast / T.length, transform: "translateX(0) rotate(-8deg)" },
         { opacity: 1, offset: T.leave / T.length, transform: `translateX(${-3 * side}%) rotate(-8deg)` },
         { opacity: 0.9, transform: `translateX(${-112 * side}%) rotate(-8deg)` }
       ], { duration: T.length, easing: "linear" });
@@ -179,8 +181,8 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
       if (art) animate(art, [{ transform: `scale(1.1)${mirror}` }, { transform: `scale(1)${mirror}` }], { duration: T.length, easing: "ease-out" });
       if (body) animate(body.element, [{ transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: T.length, easing: "ease-out" });
       animate(words.lastChild, [
-        { opacity: 0, transform: "scale(1.7)" }, { opacity: 0, offset: 110 / T.length, transform: "scale(1.7)" },
-        { opacity: 1, offset: 240 / T.length, transform: "scale(0.96)" }, { opacity: 1, offset: 300 / T.length, transform: "scale(1)" },
+        { opacity: 0, transform: "scale(1.7)" }, { opacity: 0, offset: 110 * fast / T.length, transform: "scale(1.7)" },
+        { opacity: 1, offset: 240 * fast / T.length, transform: "scale(0.96)" }, { opacity: 1, offset: 300 * fast / T.length, transform: "scale(1)" },
         { opacity: 1, transform: "scale(1)" }
       ], { duration: T.length, easing: "ease-out" });
     }
