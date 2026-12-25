@@ -97,7 +97,7 @@
 #cm-opening .cm-sign__paper { position: relative; width: 100%; color: #2c2015; }
 #cm-opening .cm-sign--note .cm-sign__paper { width: min(100%, 400px); }
 #cm-opening .cm-sign__picture { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
-#cm-opening :is(.cm-sign__slot, .cm-sign__partner) { position: absolute; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr); margin: 0; text-align: center; }
+#cm-opening :is(.cm-sign__slot, .cm-sign__partner) { position: absolute; box-sizing: border-box; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); margin: 0; text-align: center; }
 #cm-opening .cm-sign--card .cm-sign__slot { left: 6.8%; top: 26%; width: 41.4%; height: 47%; }
 #cm-opening .cm-sign--card .cm-sign__partner { left: 52.2%; top: 26%; width: 41.4%; height: 47%; }
 #cm-opening .cm-sign--note .cm-sign__slot { left: 8%; top: 22%; width: 82%; height: 62%; }
