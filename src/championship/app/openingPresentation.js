@@ -46,7 +46,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
   const button=(className,text,data={})=>{const n=raw('button',className,text);n.type='button';Object.assign(n.dataset,data);return n;};
   const reduced=()=>openingMotionReduced();
   const form={get:()=>chosen,choose(id){chosen=id;guide.choose?.(id);}};
-  const look=()=>chosen||'catgirl';
+  const look=()=>chosen||'cat';
   const chosenEgg=()=>openingEggChoices().find(egg=>egg.speciesIndex===eggSpeciesIndex)??openingEggChoices()[0];
   const fine=()=>globalThis.matchMedia?.('(pointer: coarse)')?.matches!==true;
   function picture(art,className=''){
@@ -90,7 +90,8 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
       },
       later(run,ms){setTimeout(()=>{if(alive())run();},reduced()?0:ms);},
       play(part,onEnd=null){
-        if(onEnd)film.listen({onTime:(clip,seconds)=>sound.film(clip,seconds),onEnd:shown=>{if(alive()&&shown===part)onEnd();}});
+        // Only a film that was really shown turns the page; without one the words wait for the reader's tap.
+        if(onEnd)film.listen({onTime:(clip,seconds)=>sound.film(clip,seconds),onEnd:(shown,{seen})=>{if(alive()&&shown===part&&seen)onEnd();}});
         sound.page(part,{still:reduced()});film.play(part,{turns:Boolean(onEnd)});
       }};
     if(line)api.speak(line,{who});
@@ -129,7 +130,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
       if(!name||name.length>max||/[\p{Cc}\p{Cf}]/u.test(name)){refuse(uiText('名稱需為 1 至 {max} 個字。',{max}));return;}
       // The partner's title on the ranch is this name; one named after the trainer reads like a mix-up, so it asks once.
       if(kind==='egg'&&name===trainerName&&same!==name){same=name;refuse(uiText('這是馴獸師的名字喔！想換一個拍檔名字嗎？再按一次「決定」就用這個名字。'));return;}
-      done=true;input.blur();settle();n.inert=true;write.textContent=name;write.hidden=false;input.hidden=true;hint.hidden=true;keys.classList.add('is-gone');
+      done=true;input.blur();settle();n.inert=true;write.textContent=name;write.style.setProperty('--letters',String(letters(name).reduce((sum,letter)=>sum+(/^[\u0000-\u02ff\u0e00-\u0e7f\u1e00-\u1eff]/.test(letter)?.68:1),0)));write.hidden=false;input.hidden=true;hint.hidden=true;keys.classList.add('is-gone');
       const {sound:hand,ms}=WRITE[kind];sound.card(hand);animate(write,[{clipPath:'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 0 -20% 0)'}],{duration:ms,easing:'linear'});
       live.later(()=>confirm(name),ms);
     });
@@ -273,7 +274,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
     live.play(OPENING_RANCH_FILM,start);live.speak(live.words.live.go,{then:start});
   }
   async function start(){
-    if(busy)return;busy=true;host.inert=true;
+    if(busy)return;busy=true;host.inert=true;film?.trim();
     try{if(await onStart({trainerName,eggName,eggSpeciesIndex})===false){nameEgg();return;}guide.started?.();close();}
     finally{busy=false;host.inert=false;}
   }

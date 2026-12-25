@@ -121,3 +121,29 @@ test('the picture turns sideways only after the keyboard has gone',()=>{
     rig.size(375,667);assert.equal(rig.film.shape,'portrait');rig.size(667,375);assert.equal(rig.film.shape,'landscape','a real turn is followed');
   }finally{rig.end();}
 });
+
+test('only a film that was really shown says "seen": words behind a missing film wait for the reader',()=>{
+  const rig=filmRig();try{
+    const ends=[];rig.film.listen({onEnd(part,{seen}){ends.push([part.clip,seen]);}});
+    rig.film.play(OPENING_RANCH_FILM,{turns:true});rig.of('ranch').emit('error');rig.pass(3000);assert.deepEqual(ends,[['ranch',false]]);
+    rig.film.play(OPENING_RANCH_FILM,{turns:true});rig.of('ranch').arrive();rig.front().show(OPENING_RANCH_FILM.range[1]-.02);assert.deepEqual(ends.at(-1),['ranch',true]);
+  }finally{rig.end();}
+  assert.match(readFileSync('src/championship/app/openingPresentation.js','utf8'),/shown===part&&seen\)onEnd\(\)/);
+});
+
+test('going back a page: a late picture from before the jump does not end the page',()=>{
+  const rig=filmRig();try{
+    let ended=0;rig.film.listen({onEnd(){ended++;}});const first=pageFilm('walk-poster');
+    rig.film.play(pageFilm('poster-forgot'));rig.of('river').arrive();rig.front().show(first.range[1]+.2);
+    rig.film.play(first,{turns:true});const video=rig.front();video.seeking=true;video.show(first.range[1]+.2);assert.equal(ended,0);
+    video.seeking=false;video.show(first.range[1]-.02);assert.equal(ended,1,'and its real end still turns it');
+  }finally{rig.end();}
+});
+
+test('a jump the browser dropped is asked again, and the hidden player gives its memory back',()=>{
+  const rig=filmRig();try{
+    const page=pageFilm('call-desk');rig.film.play(page);const video=rig.of('call');video.arrive();video.time=0;video.emit('seeked');
+    assert.equal(video.time,page.range[0]);video.emit('seeked');assert.equal(video.time,page.range[0]);
+    void rig.film.preload('desk');assert.ok(rig.of('desk'));rig.film.trim();assert.equal(rig.of('desk'),undefined);assert.ok(rig.of('call'),'the film on the screen stays');
+  }finally{rig.end();}
+});

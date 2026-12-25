@@ -61219,7 +61219,7 @@
       },
       {
         "path": "src/championship/app/openingPresentation.js",
-        "sha256": "06befdd8c4f781d299e033d49bc33c5291bee65a46a1c4188273ca7d4dce5852"
+        "sha256": "0dd958020f7389dfc05d50dc44e7b31adcabaa8e19e35c3cccd3166bc44ae268"
       },
       {
         "path": "src/championship/app/openingSound.js",
@@ -61227,7 +61227,7 @@
       },
       {
         "path": "src/championship/app/openingStoryPresentation.js",
-        "sha256": "451a1c9a5f1b0db5c1b620ac5338e242f243d45375cf3298d4c8b93594b7a9b7"
+        "sha256": "e49ec087bdd7ae4998d289cdc9d57521d7cc2a4ad7a9edc02494022b1afb4cb7"
       },
       {
         "path": "src/championship/app/openingStoryScript.js",
@@ -87335,7 +87335,7 @@
       },
       {
         "path": "assets/production/opening/new-prologue-r1-20261225/sit-front.webp",
-        "sha256": "1179d9cf804e54ea202b798715d2137124268e345fcf04608e5e2f6ea3b1318c"
+        "sha256": "5f02009e4848f45af437cf5c1faeaa5b4395481ca68fc44e6c0574dc47eb69a8"
       },
       {
         "path": "assets/production/opening/new-prologue-r1-20261225/sit-landscape.webp",
@@ -87351,11 +87351,11 @@
       },
       {
         "path": "src/championship/app/openingStoryFilm.js",
-        "sha256": "9b5deeba1eae72b83d0fb5dd97d64d5b59277735f128de08725ef7ccc63ea956"
+        "sha256": "3510ee5060b7fe8d982a715eaba9913001d3bd5438fb57d7470883d704b88d48"
       },
       {
         "path": "src/championship/app/openingStory.css",
-        "sha256": "8f40067189c56ab96fe18ea65fa4cf12820ef7a5c1dd99cf1774ae473d30ecec"
+        "sha256": "756fcf79304d32b08e4ad9c867724a5bb76d3d81870b277227d5739ae095f320"
       },
       {
         "path": "assets/production/original-game-sfx-r3/opening/sign_a.mp3",

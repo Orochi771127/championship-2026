@@ -43,7 +43,7 @@ export function openingFilmPlace({width, height, shape, focus = null}) {
 const BOX_WORDS = 282;
 /** The camera on the box of eggs, for the page that brings it and the choice that follows: sideways the words stand on the right. */
 export function openingBoxLook(form) {
-  const {box, eyes} = OPENING_EGG_NESTS[form === 'cat' ? 'cat' : 'catgirl'];
+  const {box, eyes} = OPENING_EGG_NESTS[form === 'catgirl' ? 'catgirl' : 'cat'];
   return (width, height, shape) => shape === 'landscape' ? {rect: box, free: [0, 0, width * .54, height]}
     : {rect: [box[0], eyes - 140, box[2], box[3]], free: [0, 0, width, Math.min(height * .72, height - BOX_WORDS)]};
 }
@@ -53,12 +53,13 @@ export function openingBoxLook(form) {
  * reduced()    true: nothing moves, each page shows its own last picture
  * listen({ onTime, onEnd, onFailed }) replaces who hears it:
  *   onTime(clip, seconds)  every shown frame (the sounds and the live words hang on it)
- *   onEnd(film)            the asked range has been shown (or could not be)
+ *   onEnd(film, {seen})    the asked range is over; seen: false when its film could not play (a still stood there instead)
+ *   onShown()              a film is on the screen again
  *   onFailed()             a film could not be loaded; the story stays readable
  */
 export function createOpeningStoryFilm({doc = globalThis.document, form = () => 'cat', reduced = () => false} = {}) {
   let heard = {};
-  const onTime = (...row) => heard.onTime?.(...row), onEnd = row => heard.onEnd?.(row), onFailed = () => heard.onFailed?.();
+  const onTime = (...row) => heard.onTime?.(...row), onEnd = (...row) => heard.onEnd?.(...row), onFailed = () => heard.onFailed?.();
   const win = doc.defaultView;
   const el = (tag, name) => { const node = doc.createElement(tag); node.className = name; return node; };
   const root = el('div', 'cm-film'), frame = el('div', 'cm-film__frame'), layer = el('div', 'cm-film__layer');
@@ -74,14 +75,20 @@ export function createOpeningStoryFilm({doc = globalThis.document, form = () => 
     video.setAttribute('aria-hidden', 'true'); video.tabIndex = -1;
     video.muted = true; video.defaultMuted = true; video.playsInline = true; video.preload = 'none'; video.disablePictureInPicture = true;
     for (const name of ['muted', 'playsinline', 'webkit-playsinline']) video.setAttribute(name, '');
-    const deck = {video, src: '', clip: null, failed: false, wanted: null};
-    video.addEventListener('loadedmetadata', () => { if (deck.wanted !== null) seek(deck, deck.wanted); });
+    const deck = {video, src: '', clip: null, failed: false, wanted: null, asked: null, tries: 0};
+    video.addEventListener('loadedmetadata', () => { if (deck.wanted !== null) go(deck, deck.wanted); });
     video.addEventListener('loadeddata', () => { if (!disposed) reveal(deck); });
-    video.addEventListener('seeked', () => { if (!disposed) reveal(deck); });
+    video.addEventListener('seeked', () => {
+      if (disposed) return;
+      // Safari may drop a jump made before the first picture: it answers "there" and stands at 0. Ask again.
+      if (deck.asked !== null && Math.abs(video.currentTime - deck.asked) > .5 && deck.tries < 3) { deck.tries += 1; go(deck, deck.asked); return; }
+      deck.asked = null; reveal(deck);
+    });
     video.addEventListener('error', () => { if (!disposed && deck.src) { deck.failed = true; if (film && deckOf(film) === deck) failed(); } });
     frame.insertBefore(video, layer);
     return deck;
   });
+  const empty = video => { video.pause(); if (video.hasAttribute('src')) { video.removeAttribute('src'); video.load?.(); } };
   const srcOf = clip => openingFilmSrc(clip, shape, form());
   function deckOf({clip}) { const src = srcOf(clip); return decks.find(deck => deck.src === src) ?? null; }
   /** A player nobody needs now: neither on screen nor fetching the page's own film. */
@@ -92,20 +99,21 @@ export function createOpeningStoryFilm({doc = globalThis.document, form = () => 
     // One lost request must not lose the film: the next page asks again.
     if (known) known.src = '';
     const deck = spare() ?? decks.find(item => item !== front);
-    deck.video.pause(); deck.src = src; deck.clip = clip; deck.failed = false; deck.wanted = null; delete deck.video.dataset.front;
+    deck.video.pause(); deck.src = src; deck.clip = clip; deck.failed = false; deck.wanted = null; deck.asked = null; delete deck.video.dataset.front;
     deck.video.preload = 'auto'; deck.video.src = src; deck.video.load?.();
     return deck;
   }
-  function seek(deck, seconds) {
+  function seek(deck, seconds) { deck.tries = 0; go(deck, seconds); }
+  function go(deck, seconds) {
     deck.wanted = seconds;
     if (deck.video.readyState < 1) return;
-    try { deck.video.currentTime = seconds; deck.wanted = null; } catch { /* metadata not ready; applied on loadedmetadata */ }
+    try { deck.asked = seconds; deck.video.currentTime = seconds; deck.wanted = null; } catch { /* metadata not ready; applied on loadedmetadata */ }
   }
   /** The asked film comes to the front once it can show its own picture, never a black one. */
   function reveal(deck) {
     if (!film || deckOf(film) !== deck || deck.wanted !== null || deck.video.seeking || deck.video.readyState < 2) return;
     if (front !== deck) { front = deck; for (const item of decks) if (item === deck) item.video.dataset.front = 'true'; else { delete item.video.dataset.front; item.video.pause(); } }
-    root.dataset.film = 'ready';
+    root.dataset.film = 'ready'; heard.onShown?.();
     clearPicture();
     if (queued) { const clip = queued; queued = null; void preload(clip); }
   }
@@ -117,10 +125,10 @@ export function createOpeningStoryFilm({doc = globalThis.document, form = () => 
     if (frameKind === 'video') front?.video.cancelVideoFrameCallback?.(frameHandle); else win?.cancelAnimationFrame?.(frameHandle);
     frameHandle = null; frameKind = null;
   }
-  function finish() { if (disposed || ended || !film) return; ended = true; stopTimers(); deckOf(film)?.video.pause(); root.dataset.hold = 'true'; onEnd(film); }
+  function finish(seen = false) { if (disposed || ended || !film) return; ended = true; stopTimers(); deckOf(film)?.video.pause(); root.dataset.hold = 'true'; onEnd(film, {seen}); }
   function failed() {
     root.dataset.film = 'failed'; onFailed(); stopWatch(); stopTimers();
-    endTimer = setTimeout(finish, STILL_MS);
+    endTimer = setTimeout(() => finish(), STILL_MS);
   }
   /** Only a page that turns by itself gives up on a slow film; a page with words simply waits for its picture. */
   function stall() { clearTimeout(stallTimer); if (!ended && turns) stallTimer = setTimeout(() => { if (!doc.hidden) finish(); else stall(); }, STALL_MS); }
@@ -128,13 +136,15 @@ export function createOpeningStoryFilm({doc = globalThis.document, form = () => 
     stopWatch(); if (disposed || !film || ended) return;
     const check = (now, meta) => {
       frameHandle = null; if (disposed || !film || ended || deckOf(film) !== deck) return;
+      // While the player jumps, the old picture may still arrive: it says nothing about this page.
+      if (deck.video.seeking || deck.wanted !== null) { watch(deck); return; }
       const {clip, range, loop} = film, at = meta?.mediaTime ?? deck.video.currentTime;
       if (front === deck && at !== lastTime && at >= range[0] - .3) {
         lastTime = at; stall(); onTime(clip, at);
       }
       // A frame and a half before the boundary, so the next scene never flashes.
       if (at >= range[1] - .06 && at < range[1] + 1) {
-        if (!loop) { deck.video.pause(); finish(); return; }
+        if (!loop) { deck.video.pause(); finish(true); return; }
         seek(deck, range[0]);
       }
       watch(deck);
@@ -151,7 +161,7 @@ export function createOpeningStoryFilm({doc = globalThis.document, form = () => 
     if (front && front !== deck) front.video.pause();
     if (reduced()) {
       deck.video.pause(); seek(deck, rest); reveal(deck);
-      if (!ended) { stopTimers(); endTimer = setTimeout(finish, STILL_MS); }
+      if (!ended) { stopTimers(); endTimer = setTimeout(() => finish(), STILL_MS); }
       return;
     }
     // Straight on from the page before; otherwise jump to this page's first picture.
@@ -164,7 +174,7 @@ export function createOpeningStoryFilm({doc = globalThis.document, form = () => 
     // A phone that saves power may refuse to play by itself: show the page's own picture instead.
     if (playing?.then) playing.then(() => watch(deck), error => {
       if (disposed || !film || ended || deckOf(film) !== deck || error?.name === 'AbortError') return;
-      seek(deck, rest); stopTimers(); endTimer = setTimeout(finish, STILL_MS);
+      seek(deck, rest); stopTimers(); endTimer = setTimeout(() => finish(), STILL_MS);
     });
     watch(deck);
   }
@@ -251,10 +261,12 @@ export function createOpeningStoryFilm({doc = globalThis.document, form = () => 
       releasing = {until: Date.now() + 1000, timer: setTimeout(release, 1010)}; release();
     },
     place,
+    /** Only the film on the screen keeps its data; the next `play` or `preload` loads again. */
+    trim() { for (const deck of decks) if (deck !== front && deck.src) { deck.src = ''; deck.clip = null; deck.wanted = deck.asked = null; empty(deck.video); } },
     dispose() {
       if (disposed) return; disposed = true; stopWatch(); stopTimers(); clearTimeout(releasing?.timer); observer?.disconnect(); win?.removeEventListener('resize', resized);
       doc.removeEventListener('visibilitychange', visibility);
-      for (const {video} of decks) { video.pause(); if (video.hasAttribute('src')) { video.removeAttribute('src'); video.load?.(); } }
+      for (const {video} of decks) empty(video);
       root.remove();
     }
   });

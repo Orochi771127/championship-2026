@@ -113,6 +113,7 @@ export function createOpeningStoryPresentation({host,film,form,onComplete,onCanc
       const beat=story[current];if(disposed||beat?.film!==part||beat.kind!=='film')return;
       stage.goTo(current+1);
     },
+    onShown(){root.dataset.backdrop='ready';notice(words.backdropFailed,false);},
     onFailed(){root.dataset.backdrop='failed';notice(words.backdropFailed);}
   });
   function showBeat(index){
