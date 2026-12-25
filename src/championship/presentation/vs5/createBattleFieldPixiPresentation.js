@@ -370,7 +370,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     return {frame, options, marks, pose:burstShowPose(frame, options), beat:burstShowBeat(frame, options),
       own:1 - smoothEvolution(frame / 14) + smoothEvolution((frame - (marks.total - 20)) / 18)};
   }
-  const makeAutoMoveAtlas = () => fxLayer ? createAutoMoveAtlas({PIXI:stage.PIXI, ground:fxBack, front:fxFront, reducedMotion}) : null;
+  const makeAutoMoveAtlas = () => fxLayer ? createAutoMoveAtlas({PIXI:stage.PIXI, ground:fxBack, front:fxFront, reducedMotion, plainHits:juicy}) : null;
   let autoMoveAtlas = makeAutoMoveAtlas();
   let tracker = fxLayer ? createBattleFxEventTracker() : null;
   // One authored map only. The camera covers the viewport and stays within

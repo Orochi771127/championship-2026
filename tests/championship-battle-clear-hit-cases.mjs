@@ -78,6 +78,26 @@ function fight(blows, { atlasReady = true, ms = 900 } = {}) {
   });
 }
 
+test("a blow that does nothing keeps the battle's own burst; the plain presentation keeps everything", async (t) => {
+  const { player, step } = await realAtlas(t), bodies = new Map([[0, body(0, 40)], [1, body(1, 160)]]);
+  const actor = (id, selector) => ({ id, point: [160 * 4096, 60 * 4096, 0], origin: { actionId: 7, slot: 0, moveId: BUMP, selector } });
+  const view = { nativeLifecycle: { effectActors: [actor(1, 0x12e), actor(2, 0x5101)] } };
+  step({ bodies, view });
+  assert.equal(player.ownsActor(1), false, "blocked: the battle says so itself"); assert.equal(player.ownsActor(2), true);
+  const plain = await realAtlas(t, { plainHits: false });
+  plain.step({ bodies, view, events: [contact(5, BUMP)] });
+  assert.equal(plain.player.ownsActor(2), false); assert.equal(plain.player.takesHit(BUMP), false);
+});
+
+test("two blows in one picture: never two marks on one body", async (t) => {
+  const { player, step, shown } = await realAtlas(t), bodies = new Map([[0, body(0, 40)], [1, body(1, 160)]]);
+  step({ bodies });
+  for (const tier of ["light", "heavy"]) player.strike(strikeOf(BUMP), bodies.get(1), bodies.get(0), tier);
+  assert.equal(shown("front").length, 2, "one rim and one core");
+  step({ bodies, dt: 16 });
+  assert.ok(shown("front").length === 2 && shown("front").every((m) => m.clip.includes("bump-h")), "then the later one");
+});
+
 test("quick blows count up in one number over the head, which then leaves", () => {
   const { struck, seen } = fight([[0, 12], [200, 9], [400, 20]]);
   assert.equal(struck.length, 3, "each blow has its mark");
@@ -86,6 +106,8 @@ test("quick blows count up in one number over the head, which then leaves", () =
   const later = fight([[0, 12], [800, 9]], { ms: 1600 });
   assert.deepEqual([...new Set(later.seen.flatMap(([, n]) => n))], ["12", "9"], "a new exchange has a new number");
   assert.equal(later.seen.at(-1)[1].length, 0);
+  const pair = fight([[0, 12], [560, 10], [561, 10]], { ms: 1300 }); // two at once just as the last number would leave
+  assert.ok(pair.seen.every(([, n]) => n.length <= 1) && pair.seen.some(([, n]) => n[0] === "20"), "both count in one number");
 });
 
 test("without its art the old presentation stays", () => {

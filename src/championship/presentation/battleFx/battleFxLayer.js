@@ -471,7 +471,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
   /** An ordinary attack's number stands over the head. Blows that follow each other count up in the one number. */
   function headNumber({slot, x, y, value, critical, tint}) {
     if (!Number.isFinite(value) || value <= 0) return;
-    const live = numbers.find(n => n.head === slot), joins = live && live.age < CLEAR_HIT.numberJoinMs && live.chain < CLEAR_HIT.numberChainMs;
+    const live = numbers.find(n => n.head === slot && n.age < n.life), joins = live && live.age < CLEAR_HIT.numberJoinMs && live.chain < CLEAR_HIT.numberChainMs;
     if (live && !joins) live.age = live.life;
     if (!joins) {
       spawnNumber({x, y, value, critical, tint});
@@ -1005,7 +1005,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         if (screenFlash >= 0.24) lastStrongFlashAt = elapsed;
         if (event.teamDown) { showBanner('K.O.!', {size: 44, fill: 0xffe36a, life: 1500}); ctx.camera?.director?.slowMo?.(BATTLE_FX_JUICY.slowMoMs); }
         else {
-          const p = toScreen(ctx, info.x, info.top), last = numbers.find(n => n.head === event.slot);
+          const p = toScreen(ctx, info.x, info.top), last = numbers.find(n => n.head === event.slot && n.age < n.life);
           if (last) last.stays = true; // the last blow's number stays under the word
           word({screenX: p.x, screenY: p.y - (last ? 38 : 8), content: text('倒下！'), size: 20, fill: 0xffb4a0});
         }

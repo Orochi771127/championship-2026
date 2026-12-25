@@ -7,6 +7,7 @@ import {autoMoveBindings} from './autoMoveBindings.js';
 import {CROWN_WAVE_MOVE, CROWN_WAVE_PACK, createCrownWaves} from './autoCrownWave.js';
 import {CLEAR_HIT, createClearHits} from './clearHits.js';
 
+const BLOCKED = 0x12e; // the battle's own burst for a blow that does nothing: no mark and no number stand in for it
 const records = new Map([...autoMoveBindings.keys()].map(key => [key, key]));
 const bodyAnchors = new Map([
   ['caster_head', [0.12, 0.82]], ['caster_shoulder', [0.22, 0.66]],
@@ -503,14 +504,14 @@ function placeBeam(atlas, id, key, start, end, scale, age, transient, alpha=1) {
     Math.atan2(dy,dx),scale,age,false,transient,distance/(span.width*scale),alpha);
 }
 
-export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
+export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHits = true}) {
   const atlas = createMoveAtlas({PIXI, front, ground, reducedMotion, records, maxSheets:12, mode:'auto',
     assetRoot:'assets/production/vfx/auto-moves/', labelPrefix:'auto-move'});
   const flights = new Map(), owned = new Set(), contactIds = new Set();
   const attachedContacts = new Map(), ownedTaunts = new Set();
   const parts = createPbPartLibrary(PIXI, ground, front);
   const crowns = createCrownWaves({parts, reducedMotion});
-  const hits = createClearHits({parts, reducedMotion});
+  const hits = createClearHits({parts, reducedMotion, enabled: plainHits});
   const falls = [];
   const strokes = new Map(), impacts = new Map(), loading = new Set(), contactClips = new Map();
   function prepare(pack) {
@@ -520,7 +521,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     task.then(() => loading.delete(task), () => loading.delete(task));
   }
   prepare(FALL_DUST.pack); // any battle can end in a knockout
-  prepare(CLEAR_HIT.pack);
+  if (plainHits) prepare(CLEAR_HIT.pack);
   /** The middle of the body as drawn: a lying partner often reaches out to one side of its own feet. */
   const middle = body => body.framingBounds ? (body.framingBounds.left + body.framingBounds.right) / 2 : body.x;
   /** A beaten body meets the floor: dust pops up around it. False while its art is not in yet. */
@@ -921,7 +922,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     for (const id of replaced.keys()) if (!actors.some(a=>a.id===id)) replaced.delete(id);
     for (const actor of actors) {
       const o=actor.origin;
-      if (crowns.owns(o) || (o && hits.takes(o.moveId))) owned.add(actor.id);
+      if (crowns.owns(o) || (o && o.selector !== BLOCKED && hits.takes(o.moveId))) owned.add(actor.id);
       if (o?.moveId === 38 && o.selector === 0x5101 && !o.contactProbe) ramLead.set(actor.id,o);
       const lead = leadArt.get(o?.moveId);
       if (lead && !o.contactProbe && impactDiscs.has(o.selector) && !showing(o) && !replaced.has(actor.id)

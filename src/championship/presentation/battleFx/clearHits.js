@@ -6,7 +6,7 @@ import {BATTLE_FX_PALETTES} from './battleFxPalettes.js';
 import {moveVfxSignature} from '../vfx/moveVfxSignatures.js';
 
 export const CLEAR_HIT = Object.freeze({pack: 'clear-hit', art: 80, // the art is drawn for a body this wide
-  ms: Object.freeze({light: 170, medium: 200, heavy: 240}), holdMs: Object.freeze({light: 30, medium: 50, heavy: 80}), still: 0.3,
+  ms: Object.freeze({light: 170, medium: 200, heavy: 240}), holdMs: Object.freeze({light: 40, medium: 50, heavy: 80}), still: 0.3,
   numberMs: 620, numberScale: 0.7, numberJoinMs: 520, numberChainMs: 1700});
 const SHAPES = {slash: 'slash', leaf: 'slash', claw: 'claw'}, WEIGHTS = {light: 'l', medium: 'm', heavy: 'h'};
 // Elements whose own colour is nearly white would leave a white star without a rim.
@@ -18,7 +18,7 @@ export function clearHitShape(moveId) {
   return signature?.tier === 'basic' ? SHAPES[signature.archetype] ?? 'bump' : null;
 }
 
-export function createClearHits({parts, reducedMotion = false}) {
+export function createClearHits({parts, reducedMotion = false, enabled = true}) {
   const marks = new Map(), swings = new Map(); // struck slot -> its mark; striking slot -> how many cuts so far
   const paint = mark => {
     const at = reducedMotion ? CLEAR_HIT.still : mark.age / mark.ms, look = {scaleX: mark.scale, scaleY: mark.scale * mark.up, flip: mark.side};
@@ -26,7 +26,7 @@ export function createClearHits({parts, reducedMotion = false}) {
     parts.draw(CLEAR_HIT.pack, `${mark.clip}-rim`, at, x, y, {...look, tint: mark.tint});
     parts.draw(CLEAR_HIT.pack, `${mark.clip}-core`, at, x, y, look);
   };
-  const takes = moveId => clearHitShape(moveId) !== null && parts.ready(CLEAR_HIT.pack);
+  const takes = moveId => enabled && clearHitShape(moveId) !== null && parts.ready(CLEAR_HIT.pack);
   return {
     takes,
     /** The mark of this blow, where the attacker's side of the body is. */
@@ -44,7 +44,9 @@ export function createClearHits({parts, reducedMotion = false}) {
         scale: Math.min(1.7, Math.max(0.7, Math.sqrt(target.width * (target.height || target.width)) / CLEAR_HIT.art)),
         tint: TINTS[moveVfxSignature(moveId).paletteKey] ?? BATTLE_FX_PALETTES[moveVfxSignature(moveId).paletteKey]?.main ?? TINTS.neutral,
         age: 0, ms: reducedMotion ? 130 : CLEAR_HIT.ms[tier]};
-      marks.set(slot, mark); paint(mark);
+      // A mark that is already in this picture gives way in the next one: never two at once on one body.
+      if (!marks.has(slot)) paint(mark);
+      marks.set(slot, mark);
       return true;
     },
     /** `dt` stands still while the hit-stop holds the picture, so the full shape stays for as long as the bodies do. */
