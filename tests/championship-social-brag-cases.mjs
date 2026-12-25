@@ -448,7 +448,7 @@ test("the account page shows no transfer code when the newest backup failed, and
   const broken = createOnlineAccountPanel({ service, doc, getTransferText: () => { throw Object.assign(new Error("x"), { reason: "SAVE_UNREADABLE" }); } });
   broken.mount(doc.createElement("div")); broken.refresh(); asked.length = 0;
   await broken.element.querySelectorAll("button").find(b => b.dataset.onlineAction === "transferCode").click(); await new Promise(done => setImmediate(done));
-  assert.equal(broken.element.querySelector(".cm-online__status").textContent, "讀不到本機存檔，請改用「從雲端還原」"); assert.equal(asked.length, 0);
+  assert.equal(broken.element.querySelector(".cm-online__status").textContent, "讀不到本機存檔，請重新整理頁面再試"); assert.equal(asked.length, 0);
   broken.dispose();
   const main = fs.readFileSync("src/championship/app/main.js", "utf8"), text = main.slice(main.indexOf("const transferSaveText"), main.indexOf("function adoptCloudSave"));
   assert.match(text, /safeSaveRoute\(\)\?\.\(\)[\s\S]*accountSaveText\(\)[\s\S]*SAVE_UNREADABLE/); assert.match(main, /getTransferText: transferSaveText/);
