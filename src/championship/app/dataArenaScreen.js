@@ -180,6 +180,7 @@ const RELAY_CONTROL_PATHS = {
   power: 'M13 1l-9 13h6l-1 9 11-15h-7z M3 3l4 2-2 3z M19 16l4 1-4 3z',
   burst: 'M12 2l8 8-3 2-5-5-5 5-3-2zm0 8l9 6-9 7-9-7zm0 4l-4 2 4 3 4-3z',
   pause: 'M5 3h5v18H5zm9 0h5v18h-5z',
+  menu: 'M3 4h18v4H3zm0 6h18v4H3zm0 6h18v4H3z',
   MANUAL: 'M6 13V7c0-2 3-2 3 0v5h1V4c0-2 3-2 3 0v8h1V6c0-2 3-2 3 0v7h1V9c0-2 3-2 3 0v7l-4 6H9l-6-8c-1-2 1-4 3-1z',
   AUTO: 'M11 2h2v3h5l3 3v11l-3 2H6l-3-2V8l3-3h5z M6 10v4h4v-4zm8 0v4h4v-4zm-6 7v1h8v-1z',
   COMMANDER: 'M3 4l6 3 3-5 4 5 5-3-2 12H5zm2 14h14v3H5z',
@@ -1003,8 +1004,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const xp = el("div", "da-bar da-bar--xp"); xp.appendChild(hudRefs.xpFill);
     hudRefs.hypeFill = el("span", "da-bar__fill");
     const hype = el("div", "da-bar da-bar--hype"); hype.append(el("span", "da-bar__label", t("hud.hype")), hudRefs.hypeFill);
-    const pause = button("da-hud__pause", "Ⅱ", () => togglePause(), signal);
-    pause.setAttribute("aria-label", t("hud.pause"));
+    // An online match never pauses: there the key opens the small menu with the way out, and looks like one.
+    const online = typeof onlineMatch !== "undefined" && Boolean(onlineMatch);
+    const pause = button("da-hud__pause", online ? "☰" : "Ⅱ", () => togglePause(), signal);
+    pause.setAttribute("aria-label", t(online ? "online.menu" : "hud.pause"));
     hudRefs.touchControlMode = button("da-hud__mode", t(`relay.control.${sim?.getControlMode?.() ?? controlModePref}`).replace(/\s+[A-Z]$/, ""), () => { if (root.dataset.state === "PLAY") cycleControlMode(); }, signal);
     hudRefs.touchControlMode.title = t("relay.control.hint");
     hudRefs.touchControlMode.hidden = gameMode !== "RELAY";
@@ -1154,7 +1157,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       for (const [node, kind, label] of [
         [basicButton, 'attack', t('relay.touch.attack')], [guardTouchButton, 'guard', t('relay.guard')],
         [dashButton, 'dash', t('touch.dash')], [ultButton, 'power', t('relay.touch.ult')],
-        [burstButton, 'burst', t('relay.touch.burst')], [pause, 'pause', t('hud.pause')],
+        [burstButton, 'burst', t('relay.touch.burst')], [pause, online ? 'menu' : 'pause', pause.getAttribute('aria-label')],
         [hudRefs.attack, 'attack', t('relay.touch.attack')], [hudRefs.burst, 'burst', t('relay.burst.button')],
         [moveHint, 'stick', t('relay.touch.move')], [hudRefs.ult, 'power', moveName(activeKit?.ultimate ?? '')]
       ]) relayControlGlyph(node, kind, label);
