@@ -380,7 +380,7 @@ test("the app wires the theater into the chart, the real battle and the reward l
   assert.match(app, /prepared\.freeMatch=Object\.freeze\(\{id:'story',kind:'STORY',presetIndices:\[\.\.\.presetIndices\],slots:3,entryFee:0,payout:0\}\)/);
   assert.match(app, /getGachaClaimedRewards\(\)\{requireSession\(\);return Object\.freeze\(\[\.\.\.gachaState\(\)\.claimed\]\);\}/);
   const html = read("championship.html");
-  assert.match(html, /href="\.\/src\/championship\/app\/ui\/storyVn\.css\?v=zh-hans-20261217"/);
+  assert.match(html, /href="\.\/src\/championship\/app\/ui\/storyVn\.css\?v=new-prologue-20261225"/);
   for (const file of ["storyVnStage.js", "storyVnTheater.js", "storyVnDirector.js"]) {
     const source = read(`src/championship/presentation/story/${file}`).replace(/^\s*\/\/.*$/gm, "");
     assert.doesNotMatch(source, /requestAnimationFrame|getContext\(|new PIXI|THREE\./, `${file} stays DOM-only`);

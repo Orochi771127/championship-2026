@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "assetId": "art:opening:new-prologue-r1:20261225",
+  "scope": "New Game prologue: four silent films (the walk home, the call, the Association, the way to the ranch) upright and sideways, the scenes where the player signs, catches and names, the licence card, the paper note and the stamp. No words are painted in: they are live text.",
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "productionStatus": "ORIGINAL_GENERATED_ART_OWNER_REVIEWED",
+  "shippingStatus": "NOT_SHIPPING_READY",
+  "humanApproved": true,
+  "assistantReviewed": true,
+  "runtimeEligible": true,
+  "publicReleasePermitted": true,
+  "shippingReady": false,
+  "madeBy": "Paintings by Codex with its built-in image generation; cut, moved and filmed by our own programs (H.264, 24 frames a second, no sound).",
+  "files": [
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/call-landscape.mp4",
+      "bytes": 4701476,
+      "sha256": "43543e112e1f48aa7a7628064191668a1ca7ff72a12e6517c1082210744ae9c4",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 21.792
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/call-portrait.mp4",
+      "bytes": 4617578,
+      "sha256": "50619d22d349b2e3c78086d8c997689563324ecdf8bf15e335483e6d608a0d31",
+      "width": 1080,
+      "height": 1920,
+      "seconds": 21.792
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/card-stamped.webp",
+      "bytes": 41418,
+      "sha256": "181a1259e1ea196834169db352212c06cfeb118d74026b607623cea2a7ba5c06",
+      "width": 1080,
+      "height": 642
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/card.webp",
+      "bytes": 31360,
+      "sha256": "c304bbb24c4793653af7ff6e4e407b2421ff3ee45899d3907fd4f6dc26acf39d",
+      "width": 1080,
+      "height": 642
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/catch-landscape.webp",
+      "bytes": 142672,
+      "sha256": "16e0d203d10c79b8f40c413a731539c3e9f4cfc0584426c7bfff0b687ae7c50b",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/catch-portrait.webp",
+      "bytes": 82244,
+      "sha256": "546338a8d22f8ab22ecb2262404ffced5601ec2c7921230154230ff5363c8199",
+      "width": 1080,
+      "height": 1920
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/desk-cat-landscape.mp4",
+      "bytes": 8847084,
+      "sha256": "758e41114954eef0485b966fb27edb7a89ce4744c477f2a717deb5d7c31b8501",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 38.625
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/desk-cat-portrait.mp4",
+      "bytes": 8877134,
+      "sha256": "002afceab5732f60d8ad65e290bedf023353c284f3471ad0f6a1cb5b19c0431a",
+      "width": 1080,
+      "height": 1920,
+      "seconds": 38.625
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/desk-catgirl-landscape.mp4",
+      "bytes": 9310573,
+      "sha256": "f94390a777e65ad89d0b35509073db2e0f549bbf183129e154241f9948a190f8",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 38.625
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/desk-catgirl-portrait.mp4",
+      "bytes": 9934816,
+      "sha256": "31168b022207544e98609b76dad71edd1a7a053d21f37263a635809cd1a5ebd1",
+      "width": 1080,
+      "height": 1920,
+      "seconds": 38.625
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/near-landscape.webp",
+      "bytes": 57604,
+      "sha256": "75299e12666ef938eaca6f966c520599f63cdc22a46bfbcf2a4551bb0d4e3f86",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/near-portrait.webp",
+      "bytes": 27502,
+      "sha256": "3073130486421f8303afa2f129884e01b24b826bc2241ac9a2284ec989e47f41",
+      "width": 1080,
+      "height": 1920
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/note.webp",
+      "bytes": 38788,
+      "sha256": "46894809f6f70d3955a4c07dbbfa6f67a09d44b069c5cb1f03ae83d1cca78b27",
+      "width": 760,
+      "height": 377
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/photo-cat.webp",
+      "bytes": 62072,
+      "sha256": "cc9612ed4267938790bac35a55e0b7a594181a6cb1e18b7f44af4d45b9fc3894",
+      "width": 480,
+      "height": 720
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/photo-girl.webp",
+      "bytes": 82616,
+      "sha256": "bfa3114ae875be8a307c5d08cd1c0214bda32e150d59d1478f0948eede2bbafd",
+      "width": 480,
+      "height": 720
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/ranch-landscape.mp4",
+      "bytes": 4015562,
+      "sha256": "fbe4f57bad3dadc01d4b7963b78832f2b71264807cb18a77f280bf27e5ea0dbd",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 10.417
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/ranch-portrait.mp4",
+      "bytes": 3088426,
+      "sha256": "24ad377a21d612ffbca198a775d84d4e737d13cb204409af08d27ae1e8b946f8",
+      "width": 1080,
+      "height": 1920,
+      "seconds": 10.417
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/river-landscape.mp4",
+      "bytes": 10491342,
+      "sha256": "08728e8ca53534c62de559893a5c96103fa603e9dbd89cda3424091329d7a9d8",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 52.584
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/river-portrait.mp4",
+      "bytes": 9266251,
+      "sha256": "23ec47b52d5377061d19dc468d8ba35f5a530262559bca0922efb872983567f5",
+      "width": 1080,
+      "height": 1920,
+      "seconds": 52.584
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/sit-front.webp",
+      "bytes": 11464,
+      "sha256": "5f02009e4848f45af437cf5c1faeaa5b4395481ca68fc44e6c0574dc47eb69a8",
+      "width": 335,
+      "height": 351
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/sit-landscape.webp",
+      "bytes": 154520,
+      "sha256": "60f757568b712e3f4a4703f99a1933e13cacbf72c04138d2478c772a7b5b6658",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/sit-portrait.webp",
+      "bytes": 99522,
+      "sha256": "6001c1059f845bea54f9650567a6f9719dfee6237c5d3acfadaec21063d395bf",
+      "width": 1080,
+      "height": 1920
+    },
+    {
+      "src": "assets/production/opening/new-prologue-r1-20261225/stamp.webp",
+      "bytes": 21174,
+      "sha256": "3c561a6cba0010d47ae0149c6083c6bb8e21cf830b1fffbf2b0171ea723a5068",
+      "width": 238,
+      "height": 335
+    }
+  ]
+}

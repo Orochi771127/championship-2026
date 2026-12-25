@@ -11570,6 +11570,313 @@
      "sha256": "afae7236bce275fad555922cc8578882eb0c0b5d822be0a9180c9efdadf4a770"
     }
    ]
+  },
+  {
+   "id": "opening/sign",
+   "take": "a",
+   "src": "assets/production/original-game-sfx-r3/opening/sign_a.mp3",
+   "sampleRate": 48000,
+   "channels": 2,
+   "sampleFrames": 27908,
+   "bytes": 15596,
+   "sha256": "c68a5703d5289bd1b81893a375c9b7a91b654a9eada06290a3a9dd8e3fe50ee2",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactGlass_light_000.ogg",
+     "sha256": "d750cf88097d0c3e69920e6e14496e1444e1a9da01aa4cca8f5ec8cb44c57b4f"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactGlass_light_004.ogg",
+     "sha256": "f535b7cb7835400d8d28bcf9e1cf047ce3c0eb7a6456bdb1a4a27acbec1ed2cb"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_001.ogg",
+     "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_003.ogg",
+     "sha256": "5c4a1f35fde7e14046931da7bc3d1b23736541b7190ba107e08a379c4ca43cd6"
+    }
+   ]
+  },
+  {
+   "id": "opening/sign",
+   "take": "b",
+   "src": "assets/production/original-game-sfx-r3/opening/sign_b.mp3",
+   "sampleRate": 48000,
+   "channels": 2,
+   "sampleFrames": 27751,
+   "bytes": 15596,
+   "sha256": "1a1919a654165768101e1650ef9b18036a76b16a27e4969c31a1e52b2d02825a",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactGlass_light_000.ogg",
+     "sha256": "d750cf88097d0c3e69920e6e14496e1444e1a9da01aa4cca8f5ec8cb44c57b4f"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactGlass_light_002.ogg",
+     "sha256": "710db7451bb7857b9140dfe6afe4621ea2188ad65eda3919c569d1bb285b933d"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactGlass_light_003.ogg",
+     "sha256": "765290ce32fa108c939a0dbd6fbacbcd05abde622b57b708eb8a64058ef4225a"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_000.ogg",
+     "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_002.ogg",
+     "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_003.ogg",
+     "sha256": "5c4a1f35fde7e14046931da7bc3d1b23736541b7190ba107e08a379c4ca43cd6"
+    }
+   ]
+  },
+  {
+   "id": "opening/sign",
+   "take": "c",
+   "src": "assets/production/original-game-sfx-r3/opening/sign_c.mp3",
+   "sampleRate": 48000,
+   "channels": 2,
+   "sampleFrames": 27885,
+   "bytes": 15596,
+   "sha256": "fd6be2eb70d3233e6726db399f9148606b01d249d8ad352331473504eddb1193",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactGlass_light_001.ogg",
+     "sha256": "05e513fbd42829060eb37855f8c3866722ec5c39a8937c9bfde518cc609effa2"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactGlass_light_002.ogg",
+     "sha256": "710db7451bb7857b9140dfe6afe4621ea2188ad65eda3919c569d1bb285b933d"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactGlass_light_004.ogg",
+     "sha256": "f535b7cb7835400d8d28bcf9e1cf047ce3c0eb7a6456bdb1a4a27acbec1ed2cb"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_003.ogg",
+     "sha256": "5c4a1f35fde7e14046931da7bc3d1b23736541b7190ba107e08a379c4ca43cd6"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_004.ogg",
+     "sha256": "b0a4dea90eed47accf50b768beff1166f2f1486fb139e4d025b2427637624bca"
+    }
+   ]
+  },
+  {
+   "id": "opening/pencil",
+   "take": "a",
+   "src": "assets/production/original-game-sfx-r3/opening/pencil_a.mp3",
+   "sampleRate": 48000,
+   "channels": 2,
+   "sampleFrames": 37852,
+   "bytes": 20204,
+   "sha256": "62c5ed198663d2962fe376d7ee5d1f7c10e14c2c53f77a88e2335c7366511a18",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_000.ogg",
+     "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_001.ogg",
+     "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_002.ogg",
+     "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_003.ogg",
+     "sha256": "5c4a1f35fde7e14046931da7bc3d1b23736541b7190ba107e08a379c4ca43cd6"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactWood_light_000.ogg",
+     "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactWood_light_001.ogg",
+     "sha256": "4b76bf3ccc8e60d19188f3165b778a7817786faa6887c55d9049bcbeef3b425f"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactWood_light_002.ogg",
+     "sha256": "b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactWood_light_003.ogg",
+     "sha256": "cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004"
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "extracted/paper_01.ogg",
+     "sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c"
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "extracted/paper_02.ogg",
+     "sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a"
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "extracted/paper_04.ogg",
+     "sha256": "afae7236bce275fad555922cc8578882eb0c0b5d822be0a9180c9efdadf4a770"
+    }
+   ]
+  },
+  {
+   "id": "opening/pencil",
+   "take": "b",
+   "src": "assets/production/original-game-sfx-r3/opening/pencil_b.mp3",
+   "sampleRate": 48000,
+   "channels": 2,
+   "sampleFrames": 37736,
+   "bytes": 20204,
+   "sha256": "a7ac5dca9d758223e8ab6b86178b8dd736de9ad709236ba090c865fac4630dec",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_000.ogg",
+     "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_001.ogg",
+     "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_002.ogg",
+     "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_004.ogg",
+     "sha256": "b0a4dea90eed47accf50b768beff1166f2f1486fb139e4d025b2427637624bca"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactWood_light_000.ogg",
+     "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactWood_light_001.ogg",
+     "sha256": "4b76bf3ccc8e60d19188f3165b778a7817786faa6887c55d9049bcbeef3b425f"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactWood_light_002.ogg",
+     "sha256": "b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc"
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "extracted/paper_01.ogg",
+     "sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c"
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "extracted/paper_02.ogg",
+     "sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a"
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "extracted/paper_04.ogg",
+     "sha256": "afae7236bce275fad555922cc8578882eb0c0b5d822be0a9180c9efdadf4a770"
+    }
+   ]
+  },
+  {
+   "id": "opening/pencil",
+   "take": "c",
+   "src": "assets/production/original-game-sfx-r3/opening/pencil_c.mp3",
+   "sampleRate": 48000,
+   "channels": 2,
+   "sampleFrames": 37924,
+   "bytes": 20204,
+   "sha256": "f7e8cd74b3c3e403ab311767034ab7df050d87d65615a78f9dc315814a33cc39",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_000.ogg",
+     "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_001.ogg",
+     "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_002.ogg",
+     "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_003.ogg",
+     "sha256": "5c4a1f35fde7e14046931da7bc3d1b23736541b7190ba107e08a379c4ca43cd6"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactSoft_medium_004.ogg",
+     "sha256": "b0a4dea90eed47accf50b768beff1166f2f1486fb139e4d025b2427637624bca"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactWood_light_000.ogg",
+     "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactWood_light_003.ogg",
+     "sha256": "cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004"
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "Audio/impactWood_light_004.ogg",
+     "sha256": "e10009f67ddaeb3a59a3e1129cfc1615d84ba60ab578eae07e7092ac223f099c"
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "extracted/paper_01.ogg",
+     "sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c"
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "extracted/paper_02.ogg",
+     "sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a"
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "extracted/paper_04.ogg",
+     "sha256": "afae7236bce275fad555922cc8578882eb0c0b5d822be0a9180c9efdadf4a770"
+    }
+   ]
   }
  ]
 }

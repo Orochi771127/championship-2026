@@ -32,7 +32,7 @@ origin, then requests character files from the real asset host. It uses isolated
 contexts and the repository QA fixture, covers portrait, landscape and desktop,
 and also runs a fresh New Game. Its response hashes, screenshots and normal UI
 checks are controlled Chromium evidence, not physical-device acceptance. The
-`Verify external character delivery` PR/manual workflow runs this gate without
+`Verify external character delivery` workflow, started by hand, runs this gate without
 deploying the game.
 
 ## Pinned release and exact partition

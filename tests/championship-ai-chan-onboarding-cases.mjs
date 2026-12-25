@@ -8,7 +8,7 @@ import {DEFAULT_PREFERENCES,PREFERENCE_DEFINITIONS,normalizePreferences,parsePre
 import {createPreferenceStore} from '../src/championship/app/settings/preferenceStore.js';
 import {AI_CHAN_APPEARANCES,AI_CHAN_PORTRAITS,AI_CHAN_HALF_WINDOW,resolveGuideAppearance,halfWindowBottomRow,
   getGuideAppearance,setGuideAppearance,onGuideAppearanceChange} from '../src/championship/presentation/aiChanGuide.js';
-import {OPENING_STORY_BEATS,OPENING_STORY_BEAT_IDS,OPENING_STORY_BACKGROUND,OPENING_STORY_PACE,OPENING_STORY_PHOTOS,OPENING_STORY_PICTURES,
+import {OPENING_STORY_BEATS,OPENING_STORY_BEAT_IDS,OPENING_STORY_PACE,
   OPENING_STORY_FIRST_GUIDE_BEAT,OPENING_STORY_CHOICE_BEAT,openingStoryResumeIndex,openingStorySkipTarget} from '../src/championship/app/openingStoryScript.js';
 import {openingPrologueChapter,resolveOpeningStoryText} from '../src/championship/app/openingStoryPresentation.js';
 import {aiChanStoryText,AI_CHAN_TEXT_LOCALES} from '../src/championship/text/aiChanStoryText.js';
@@ -57,7 +57,7 @@ test('the preference store refuses illegal forms, resets with its category, and 
   assert.deepEqual([...writes.keys()],['qa:preferences']);
   assert.equal(JSON.parse(writes.get('qa:preferences')).account.guideAppearance,'catgirl');
   store.resetCategory('appearance');assert.equal(store.get().guideAppearance,'');
-  store.set('openingStoryResume','river-ring');store.resetCategory('access');assert.equal(store.get().openingStoryResume,'');
+  store.set('openingStoryResume','call-ring');store.resetCategory('access');assert.equal(store.get().openingStoryResume,'');
 });
 
 test('portraits are the approved stills, unchanged, with fixed windows that keep the cat\'s paws out',()=>{
@@ -88,26 +88,6 @@ test('form resolution and the published form follow one value; unknown values sh
   }finally{stop();setGuideAppearance('cat');}
 });
 
-test('the film is the approved video, used only behind the call, and every picture of the story exists at its size',()=>{
-  const bytes=read(OPENING_STORY_BACKGROUND.src);
-  assert.equal(sha(bytes),'b0962103da22b392fd787e07db81830ffab6930d66bd74aa2e88d6fe5bf075d0');assert.equal(bytes.length,9904450);
-  assert.equal(bytes.subarray(4,8).toString(),'ftyp');
-  assert.deepEqual([OPENING_STORY_BACKGROUND.width,OPENING_STORY_BACKGROUND.height,OPENING_STORY_BACKGROUND.durationSeconds],[1280,720,80]);
-  for(const beat of OPENING_STORY_BEATS){
-    // The creature in the film is not the player's partner (Owner 2026-12-18): only its connection grid is shown.
-    if(beat.film)assert.deepEqual([[...beat.film.range],beat.film.loop],[[32.2,49.8],true],beat.id);
-    assert.equal(Boolean(beat.film),Boolean(beat.guide),beat.id+': the grid is where Ai-chan is');
-    assert.equal(beat.scene==='replay'||beat.scene==='river',!beat.film&&beat.scene!=='world',beat.id);
-  }
-  assert.deepEqual([...new Set(OPENING_STORY_BEATS.map(beat=>beat.scene))],['replay','river','call','world']);
-  assert.deepEqual(OPENING_STORY_BEATS.filter(beat=>beat.kind!=='dialogue').map(beat=>[beat.id,beat.kind]),[['river-ring','answer'],['call-form','choice']]);
-  for(const id of Object.keys(OPENING_STORY_PACE))assert.ok(OPENING_STORY_BEAT_IDS.includes(id),id);
-  for(const src of [...Object.values(OPENING_STORY_PICTURES).map(art=>art.src),...Object.values(OPENING_STORY_PHOTOS)]){
-    const picture=read(src);assert.equal(picture.subarray(0,4).toString(),'RIFF',src);assert.equal(picture.subarray(8,12).toString(),'WEBP',src);
-    assert.ok(picture.length<460*1024,src+' is phone sized');
-  }
-});
-
 test('skip can never take the form choice away; resume points at a real page',()=>{
   assert.equal(OPENING_STORY_BEAT_IDS[OPENING_STORY_FIRST_GUIDE_BEAT],'call-cat');assert.equal(OPENING_STORY_BEAT_IDS[OPENING_STORY_CHOICE_BEAT],'call-form');
   for(let index=0;index<OPENING_STORY_BEATS.length;index++){
@@ -128,11 +108,17 @@ test('every locale has the whole story, both forms and the same guide in both fo
   for(const locale of AI_CHAN_TEXT_LOCALES){
     const copy=aiChanStoryText(locale);
     for(const beat of OPENING_STORY_BEATS)assert.ok(copy.sections[beat.section].trim(),locale+beat.section);
-    for(const speaker of ['commentator','phone'])assert.ok(copy.speakers[speaker].trim(),locale+speaker);
-    for(const key of ['tag','title','round','nick','wins','wish','caller','ringing','desk','knock'])assert.ok(copy.scene[key].trim(),locale+key);
-    for(const beat of chapter.beats)assert.ok(resolveOpeningStoryText(beat.text,copy).trim(),locale+' '+beat.id);
+    assert.ok(copy.speakers.phone.trim()&&copy.poster.title.trim()&&copy.poster.note.trim(),locale);
+    // Two pages are pictures alone; every other page and every key has its words.
+    for(const [index,beat] of chapter.beats.entries()){
+      assert.equal(Boolean(resolveOpeningStoryText(beat.text,copy).trim()),OPENING_STORY_BEATS[index].kind!=='film',locale+' '+beat.id);
+      for(const choice of beat.choices)assert.ok(resolveOpeningStoryText(choice.label,copy).trim(),locale+' '+beat.id+' '+choice.id);
+    }
+    assert.deepEqual(Object.keys(copy.live).sort(),Object.keys(aiChanStoryText('zh-Hant').live).sort(),locale);
+    for(const text of [...Object.values(copy.live),...Object.values(copy.card)])assert.ok(text.trim(),locale);
+    assert.ok(copy.live.signed.includes('{tamer}'),locale+' greets the player by the name on the card');
     for(const form of AI_CHAN_APPEARANCES){assert.ok(copy.forms[form]);assert.ok(copy.choose[form]);}
-    for(const key of ['name','player','answer','previous','replay','resumed','backdropFailed','guideAppearance','guideAppearanceHint','portraitLabel'])assert.ok(String(copy[key]).trim(),locale+key);
+    for(const key of ['name','player','previous','replay','resumed','backdropFailed','guideAppearance','guideAppearanceHint','portraitLabel'])assert.ok(String(copy[key]).trim(),locale+key);
     // One name for the guide everywhere; the tutorial copy does not depend on the form.
     assert.equal(onboardingText(locale).guideName,copy.name);
     assert.ok(!/愛將|澄音/.test(JSON.stringify(copy)+onboardingText(locale).guideName));
@@ -160,12 +146,12 @@ test('story and tutorial share the approved web music, at scene level, outside t
 });
 
 test('the story layer stays DOM presentation: no save, router, ticker or third-party names',()=>{
-  const sources=['src/championship/app/openingStoryPresentation.js','src/championship/app/openingStoryScript.js','src/championship/app/openingStoryScenes.js','src/championship/app/openingStoryFx.js','src/championship/presentation/aiChanGuide.js']
+  const sources=['src/championship/app/openingStoryPresentation.js','src/championship/app/openingStoryScript.js','src/championship/app/openingStoryFilm.js','src/championship/app/openingPresentation.js','src/championship/presentation/aiChanGuide.js']
     .map(path=>fs.readFileSync(new URL('../'+path,import.meta.url),'utf8'));
   for(const source of sources){
     assert.ok(!/localStorage|championshipModernSave|createRouter|Ticker|PIXI|from ['"]pixi/.test(source));
     assert.ok(!/數碼獸|Digimon|デジモン/.test(source));
   }
-  // The layers stay separate: the video is muted and never the music.
-  assert.match(sources[0],/video\.muted=true/);
+  // The layers stay separate: the films are muted and never the music.
+  assert.match(sources[2],/video\.muted = true/);
 });
