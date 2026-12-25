@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { createAutoMoveAtlas } from "../../src/championship/presentation/battleFx/autoMoveAtlas.js";
 
-const PACKS = "assets/production/data-arena/pb-pixel-parts/", NAMES = ["fall-dust", "crown-wave"];
+const PACKS = "assets/production/data-arena/pb-pixel-parts/", NAMES = ["fall-dust", "crown-wave", "clear-hit"];
 
 export async function realAtlas(t, { reducedMotion = false } = {}) {
   const saved = { document: globalThis.document, fetch: globalThis.fetch, createImageBitmap: globalThis.createImageBitmap, Image: globalThis.Image };

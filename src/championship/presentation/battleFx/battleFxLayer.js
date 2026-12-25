@@ -31,6 +31,7 @@ import {createPixelHitBursts} from '../vfx/pixelHitBursts.js';
 import {createPixelMotes} from '../vfx/pixelMotes.js';
 import {productArenaMoveRecord} from '../../contracts/productArenaMoves.js';
 import {createBattleTime} from './battleTime.js';
+import {CLEAR_HIT} from './clearHits.js';
 import {moveVfxChoreography as sharedChoreography, moveVfxSupportChoreography} from '../vfx/moveVfxChoreography.js';
 import {createMoveVfxSetPieces, bakedPieceLook, paintBakedPieceFrames, loadMoveVfx00GameDevsSprites, resolve00GameDevsPiece} from '../vfx/moveVfxSetPieces.js';
 /** Palette key -> the element its motes wear (as unifiedMoveVfxResolver reads a bank's family colour). */
@@ -467,6 +468,21 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
     quartet.numbers++;
     if (critical) quartet.criticals++;
   }
+  /** An ordinary attack's number stands over the head. Blows that follow each other count up in the one number. */
+  function headNumber({slot, x, y, value, critical, tint}) {
+    if (!Number.isFinite(value) || value <= 0) return;
+    const live = numbers.find(n => n.head === slot), joins = live && live.age < CLEAR_HIT.numberJoinMs && live.chain < CLEAR_HIT.numberChainMs;
+    if (live && !joins) live.age = live.life;
+    if (!joins) {
+      spawnNumber({x, y, value, critical, tint});
+      const n = numbers.at(-1); // gone from the pool only when the value was nothing
+      Object.assign(n, {head: slot, total: value, chain: 0, life: CLEAR_HIT.numberMs, vx: 0, vy: 0, base: n.base * CLEAR_HIT.numberScale});
+      return;
+    }
+    live.total += value; live.age = 0;
+    live.node.label.text = String(Math.round(live.total));
+    if (critical && !live.node.star.visible) { live.node.star.visible = true; live.node.label.style.fill = 0xffd23f; live.base = BATTLE_FX_JUICY.criticalScale * CLEAR_HIT.numberScale; quartet.criticals++; }
+  }
   /** The 550 ms slanted move-name capsule over an ordinary skill's caster. */
   function spawnCapsule({slot, content, palette}) {
     if (!content) return;
@@ -805,6 +821,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         for (const end of endings) if (Math.abs(end.x - found.x) < 1 && Math.abs(end.y - found.y) < 1) end.used = true;
         const hasAtlasContact = ctx.autoMoveAtlas?.ownsContact(event.contactId) === true;
         const beamFinisher = ctx.autoMoveAtlas?.hasBeamFinisher?.(event.moveId);
+        const plainHit = juicy && ctx.autoMoveAtlas?.takesHit?.(event.moveId) === true; // an ordinary attack: one mark, one number
         const fx = fxFor(event.slot);
         fx.flash = 1; fx.squash = tier === 'heavy' ? 1 : tier === 'medium' ? 0.7 : 0.4;
         fx.knock = tier === 'heavy' ? 1 : 0.6; fx.knockDir = attacker ? Math.sign(target.x - attacker.x) || -target.facing : -target.facing;
@@ -830,19 +847,21 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           // White first, then the move's element on the rim; the knock follows the hit.
           fx.flashTint = palette.main; fx.knock = 1; fx.knockPx = choreo?.knockPx ?? BATTLE_FX_JUICY.knockPx[tier];
           // Contact: a saturated halo under a white-hot core (additive), readable on dark and pale floors.
-          if (!hasAtlasContact && !beamFinisher) spawnFlash({x: hit.x, y: hit.y, tint: palette.main, size: (tier === 'heavy' ? 46 : 30) * 1.9, life: tier === 'heavy' ? 210 : 150});
-          const holdMs = choreo?.hitStopMs ?? BATTLE_FX_JUICY.hitStopByTier[critical || look?.tier === 'ultimate' ? (tier === 'light' ? 'medium' : 'ultimate') : tier] ?? 0;
+          if (!plainHit && !hasAtlasContact && !beamFinisher) spawnFlash({x: hit.x, y: hit.y, tint: palette.main, size: (tier === 'heavy' ? 46 : 30) * 1.9, life: tier === 'heavy' ? 210 : 150});
+          const holdMs = plainHit ? CLEAR_HIT.holdMs[tier] : choreo?.hitStopMs ?? BATTLE_FX_JUICY.hitStopByTier[critical || look?.tier === 'ultimate' ? (tier === 'light' ? 'medium' : 'ultimate') : tier] ?? 0;
           if (holdMs > 0 && !reducedMotion) {
             hitStop = {ms: holdMs, slots: new Set([event.slot, event.attackerSlot].filter(s => s !== null && s !== undefined))};
             element?.hold(holdMs);
             quartet.hitStops++;
           }
           const p = toScreen(ctx, hit.x, target.top);
-          spawnNumber({x: p.x, y: p.y, value: event.damage, critical, dir: fx.knockDir || 1,
-            tint: target.team === ctx.localTeam ? 0xffd0c8 : 0xffffff});
+          const tint = target.team === ctx.localTeam ? 0xffd0c8 : 0xffffff;
+          if (plainHit) headNumber({slot: event.slot, x: p.x, y: p.y, value: event.damage, critical, tint});
+          else spawnNumber({x: p.x, y: p.y, value: event.damage, critical, dir: fx.knockDir || 1, tint});
           // The atlas owns the impact phase, including its ground accent.
-          if (!hasAtlasContact) dust({x: target.x, groundY: target.groundY, count: rich ? 4 : 2, spread: target.width * 0.3, push: fx.knockDir, life: 520, scale: 0.9});
+          if (!plainHit && !hasAtlasContact) dust({x: target.x, groundY: target.groundY, count: rich ? 4 : 2, spread: target.width * 0.3, push: fx.knockDir, life: 520, scale: 0.9});
         }
+        if (plainHit) { ctx.autoMoveAtlas.strike(event, target, attacker, tier); continue; }
         if (hasAtlasContact || beamFinisher) {
           const element = ctx.autoMoveAtlas.impact?.(event, hit, target);
           if (element) {
@@ -985,7 +1004,11 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         screenFlash = Math.max(screenFlash, elapsed - lastStrongFlashAt >= BATTLE_FX_COMFORT.flashGapMs ? 0.24 : 0.12);
         if (screenFlash >= 0.24) lastStrongFlashAt = elapsed;
         if (event.teamDown) { showBanner('K.O.!', {size: 44, fill: 0xffe36a, life: 1500}); ctx.camera?.director?.slowMo?.(BATTLE_FX_JUICY.slowMoMs); }
-        else { const p = toScreen(ctx, info.x, info.top); word({screenX: p.x, screenY: p.y - 8, content: text('倒下！'), size: 20, fill: 0xffb4a0}); }
+        else {
+          const p = toScreen(ctx, info.x, info.top), last = numbers.find(n => n.head === event.slot);
+          if (last) last.stays = true; // the last blow's number stays under the word
+          word({screenX: p.x, screenY: p.y - (last ? 38 : 8), content: text('倒下！'), size: 20, fill: 0xffb4a0});
+        }
       }
     }
   }
@@ -1214,8 +1237,12 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         const n = numbers[i];
         n.age += stepMs;
         if (n.age >= n.life) { n.node.visible = false; numberPool.push(n.node); numbers.splice(i, 1); continue; }
-        n.vy += 640 * dt; n.x += n.vx * dt; n.y += n.vy * dt;
-        const k = n.age / n.life, pop = reducedMotion ? 1 : n.age < 110 ? lerp(1.7, 1, n.age / 110) : 1;
+        if (n.head != null) {
+          const info = ctx.slotInfo?.(n.head);
+          if (info && !n.stays) { const p = toScreen(ctx, info.x, info.top); n.x = p.x; n.y = p.y - 16; }
+          n.chain += stepMs;
+        } else { n.vy += 640 * dt; n.x += n.vx * dt; n.y += n.vy * dt; }
+        const k = n.age / n.life, pop = reducedMotion ? 1 : n.age < 110 ? lerp(n.head != null ? 1.35 : 1.7, 1, n.age / 110) : 1;
         // The whole number stays on screen and off the HUD card rows (it used to be clipped at an edge or sit on a card's HP).
         const halfW = Math.max(18, (n.node.width || 0) / 2 + 4), halfH = Math.max(12, (n.node.height || 0) / 2 + 2);
         const topLimit = Math.max(halfH, (ctx.insets?.top ?? 0) + halfH), bottomLimit = Math.min(viewport.height - halfH, viewport.height - (ctx.insets?.bottom ?? 0) - halfH);

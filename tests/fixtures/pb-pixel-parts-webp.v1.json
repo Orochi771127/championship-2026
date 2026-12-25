@@ -74,6 +74,12 @@
       "webpSha256": "70616e8182f8fb43c0f9300e7d42642de668964f2b6f16c755bc1fe0eb6e602c",
       "webpBytes": 22594
     },
+    "clear-hit": {
+      "pngSha256": "fe432a41e9a5f09a3a9a88706b63cdb35a021ca5767287fcb68a99ca8a83b550",
+      "pngBytes": 33767,
+      "webpSha256": "5531d4a0d58b9f28dc25877d30f8ef6f735484e49212dd29787c3b98e5b63fa2",
+      "webpBytes": 16418
+    },
     "crown-wave": {
       "pngSha256": "f303517cb2f492af355df9b91c013b1b0f46cdc50533469fefe38d93dad0156b",
       "pngBytes": 111258,
