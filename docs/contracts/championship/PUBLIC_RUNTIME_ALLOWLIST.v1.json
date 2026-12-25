@@ -162815,10 +162815,14 @@
       "path": "assets/production/data-arena/pb-pixel-parts/fall-dust.json",
       "sha256": "43c2b9ac9bface01db07c26e0a8bdcbfb601f1e331eae2a59ca5857d23b849b6",
       "jsonFields": [
-        "back",
+        "back-l",
+        "back-m",
+        "back-s",
         "clips",
         "frames",
-        "front"
+        "front-l",
+        "front-m",
+        "front-s"
       ]
     },
     {

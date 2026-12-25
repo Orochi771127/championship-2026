@@ -101,3 +101,12 @@ test("the atlas picks the cloud and its time by weight", async () => {
   const source = fs.readFileSync("src/championship/presentation/battleFx/autoMoveAtlas.js", "utf8");
   assert.match(source, /`back-\$\{fall\.name\}`[^\n]*layer: 'under'/); assert.match(source, /`front-\$\{fall\.name\}`/);
 });
+
+test("the public list names every field of the three new packs, so the site can be built", async () => {
+  const { assertPublicBytes } = await import("../scripts/lib/public-runtime-boundary.mjs");
+  const list = JSON.parse(fs.readFileSync(new URL("../docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json", import.meta.url), "utf8"));
+  for (const pack of ["fall-dust", "great-wave", "crown-wave"]) {
+    const path = `assets/production/data-arena/pb-pixel-parts/${pack}.json`, row = list.files.find((file) => file.path === path);
+    assert.doesNotThrow(() => assertPublicBytes(path, fs.readFileSync(new URL(`../${path}`, import.meta.url)), row), pack);
+  }
+});
