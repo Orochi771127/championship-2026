@@ -30,6 +30,7 @@ import {battleEffectCellIsOriginal} from '../battleEffectSprites.js';
 import {createPixelHitBursts} from '../vfx/pixelHitBursts.js';
 import {createPixelMotes} from '../vfx/pixelMotes.js';
 import {productArenaMoveRecord} from '../../contracts/productArenaMoves.js';
+import {createBattleTime} from './battleTime.js';
 import {moveVfxChoreography as sharedChoreography, moveVfxSupportChoreography} from '../vfx/moveVfxChoreography.js';
 import {createMoveVfxSetPieces, bakedPieceLook, paintBakedPieceFrames, loadMoveVfx00GameDevsSprites, resolve00GameDevsPiece} from '../vfx/moveVfxSetPieces.js';
 /** Palette key -> the element its motes wear (as unifiedMoveVfxResolver reads a bank's family colour). */
@@ -369,7 +370,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
   const anchors = {NATIVE_IMPACT: 0, PROJECTILE_END: 0, BODY_SIDE: 0};
   // The last hits and the body each landed on, for review captures (read-only; never drives drawing).
   const hitLog = [], dotLog = {ticks: 0};
-  const falls = new Map(); // slot -> a beaten fighter on its way to the floor
+  const falls = new Map(), fallTime = createBattleTime(); // slot -> a beaten fighter on its way to the floor
   let lastCtx = null;
 
   // ---------------------------------------------------------------- primitives
@@ -993,16 +994,17 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
    * A beaten fighter's body meets the floor (Owner 2026-12-25: the old burst was one huge cloud and read as an explosion).
    * The battle throws it, holds, and lets it drop 0.6 to 1.8 s after the last blow: only then the thud, with a small
    * cloud of dust that pops up around the body. A fighter that sinks where it stands is never in the air.
+   * It waits in the battle's own time: the body hangs still through a freeze, somebody's special or a held room battle.
    */
   function updateFalls(view, ctx, dtMs) {
-    const held = (view?.nativeLifecycle?.timing?.pause ?? 0) > 0;
+    const spent = fallTime(view, dtMs);
     for (const [slot, fall] of falls) {
       const info = ctx.slotInfo?.(slot);
-      fall.age += dtMs;
+      fall.age += spent;
       if (!info || !info.down || fall.age > FALL.longestMs) { falls.delete(slot); continue; }
       const lift = info.liftNative ?? 0;
       if (lift > FALL.airborne) { fall.air = true; continue; }
-      if (!held) fall.still += dtMs;
+      fall.still += spent;
       if (lift > FALL.floor || !(fall.air || fall.still >= FALL.sinkMs)) continue;
       falls.delete(slot);
       const weight = fallWeight(info, ctx.nativeScale); // a hatchling drops with a puff, a giant with a thud

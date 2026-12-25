@@ -4,7 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createBattleFxLayer, fallWeight } from "../src/championship/presentation/battleFx/battleFxLayer.js";
-import { FALL_DUST, createAutoMoveAtlas } from "../src/championship/presentation/battleFx/autoMoveAtlas.js";
+import { FALL_DUST } from "../src/championship/presentation/battleFx/autoMoveAtlas.js";
+import { realAtlas } from "./helpers/auto-atlas.mjs";
 
 function fakePixi() {
   const point = () => ({ x: 0, y: 0, set(x, y = x) { this.x = x; this.y = y; }, copyFrom(p) { this.x = p.x; this.y = p.y; } });
@@ -20,22 +21,23 @@ function fakePixi() {
   class Text extends Container { constructor({ text, style }) { super(); Object.assign(this, { text, style: { ...style }, anchor: point() }); } }
   return { Container, Sprite, Graphics, Text, Texture: { from: () => ({ source: {}, destroy() {} }) } };
 }
-/** One knockout of slot 1. heights: [ms from the blow, native pixels off the floor]; a pause holds the whole battle. */
-function fall({ heights = [[0, 0]], pausedUntil = 0, reducedMotion = false, atlas = true, revivedAt = Infinity, ms = 2600, size = [60, 40] } = {}) {
+/** One knockout of slot 1. heights: [ms of the battle from the blow, native pixels off the floor]; stands: [from, to] = the battle stands still for that long. */
+function fall({ heights = [[0, 0]], pausedUntil = 0, stands = [0, 0], reducedMotion = false, atlas = true, revivedAt = Infinity, ms = 2600, size = [60, 40] } = {}) {
   const PIXI = fakePixi(), before = globalThis.document, gradient = { addColorStop() {} };
   const context = { createRadialGradient: () => gradient, fillRect() {}, translate() {}, scale() {}, beginPath() {}, arc() {}, fill() {} };
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => context }) };
-  let now = 0; const settled = [], shakes = [], squashes = [], puffs = [];
-  const lift = () => heights.filter(([at]) => at <= now).at(-1)[1];
+  let now = 0, fought = 0, frame = 0; const settled = [], shakes = [], squashes = [], puffs = [];
+  const lift = () => heights.filter(([at]) => at <= fought).at(-1)[1];
   const body = () => ({ slot: 1, x: 150, y: 100 - lift(), groundY: 100, top: 100 - size[1] - lift(), height: size[1], width: size[0], facing: -1, team: 1, liftNative: lift(), down: now < revivedAt });
   const ctx = { artRect: { x: 0, y: 0, width: 300, height: 200 }, nativeScale: 1, localTeam: 0, viewport: { width: 300, height: 200 }, opponentsOf: () => [0],
     slotInfo: (slot) => (slot === 1 ? body() : null), camera: { zoom: 1, x: 0, y: 0, director: { shake: (v) => shakes.push([now, v]), sequence() {}, slowMo() {} } },
-    autoMoveAtlas: { ownsActor: () => false, ownsContact: () => false, body: () => null, settle: (info, weight) => { settled.push([now, info, weight]); return atlas; } } };
+    autoMoveAtlas: { ownsActor: () => false, ownsContact: () => false, body: () => null, settle: (info, weight) => { settled.push([now, info, weight, fought]); return atlas; } } };
   try {
     const layer = createBattleFxLayer({ PIXI, worldBack: new PIXI.Container(), worldFront: new PIXI.Container(), screen: new PIXI.Container(), juicy: true, reducedMotion,
       describeMove: () => null, moveNameOf: () => "", nameOfSlot: () => "" });
     for (let first = true; now <= ms; now += 16, first = false) {
-      const view = { combatants: [], impactEffects: [], nativeLifecycle: { effectActors: [], active: [], timing: { pause: now < pausedUntil ? 30 : 0 } } };
+      if (now < stands[0] || now >= stands[1]) { fought += first ? 0 : 16; if (now >= pausedUntil) frame++; }
+      const view = { clock: { frames: frame }, combatants: [], impactEffects: [], nativeLifecycle: { effectActors: [], active: [], timing: { pause: now < pausedUntil ? 30 : 0 } } };
       layer.update(view, ctx, 16, first ? [{ type: "KO", slot: 1, teamDown: true }] : lift() === 0 && now > 1000 ? [{ type: "LANDED", slot: 1 }] : []);
       squashes.push([now, layer.actorFx(1)?.squashX ?? 1]); puffs.push([now, layer.getDiagnostics().particles]);
     }
@@ -58,6 +60,14 @@ test("a fighter that only sinks down has its dust once it lies there; the battle
   const plain = fall().settled, held = fall({ pausedUntil: 900 }).settled;
   assert.equal(plain.length, 1); assert.equal(held.length, 1);
   assert.ok(plain[0][0] > 300 && plain[0][0] < 600, String(plain[0][0])); assert.ok(held[0][0] - 900 > 300 && held[0][0] - 900 < 600, String(held[0][0]));
+});
+
+test("while the battle stands still (another special, a room battle that waits) the dust waits with the body", () => {
+  const stand = (from, long) => fall({ heights: THROWN, pausedUntil: 640, stands: [from, from + long], ms: 2600 + long }).settled;
+  for (const [from, what] of [[660, "still on its feet"], [1000, "in the air"]]) for (const long of [3000, 12000]) {
+    const settled = stand(from, long); assert.equal(settled.length, 1, `${what}, ${long} ms`);
+    assert.ok(settled[0][3] >= 1200 && settled[0][3] <= 1232, `${what}, ${long} ms: at the landing, not at ${settled[0][3]}`);
+  }
 });
 
 test("a partner brought back before it lands raises no dust; reduced motion keeps the dust and drops the shake", () => {
@@ -96,10 +106,17 @@ test("the clouds stay small beside the body: each has a back and a front, and no
   assert.ok(FALL_DUST.wide <= 1.7 && FALL_DUST.ms <= 650);
 });
 
-test("the atlas picks the cloud and its time by weight", async () => {
-  assert.equal(typeof createAutoMoveAtlas, "function");
-  const source = fs.readFileSync("src/championship/presentation/battleFx/autoMoveAtlas.js", "utf8");
-  assert.match(source, /`back-\$\{fall\.name\}`[^\n]*layer: 'under'/); assert.match(source, /`front-\$\{fall\.name\}`/);
+test("the atlas shows the cloud of the body's size, one half behind the fighters and one before them, and takes it away", async (t) => {
+  const { player, step, shown } = await realAtlas(t), widths = [];
+  for (const [weight, name] of [[0.5, "s"], [1, "m"], [1.35, "l"]]) {
+    const body = { slot: 3, x: 200, y: 100, groundY: 100, top: 20, width: 80, height: 80, down: true, team: 1 }, bodies = new Map([[3, body]]);
+    assert.equal(player.settle(body, weight), true); step({ bodies, dt: 0 }); step({ bodies, dt: 150 });
+    for (const [layer, half] of [["ground", "back"], ["front", "front"]]) assert.deepEqual(shown(layer).map((s) => s.clip), [`fall-dust/${half}-${name}`], `${name} ${half}`);
+    widths.push(shown("ground")[0].sx);
+    for (let i = 0; i < 20; i++) step({ bodies, dt: 50 });
+    assert.equal(shown("ground").length + shown("front").length, 0, "nothing stays");
+  }
+  assert.ok(widths[0] > widths[1] && widths[1] > widths[2], "each picture is drawn to the body, not stretched from one");
 });
 
 test("the public list names every field of the three new packs, so the site can be built", async () => {

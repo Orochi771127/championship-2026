@@ -4,6 +4,9 @@
 // spikes, runs at the foe and breaks over it. The art is one 3D wave baked to pixels (pack crown-wave,
 // scripts/vfx/water). Presentation only: the battle keeps its own launch, flight and contact. The wave starts with the
 // last moments of the special's prelude, runs while the launch is under way and breaks on the contact the battle reports.
+// It runs in the battle's own time: while that stands still (another special, a held room battle) it rolls on the spot.
+import {createBattleTime} from './battleTime.js';
+
 export const CROWN_WAVE_MOVE = 394;
 export const CROWN_WAVE_PACK = 'crown-wave';
 
@@ -15,6 +18,8 @@ const mix = (a, b, t) => a + (b - a) * t;
 
 export function createCrownWaves({parts, reducedMotion = false}) {
   const waves = new Map(); // caster slot -> its wave
+  const spent = new Map(); // caster slot -> the launch whose wave has broken: one cast, one wave
+  const ticks = createBattleTime('ticks'), clock = createBattleTime('clock');
 
   /** Where the wave is going: what the battle's own flight aims at, else the nearest foe. */
   function goalOf(wave, view, bodies, rect, scale) {
@@ -30,15 +35,16 @@ export function createCrownWaves({parts, reducedMotion = false}) {
 
   function update(view, bodies, dt, rect, scale) {
     const active = (view.nativeLifecycle?.active ?? []).filter(a => a.moveId === CROWN_WAVE_MOVE && a.phase !== 'DONE');
-    const cue = view.specialPrelude;
+    const cue = view.specialPrelude, ticked = ticks(view, dt), fought = clock(view, dt);
+    for (const [slot, object] of spent) if (!active.some(a => a.ownerSlot === slot && a.object === object)) spent.delete(slot);
     for (const launch of active) {
       const slot = launch.ownerSlot, body = bodies?.get(slot);
       let wave = waves.get(slot);
       const waiting = launch.phase === 'PRELUDE', left = waiting && cue?.slot === slot ? cue.endFrame - cue.frame : 0;
       if (wave && wave.object !== launch.object && wave.broken != null) wave = null;
       if (!wave) {
-        if (!(body?.width > 0) || body.down || (waiting && (!cue || left > LEAD_TICKS)) || !parts.ready(CROWN_WAVE_PACK)) continue;
-        wave = {slot, team: body.team, object: launch.object, side: Math.sign(body.facing) || 1, age: 0, run: 0, sprung: null, broken: null, lost: 0,
+        if (spent.get(slot) === launch.object || !(body?.width > 0) || body.down || (waiting && (!cue || left > LEAD_TICKS)) || !parts.ready(CROWN_WAVE_PACK)) continue;
+        wave = {slot, team: body.team, object: launch.object, side: Math.sign(body.facing) || 1, age: 0, rolled: 0, sprung: null, broken: null, lost: 0,
           from: {x: body.x, groundY: body.groundY}, size: body.height * STANDS / CREST};
         waves.set(slot, wave);
       }
@@ -46,8 +52,10 @@ export function createCrownWaves({parts, reducedMotion = false}) {
     }
     for (const [slot, wave] of waves) {
       const body = bodies?.get(slot);
-      wave.age += dt;
-      if (wave.sprung != null) wave.sprung += dt;
+      const gone = dt > 0 ? cue?.slot === slot ? ticked : fought : 0; // the fight's clock rests while its own special is shown
+      wave.age += gone;
+      if (wave.age >= RISE_MS) wave.rolled += dt;
+      if (wave.sprung != null) wave.sprung += gone;
       if (wave.broken == null) {
         const goal = goalOf(wave, view, bodies, rect, scale);
         if (goal && wave.sprung == null) wave.side = Math.sign(goal.x - wave.from.x) || wave.side;
@@ -63,6 +71,7 @@ export function createCrownWaves({parts, reducedMotion = false}) {
         wave.lost = alive ? 0 : wave.lost + dt;
         if (wave.lost > LOST_MS || wave.age > LONGEST_MS) wave.broken = 0; // nobody was there: it breaks where it is
       } else wave.broken += dt;
+      if (wave.broken != null) spent.set(slot, wave.object);
       if (wave.broken >= BREAK_MS || !wave.at) { waves.delete(slot); continue; }
       draw(wave);
     }
@@ -77,7 +86,7 @@ export function createCrownWaves({parts, reducedMotion = false}) {
       return parts.draw(CROWN_WAVE_PACK, 'crash', t, mix(at.x, end.x, cross), mix(at.y, end.y, cross), {...look, layer: t > 0.34 ? 'under' : 'top'});
     }
     if (wave.age < RISE_MS) return parts.draw(CROWN_WAVE_PACK, 'rise', clamp(wave.age / RISE_MS, 0, 0.99), at.x, at.y, look);
-    return parts.draw(CROWN_WAVE_PACK, 'roll', ((wave.age - RISE_MS) / 480) % 1, at.x, at.y, look);
+    return parts.draw(CROWN_WAVE_PACK, 'roll', (wave.rolled / 480) % 1, at.x, at.y, look);
   }
 
   return {
@@ -94,8 +103,8 @@ export function createCrownWaves({parts, reducedMotion = false}) {
       }
       return true;
     },
-    /** True for the battle's plain effect sprites of a cast whose wave is on screen. */
-    owns: origin => origin?.moveId === CROWN_WAVE_MOVE && waves.has(origin.slot),
+    /** True for the battle's plain effect sprites of a cast that has, or had, its wave. */
+    owns: origin => origin?.moveId === CROWN_WAVE_MOVE && (waves.has(origin.slot) || spent.has(origin.slot)),
     /** How the whale's body goes with it: down with the swell, up with the blow. */
     body(slot) {
       const wave = waves.get(slot);
@@ -104,6 +113,6 @@ export function createCrownWaves({parts, reducedMotion = false}) {
       return {squashX: 1 + 0.12 * k, squashY: 1 - 0.24 * k};
     },
     size: () => waves.size,
-    clear: () => waves.clear()
+    clear: () => { waves.clear(); spent.clear(); }
   };
 }

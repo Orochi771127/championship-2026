@@ -28,6 +28,11 @@ const topple = (v, at, scale, { run = 36, late = 0, turn = v.a, wait = false, li
 };
 /** Where the water meets the foe: a ring of it jumps up round its feet. */
 const splash = (v, o, scale, late = 0) => { v.pop("shared-ink/crown", { x: o.x, y: o.y + 4 }, 0.46, scale, { late }); v.burst("shared-ink/drop", o, { n: 8, wide: 2.4, r1: 104, up: 58, scale: 1.6, spin: 2, late }); };
+/** A show whose wave breaks once: on the blow, or where the body stops when it hits nobody. The world map tells the blow as the rush starts: there the wave runs first and breaks when the body arrives. */
+const breaker = ({ go, hit, land, ...show }) => ({ ...show,
+  go(v) { if (v.marks.owed && (v.met || v.run >= 1) && v.once("broke")) hit(v, v.marks.owed); if (!v.marks.broke) go(v); },
+  hit(v, o, blow) { if (blow?.ahead) v.marks.owed ??= o; else if (v.once("broke")) hit(v, o); },
+  land(v, at) { if (v.once("broke")) land(v, at); } });
 const FLOOR = 0.5, far2near = (v) => v.c >= 0 ? [-1, 1] : [1, -1];
 
 /** How high the arena's picture of a thrown foe is, t seconds after the grab (its own lift: up .34, stays .66, down .15). */
@@ -349,28 +354,28 @@ export const RUSH_CARDS = Object.freeze({
   // 巨浪推進: goes right through the foe. One breaking wave, baked for five ways it can run (scripts/vfx/water).
   "pb-285": card("rush", { packs: ["great-wave"], rest: 0.5 }, {
     // Rides on the back of the wave; at the foe the crest comes down on it.
-    wavecrest: {
+    wavecrest: breaker({
       body(it, b) { it.lift += b.tall * 0.5 * (b.u < 0 ? 0 : b.met ? 1 - ease(b.after / 0.4) : ease(b.u / 0.12)); if (b.u >= 0 && b.after < 0.3) { it.pose = "special"; it.phase = 0.46; it.tilt = -b.sign * 0.1; } },
       hold(v) { water(v, "rise", 0.4 * v.k, v.by(v.body, 26), 0.9); },
-      go(v) { if (v.marks.broke) return; surge(v, v.by(v.me, 26), 0.95); },
-      hit(v, o) { if (!v.once("broke")) return; topple(v, v.by(o, -6), 1, { run: 40 }); splash(v, o, 1.5, 0.08); },
-      land(v, at) { if (v.once("broke")) topple(v, at, 0.9, { run: 30 }); }
-    },
+      go(v) { surge(v, v.by(v.me, 26), 0.95); },
+      hit(v, o) { topple(v, v.by(o, -6), 1, { run: 40 }); splash(v, o, 1.5, 0.08); },
+      land(v, at) { topple(v, at, 0.9, { run: 30 }); }
+    }),
     // Two walls of water stand up on both sides and lean over the alley; behind the body they fall in.
-    waterlane: {
+    waterlane: breaker({
       body(it, b) { if (!b.met) { it.tilt = b.sign * 0.3; squash(it, 0.12); } },
       hold(v) { for (const w of far2near(v)) water(v, "rise", 0.4 * v.k, v.by(v.body, 6, w * 72), 0.66, { turn: v.a - w * Math.PI / 2 }); },
-      go(v) { if (v.marks.broke) return; for (const w of far2near(v)) surge(v, v.by(v.me, -8, w * 72), 0.7, { turn: v.a - w * Math.PI / 2 }); },
-      hit(v, o) { if (!v.once("broke")) return; splash(v, o, 1.7); for (const w of far2near(v)) topple(v, v.by(o, -14, w * 66), 0.74, { turn: v.a - w * Math.PI / 2, run: 46 }); },
-      land(v, at) { if (v.once("broke")) for (const w of far2near(v)) topple(v, v.by(at, -14, w * 66), 0.7, { turn: v.a - w * Math.PI / 2, run: 30 }); }
-    },
+      go(v) { for (const w of far2near(v)) surge(v, v.by(v.me, -8, w * 72), 0.7, { turn: v.a - w * Math.PI / 2 }); },
+      hit(v, o) { splash(v, o, 1.7); for (const w of far2near(v)) topple(v, v.by(o, -14, w * 66), 0.74, { turn: v.a - w * Math.PI / 2, run: 46 }); },
+      land(v, at) { for (const w of far2near(v)) topple(v, v.by(at, -14, w * 66), 0.7, { turn: v.a - w * Math.PI / 2, run: 30 }); }
+    }),
     // Three waves, each one higher than the last, the body in the last; they break one after another.
-    waveset: {
+    waveset: breaker({
       hold(v) { water(v, "rise", 0.4 * v.k, v.by(v.body, 40), 0.5); },
-      go(v) { if (v.marks.broke) return; for (const i of v.s < 0 ? [0, 1, 2] : [2, 1, 0]) surge(v, v.by(v.me, 92 - i * 44), 0.5 + 0.2 * i, { late: i * 0.05, beat: i * 0.3 }); },
-      hit(v, o) { if (!v.once("broke")) return; for (let i = 0; i < 3; i++) topple(v, v.by(o, 26 - i * 22), 0.55 + 0.2 * i, { run: 30, late: i * 0.09, wait: true }); splash(v, o, 1.2); splash(v, v.by(o, 14), 1.6, 0.18); },
-      land(v, at) { if (v.once("broke")) for (let i = 0; i < 3; i++) topple(v, v.by(at, 26 - i * 22), 0.5 + 0.18 * i, { run: 24, late: i * 0.09, wait: true }); }
-    }
+      go(v) { for (const i of v.s < 0 ? [0, 1, 2] : [2, 1, 0]) surge(v, v.by(v.me, 92 - i * 44), 0.5 + 0.2 * i, { late: i * 0.05, beat: i * 0.3 }); },
+      hit(v, o) { for (let i = 0; i < 3; i++) topple(v, v.by(o, 26 - i * 22), 0.55 + 0.2 * i, { run: 30, late: i * 0.09, wait: true }); splash(v, o, 1.2); splash(v, v.by(o, 14), 1.6, 0.18); },
+      land(v, at) { for (let i = 0; i < 3; i++) topple(v, v.by(at, 26 - i * 22), 0.5 + 0.18 * i, { run: 24, late: i * 0.09, wait: true }); }
+    })
   }),
 
   // 雷鳴踢: two kicks and the thunder behind them.
