@@ -29,6 +29,8 @@ export function playBoss({ zone, tier='NORMAL', seed=1, power=1, react=.25, read
   // What each of the player's moves took off him, from the light and from the dark, while he was not lying open.
   const acts = new Map(), blows = {};
   for (; steps<60*600 && s.mode!=='ENDED'; steps++) {
+    // A power move holds the whole fight: this player waits it out, and only fight time counts.
+    for (let i=0; i<600 && s.relay.performance; i++) sim.step({});
     const w = b.warning, dx = r.x-p.x, dy = r.y-p.y, d = Math.hypot(dx,dy)||1;
     if (w && b.serial !== serial) { serial = b.serial; read = random() < reads; }
     const awake = w && read && w.windup-b.left > react, held = awake || b.action==='WALK' && b.left<.3 || patient && !(b.action==='REST' && b.left>.45) && !(flank && w && b.left>.7 && Math.cos(Math.atan2(-dy,-dx)-b.face)<Math.cos(1.2));

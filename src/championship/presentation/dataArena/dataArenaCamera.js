@@ -212,7 +212,8 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           aimX = held.x; aimY = held.y;
           if (first) { x = aimX; y = aimY; }
         }
-        const k = battleFxApproach(dtMs, led ? glide < 1 ? 1 : 200 : 310);
+        // A glide is placed anew every frame from its start, so a paused frame (dt 0) stands still.
+        const k = led && glide < 1 ? 1 : battleFxApproach(dtMs, led ? 200 : 310);
         x += (aimX - x) * k; y += (aimY - y) * k;
         // Clamp the smoothed centre against BOTH live bodies, even at opposite edges.
         const dx = (freeW / 2 - 2) / zoom, dy = (freeH / 2 - 2) / zoom;

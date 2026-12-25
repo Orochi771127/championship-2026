@@ -149,6 +149,10 @@ test('the shot rests under small steps, follows a long walk and glides to a part
   let last = v, moved = 0;
   for (let i = 0; i < 60; i++) { v = step(300); assert.ok(Math.abs(v.x - last.x) < 28, `jump of ${v.x - last.x}`); moved += v.x - last.x; last = v; }
   assert.ok(moved > 60 && v.x + 300 * v.zoom > 59 + 17, 'and arrives');
+  for (let i = 0; i < 15; i++) v = step(1700);
+  const mid = v;
+  for (let i = 0; i < 30; i++) assert.ok(Math.abs(step(1700, 0).x - mid.x) < 1e-9, 'a paused page keeps the picture where it is');
+  assert.ok(Math.abs(step(1700).x - mid.x) < 28, 'and goes on from there');
 });
 
 function match() {

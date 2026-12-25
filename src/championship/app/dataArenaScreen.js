@@ -2249,8 +2249,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // The banner is gone 0.4 s before the fight goes on; two moves at one moment share the hold.
   function bannerLength(film) {
     if (!film) return undefined;
-    const powers = Math.max(1, film.cues.filter(c => c.kind === "POWER").length);
-    return Math.round((film.duration - film.elapsed - 0.4) * 1000 / powers / (spectatorMode ? spectatorSpeed : 1));
+    // An evolution on the same step holds longer than the move itself: the banner keeps to the move.
+    const powers = film.cues.filter(c => c.kind === "POWER"), speed = root.dataset.state === "REPLAY" ? replaySpeed : spectatorMode ? spectatorSpeed : 1;
+    if (!powers.length) return undefined;
+    return Math.round((powers[0].duration - film.elapsed - 0.4) * 1000 / powers.length / speed);
   }
   function ultCutIn(event) {
     if (!cutIn || !sim) return;
@@ -2334,6 +2336,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     replayPlayer = createRelayReplayPlayer(replay);
     replaySpeed = 1;
     replayPaused = false;
+    cutIn?.clear();
     sim = createDataArenaSimulation(replay.config);
     scene?.dispose(); scene = null;
     mountScene();
@@ -2363,6 +2366,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     track.appendChild(replayProgressFill);
     const exitBtn = button("da-chip-btn da-replay-bar__exit", t("replay.exit"), () => {
       replayPlayer = null;
+      replayPaused = false;
       clearReplayUi();
       showResult(true);
     }, signal);
@@ -2467,7 +2471,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       guardTiming(state);
     }
-    cutIn?.hold(paused || replayPaused);
+    cutIn?.hold(paused || replayPaused || document.hidden);
     scene.render(dtMs, paused || replayPaused || document.hidden);
     revealFightersUnderHud();
     if (root.dataset.state !== "SELECT") updateHud();
@@ -2574,6 +2578,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const clean = action => { try { action(); } catch (error) { console.error("DATA_ARENA_CLEANUP_FAILED", error); } };
     clean(() => { if (tickerCallback && stage) stage.app.ticker.remove(tickerCallback); });
     tickerCallback = null;
+    // A replay watched to its end leaves its pause on, and a banner may still stand: neither belongs to the next match.
+    if (typeof replayPaused !== "undefined") replayPaused = false;
+    if (typeof cutIn !== "undefined") clean(() => cutIn?.clear?.());
     if (bossStage) {
       endingDirector?.stop();
       rescuePanel?.sheet.remove();

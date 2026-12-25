@@ -195,6 +195,13 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
     return true;
   }
 
+  /** The fight is over or starts again: nothing of it stays on screen or in the queue. */
+  function drop() {
+    waiting.length = 0;
+    if (strip) clear(strip);
+    strip = null;
+  }
+
   /** The page is paused: the strip stands still with it. */
   function hold(paused) {
     if (!strip || strip.held === Boolean(paused)) return;
@@ -238,14 +245,13 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
     element: layer,
     play,
     hold,
+    clear: drop,
     capsule,
     getDiagnostics: () => Object.freeze({ played, capsules: capsulesShown, showing: Boolean(strip), live: capsules.size, waiting: waiting.length, dropped }),
     dispose() {
       if (disposed) return;
       disposed = true;
-      waiting.length = 0;
-      if (strip) clear(strip);
-      strip = null;
+      drop();
       for (const entry of capsules) clear(entry);
       capsules.clear();
       layer.remove();
