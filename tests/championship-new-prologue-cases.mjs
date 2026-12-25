@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {OPENING_BOX_FILM,OPENING_CARD_FILM,OPENING_EGG_NESTS,OPENING_EGG_PLACES,OPENING_FILM_CLIPS,OPENING_FILM_HEIGHT,OPENING_FILM_WIDTH,OPENING_RANCH_FILM,
   OPENING_STORY_BEATS,OPENING_STORY_BEAT_IDS,OPENING_STORY_PACE,openingFilmSrc} from '../src/championship/app/openingStoryScript.js';
+import {openingWait} from '../src/championship/app/openingPresentation.js';
 import {OPENING_FILM_MAX_ZOOM,createOpeningStoryFilm,openingFilmPlace,openingFilmShape} from '../src/championship/app/openingStoryFilm.js';
 
 const manifest=JSON.parse(readFileSync('assets/production/opening/new-prologue-r1-20261225/manifest.json','utf8'));
@@ -129,6 +130,14 @@ test('only a film that was really shown says "seen": words behind a missing film
     rig.film.play(OPENING_RANCH_FILM,{turns:true});rig.of('ranch').arrive();rig.front().show(OPENING_RANCH_FILM.range[1]-.02);assert.deepEqual(ends.at(-1),['ranch',true]);
   }finally{rig.end();}
   assert.match(readFileSync('src/championship/app/openingPresentation.js','utf8'),/shown===part&&seen\)onEnd\(\)/);
+});
+
+test('without motion the sounds still come one after the other, and nobody waits long for a picture that is there',()=>{
+  for(const ms of [120,540,1650])assert.equal(openingWait(ms),ms,'with motion nothing changes');
+  assert.equal(openingWait(540,{calm:true}),540);assert.equal(openingWait(1650,{calm:true}),740);
+  assert.equal(openingWait(360,{calm:true,moves:true}),0);assert.equal(openingWait(360,{moves:true}),360);
+  // Every wait of the scenes goes through it; a wait cut to nothing is what threw the sounds together.
+  assert.doesNotMatch(readFileSync('src/championship/app/openingPresentation.js','utf8'),/later\([^\n]*reduced\(\)\?0|\},reduced\(\)\?0:420/);
 });
 
 test('going back a page: a late picture from before the jump does not end the page',()=>{

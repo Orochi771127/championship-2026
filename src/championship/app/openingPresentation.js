@@ -30,6 +30,10 @@ import {fixedNameText} from '../text/zhHant.js';
 const EGG_ANSWER_MS=850,EGG_ANSWERED_MS=800;
 const CARD_IN_MS=1650,STAMP_MS=360,EGGS_IN_MS=620,FLY_MS=460,FALL_MS=620,NOTE_MS=620;
 const TYPE_MS=34;
+/** Without motion nothing flies or falls, but one sound still follows the other: the longest wait then. */
+const CALM_MS=740;
+/** `moves`: the wait is for something on its way. Without motion it is there already, so its sound is too. */
+export const openingWait=(ms,{calm=false,moves=false}={})=>!calm?ms:moves?0:Math.min(ms,CALM_MS);
 /** A name is written, not switched on: a finger on the phone, a pencil on the note. As long as its recording. */
 const WRITE=Object.freeze({trainer:Object.freeze({sound:'sign',ms:540}),egg:Object.freeze({sound:'pencil',ms:740})});
 
@@ -88,7 +92,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
         for(const letter of letters(value)){if(letter==='\n'){text.append(raw('br'));continue;}const glyph=raw('span','cm-cutscene__char',letter);glyph.style.setProperty('--c',String(step++));glyph.setAttribute('aria-hidden','true');text.append(glyph);}
         root.dataset.typing='true';say.dataset.phase='typing';clearTimeout(typing);typing=setTimeout(typed,reduced()?0:step*TYPE_MS+200);
       },
-      later(run,ms){setTimeout(()=>{if(alive())run();},reduced()?0:ms);},
+      later(run,ms,{moves=false}={}){setTimeout(()=>{if(alive())run();},openingWait(ms,{calm:reduced(),moves}));},
       play(part,onEnd=null){
         // Only a film that was really shown turns the page; without one the words wait for the reader's tap.
         if(onEnd)film.listen({onTime:(clip,seconds)=>sound.film(clip,seconds),onEnd:(shown,{seen})=>{if(alive()&&shown===part&&seen)onEnd();}});
@@ -157,8 +161,8 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
         live.later(()=>{animate(stamp,[{transform:'none',opacity:1},{transform:'translate(40%,-120%) rotate(10deg)',opacity:0}],{duration:300,easing:'ease-out'});sound.card('signed');
           // This name stays for the whole game: one key to write it again while the card is still here.
           const rewrite=button('cm-opening__rewrite cm-screen-back',live.words.rewrite,{nameAgain:'true'});rewrite.addEventListener('click',()=>licence({again:true}),{once:true});live.body.append(rewrite);
-          live.speak(fillAiChanText(line.signed,{tamer:trainerName}),{then(){sign.paper.dataset.point='partner';live.speak(line.partnerBox,{then:caught});}});},reduced()?0:420);
-      },STAMP_MS);
+          live.speak(fillAiChanText(line.signed,{tamer:trainerName}),{then(){sign.paper.dataset.point='partner';live.speak(line.partnerBox,{then:caught});}});},420);
+      },STAMP_MS,{moves:true});
     }});
     const paper=picture(OPENING_STORY_PICTURES.card,'cm-sign__picture'),stamped=picture(OPENING_STORY_PICTURES.cardStamped);
     // The partner's box stays empty: it signs its own name in chapter one.
@@ -224,7 +228,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
     const halo=raw('i','cm-film__halo');halo.style.setProperty('--egg-aura',egg.element.color);Object.assign(halo.style,{left:`${spot[0]}px`,top:`${spot[1]-70}px`});
     const image=eggAt(egg,spot,'cm-film__egg');film.layer.append(halo,image);live.root.dataset.flash='true';
     animate(image,[{transform:'translateY(-900px) scale(1.5)',easing:'cubic-bezier(.5,0,.9,.7)'},{transform:'none',offset:.62,easing:'ease-out'},{transform:'translateY(6px) scale(1.08,.88)',offset:.7},{transform:'translateY(-26px) scale(.97,1.04)',offset:.84,easing:'ease-in'},{transform:'none'}],{duration:FALL_MS*1.5});
-    live.later(()=>sound.card('caught'),FALL_MS*.93);
+    live.later(()=>sound.card('caught'),FALL_MS*.93,{moves:true});
     live.speak(live.words.live.caught,{then(){live.speak(live.words.live.enter,{then:eggAnswer});}});
   }
   // The player taps the shell once; what is inside pushes back twice. Tapping again plays it again.
