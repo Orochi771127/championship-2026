@@ -89,7 +89,7 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
       else show(item.input);
     }
   }
-  function show({ team = "ally", portrait = null, species = null, silhouette = false, moveName = "", moveIcon = null, casterName = "", palette = "neutral", focus = null } = {}) {
+  function show({ team = "ally", portrait = null, species = null, silhouette = false, moveName = "", moveIcon = null, casterName = "", palette = "neutral", focus = null, length = SKILL_CUT_IN_TIMING.length } = {}) {
     if (strip) { clear(strip); strip = null; }
     const env = ceremonyEnvironment(doc);
     const node = juicyNode(doc, "div", "cm-cutin");
@@ -101,7 +101,9 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
       if (typeof element?.animate !== "function") return;
       animations.push(element.animate(keyframes, { fill: "both", ...options }));
     };
-    const T = SKILL_CUT_IN_TIMING;
+    // A longer strip (a held 3v3 power move) comes and goes at the same speed and only stands longer.
+    const more = Math.max(0, length - SKILL_CUT_IN_TIMING.length), S = SKILL_CUT_IN_TIMING;
+    const T = more ? { ...S, length: S.length + more, leave: S.leave + more, dimHold: S.dimHold + more, dimEnd: S.dimEnd + more } : S;
     if (spotlight) {
       const dim = juicyNode(doc, "i", "cm-cutin__dim");
       if (focus && Number.isFinite(focus.x) && Number.isFinite(focus.y)) {
@@ -183,7 +185,7 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
       ], { duration: T.length, easing: "ease-out" });
     }
     if (env.motion !== "reduced") playCeremonySound("cutin", doc);
-    const entry = { node, animations, image, body };
+    const entry = { node, animations, image, body, held: false };
     strip = entry;
     played++;
     const finished = animations[animations.length - 1]?.finished;
@@ -191,6 +193,13 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
     if (finished) finished.then(end, () => {});
     else setTimer(end, T.length);
     return true;
+  }
+
+  /** The page is paused: the strip stands still with it. */
+  function hold(paused) {
+    if (!strip || strip.held === Boolean(paused)) return;
+    strip.held = Boolean(paused);
+    for (const animation of strip.animations) { try { if (paused) animation.pause?.(); else animation.play?.(); } catch { /* gone */ } }
   }
 
   /** The 550 ms slanted name capsule for an ordinary skill, at a screen point. */
@@ -228,6 +237,7 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
   return Object.freeze({
     element: layer,
     play,
+    hold,
     capsule,
     getDiagnostics: () => Object.freeze({ played, capsules: capsulesShown, showing: Boolean(strip), live: capsules.size, waiting: waiting.length, dropped }),
     dispose() {

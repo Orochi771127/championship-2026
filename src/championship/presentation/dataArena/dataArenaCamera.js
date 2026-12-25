@@ -34,10 +34,10 @@ export function relayPerformanceShot(film) {
   const cue = film.cues[0];
   // Owner 2026-12-08: a swap is held and framed like a burst (「換隻…要特寫然後暫停整場的打鬥」).
   const evolution = cue.kind === "EVOLVE" || cue.kind === "SWAP";
-  if (!evolution && cue.framing !== "SINGLE") return null;
-  const phase = film.elapsed / cue.duration;
-  const weight = evolution ? smoothStep(film.elapsed / 0.28)
-    : smoothStep(phase / 0.34) * (1 - smoothStep((phase - 0.50) / 0.42));
+  // Owner 2026-12-25 (「聚焦在特定的攻擊，攻擊結束以後鏡頭恢復」): every power move gets its look at the caster while the
+  // fight is held. The wide shot with the whole warning is back 0.4 s before the fight goes on, so both sides can plan.
+  const weight = smoothStep(film.elapsed / (evolution ? 0.28 : 0.3))
+    * (evolution ? 1 : 1 - smoothStep((film.elapsed - (cue.duration - 0.9)) / 0.5));
   // Both reveals finish half a second before the wave. Reacquire the live frame in that remaining hold.
   const handback = evolution ? smoothStep((film.elapsed - (cue.duration - .40)) / .36) : 0;
   return { x: cue.x, y: cue.y, evolution, weight, handback, cue };
@@ -55,7 +55,50 @@ export function dataArenaBaseZoom(viewportWidth, viewportHeight) {
   return clamp(Math.min(area, viewportWidth / 560), 0.42, 1.6);
 }
 
-export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null, relayWide = false, landscapeRelay = false, stage = null } = {}) {
+/**
+ * Where a landscape 3v3 stands (Owner 2026-12-25: 「角色都會跑到動態島或者是不好按的位置」). As in a MOBA on a phone the
+ * player's own partner leads: it stays clear of every key, of the thumb pad and of the phone's cut-out. The rival stays
+ * on the free screen too and gives way when both cannot. The shot rests until one of these asks for a move, so small
+ * steps do not swing it. Returns the world point that belongs in the middle of the screen.
+ */
+export function relayStand({ viewport, zoom, own, foe, boxes = [], safe = null, held = null, limits }) {
+  const { width: w, height: h } = viewport, unit = Math.min(w / 844, h / 390), gap = 5 * unit;
+  const l = Math.max(gap, safe?.left ?? 0), r = w - Math.max(gap, safe?.right ?? 0), t = Math.max(gap, safe?.top ?? 0), b = h - Math.max(gap, safe?.bottom ?? 0);
+  const middle = { x: (l + r) / 2, y: h * 0.47 };
+  // The own partner counts twice, so with both far apart it is the rival that nears the edge.
+  const ideal = foe ? { x: (own.x * 2 + foe.x) / 3, y: (own.y * 2 + foe.y) / 3 } : own;
+  const cost = (x, y) => {
+    const ox = w / 2 - x * zoom, oy = h / 2 - y * zoom;
+    const body = (who, out, under) => {
+      const left = ox + (who.x - who.half) * zoom, right = ox + (who.x + who.half) * zoom, top = oy + (who.y - who.tall) * zoom, foot = oy + (who.y + 16) * zoom;
+      let sum = out * (Math.max(0, l - left) + Math.max(0, right - r) + Math.max(0, t - top) + Math.max(0, foot - b));
+      for (const box of boxes) {
+        const across = Math.min(right, box.right + gap) - Math.max(left, box.left - gap), down = Math.min(foot, box.bottom + gap) - Math.max(top, box.top - gap);
+        if (across > 0 && down > 0) sum += under * Math.min(across, down);
+      }
+      return sum / unit;
+    };
+    const away = Math.hypot(ox + ideal.x * zoom - middle.x, oy + ideal.y * zoom - middle.y) / unit;
+    const moved = held ? Math.hypot(x - held.x, y - held.y) * zoom / unit : 0;
+    return body(own, 14, 16) + (foe ? body(foe, 9, 2) : 0) + away * away * 0.0012 + moved * 0.12;
+  };
+  const place = (x, y) => ({ x: clamp(x, limits.left, limits.right), y: clamp(y, limits.top, limits.bottom) });
+  let best = place(held?.x ?? ideal.x - (middle.x - w / 2) / zoom, held?.y ?? ideal.y - (middle.y - h / 2) / zoom), least = cost(best.x, best.y);
+  const look = (cx, cy, step, reachX, reachY) => {
+    for (let i = -reachX; i <= reachX; i++) for (let j = -reachY; j <= reachY; j++) {
+      const at = place(cx + i * step, cy + j * step), value = cost(at.x, at.y);
+      if (value < least - 1e-9) { least = value; best = at; }
+    }
+  };
+  look(ideal.x - (middle.x - w / 2) / zoom, ideal.y - (middle.y - h / 2) / zoom, 26 * unit / zoom, 11, 6);
+  for (const step of [9, 3, 1]) look(best.x, best.y, step * unit / zoom, 2, 2);
+  return best;
+}
+
+export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null, relayWide = false, landscapeRelay = false, stage = null, bleed = null } = {}) {
+  // How far the field's picture reaches past the grid (world px): the 3v3 shot may look that far beyond the border.
+  const bleedX = bleed?.x ?? 0, bleedY = bleed?.y ?? 0;
+  let held = null, seen = null, glide = 1, from = null;
   // The part of the field a 3v3 shows from its normal distance. The range is larger than that (Owner 2026-12-23), so
   // partners keep their size and the shot widens only for two bodies that really stand that far apart.
   const stageW = stage?.width ?? worldWidth, stageH = stage?.height ?? worldHeight;
@@ -88,7 +131,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
       punchTimer = Math.max(punchTimer, punchDuration);
     },
     snap(targetX, targetY) { x = targetX; y = targetY; },
-    update({ dtMs, viewport, bossCourt = false, elapsed = 0, boxes = null, encounter = null, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
+    update({ dtMs, viewport, bossCourt = false, elapsed = 0, boxes = null, safe = null, rise = null, encounter = null, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
       if (bossCourt) {
         const dt=Math.min(.1,dtMs/1000);
         time+=dt;
@@ -117,13 +160,15 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
             fitWidth = freeW;
             fitHeight = freeH;
             areaScale = 1;
+            held = seen = null;
             relayFit = Math.max(freeW / stageW, freeH / stageH);
           }
           // Cover the viewport with the native stage. Widen only when an outer foot or head
           // needs it. Retain that wider framing when the fighters approach one another.
           const spanX = Math.abs(target.x - other.x) + 88;
           const spanY = Math.max(target.y, other.y) + 24 - topOfBodies;
-          relayFit = Math.min(relayFit, (freeW - 4) / spanX, (freeH - 4) / spanY);
+          // Both fit between the phone's cut-out and the far edge.
+          relayFit = Math.min(relayFit, (freeW - 4 - (boxes ? (safe?.left ?? 0) + (safe?.right ?? 0) : 0)) / spanX, (freeH - 4) / spanY);
           // Two field tiles of escape space outside the tell.
           const fit = danger ? Math.min((freeW - 8) / (danger.right - danger.left),
             (freeH - 8) / (danger.bottom - danger.top)) / relayFit : 1;
@@ -149,17 +194,32 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const midX = opponent ? (target.x + opponent.x) / 2 : target.x;
         const midY = opponent ? (target.y + opponent.y) / 2 : target.y;
         const drift = overview ? 0 : 0.28;
-        const aimX = worldWidth / 2 + (midX - worldWidth / 2) * drift;
+        let aimX = worldWidth / 2 + (midX - worldWidth / 2) * drift;
         const laneY = (worldHeight - stageH) / 2 + stageH * (portraitMap ? 0.5 : 0.60);
-        const aimY = laneY + (midY - laneY) * drift;
-        const k = battleFxApproach(dtMs, 310);
+        let aimY = laneY + (midY - laneY) * drift;
+        const led = landscapeRelay && boxes;
+        const span = (half, size, past) => half * 2 >= size + past * 2 ? [size / 2, size / 2] : [half - past, size + past - half];
+        if (led) {
+          const [left, right] = span(freeW / (2 * zoom), worldWidth, bleedX), [top, bottom] = span(freeH / (2 * zoom), worldHeight, bleedY);
+          const body = (who, up) => ({ x: who.x, y: who.y, half: 40, tall: 118 + (who.airZ ?? 0) + (up ?? 0) });
+          const first = !held;
+          // A partner sent in stands at once at the far end: the shot travels to it instead of jumping.
+          const at = [target.x, target.y, other.x, other.y], far = i => Math.hypot(at[i] - seen[i], at[i + 1] - seen[i + 1]) > 240;
+          if (seen && (far(0) || far(2))) { glide = 0; from = { x, y }; }
+          else glide = Math.min(1, glide + Math.max(0, dtMs) / 600);
+          seen = at;
+          held = relayStand({ viewport, zoom, own: body(target, rise?.own), foe: opponent ? body(opponent, rise?.foe) : null, boxes, safe, held, limits: { left, right, top, bottom } });
+          aimX = held.x; aimY = held.y;
+          if (first) { x = aimX; y = aimY; }
+        }
+        const k = battleFxApproach(dtMs, led ? glide < 1 ? 1 : 200 : 310);
         x += (aimX - x) * k; y += (aimY - y) * k;
         // Clamp the smoothed centre against BOTH live bodies, even at opposite edges.
         const dx = (freeW / 2 - 2) / zoom, dy = (freeH / 2 - 2) / zoom;
         if (landscapeRelay) {
           const halfW = freeW / (2 * zoom), halfH = freeH / (2 * zoom);
-          x = halfW <= worldWidth / 2 ? clamp(x, halfW, worldWidth - halfW) : worldWidth / 2;
-          y = halfH <= worldHeight / 2 ? clamp(y, halfH, worldHeight - halfH) : worldHeight / 2;
+          const past = led ? [bleedX, bleedY] : [0, 0];
+          x = clamp(x, ...span(halfW, worldWidth, past[0])); y = clamp(y, ...span(halfH, worldHeight, past[1]));
         }
         x = clamp(x, Math.max(target.x, other.x) + 44 - dx, Math.min(target.x, other.x) - 44 + dx);
         const minY = Math.max(target.y, other.y) + 24 - dy;
@@ -169,6 +229,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           x = clamp(x, danger.right - dx, danger.left + dx);
           y = clamp(y, danger.bottom - dy, danger.top + dy);
         }
+        if (led && glide < 1) { const way = smoothStep(glide); x = from.x + (x - from.x) * way; y = from.y + (y - from.y) * way; }
         time += Math.max(0, dtMs);
         const dtSecWide = Math.max(0, dtMs) / 1000;
         if (punchTimer > 0) {
@@ -218,10 +279,15 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         };
         let totalZoom = liveZoom, screenX = ox, screenY = oy;
         if (weight > 0) {
-          const shotView = landscapeRelay ? battleFocusViewport({ width: viewport.width, height: viewport.height,
+          let shotView = landscapeRelay ? battleFocusViewport({ width: viewport.width, height: viewport.height,
             anchorX: ox + zoom * anchorX / weight, anchorY: oy + zoom * anchorY / weight,
             zoomQ12: 4096 * (1 + weight), share: BATTLE_PRELUDE_ZOOM_SHARE })
             : zoneFilmView(anchorX / weight, anchorY / weight, Math.min(1, weight));
+          if (landscapeRelay && shot?.cue.kind === "POWER") {
+            // The move's banner crosses the upper half: the caster stands clear below it, between pad and keys.
+            shotView = { ...shotView, x: shotView.x + (viewport.width * 0.44 - shotView.anchorX) * weight,
+              y: shotView.y + (viewport.height * 0.8 - shotView.anchorY) * weight };
+          }
           let share = 1;
           const handback = shot?.handback ?? 1;
           if (handback > 0) {

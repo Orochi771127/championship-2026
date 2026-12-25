@@ -431,7 +431,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const field = el("div", "da-field");
   // Arcade theme (Owner 2026-10-28): a power skill's cut-in strip with a 35 %
   // spotlight on the caster. DOM only; the arena keeps stepping underneath.
-  const cutIn = juicyPresentationEnabled(document) ? createSkillCutInLayer({ host: field, spotlight: true }) : null;
+  const cutIn = juicyPresentationEnabled(document) ? createSkillCutInLayer({ host: field, spotlight: gameMode !== "RELAY", queue: gameMode === "RELAY" }) : null;
   const hud = el("div", "da-hud");
   const performanceStrip = el("div", "da-performance-strip");
   performanceStrip.hidden = true;
@@ -904,14 +904,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // then intersect it with the sprites as actually drawn (including jumps and recovery).
   // Convert the live controls to stage pixels. Retain the most recent
   // thumb footprint when released so repeated taps do not pump the lens.
-  let thumb=null, lastLayout='';
-  function measureHill() {
-    if(!bossStage || !scene) return;
+  let thumb=null, lastLayout='', safeProbe=null, measureKeysAt=0;
+  function measureKeys() {
+    if(gameMode!=='RELAY' || isPortrait() || !scene) return;
     const layout=[root.dataset.input,root.dataset.touchLayout,stage.screen.width,stage.screen.height].join('/');
-    if(layout!==lastLayout) { lastLayout=layout; thumb=null; measureControlsAt=0; }
-    if(performance.now()<measureControlsAt) return;
+    if(layout!==lastLayout) { lastLayout=layout; thumb=null; measureControlsAt=measureKeysAt=0; }
+    if(performance.now()<measureKeysAt) return;
     const rect=field.getBoundingClientRect();
     if(!rect.width || !rect.height) return;
+    measureKeysAt=performance.now()+250;
     const sx=stage.screen.width/rect.width, sy=stage.screen.height/rect.height;
     const boxes=[];
     // Measure the unlockable disc in the real layout, even before it is
@@ -928,7 +929,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     ultButton.hidden=hidden;
     if(thumb) boxes.push(thumb);
-    scene.setBossControls(boxes);
+    // What the phone itself covers: the cut-out at the side and the home bar.
+    if(!safeProbe) { safeProbe=el('span'); safeProbe.setAttribute('aria-hidden','true');
+      safeProbe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; }
+    if(!safeProbe.isConnected) root.appendChild(safeProbe);
+    const s=safeProbe.getBoundingClientRect(), over=value=>Math.max(0,value);
+    scene.setControls(boxes, s.width ? {left:over(s.left-rect.left)*sx,right:over(rect.right-s.right)*sx,top:over(s.top-rect.top)*sy,bottom:over(rect.bottom-s.bottom)*sy} : null);
   }
   function revealFightersUnderHud() {
     if (gameMode !== "RELAY" || root.dataset.state !== "PLAY" || isPortrait()) return;
@@ -955,7 +961,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
   }
   function buildHud() {
-    measureControlsAt = 0;
+    measureControlsAt = measureKeysAt = 0;
     hud.replaceChildren();
     const top = el("div", "da-hud__top");
     const left = el("div", "da-hud__vitals");
@@ -1197,7 +1203,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       performanceStrip.dataset.cues = stripKey;
       performanceStrip.textContent = cues.map(c => t(c.side === "player" ? "relay.power.mine" : "relay.power.foe",
         { move: moveName(c.moveId) })).join("　／　");
-      performanceStrip.hidden = !cues.length;
+      performanceStrip.hidden = !cues.length || Boolean(cutIn);
     }
     const snap = sim.getSnapshot();
     const p = snap.player, m = snap.mate;
@@ -2170,6 +2176,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           if (gameMode === "RELAY" && audio?.moves?.cast({ ...voiceOf(event), windup: ultimateLead(event) })) { /* its own wind-up */ }
           else if (event.performance) audio?.playWindup?.({ ...spec, duration: event.windup, pan: p });
           else audio?.playMove({ ...spec, phase: "release", ultimate: true, pan: p });
+          // Owner 2026-12-25: a 3v3 power move stops the fight under the regular battle's banner, on both sides.
+          if (event.performance && cutIn) { ultCutIn(event); break; }
           if (gameMode === "RELAY" && relayTrial) {
             if (sim.getState().relay?.performance) break;
             const label = hudRefs.powerNotice;
@@ -2238,6 +2246,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
     }
   }
+  // The banner is gone 0.4 s before the fight goes on; two moves at one moment share the hold.
+  function bannerLength(film) {
+    if (!film) return undefined;
+    const powers = Math.max(1, film.cues.filter(c => c.kind === "POWER").length);
+    return Math.round((film.duration - film.elapsed - 0.4) * 1000 / powers / (spectatorMode ? spectatorSpeed : 1));
+  }
   function ultCutIn(event) {
     if (!cutIn || !sim) return;
     const state = sim.getState();
@@ -2256,7 +2270,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       ? speciesName(activeBurstForm.form)
       : (mine ? cast.partners.find((p) => p.speciesId === speciesId)?.name ?? "" : rivalName(rival?.definitionId ?? rival?.id));
     cutIn.play({ team: mine ? "ally" : "enemy", species: speciesId, moveName: moveName(event.moveId), moveIcon: /^relay/.test(String(event.moveId)) ? null : moveIconSrc(event.moveId),
-      casterName, palette: element ?? (mine ? "light" : "dark"), focus });
+      casterName, palette: element ?? (mine ? "light" : "dark"), focus, ...(event.performance ? { length: bannerLength(state.relay?.performance) } : {}) });
   }
   let vignetteTimer = null;
   function flashVignette() {
@@ -2444,8 +2458,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const state = sim.getState();
     audio?.setLaser(state.laser.firing && root.dataset.state === "PLAY" && !paused, state.laser.heat / sim.stats.heatCapacity);
     scene.setAimGuide?.(touchActive && root.dataset.state === "PLAY" ? aimGuide() : null);
+    measureKeys();
     if (bossStage) {
-      measureHill();
       const boss=state.relay?.boss;
       if(oath && state.tournament?.status==='INTRO' && state.time>=knockTimes[knocks]) {
         knocks++;
@@ -2453,6 +2467,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       guardTiming(state);
     }
+    cutIn?.hold(paused || replayPaused);
     scene.render(dtMs, paused || replayPaused || document.hidden);
     revealFightersUnderHud();
     if (root.dataset.state !== "SELECT") updateHud();
@@ -2835,7 +2850,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         touch.style.visibility='visible';
         touch.style.opacity=hud.style.opacity='.01';
         updateHud();
-        measureHill();
+        measureKeys();
         scene.warmBoss(campaign.mechanic);
         if(lamp && campaign.mechanic.rage) {
           // Prime the same composited layers as the reveal, underneath loading.
@@ -4499,7 +4514,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               if ((scene.getTimeScale?.() ?? 1) > 0) sim.step(inp);
               if (bossStage) { bossRelease(); bossClock(st); guardTiming(st); }
               const events = sim.drainEvents(); if (events.length) handleEvents(events);
-              if(bossStage && i===0) measureHill();
+              if(i===0) measureKeys();
               scene.render(STEP_MS, false);
             }
             updateHud();

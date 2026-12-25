@@ -436,7 +436,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const lobFrom = { player: null, rival: null };
 
   const camera = createDataArenaCamera({ worldWidth, worldHeight, reducedMotion, shake, landscapeRelay, relayWide: landscapeRelay || state.gameMode === "RELAY" && state.relayRules === "pb", cover: Boolean(grid.map.battleFieldId), artBounds: environment?.manifest?.cameraArtBounds,
-    stage: MAP.viewCols ? { width: MAP.viewCols * cell, height: MAP.viewRows * cell } : null });
+    stage: MAP.viewCols ? { width: MAP.viewCols * cell, height: MAP.viewRows * cell } : null, bleed: environment?.manifest?.bleed ?? null });
   let elapsed = 0;
   let ambientElapsed = 0;
   // Winged fighters in 3v3 are shown flying (WING_FLIGHT_20261223, dataArenaFlight.js). Display only: the fight never
@@ -485,7 +485,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
   let view = null;
   // Screen px the DOM HUD covers at the top and bottom (portrait touch pad); the camera frames the bodies between them.
-  let hudInsets = null, bossControls=null;
+  // A landscape 3v3 gets the keys themselves (`controls`) and the phone's cut-out (`safeArea`), in screen px.
+  let hudInsets = null, controls=null, safeArea=null;
   const floorOffset=(x,y)=>(environment?dataArenaEnvironmentFloorOffset(grid,x,y,environment.manifest):0)
     +(interactionArt&&grid.surfaceAt(x,y).startsWith("ICE")?(interactionArt.manifest.ice.floorOffsetPx??2.94):0);
 
@@ -4688,7 +4689,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (evolving) slot.revealLift = slot.lift;
       if (slot.revealLift != null) visibleHeadY = Math.min(visibleHeadY, slot.actor.container.y - slot.revealLift);
     }
-    view = camera.update({ bossCourt:MAP.bossCourt, boxes:bossControls, elapsed:state.time, encounter:state.relay?.boss, dtMs: Math.min(100, performanceMs), viewport, performanceFocus, areaFrame, visibleHeadY, target: focus, velocity: { x: focus.vx, y: focus.vy },
+    view = camera.update({ bossCourt:MAP.bossCourt, boxes:controls, safe:safeArea, rise:{ own: flightRise(player.id), foe: sideRise('rival') }, elapsed:state.time, encounter:state.relay?.boss, dtMs: Math.min(100, performanceMs), viewport, performanceFocus, areaFrame, visibleHeadY, target: focus, velocity: { x: focus.vx, y: focus.vy },
       aim: state.laser.firing ? { x: state.laser.x1, y: state.laser.y1 } : null, threat,
       opponent: MAP.bossCourt ? state.rivals[0] : state.rivals.find((rival) => rival.active !== false && rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift, insets: hudInsets,
       overview: state.gameMode === "RELAY" && state.tournament?.status === "INTRO" });
@@ -5693,7 +5694,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     handleEvents,
     worldToScreen,
     screenToWorld,
-    setBossControls(boxes) { bossControls=boxes; },
+    setControls(boxes, safe = null) { controls=boxes; safeArea=safe; },
     warmBoss(spec) {
       // Render on the existing stage, under LOADING. Upload the hill, actors,
       // PB atlas pages and both graphics passes without stepping the battle.
