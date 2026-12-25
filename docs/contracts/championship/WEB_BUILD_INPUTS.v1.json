@@ -61219,7 +61219,7 @@
       },
       {
         "path": "src/championship/app/openingPresentation.js",
-        "sha256": "0dd958020f7389dfc05d50dc44e7b31adcabaa8e19e35c3cccd3166bc44ae268"
+        "sha256": "c79f932751e0fc1a43832d9da793c5d1079286e1eee92e2d81456ea3f7cff236"
       },
       {
         "path": "src/championship/app/openingSound.js",
@@ -87355,7 +87355,7 @@
       },
       {
         "path": "src/championship/app/openingStory.css",
-        "sha256": "756fcf79304d32b08e4ad9c867724a5bb76d3d81870b277227d5739ae095f320"
+        "sha256": "3771e2966df584a972bd5e10e6af618f15c6367eaac30effbd95528574657f3e"
       },
       {
         "path": "assets/production/original-game-sfx-r3/opening/sign_a.mp3",

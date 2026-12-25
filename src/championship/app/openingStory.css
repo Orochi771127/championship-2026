@@ -43,10 +43,13 @@
 #cm-opening .cm-opening-story .cm-cutscene__dialogue { grid-row: 4; margin: 0 auto; }
 #cm-opening .cm-opening-story[data-beat-kind="film"] .cm-cutscene__dialogue { visibility: hidden; }
 #cm-opening .cm-cutscene__line { white-space: pre-line; max-height: none; overflow: visible; overflow-wrap: anywhere; }
-#cm-opening .cm-cutscene__speaker { margin: 0; font-size: calc(clamp(15px, calc(2 * var(--cm-vw, 1vw)), 19px) * var(--text-scale, 1)); }
+#cm-opening .cm-cutscene__speaker { margin: 0; font-size: var(--fs-body); }
 /* Phones already follow the text-size setting (ui/storyVn.css); a computer's larger line follows it here. */
 @media (orientation: landscape) and (min-height: 481px) {
-  #cm-opening .cm-cutscene__line { font-size: calc(clamp(15px, calc(2.2 * var(--cm-vw, 1vw)), 21px) * var(--text-scale, 1)); }
+  #cm-opening :is(.cm-cutscene__line, .cm-cutscene__speaker) { font-size: var(--fs-title-2); }
+}
+@media (orientation: landscape) and (min-height: 481px) and (min-width: 1000px) {
+  #cm-opening .cm-cutscene__line { font-size: var(--fs-title-1); }
 }
 #cm-opening .cm-cutscene__hint { position: absolute; right: 46px; bottom: 9px; color: var(--vn-gold); font-size: var(--fs-label); font-weight: 800; opacity: 0; }
 #cm-opening .cm-cutscene__dialogue[data-phase="done"] .cm-cutscene__hint { opacity: 1; }
@@ -99,7 +102,7 @@
 #cm-opening .cm-sign--card .cm-sign__partner { left: 52.2%; top: 26%; width: 41.4%; height: 47%; }
 #cm-opening .cm-sign--note .cm-sign__slot { left: 8%; top: 22%; width: 82%; height: 62%; }
 #cm-opening .cm-sign__label { padding: .3em .4em 0; color: #6b5a3c; font-size: var(--fs-body-sm); font-weight: 900; line-height: 1.25; }
-#cm-opening .cm-sign__partner em { align-self: center; padding: 0 .4em; color: #6b5a3c; font-size: min(var(--fs-body-sm), 13cqi); font-style: normal; font-weight: 700; line-height: 1.35; opacity: .85; }
+#cm-opening .cm-sign__partner em { align-self: center; padding: 0 .4em; color: #6b5a3c; font-size: var(--fs-body-sm); font-style: normal; font-weight: 700; line-height: 1.35; opacity: .85; }
 #cm-opening .cm-sign__paper[data-point="partner"] .cm-sign__partner { border-radius: 10px; animation: op-point 1.1s ease-in-out infinite; }
 @keyframes op-point { 50% { box-shadow: 0 0 0 4px #ffb531, 0 0 18px 4px rgba(255, 181, 49, .6); } }
 #cm-opening .cm-sign input {
@@ -107,13 +110,12 @@
   background: rgba(255, 255, 255, .5); color: #1d1710; font: inherit; font-size: var(--fs-title-1); font-weight: 900; line-height: 1.2; text-align: center; caret-color: #c22f22;
 }
 #cm-opening .cm-sign--note input { font-size: var(--fs-display); }
-#cm-opening .cm-sign input::placeholder { color: #75664b; font-size: min(var(--fs-body), 16cqi); font-weight: 700; opacity: 1; }
+#cm-opening .cm-sign input::placeholder { color: #75664b; font-size: var(--fs-body); font-weight: 700; opacity: 1; }
 #cm-opening .cm-sign input:focus-visible { outline: 3px solid #0b7f9c; outline-offset: 1px; }
 #cm-opening .cm-sign input[hidden] { display: none; }
-/* A long name in Latin letters is written smaller, never broken in two. */
-#cm-opening :is(.cm-sign__slot, .cm-sign__partner) { container-type: inline-size; }
-#cm-opening .cm-sign__written { align-self: center; justify-self: center; margin: 0; padding: 0 .2em; color: #1d1710; font-size: min(var(--fs-title-1), calc(90cqi / var(--letters, 1))); font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
-#cm-opening .cm-sign--note .cm-sign__written { font-size: min(var(--fs-display), calc(90cqi / var(--letters, 1))); }
+/* One line: a long name is drawn smaller (openingPresentation.js), never broken in two. */
+#cm-opening .cm-sign__written { align-self: center; justify-self: center; margin: 0; padding: 0 .2em; color: #1d1710; font-size: var(--fs-title-1); font-weight: 900; line-height: 1.15; white-space: nowrap; }
+#cm-opening .cm-sign--note .cm-sign__written { font-size: var(--fs-display); }
 #cm-opening .cm-sign__written[hidden] { display: none; }
 #cm-opening .cm-sign__slot.is-jelly { animation: op-jelly 340ms var(--ob-spring); }
 @keyframes op-jelly { 30% { transform: scale(1.05, .92); } 65% { transform: scale(.98, 1.04); } }
@@ -208,6 +210,7 @@
   #cm-opening .cm-live__say { min-height: 84px; }
   #cm-opening .cm-sign { gap: 6px; }
   #cm-opening .cm-sign--card .cm-sign__paper { width: min(100%, calc((100 * var(--cm-vh, 1vh) - 196px - (var(--text-scale, 1) - 1) * 180px) * 1.68)); min-width: 220px; }
+  :root[data-text-scale="130"] #cm-opening .cm-sign--card input::placeholder, :root[data-text-scale="130"] #cm-opening .cm-sign--card .cm-sign__partner em { font-size: var(--fs-caption); }
   #cm-opening .cm-sign--note .cm-sign__paper { width: min(100%, calc(330px - (var(--text-scale, 1) - 1) * 250px)); }
 }
 

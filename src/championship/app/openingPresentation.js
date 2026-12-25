@@ -130,7 +130,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
       if(!name||name.length>max||/[\p{Cc}\p{Cf}]/u.test(name)){refuse(uiText('名稱需為 1 至 {max} 個字。',{max}));return;}
       // The partner's title on the ranch is this name; one named after the trainer reads like a mix-up, so it asks once.
       if(kind==='egg'&&name===trainerName&&same!==name){same=name;refuse(uiText('這是馴獸師的名字喔！想換一個拍檔名字嗎？再按一次「決定」就用這個名字。'));return;}
-      done=true;input.blur();settle();n.inert=true;write.textContent=name;write.style.setProperty('--letters',String(letters(name).reduce((sum,letter)=>sum+(/^[\u0000-\u02ff\u0e00-\u0e7f\u1e00-\u1eff]/.test(letter)?.68:1),0)));write.hidden=false;input.hidden=true;hint.hidden=true;keys.classList.add('is-gone');
+      done=true;input.blur();settle();n.inert=true;write.textContent=name;write.hidden=false;input.hidden=true;write.style.scale=String(Math.min(1,slot.clientWidth*.92/Math.max(1,write.offsetWidth)));hint.hidden=true;keys.classList.add('is-gone');
       const {sound:hand,ms}=WRITE[kind];sound.card(hand);animate(write,[{clipPath:'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 0 -20% 0)'}],{duration:ms,easing:'linear'});
       live.later(()=>confirm(name),ms);
     });
