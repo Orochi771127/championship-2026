@@ -2,9 +2,9 @@
 import fs from "node:fs";
 import { createAutoMoveAtlas } from "../../src/championship/presentation/battleFx/autoMoveAtlas.js";
 
-const PACKS = "assets/production/data-arena/pb-pixel-parts/", NAMES = ["fall-dust", "crown-wave"];
+const PACKS = "assets/production/data-arena/pb-pixel-parts/", NAMES = ["fall-dust", "crown-wave", "clear-hit"];
 
-export async function realAtlas(t, { reducedMotion = false } = {}) {
+export async function realAtlas(t, { reducedMotion = false, plainHits = true } = {}) {
   const saved = { document: globalThis.document, fetch: globalThis.fetch, createImageBitmap: globalThis.createImageBitmap, Image: globalThis.Image };
   t.after(() => { for (const [key, value] of Object.entries(saved)) if (value === undefined) delete globalThis[key]; else globalThis[key] = value; });
   globalThis.document = { baseURI: "https://battle.test/" };
@@ -19,7 +19,7 @@ export async function realAtlas(t, { reducedMotion = false } = {}) {
   class Texture { static from() { return new Texture(); } constructor({ frame } = {}) { this.frame = frame; this.source = {}; } destroy() {} }
   class Sprite { constructor(texture) { this.texture = texture; this.visible = true; } position = { set: (x, y) => Object.assign(this, { x, y }) }; pivot = { set() {} }; anchor = { set() {} }; scale = { set: (x, y = x) => Object.assign(this, { sx: x, sy: y }) }; destroy() {} }
   const layer = () => { const live = new Set(); return { live, addChild: (s) => live.add(s), removeChild: (s) => live.delete(s) }; }, layers = { front: layer(), ground: layer() };
-  const player = createAutoMoveAtlas({ PIXI: { Texture, Rectangle, ImageSource: Texture, Sprite }, front: layers.front, ground: layers.ground, reducedMotion });
+  const player = createAutoMoveAtlas({ PIXI: { Texture, Rectangle, ImageSource: Texture, Sprite }, front: layers.front, ground: layers.ground, reducedMotion, plainHits });
   const settle = async () => { for (let i = 0; i < 4; i++) await new Promise((resolve) => setImmediate(resolve)); };
   await settle();
   return {

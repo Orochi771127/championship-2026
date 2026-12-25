@@ -538,7 +538,7 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
 
   // Exercise the real packed clip manifests in the decoder-ready path.
   globalThis.Image = class { async decode(){} };
-  const moves = [171,254,256,324,551,580];
+  const moves = [580], ordinary = [171,254,256,324,551,604]; // an ordinary attack shows its one mark (clearHits) instead
   for (const reducedMotion of [false,true]) {
     const player = createAutoMoveAtlas({PIXI,front:layer,ground:layer,reducedMotion});
     const advance = (events=[],held=false) =>
@@ -627,22 +627,29 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
     assert.equal(effects(535).length,0,'water tail uses the PB arc and scale');
     for(let i=0;i<10;i++) step([]);
     step([],[contact(711,604)]);
-    assert.equal(effects(604).length,1,'the light tentacle keeps its own sheet');
+    assert.ok(player.ownsContact(711));
+    assert.equal(effects(604).length,0,'an ordinary attack plays no sheet');
     for(let i=0;i<10;i++) step([]);
     const start = {...actor(17,38,0x5101),alpha:31,scaleX:4096,scaleY:4096};
     step([{...start,scaleX:0}]);
     assert.equal(player.ownsActor(17),false,'the hidden wind-up stays hidden');
     step([start,actor(18,38,0x5101,{slot:1}),actor(19,38,0x5101)]);
     assert.deepEqual(player.diagnostics().flightIds,[17],'use an elemental cue only for the visible wind-up');
-    step([actor(19,604,0x5101)],[contact(712,38)]);
+    step([actor(19,605,0x5101)],[contact(712,38)]);
     assert.deepEqual(player.diagnostics().flightIds,[17],'retire the frozen lead-in, excluding other slots and recycled IDs');
     step([actor(21,408,0x8101),actor(22,408,0x8102,{contactProbe:true}),actor(23,408,0x8103)]);
     assert.deepEqual(player.diagnostics().flightIds,[21,22]);
     for(let i=0;i<10;i++) step([]);
-    launch(moves);
+    launch([...moves,...ordinary]);
     await new Promise(resolve=>setImmediate(resolve));
     const stats = () => player.diagnostics().pb;
     assert.equal(stats().pending,0);
+    for (const moveId of ordinary) {
+      advance([contact(moveId,moveId)]);
+      assert.ok(player.ownsContact(moveId) && player.takesHit(moveId),`${moveId} is a plain hit`);
+      assert.equal(stats().strokes,0,'and no big fist besides');
+      for(let i=0;i<9;i++) advance();
+    }
     for (const moveId of moves) {
       const c = contact(moveId,moveId);
       advance([c]);

@@ -403,6 +403,7 @@
     "src/championship/presentation/battleFx/battleImpactAudio.js",
     "src/championship/presentation/battleFx/battleStatusAilmentFx.js",
     "src/championship/presentation/battleFx/battleTime.js",
+    "src/championship/presentation/battleFx/clearHits.js",
     "src/championship/presentation/battleFx/moveVfxThemes.js",
     "src/championship/presentation/bm03GroundShadows.js",
     "src/championship/presentation/cageGroundMap.js",
@@ -11994,6 +11995,7 @@
     "src/championship/presentation/battleFx/battleImpactAudio.js",
     "src/championship/presentation/battleFx/battleStatusAilmentFx.js",
     "src/championship/presentation/battleFx/battleTime.js",
+    "src/championship/presentation/battleFx/clearHits.js",
     "src/championship/presentation/battleFx/moveVfxThemes.js",
     "src/championship/presentation/bm03GroundShadows.js",
     "src/championship/presentation/cageGroundMap.js",
@@ -12956,6 +12958,9 @@
     "assets/production/data-arena/pb-pixel-parts/burrow.json",
     "assets/production/data-arena/pb-pixel-parts/burrow.png",
     "assets/production/data-arena/pb-pixel-parts/burrow.webp",
+    "assets/production/data-arena/pb-pixel-parts/clear-hit.json",
+    "assets/production/data-arena/pb-pixel-parts/clear-hit.png",
+    "assets/production/data-arena/pb-pixel-parts/clear-hit.webp",
     "assets/production/data-arena/pb-pixel-parts/crown-wave.json",
     "assets/production/data-arena/pb-pixel-parts/crown-wave.png",
     "assets/production/data-arena/pb-pixel-parts/crown-wave.webp",
@@ -62539,7 +62544,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveAtlas.js",
-        "sha256": "a5d28faa0cb4da97301df33952d1c35d6954471307add95cbf729d2ddcde8f85"
+        "sha256": "cc1413d25c5e7f1c6925d66127486b8d8351a9881c5118ba65ea65e88396f784"
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveBindings.js",
@@ -62555,7 +62560,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-        "sha256": "27f6a75a8ec65351fb86d42e3d7a3e0b60ad883237c9325ec60d514241957f44"
+        "sha256": "1bfe344d38eb78425a9ab9284d9a70cac9690a21fde6e132a982239c3bfa3cff"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -62580,6 +62585,10 @@
       {
         "path": "src/championship/presentation/battleFx/battleTime.js",
         "sha256": "d7b2b4a1bba2624e7b693257b2d810bd1b6865ce8808a5fa33dd464c46416afb"
+      },
+      {
+        "path": "src/championship/presentation/battleFx/clearHits.js",
+        "sha256": "b82c2b890ace65765e8fce8582ff009de841b3d7da4d63d951219cb01bbe07de"
       },
       {
         "path": "src/championship/presentation/battleFx/moveVfxThemes.js",
@@ -63563,7 +63572,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-        "sha256": "a4a7986d199b333e5637f3b3ad22658ab28d2daceb6ce8f5ba9f8c112818b89a"
+        "sha256": "b2b3b8911f95556194657f15a1acc7d3c0373da27d47dfca4afa03d881dfabbd"
       },
       {
         "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -66428,6 +66437,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/burrow.webp",
         "sha256": "70616e8182f8fb43c0f9300e7d42642de668964f2b6f16c755bc1fe0eb6e602c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/clear-hit.json",
+        "sha256": "08066de0a146fbea4d18a018878249db2a61509deee90b925d159c42845880aa"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/clear-hit.png",
+        "sha256": "fe432a41e9a5f09a3a9a88706b63cdb35a021ca5767287fcb68a99ca8a83b550"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/clear-hit.webp",
+        "sha256": "5531d4a0d58b9f28dc25877d30f8ef6f735484e49212dd29787c3b98e5b63fa2"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/crown-wave.json",
