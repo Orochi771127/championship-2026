@@ -21,13 +21,13 @@ const chapter=(beats,extra={})=>({schemaVersion:1,chapterId:'chapter-1',beats,..
 test('the New Game prologue is a valid story chapter the reader paces',()=>{
   const prologue=openingPrologueChapter();
   assert.equal(prologue.chapterId,'prologue-opening');assert.equal(prologue.unlockCondition.kind,'newGame');
-  // A stranger's match (5), the river (2), Ai-chan's call (5), the world (3), the entry form.
-  assert.equal(prologue.beats.length,16);assert.deepEqual(prologue.beats.map(beat=>beat.id),OPENING_STORY_BEATS.map(beat=>beat.id));
+  // The walk home (5), Ai-chan's call (6), the world (3), the Association (4).
+  assert.equal(prologue.beats.length,17);assert.deepEqual(prologue.beats.map(beat=>beat.id),OPENING_STORY_BEATS.map(beat=>beat.id));
   // The pictures are a separate layer: no comic panels, and no page advances on its own.
   assert.ok(prologue.beats.every(beat=>beat.illustration.length===0&&beat.autoAdvanceMs===null));
   const choices=prologue.beats.filter(beat=>beat.choices.length);
-  // Two pages wait for a key: answering the phone and choosing Ai-chan's form.
-  assert.deepEqual(choices.map(beat=>[beat.id,beat.choices.map(choice=>choice.id).sort()]),[['river-ring',['answer']],['call-form',['cat','catgirl']]]);
+  // Three pages wait for a key: answering the phone, choosing Ai-chan's form, asking for the partner.
+  assert.deepEqual(choices.map(beat=>[beat.id,beat.choices.map(choice=>choice.id).sort()]),[['call-ring',['answer']],['call-form',['cat','catgirl']],['call-seek',['answer']]]);
   assert.deepEqual(validateStoryChapter(prologue),prologue);
 });
 

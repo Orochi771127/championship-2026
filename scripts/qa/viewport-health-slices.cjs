@@ -198,7 +198,7 @@ async function slice1(run, { repo }) {
     // Since 2026-11-03 the story stops at Ai-chan's cat / catgirl choice: read page by page,
     // measure the choice, answer it with its own key.
     let choiceChecked = false, callChecked = false;
-    for (let i = 0; i < 160 && !(await page.locator('.cm-opening__envelope').count()); i += 1) {
+    for (let i = 0; i < 160 && !(await page.locator('.cm-live').count()); i += 1) {
       const beat = await page.evaluate(() => {
         const root = document.querySelector('.cm-opening-story');
         return root ? { kind: root.dataset.beatKind, typing: root.dataset.typing, busy: root.getAttribute('aria-busy') } : null;
@@ -223,34 +223,26 @@ async function slice1(run, { repo }) {
       }
       await page.waitForTimeout(180);
     }
-    await run.check('opening-envelope', { mustSee: [{ selector: '.cm-opening__envelope' }] });
-    await run.tap('.cm-opening__envelope', { state: 'opening-envelope', what: '信封' });
-    await page.locator('#cm-opening-name').waitFor();
-    await run.check('opening-tamer-name', { mustSee: [{ selector: '#cm-opening-name' }, { selector: '.cm-opening__name button[type=submit]' }], primary: ['.cm-opening__name button[type=submit]'] });
-    await page.fill('#cm-opening-name', '健檢');
-    await run.tap('.cm-opening__name button[type=submit]', { state: 'opening-tamer-name', what: '確認名字' });
-    await page.locator('.cm-opening__choices button').first().waitFor();
-    await run.check('opening-tamer-confirm', { mustSee: [{ selector: '.cm-opening__choices button' }], primary: ['.cm-opening__choices button'] });
-    await run.tap('.cm-opening__choices button', { state: 'opening-tamer-confirm', what: '是' });
-    await run.tap('.cm-opening__envelope', { state: 'opening-gift', what: '禮物信封' });
-    await page.locator('.cm-opening__letter button').waitFor();
-    await run.check('opening-gift-letter', { mustSee: [{ selector: '.cm-opening__letter button' }], primary: ['.cm-opening__letter button'] });
-    await run.tap('.cm-opening__letter button', { state: 'opening-gift-letter', what: '收下禮物' });
-    if (await page.locator('.cm-opening__egg-choice').waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false)) {
-      await run.check('opening-egg-choice', { mustSee: [{ selector: '[data-egg-confirm]' }], primary: ['[data-egg-confirm]'] });
-      await page.locator('input[name="starterEgg"][value="0"]').check();
-      await run.tap('[data-egg-confirm]', { state: 'opening-egg-choice', what: '確認蛋' });
-    }
+    // The box of eggs, then the licence card the player signs for the chosen one (2026-12-25).
+    await page.locator('[data-egg-confirm]:enabled').waitFor();
+    await run.check('opening-egg-choice', { mustSee: [{ selector: '[data-egg-confirm]' }], primary: ['[data-egg-confirm]'] });
+    await page.locator('input[name="starterEgg"][value="0"]').check({ force: true });
+    await run.tap('[data-egg-confirm]', { state: 'opening-egg-choice', what: '確認蛋' });
+    await opening.signLicence(page, '健檢', () => run.check('opening-licence', {
+      mustSee: [{ selector: '#cm-opening-name' }, { selector: '.cm-opening__name button[type=submit]' }], primary: ['.cm-opening__name button[type=submit]'] }));
+    await opening.readOn(page, 'caught', { until: async () => await page.locator('[data-egg-tap]').count() > 0 });
     await page.locator('[data-egg-tap]').waitFor();
     await run.check('opening-egg-answer', { mustSee: [{ selector: '[data-egg-tap]' }], primary: ['[data-egg-tap]'] });
     await run.tap('[data-egg-tap]', { state: 'opening-egg-answer', what: '敲蛋殼' });
     await page.locator('[data-egg-name]').waitFor({ state: 'visible' });
     await run.check('opening-egg-answered', { mustSee: [{ selector: '[data-egg-name]' }], primary: ['[data-egg-name]'] });
     await run.tap('[data-egg-name]', { state: 'opening-egg-answered', what: '幫牠取名字' });
-    await page.locator('#cm-opening-name').waitFor();
+    await page.locator('.cm-sign--note[data-state="here"] #cm-opening-name').waitFor();
     await run.check('opening-egg-name', { mustSee: [{ selector: '#cm-opening-name' }, { selector: '.cm-opening__name button[type=submit]' }], primary: ['.cm-opening__name button[type=submit]'] });
     await page.fill('#cm-opening-name', '小蛋');
     await run.tap('.cm-opening__name button[type=submit]', { state: 'opening-egg-name', what: '確認蛋的名字' });
+    await opening.readOn(page, 'name', { until: async () => await page.locator('.cm-live[data-scene="ranch"]').count() > 0 });
+    await opening.readOn(page, 'ranch', { until: async () => await page.locator('#cm-opening').isHidden(), timeout: 30000 });
     await run.waitHome();
     const decline = page.locator('dialog.cm-dialog [data-action="decline"]');
     if (await decline.waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false)) {

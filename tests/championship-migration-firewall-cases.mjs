@@ -354,8 +354,9 @@ test("one save key, one persistent writer, one Pixi bootstrap and no second tick
     // and a bounded spotlight-target retry; both stop on success or dispose.
     'src/championship/app/interactiveTutorialPreview.js',
     'src/championship/app/main.js',
+    // Owner 2026-12-25 prologue: where a browser cannot tell each film frame, the page's clock is read per display frame; it stops with the page.
+    'src/championship/app/openingStoryFilm.js',
     // Owner 2026-10-26 title parade: walk frames on the title only, stopped when it closes.
-    'src/championship/app/openingStoryFx.js',
     'src/championship/app/titleParade.js',
     // Owner 2026-10-27 HD-2D ambience: at most 35 pooled particles; stops when hidden, reduced or saver.
     'src/championship/app/ui/ambienceLayer.js',

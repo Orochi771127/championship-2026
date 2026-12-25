@@ -531,16 +531,16 @@ function friendsMakeFieldObservation(){return new Function('selector',`return {o
   await page.locator('#cm-new-game').click();
   // Advance the normal comic using its real click affordance, without touching time/state.
   const story=page.locator('.cm-opening-story');
-  // The final comic frame can complete between visibility and a real click.
-  // Continue only to another visible normal story surface or the first envelope.
+  // A page can turn between visibility and a real click.
+  // Continue only to another visible normal story surface or the scene after it.
   async function clickStoryAffordance(target,options={}){
    try{await target.click({...options,timeout:3000});}
    catch(error){
     if(error.name!=='TimeoutError'||await target.isVisible())throw error;
     const storyVisible=await story.isVisible();
-    const firstEnvelopeVisible=await story.count()===0&&await page.locator('.cm-opening__envelope').isVisible();
-    if(!storyVisible&&!firstEnvelopeVisible)throw error;
-    evidence.assertions.push({openingComicTransitionObserved:true,normalUi:true,storyVisible,firstEnvelopeVisible});write();
+    const nextSceneVisible=await story.count()===0&&await page.locator('.cm-live').isVisible();
+    if(!storyVisible&&!nextSceneVisible)throw error;
+    evidence.assertions.push({openingComicTransitionObserved:true,normalUi:true,storyVisible,nextSceneVisible});write();
    }
   }
   const until=Date.now()+120000;

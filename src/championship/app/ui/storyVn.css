@@ -7,12 +7,15 @@
  * framed teal dialogue box with a gold double rule. Motion is transform /
  * opacity / filter only and stops under reduced motion. */
 
-.cm-vn {
+/* The New Game prologue wears the same box, plate, keys and choices (Owner 2026-12-25), so it reads these too. */
+.cm-vn, #cm-opening {
   --vn-gold: #d6bf86; --vn-gold-dim: rgba(214, 191, 134, 0.45); --vn-ink: #f5f1e4; --vn-panel: rgba(13, 38, 40, 0.95); --vn-panel-2: rgba(8, 25, 27, 0.97);
   --vn-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --vn-box-h: clamp(128px, calc(25 * var(--cm-vh, 1vh)), 214px);
   --vn-safe-b: max(10px, env(safe-area-inset-bottom));
   --vn-safe-x: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.cm-vn {
   position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #04070d; color: var(--vn-ink);
   font-family: inherit; -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
@@ -301,7 +304,8 @@
 @media (orientation: portrait) {
   /* Phones upright: generous cinematic scene window in the upper 58%, clean blurred atmospheric
      backdrop below (no stretched 2060px floor smear), and balanced speaker busts anchored to the dialogue box. */
-  .cm-vn { --vn-box-h: clamp(118px, calc(16.5 * var(--cm-vh, 1vh)), 156px); --vn-scene-h: min(calc(58 * var(--cm-vh, 1vh)), calc(130 * var(--cm-vw, 1vw))); }
+  .cm-vn, #cm-opening { --vn-box-h: clamp(118px, calc(16.5 * var(--cm-vh, 1vh)), 156px); }
+  .cm-vn { --vn-scene-h: min(calc(58 * var(--cm-vh, 1vh)), calc(130 * var(--cm-vw, 1vw))); }
   .cm-vn__stage::before { content: ""; position: absolute; inset: -40px; background: var(--vn-backdrop, none) 50% 92% / 9000% auto no-repeat;
     filter: brightness(0.32) saturate(1.2); pointer-events: none; }
   .cm-vn-scene { bottom: auto; height: var(--vn-scene-h);
@@ -322,7 +326,7 @@
 }
 /* short landscape (phones on their side) */
 @media (orientation: landscape) and (max-height: 480px) {
-  .cm-vn { --vn-box-h: clamp(108px, calc(32 * var(--cm-vh, 1vh)), 140px); }
+  .cm-vn, #cm-opening { --vn-box-h: clamp(108px, calc(32 * var(--cm-vh, 1vh)), 140px); }
   .cm-vn-bust { height: calc(92 * var(--cm-vh, 1vh)); width: calc(34 * var(--cm-vw, 1vw)); bottom: calc(var(--vn-box-h) * 0.3 + var(--vn-safe-b)); }
   .cm-vn__line { font-size: calc(15px * var(--text-scale, 1)); line-height: 1.5; }
 }

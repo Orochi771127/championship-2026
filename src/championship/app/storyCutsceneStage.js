@@ -19,7 +19,7 @@ function graphemes(text) {
  * labels     { chapter, skip, tapToContinue, narrator, ariaLabel }
  * resolveText / resolveSpeaker   locale hooks applied when a beat is shown
  * onComplete(result)  after the last beat (result.choices holds picked choice ids)
- * onSkip()    the skip capsule; defaults to onComplete
+ * onSkip()    the skip key; defaults to onComplete
  * rootClass   extra classes on the root (the opening keeps .cm-opening-story)
  * panels      false: the chapter brings its own backdrop, so no comic panels
  *             or signal glyph are drawn (the New Game opening, 2026-11-03)
@@ -48,27 +48,28 @@ export function createStoryCutsceneStage({ host, chapter, labels = {}, onComplet
   for (let i = 0; i < 10; i++) { const spark = el("i", "cm-cutscene__spark"); spark.style.setProperty("--s", String(i)); sky.append(spark); }
 
   const top = el("header", "cm-cutscene__top");
-  const kicker = el("p", "cm-cutscene__chapter", labels.chapter ?? "");
-  const pips = el("ol", "cm-cutscene__pips");
-  pips.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < chapter.beats.length; i++) pips.append(el("li", "cm-cutscene__pip"));
-  const skip = el("button", "cm-cutscene__skip");
+  const kicker = el("p", "cm-cutscene__chapter cm-vn__chapter", labels.chapter ?? "");
+  const controls = el("div", "cm-cutscene__controls cm-vn__controls");
+  const skip = el("button", "cm-cutscene__skip cm-vn__key cm-vn__key--skip");
   skip.type = "button";
   skip.dataset.storyAction = "skip";
-  skip.append(el("span", "cm-cutscene__skip-icon", "⏭"), el("span", "", labels.skip ?? "Skip"));
-  top.append(kicker, pips, skip);
+  skip.append(el("span", "", labels.skip ?? "Skip"));
+  controls.append(skip);
+  top.append(kicker, controls);
 
   const panels = el("div", "cm-cutscene__panels");
-  const dialogue = el("div", "cm-cutscene__dialogue");
-  const speaker = el("p", "cm-cutscene__speaker");
-  const line = el("p", "cm-cutscene__line");
+  // The dialogue box, the name plate, the keys and the choices are story mode's own (ui/storyVn.css).
+  const dialogue = el("div", "cm-cutscene__dialogue cm-vn__box");
+  const plate = el("div", "cm-vn__plate"), speaker = el("p", "cm-cutscene__speaker cm-vn__name");
+  plate.append(speaker);
+  const line = el("p", "cm-cutscene__line cm-vn__line");
   line.setAttribute("aria-live", "polite");
-  const choiceRow = el("div", "cm-cutscene__choices");
-  const cue = el("span", "cm-cutscene__continue");
-  cue.setAttribute("aria-hidden", "true");
-  cue.append(el("span", "cm-cutscene__continue-arrow", "▼"), el("span", "", labels.tapToContinue ?? ""));
-  dialogue.append(speaker, line, choiceRow, cue);
-  root.append(sky, top, panels, dialogue);
+  const choiceRow = el("div", "cm-cutscene__choices cm-vn__choices");
+  // The words "tap to continue" stay until the reader has turned one page; the arrow says the rest.
+  const hint = el("span", "cm-cutscene__hint", labels.tapToContinue ?? ""), cue = el("span", "cm-vn__cue");
+  hint.setAttribute("aria-hidden", "true"); cue.setAttribute("aria-hidden", "true");
+  dialogue.append(plate, line, hint, cue);
+  root.append(sky, top, panels, dialogue, choiceRow);
   host.replaceChildren(root);
   host.hidden = false;
 
@@ -120,18 +121,17 @@ export function createStoryCutsceneStage({ host, chapter, labels = {}, onComplet
     index = next;
     const current = beat();
     root.dataset.beat = String(index);
-    root.dataset.typing = "true";
+    root.dataset.typing = "true"; dialogue.dataset.phase = "typing";
     root.dataset.lastBeat = String(index === chapter.beats.length - 1);
-    [...pips.children].forEach((pip, i) => { pip.dataset.state = i < index ? "done" : i === index ? "current" : "next"; });
     const holdMs = current.autoAdvanceMs ?? 0;
     root.style.setProperty("--beat-ms", `${Math.max(4000, holdMs + 1500)}ms`);
     renderPanels(current.illustration, current.cameraEffect);
     const who = current.speaker ? resolveSpeaker(current.speaker) : labels.narrator ?? "";
     speaker.textContent = who;
-    speaker.hidden = !who;
+    plate.hidden = !who;
     const count = renderLine(resolveText(current.text), paceOf?.(index) ?? undefined);
     choiceRow.replaceChildren(...current.choices.map(choice => {
-      const button = el("button", "cm-cutscene__choice cm-arcade-key", resolveText(choice.label));
+      const button = el("button", "cm-cutscene__choice cm-vn__choice", resolveText(choice.label));
       button.type = "button";
       button.dataset.storyChoice = choice.id;
       button.addEventListener("click", event => {
@@ -149,7 +149,7 @@ export function createStoryCutsceneStage({ host, chapter, labels = {}, onComplet
   function finishTyping() {
     if (disposed || index < 0) return;
     clearTimeout(typingTimer); typingTimer = null;
-    root.dataset.typing = "false";
+    root.dataset.typing = "false"; dialogue.dataset.phase = "done";
     const current = beat();
     if (current.autoAdvanceMs && !current.choices.length && !doc.hidden) holdTimer = setTimeout(() => advance(), current.autoAdvanceMs);
   }
@@ -165,6 +165,7 @@ export function createStoryCutsceneStage({ host, chapter, labels = {}, onComplet
     if (disposed || finishing || index < 0) return;
     if (root.dataset.typing === "true") { finishTyping(); return; }
     if (beat().choices.length) return;
+    hint.remove();
     advance();
   }
 

@@ -133928,120 +133928,12 @@
       "sha256": "048c2ee9cd049398421631536e99e3b72aaa8f79c53068ecf3617371ef183b38"
     },
     {
-      "path": "assets/production/opening/ai-chan-layered-v3-20261103/background.mp4",
-      "sha256": "b0962103da22b392fd787e07db81830ffab6930d66bd74aa2e88d6fe5bf075d0"
-    },
-    {
       "path": "assets/production/opening/ai-chan-layered-v3-20261103/cat_idle.webp",
       "sha256": "453f97fdcba19ea82cee4d6eebd54bd375b41f3c4b12c15b779370e4355da6d6"
     },
     {
       "path": "assets/production/opening/ai-chan-layered-v3-20261103/catgirl_idle.webp",
       "sha256": "fd22302d4abfb8d047d3f77e1dec315aa4cd34fb9fe03a28c7c04a20674bed3c"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/fallen-back.webp",
-      "sha256": "d53435439a3742cd58b3be80c88b610c6f3da3a4e10ac39b666759ad2413dd25"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/fallen-front.webp",
-      "sha256": "1361b6e35136010ed3b05e5eb410dd8369e70d2f1777266a97a2b20d3fcddfd3"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/hand-back.webp",
-      "sha256": "44ba915d57fc6bd0cd24cae6f0fa9b4f367e549b2dd8f5d01cb078d41700e97c"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/hand-front.webp",
-      "sha256": "0edc646856c547b7f866c236bcdb715fdb097d4b34ddda1bb83b2891c2790b8c"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/lost-back.webp",
-      "sha256": "2c43e9a6f195eac200c248fb57f92e8e3892721fb6e12b7bc19bd854c0c7b314"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/lost-front.webp",
-      "sha256": "86a2f6dffcb8efb2dc54afbb80d172459b696799b768a1b95792645c02195cd8"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/phone-match.webp",
-      "sha256": "c5996c9c3912c0dc4b2f142c2584f0a02b4065277eb0ee814a3212dc36c28e6d"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/p1.webp",
-      "sha256": "5f4efd0c5ac05902f4b32d8e7d3a7c61747ad9e47f48582ae6992e2a60ba3214"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/p2.webp",
-      "sha256": "d856bf09e61e9c42d62e43ab4439724e52e01c17f62f798cd5ce06d1507df4ff"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/p3.webp",
-      "sha256": "82c402a22717e431484edce5786329e9a8bd01300b47f94a761b72de1b9dc185"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/p4.webp",
-      "sha256": "29b2b5cdb34737d4bf8b9f4d4f3b6d96ddcd94872538e040e5068f688a795594"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/p5.webp",
-      "sha256": "2c8e8f5508d2cfe013b7b73cb05c4bf36b217734cd04a4ddc6618b14853033dc"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/p6.webp",
-      "sha256": "0ab4ec48c7ed25168c0f097d971ecfb42e0a99607cd60e0c688673d3cd2ae06f"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/p7.webp",
-      "sha256": "455f1ec5994436e0e840f557838b2eab89b3839e72f410e8a020b668bd9110f1"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/p8.webp",
-      "sha256": "03ff6e52f30b78c25a03c087b013592692d88fc46ad41e2c319bfb4f44b510f2"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/p9.webp",
-      "sha256": "aa14ff1e3f8f98aec8839c5d15cde6f90e5105074b15107fca0adec9f2069cfc"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/w1.webp",
-      "sha256": "b945ea91a39a2c1296480e01e19f877cab512597873e1427150e4c4d9606fd1f"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/w2.webp",
-      "sha256": "abfc8185bbb65270ce19caa804c1e4701cd4e86ca659624aabb439e458683fdc"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/photos/w3.webp",
-      "sha256": "164305ee30f39ac20183737d8fdc459874299669c134cee440b0f7e291f34e03"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/river.webp",
-      "sha256": "a8f2e54d2a54eb9dc7e90e9815f58a6b1d8e513c44cf63b75cc6323cfb5eb142"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/tap-front.webp",
-      "sha256": "90280a041a7ba0aa38b991b99155b0ae83b1acf711af4b11e2bcf7cab1cff56d"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/win-back.webp",
-      "sha256": "fb9ad55c67a69c87bf5e11f3098eed80dac0f1c3ef4511f078765670f6430b3e"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/win-dragon.webp",
-      "sha256": "1d219764a7327ec6a795c2241dd93a04f1f7f62254efa84d0b16a60c174980a3"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/win-hero.webp",
-      "sha256": "e6e5c9df228f3a15da7d679c3694b2c2bfc19fd62b476e046dacbc462408981d"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/world-front.webp",
-      "sha256": "d1d6daef21dc930c82b99a7d5d9752a4e9706ba43e442e36a88be24e5969b24a"
-    },
-    {
-      "path": "assets/production/opening/match-replay-r1-20261219/world.webp",
-      "sha256": "3637d28831dfb11f8c2b76815160b67f33b343af1293786750f4cc4c6a1d7324"
     },
     {
       "path": "assets/production/opening/original-comic-r2-20261010/01_arena.webp",
@@ -154663,7 +154555,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "51a7bfc563f9f6cfd41fc6e31178dbd4627c1e710584513ceb76e0c3be4e0359"
+      "sha256": "207d8ce46c9ff66cba59e31fa6f1243b114e90910076374c4e9e8cf1963a643a"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -155296,7 +155188,7 @@
     },
     {
       "path": "src/championship/app/onboarding.css",
-      "sha256": "c605ec5300e797e54de2a48a9781412c3d17201b282f2fa851d984ce0692978c"
+      "sha256": "e9b5fd922fb660c583b23f45b7ba145db175662e58bbb6351add533001e7a818"
     },
     {
       "path": "src/championship/app/onlineAccountPanel.js",
@@ -155312,7 +155204,7 @@
     },
     {
       "path": "src/championship/app/opening.css",
-      "sha256": "ea15177d58f3ffe8bee81a009aaaac7119f257af6f368b443d2702e3ad846cd9"
+      "sha256": "cc3bd85d44f2e15f7f9e0e2d1dffbd09fda62bf0e3cf3a1dc37207d60a1e2824"
     },
     {
       "path": "src/championship/app/openingEggChoices.js",
@@ -155324,27 +155216,19 @@
     },
     {
       "path": "src/championship/app/openingPresentation.js",
-      "sha256": "6f82614f72e04da763320caa29a406262a529dc709e99dd8f4ffcaa053f93bc7"
+      "sha256": "06befdd8c4f781d299e033d49bc33c5291bee65a46a1c4188273ca7d4dce5852"
     },
     {
       "path": "src/championship/app/openingSound.js",
-      "sha256": "5f1c7508cede557e90746fe78cd332d029f592471536b087607367800a1fdb0b"
-    },
-    {
-      "path": "src/championship/app/openingStoryFx.js",
-      "sha256": "da2be2313ded43898c38e8d7c0661868153b57ca6029c4a9e11008a755ab59c8"
-    },
-    {
-      "path": "src/championship/app/openingStoryScenes.js",
-      "sha256": "d69cc51400e0547a57d0e42eeaa8184787ebfae9e703ae976cc13ce92d3c7501"
+      "sha256": "2d02d7c8dd266214a474d93b7f03a957bc118779831ce249ee98ab35bc427cbd"
     },
     {
       "path": "src/championship/app/openingStoryPresentation.js",
-      "sha256": "a49ded83d8718ba33d3d16cf08240d14618bee321fd64b704530844df55d1713"
+      "sha256": "451a1c9a5f1b0db5c1b620ac5338e242f243d45375cf3298d4c8b93594b7a9b7"
     },
     {
       "path": "src/championship/app/openingStoryScript.js",
-      "sha256": "560bcbd3296ceee795abb706d4d26bbddaef8c2bbf298dedb3fc533ae3dd0fee"
+      "sha256": "0eb9fc94d7f59beec0d830d79fd85dbb3218468e4f53b9df35e2cd69184b8072"
     },
     {
       "path": "src/championship/app/partnerEvolutionCompass.js",
@@ -155456,7 +155340,7 @@
     },
     {
       "path": "src/championship/app/storyCutsceneStage.js",
-      "sha256": "47af96f45c4623be8c1832a644833a54da3c2ad1dfd2f1637b0994190ac35897"
+      "sha256": "cc728013f50d2ac86ff062422776ed9a2ca186f958d64c6ca4055aaa6dd90f80"
     },
     {
       "path": "src/championship/app/styles.css",
@@ -155628,7 +155512,7 @@
     },
     {
       "path": "src/championship/app/ui/storyVn.css",
-      "sha256": "17869a1b06ffb9d3335898c8b31ede2dff5fe25e8e7421a6e2c12a28862bfb42"
+      "sha256": "33db4e148b77e4b393152142f7ceebc2c3d0182940a7702690314cf321f25d67"
     },
     {
       "path": "src/championship/app/ui/pageMotion.js",
@@ -156940,7 +156824,7 @@
     },
     {
       "path": "src/championship/presentation/gameSfxSampleBank.js",
-      "sha256": "0c1f42afb2251cd8e8ca44c8e7f717b3c0c2b1a68466ea7cc2ef7d2c80df65a6"
+      "sha256": "3f8912242fba055979aa360322b5a4b81af156e7280443528975059e5a65327c"
     },
     {
       "path": "src/championship/presentation/grounding/actorFootprint.js",
@@ -157884,7 +157768,7 @@
     },
     {
       "path": "src/championship/text/aiChanStoryText.js",
-      "sha256": "1c0c40912b1f4388ae64a62c15320759be983ca059f46de6a59b6c90c256d293"
+      "sha256": "c0dddd50ea643fc72d2fcfcda27d03e16ebaefd9fe070b5cb6dedac0a7b8dc24"
     },
     {
       "path": "src/championship/text/battleMoveNames.js",
@@ -158021,10 +157905,6 @@
     {
       "path": "src/championship/text/openingFilmText.js",
       "sha256": "681399be65a5f7b8ae6f7ca6f99a0fa888e9bb20d03650bf9e314ae7f815f4d4"
-    },
-    {
-      "path": "src/championship/text/openingStoryText.js",
-      "sha256": "7884b70952512693ef77deab6f7027cd2df83d37be1e68547893f6ba758aa06c"
     },
     {
       "path": "src/championship/text/partnerTendencyText.js",
@@ -186322,6 +186202,130 @@
     {
       "path": "src/championship/presentation/dataArena/dataArenaBasicSounds.js",
       "sha256": "05957f1bb90c113960ba8b15910b3f8feb4f864a2cde83db97715d7f2a10c09f"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/call-landscape.mp4",
+      "sha256": "6b7d61baf5db6357a99c59c0e8fcd3653b378d93c5890b6fe2ef896304d8fc03"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/call-portrait.mp4",
+      "sha256": "7b2f4de0960adf0c9a66114f70a19260612a55cb909e1e531db2f72ae20c4fa7"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/card-stamped.webp",
+      "sha256": "181a1259e1ea196834169db352212c06cfeb118d74026b607623cea2a7ba5c06"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/card.webp",
+      "sha256": "c304bbb24c4793653af7ff6e4e407b2421ff3ee45899d3907fd4f6dc26acf39d"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/catch-landscape.webp",
+      "sha256": "16e0d203d10c79b8f40c413a731539c3e9f4cfc0584426c7bfff0b687ae7c50b"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/catch-portrait.webp",
+      "sha256": "546338a8d22f8ab22ecb2262404ffced5601ec2c7921230154230ff5363c8199"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/desk-cat-landscape.mp4",
+      "sha256": "a52a165ecdbd8ac3d2dda93fbc919050719ea28f07f7d303bac86e8945634822"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/desk-cat-portrait.mp4",
+      "sha256": "5339671af15ce4a177341719795a184717359a0a9f2a7080dcb1f836c8de337e"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/desk-catgirl-landscape.mp4",
+      "sha256": "f671eed948de1ad63d171cff39d5f911d784b75971b93015f3630c37077a9262"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/desk-catgirl-portrait.mp4",
+      "sha256": "9b03bd817fa25fdc2c25a505dc5da44ba7e01a70003c0828c8cee467590ecdbb"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/near-landscape.webp",
+      "sha256": "75299e12666ef938eaca6f966c520599f63cdc22a46bfbcf2a4551bb0d4e3f86"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/near-portrait.webp",
+      "sha256": "3073130486421f8303afa2f129884e01b24b826bc2241ac9a2284ec989e47f41"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/note.webp",
+      "sha256": "46894809f6f70d3955a4c07dbbfa6f67a09d44b069c5cb1f03ae83d1cca78b27"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/photo-cat.webp",
+      "sha256": "cc9612ed4267938790bac35a55e0b7a594181a6cb1e18b7f44af4d45b9fc3894"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/photo-girl.webp",
+      "sha256": "bfa3114ae875be8a307c5d08cd1c0214bda32e150d59d1478f0948eede2bbafd"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/ranch-landscape.mp4",
+      "sha256": "d3de04c6fa50fe5d88f859bff199fe2daf321632c74756a47871db6d001bf622"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/ranch-portrait.mp4",
+      "sha256": "9f2af958a276fe43675049e510874ddc59f049996e609902010a07f96eb65c90"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/river-landscape.mp4",
+      "sha256": "ef6ea537bfc32353b71cbb688be93eb34ae3640b73396bf9b17c8a8113271e77"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/river-portrait.mp4",
+      "sha256": "fc8bacd4331ed98150dc6939eaececc9636a486590d29d9fcbd82d8ebb1da642"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/sit-front.webp",
+      "sha256": "1179d9cf804e54ea202b798715d2137124268e345fcf04608e5e2f6ea3b1318c"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/sit-landscape.webp",
+      "sha256": "60f757568b712e3f4a4703f99a1933e13cacbf72c04138d2478c772a7b5b6658"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/sit-portrait.webp",
+      "sha256": "6001c1059f845bea54f9650567a6f9719dfee6237c5d3acfadaec21063d395bf"
+    },
+    {
+      "path": "assets/production/opening/new-prologue-r1-20261225/stamp.webp",
+      "sha256": "3c561a6cba0010d47ae0149c6083c6bb8e21cf830b1fffbf2b0171ea723a5068"
+    },
+    {
+      "path": "src/championship/app/openingStoryFilm.js",
+      "sha256": "9b5deeba1eae72b83d0fb5dd97d64d5b59277735f128de08725ef7ccc63ea956"
+    },
+    {
+      "path": "src/championship/app/openingStory.css",
+      "sha256": "8f40067189c56ab96fe18ea65fa4cf12820ef7a5c1dd99cf1774ae473d30ecec"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r3/opening/sign_a.mp3",
+      "sha256": "c68a5703d5289bd1b81893a375c9b7a91b654a9eada06290a3a9dd8e3fe50ee2"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r3/opening/sign_b.mp3",
+      "sha256": "1a1919a654165768101e1650ef9b18036a76b16a27e4969c31a1e52b2d02825a"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r3/opening/sign_c.mp3",
+      "sha256": "fd6be2eb70d3233e6726db399f9148606b01d249d8ad352331473504eddb1193"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r3/opening/pencil_a.mp3",
+      "sha256": "62c5ed198663d2962fe376d7ee5d1f7c10e14c2c53f77a88e2335c7366511a18"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r3/opening/pencil_b.mp3",
+      "sha256": "a7ac5dca9d758223e8ab6b86178b8dd736de9ad709236ba090c865fac4630dec"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r3/opening/pencil_c.mp3",
+      "sha256": "f7e8cd74b3c3e403ab311767034ab7df050d87d65615a78f9dc315814a33cc39"
     }
   ],
   "assets": [

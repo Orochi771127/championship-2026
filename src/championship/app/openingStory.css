@@ -1,0 +1,219 @@
+/* The New Game prologue (Owner 2026-12-25): one film from the first step to the ranch gate, and the player's
+ * own scenes on top of it. The box, plate, keys and choices are story mode's (ui/storyVn.css), the action keys
+ * the game's (.cm-screen-primary, .cm-screen-back, .cm-arcade-key), the sizes the --fs scale: nothing of its own.
+ *
+ * .cm-film          the picture, in its own units (1080 x 1920; openingStoryFilm.js scales the whole frame)
+ * .cm-opening-story the story's words and keys
+ * .cm-live          the scenes the player acts in: licence, eggs, catch, answer, name, ranch
+ *
+ * Upright: the picture above, words and paper below. Sideways: the picture on the left, the rest on the right.
+ */
+#cm-opening { background: #05070f; isolation: isolate; }
+#cm-opening .cm-opening__stage { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+#cm-opening .cm-opening__stage > * { pointer-events: auto; }
+
+/* ---- The picture ------------------------------------------------------------ */
+#cm-opening .cm-film { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #05070f; }
+#cm-opening .cm-film[data-short="true"]::after { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--film-end) - 90px); height: 91px; background: linear-gradient(transparent, #05070f); pointer-events: none; }
+#cm-opening .cm-film__frame { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+#cm-opening .cm-film__frame[data-move="true"] { transition: transform 700ms var(--ob-snap); }
+#cm-opening :is(.cm-film__video, .cm-film__still) {
+  position: absolute; left: var(--film-left, 0); top: 0; width: var(--film-wide, 1080px); height: 1920px; max-width: none; object-fit: cover; pointer-events: none;
+}
+#cm-opening .cm-film__video { visibility: hidden; }
+#cm-opening .cm-film__video[data-front] { visibility: visible; }
+#cm-opening .cm-film__layer { position: absolute; inset: 0; pointer-events: none; }
+#cm-opening .cm-film__layer > * { position: absolute; }
+#cm-opening .cm-film__layer img { position: absolute; max-width: none; }
+
+/* The words on the poster: painted paper, the player's language (film units). */
+#cm-opening .cm-film__poster { left: 0; top: 1376px; width: 1080px; height: 320px; display: grid; place-content: center; justify-items: center; gap: 26px; font-weight: 900; line-height: 1.15; white-space: nowrap; opacity: 0; }
+#cm-opening .cm-film__poster[data-on="true"] { opacity: 1; transition: opacity 200ms ease-out; }
+#cm-opening .cm-film__poster strong { color: #ffd76a; font-weight: 900; letter-spacing: .04em; }
+#cm-opening .cm-film__poster span { color: #fff8e6; letter-spacing: .06em; }
+
+/* ---- The story's words -------------------------------------------------------- */
+#cm-opening .cm-opening-story { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); row-gap: 12px; padding: max(10px, env(safe-area-inset-top, 0px)) var(--vn-safe-x) max(10px, env(safe-area-inset-bottom, 0px)); background: none; animation: none; }
+#cm-opening .cm-opening-story[data-story-stage="leaving"] { animation: none; }
+#cm-opening .cm-opening-story :is(.cm-cutscene__sky, .cm-cutscene__panels) { display: none; }
+#cm-opening .cm-opening-story .cm-cutscene__top { grid-row: 1; align-items: flex-start; justify-content: space-between; min-width: 0; }
+#cm-opening .cm-cutscene__chapter { flex: 0 1 auto; min-width: 0; color: var(--vn-ink); }
+/* Story mode pins its box and choices to the screen; here they stand in the page's own rows. */
+#cm-opening .cm-cutscene__dialogue { position: relative; inset: auto; width: 100%; height: auto; min-height: var(--vn-box-h); color: var(--vn-ink); }
+#cm-opening .cm-opening-story .cm-cutscene__dialogue { grid-row: 4; margin: 0 auto; }
+#cm-opening .cm-opening-story[data-beat-kind="film"] .cm-cutscene__dialogue { visibility: hidden; }
+#cm-opening .cm-cutscene__line { white-space: pre-line; max-height: none; overflow: visible; overflow-wrap: anywhere; }
+#cm-opening .cm-cutscene__speaker { margin: 0; }
+#cm-opening .cm-cutscene__hint { position: absolute; right: 46px; bottom: 9px; color: var(--vn-gold); font-size: var(--fs-label); font-weight: 800; opacity: 0; }
+#cm-opening .cm-cutscene__dialogue[data-phase="done"] .cm-cutscene__hint { opacity: 1; }
+#cm-opening .cm-opening-story .cm-cutscene__choices { position: static; z-index: 2; grid-row: 3; justify-self: center; translate: none; margin-bottom: 20px; }
+#cm-opening .cm-opening-story .cm-cutscene__choices[hidden] { display: none; }
+
+/* Which one do you like better: two photos of her, on the picture. */
+#cm-opening .cm-opening-story[data-beat-kind="choice"] .cm-cutscene__choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#cm-opening .cm-opening-story[data-beat-kind="choice"] .cm-cutscene__choice { display: grid; justify-items: center; align-content: end; gap: 6px; padding: 10px 8px; }
+#cm-opening .cm-opening-story:is([data-beat-kind="choice"], [data-beat-kind="answer"]) :is(.cm-vn__cue, .cm-cutscene__hint) { display: none; }
+#cm-opening .cm-opening-story__photo { width: auto; height: min(calc(19 * var(--cm-vh, 1vh)), 190px); max-width: 100%; object-fit: contain; pointer-events: none; }
+
+#cm-opening .cm-opening-story__status { position: absolute; z-index: 3; top: calc(62px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 7px 14px; border: 1px solid var(--vn-gold-dim); border-radius: 999px; background: rgba(8, 25, 27, .85); color: var(--vn-ink); text-align: center; font-size: var(--fs-label); line-height: 1.5; pointer-events: none; }
+#cm-opening .cm-opening-story__status[hidden] { display: none; }
+#cm-opening .cm-opening-story__loading { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 16px; background: #05070f; color: var(--vn-ink); font-size: var(--fs-body); }
+#cm-opening .cm-opening-story__loading p { margin: 0; }
+#cm-opening .cm-opening-story__loading button { min-width: 180px; max-width: 100%; }
+#cm-opening .cm-cutscene[aria-busy="true"] .cm-cutscene__top { visibility: hidden; }
+
+/* ---- The player's own scenes ---------------------------------------------------- */
+#cm-opening .cm-live {
+  position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-end; box-sizing: border-box;
+  padding: max(10px, env(safe-area-inset-top, 0px)) var(--vn-safe-x) max(10px, env(safe-area-inset-bottom, 0px)); color: var(--vn-ink);
+}
+/* The eggs and the shell lie on the picture: taps go through to them. */
+#cm-opening :is(.cm-live--eggs, .cm-live--answer) { pointer-events: none; }
+#cm-opening .cm-live :is(.cm-live__body, .cm-live__say, .cm-live__leave) { pointer-events: auto; }
+#cm-opening .cm-live__side { display: flex; flex-direction: column; gap: 30px; width: min(100%, 460px); max-height: 100%; min-height: 0; pointer-events: none; }
+#cm-opening .cm-live__body { display: grid; gap: 10px; min-width: 0; }
+#cm-opening .cm-live__body:empty { display: none; }
+#cm-opening .cm-live__say { flex: none; margin: 0; }
+#cm-opening .cm-live[data-typing="false"] .cm-cutscene__char { animation: none; opacity: 1; }
+#cm-opening .cm-live__next { position: absolute; inset: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+#cm-opening .cm-live__next[hidden] { display: none; }
+#cm-opening .cm-live__next:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#cm-opening .cm-live .cm-screen-primary { width: 100%; }
+#cm-opening .cm-live .cm-screen-primary[hidden] { display: none; }
+#cm-opening .cm-live__leave { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); right: var(--vn-safe-x); }
+#cm-opening .cm-live[data-flash="true"]::before { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: op-flash 420ms ease-out; }
+@keyframes op-flash { from { opacity: 1; } }
+
+/* ---- Written by hand: the licence card and the paper note ----------------------- */
+#cm-opening .cm-sign { display: grid; gap: 10px; justify-items: center; margin: 0; transition: transform 520ms var(--ob-spring), opacity 200ms ease-out; }
+#cm-opening .cm-sign[data-state="away"] { transform: translateY(46px) rotate(-5deg) scale(.86); opacity: 0; pointer-events: none; }
+#cm-opening .cm-sign__paper { position: relative; width: 100%; color: #2c2015; }
+#cm-opening .cm-sign--note .cm-sign__paper { width: min(100%, 400px); }
+#cm-opening .cm-sign__picture { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+#cm-opening :is(.cm-sign__slot, .cm-sign__partner) { position: absolute; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr); margin: 0; text-align: center; }
+#cm-opening .cm-sign--card .cm-sign__slot { left: 6.8%; top: 26%; width: 41.4%; height: 47%; }
+#cm-opening .cm-sign--card .cm-sign__partner { left: 52.2%; top: 26%; width: 41.4%; height: 47%; }
+#cm-opening .cm-sign--note .cm-sign__slot { left: 8%; top: 22%; width: 82%; height: 62%; }
+#cm-opening .cm-sign__label { padding: .3em .4em 0; color: #6b5a3c; font-size: var(--fs-body-sm); font-weight: 900; line-height: 1.25; }
+#cm-opening .cm-sign__partner em { align-self: center; padding: 0 .4em; color: #6b5a3c; font-size: var(--fs-body-sm); font-style: normal; font-weight: 700; line-height: 1.35; opacity: .85; }
+#cm-opening .cm-sign__paper[data-point="partner"] .cm-sign__partner { border-radius: 10px; animation: op-point 1.1s ease-in-out infinite; }
+@keyframes op-point { 50% { box-shadow: 0 0 0 4px #ffb531, 0 0 18px 4px rgba(255, 181, 49, .6); } }
+#cm-opening .cm-sign input {
+  align-self: center; justify-self: center; box-sizing: border-box; width: 92%; min-width: 0; min-height: 44px; margin: 0; padding: 2px 4px; border: 0; border-bottom: 2.5px dashed #a58a5c; border-radius: 6px 6px 0 0;
+  background: rgba(255, 255, 255, .5); color: #1d1710; font: inherit; font-size: var(--fs-title-1); font-weight: 900; line-height: 1.2; text-align: center; caret-color: #c22f22;
+}
+#cm-opening .cm-sign--note input { font-size: var(--fs-display); }
+#cm-opening .cm-sign input::placeholder { color: #75664b; font-size: var(--fs-body); font-weight: 700; opacity: 1; }
+#cm-opening .cm-sign input:focus-visible { outline: 3px solid #0b7f9c; outline-offset: 1px; }
+#cm-opening .cm-sign input[hidden] { display: none; }
+#cm-opening .cm-sign__written { align-self: center; justify-self: center; margin: 0; padding: 0 .2em; color: #1d1710; font-size: var(--fs-title-1); font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+#cm-opening .cm-sign--note .cm-sign__written { font-size: var(--fs-display); }
+#cm-opening .cm-sign__written[hidden] { display: none; }
+#cm-opening .cm-sign__slot.is-jelly { animation: op-jelly 340ms var(--ob-spring); }
+@keyframes op-jelly { 30% { transform: scale(1.05, .92); } 65% { transform: scale(.98, 1.04); } }
+#cm-opening .cm-sign__stamp { position: absolute; left: 75.6%; top: 54.2%; width: 15%; height: auto; max-width: none; pointer-events: none; }
+#cm-opening .cm-sign__paper.is-hit { animation: op-hit 260ms ease-out; }
+@keyframes op-hit { 0% { transform: translateY(7px) rotate(.8deg) scale(.985); } 45% { transform: translateY(-3px) rotate(-.4deg); } }
+#cm-opening .cm-sign__keys { display: flex; align-items: stretch; gap: 10px; width: 100%; padding-bottom: 6px; }
+#cm-opening .cm-sign__keys.is-gone { display: none; }
+#cm-opening .cm-sign__keys .cm-screen-primary { flex: 1 1 0; width: auto; min-width: 0; }
+#cm-opening .cm-sign__keys > :is(.cm-name-slot__dice, .cm-opening__back) { flex: none; }
+#cm-opening .cm-name-slot__dice { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-size: var(--fs-body-sm); }
+#cm-opening .cm-name-slot__same { width: 100%; box-sizing: border-box; margin: 0; }
+
+/* ---- The box: eight real eggs in the painted nests (film units) ------------------ */
+#cm-opening .cm-egg-nests { inset: 0; }
+#cm-opening .cm-opening__egg-option { position: absolute; display: block; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#cm-opening .cm-opening__egg-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#cm-opening .cm-opening__egg-option .cm-egg-card__egg { left: 50%; bottom: 16px; translate: -50% 0; transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 6px 5px rgba(40, 22, 6, .55)); transition: scale 260ms var(--ob-spring), filter 200ms; }
+#cm-opening .cm-egg-nests[data-state="away"][data-shown="false"] .cm-egg-card__egg { scale: 0; }
+#cm-opening .cm-egg-nests[data-state="here"] .cm-opening__egg-option { animation: op-egg-in 380ms calc(var(--i) * 45ms) var(--ob-spring) both; }
+@keyframes op-egg-in { from { transform: translateY(40px) scale(.2); opacity: 0; } }
+/* Already in the box: each gives a small hop, "pick me". */
+#cm-opening .cm-egg-nests[data-shown="true"][data-state="here"] .cm-opening__egg-option { animation: op-egg-hop 420ms calc(var(--i) * 70ms) ease-out; }
+@keyframes op-egg-hop { 40% { transform: translateY(-26px); } 70% { transform: translateY(0) scale(1.04, .95); } }
+#cm-opening .cm-opening__egg-option::before { content: ""; position: absolute; left: 50%; bottom: 0; width: 250px; height: 250px; translate: -50% 12%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--egg-aura) 85%, #fff), transparent 66%); opacity: 0; transition: opacity 180ms; pointer-events: none; }
+#cm-opening .cm-opening__egg-option[data-chosen="true"]::before { opacity: 1; }
+#cm-opening .cm-opening__egg-option[data-chosen="true"] { z-index: 1; }
+#cm-opening .cm-opening__egg-option[data-chosen="true"] .cm-egg-card__egg { scale: 1.12; filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px var(--egg-aura)); }
+#cm-opening .cm-opening__egg-option:has(input:focus-visible) .cm-egg-card__egg { outline: 7px solid #fff; outline-offset: 5px; border-radius: 45%; }
+#cm-opening .cm-egg-nests[data-state="leaving"] .cm-opening__egg-option:not([data-chosen="true"]) { filter: brightness(.5); transition: filter 200ms; }
+#cm-opening .cm-egg-nests[data-state="leaving"] .cm-opening__egg-option::before { opacity: 0; }
+#cm-opening .cm-opening__egg-choice { display: grid; gap: 10px; }
+#cm-opening .cm-egg-pick__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; min-height: 44px; margin: 0; padding: 6px 12px; border: 2px solid var(--egg-aura); border-radius: var(--r-control); background: var(--vn-panel); color: var(--vn-ink); font-size: var(--fs-title-2); line-height: 1.3; text-align: center; }
+#cm-opening .cm-egg-card__element { display: inline-flex; align-items: center; gap: 4px; color: var(--vn-gold); font-size: var(--fs-body-sm); font-weight: 800; }
+
+/* ---- The egg in the hands ---------------------------------------------------------- */
+#cm-opening .cm-film__egg { transform-origin: 50% 100%; }
+#cm-opening .cm-film__halo { width: 420px; height: 420px; margin: -210px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--egg-aura) 60%, #fff), transparent 66%); opacity: .55; animation: op-halo 2.6s ease-in-out infinite; }
+@keyframes op-halo { 50% { transform: scale(1.12); opacity: .8; } }
+#cm-opening .cm-film__lap { inset: 0; }
+#cm-opening .cm-film__egg.is-nodding { animation: op-nod 760ms ease-in-out 2; }
+@keyframes op-nod { 0%, 100% { transform: none; } 28% { transform: rotate(9deg) translateY(4px); } 50% { transform: rotate(-2deg); } 74% { transform: rotate(8deg) translateY(4px); } }
+
+/* The player taps the shell once; what is inside pushes back twice. */
+#cm-opening .cm-egg-answer__shell { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#cm-opening .cm-egg-answer__shell:focus-visible { outline: 8px solid #fff; outline-offset: 14px; border-radius: 45%; }
+#cm-opening .cm-egg-answer__halo { position: absolute; left: 50%; top: 52%; width: 1100px; height: 1100px; margin: -550px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--egg-aura) 52%, transparent), transparent 66%); pointer-events: none; animation: op-halo 2.8s ease-in-out infinite; }
+#cm-opening .cm-egg-answer__egg { inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 92%; filter: drop-shadow(0 0 40px color-mix(in srgb, var(--egg-aura) 60%, transparent)); animation: op-breathe 2.8s ease-in-out infinite; }
+@keyframes op-breathe { 50% { transform: scale(1.015, .985); } }
+#cm-opening .cm-egg-answer__finger { position: absolute; left: 50%; top: 56%; width: 104px; height: 104px; margin: -52px; border-radius: 50%; background: rgba(255, 255, 255, .82); box-shadow: 0 0 50px #fff; pointer-events: none; animation: op-finger 1.8s ease-in-out infinite; }
+@keyframes op-finger { 0%, 100% { opacity: .25; transform: translate(80px, 140px); } 50%, 62% { opacity: 1; transform: none; } 56% { transform: scale(.82); } }
+#cm-opening .cm-egg-answer__shell:not([data-state="waiting"]) .cm-egg-answer__finger { opacity: 0; animation: none; }
+#cm-opening .cm-egg-answer__shell[data-state="tapped"] .cm-egg-answer__egg { animation: op-touched 240ms ease-out both; }
+@keyframes op-touched { 40% { transform: scale(.97, .95); } }
+#cm-opening .cm-egg-answer__shell[data-state="answering"] .cm-egg-answer__egg { animation: op-answer 720ms cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes op-answer { 0% { transform: none; } 9% { transform: translateY(-36px) rotate(-6deg) scale(1.05); } 30%, 38% { transform: none; } 48% { transform: translateY(-54px) rotate(7deg) scale(1.08); } 74% { transform: translateY(6px) scale(1.03, .96); } 100% { transform: none; } }
+#cm-opening .cm-egg-answer__ring { position: absolute; width: 260px; height: 260px; margin: -130px; border: 12px solid #fff; border-radius: 50%; opacity: 0; pointer-events: none; animation: op-ring 620ms ease-out; }
+#cm-opening .cm-egg-answer__ring:not(.cm-egg-answer__ring--tap) { border-color: color-mix(in srgb, var(--egg-aura) 70%, #fff); }
+@keyframes op-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+
+/* ---- Sideways: the picture on the left, words, paper and keys on the right ---------- */
+@media (min-aspect-ratio: 1/1) {
+  #cm-opening .cm-opening-story[data-words-aside="true"] .cm-cutscene__dialogue { grid-row: 2 / 5; align-self: center; width: min(44%, 620px); margin: 0 max(0px, calc(23% - 310px)) 0 auto; }
+  #cm-opening .cm-live { justify-content: flex-end; align-items: center; }
+  #cm-opening .cm-live__side { width: min(44%, 620px); margin-right: max(0px, calc(23% - 310px)); }
+  /* The card gives way to its keys and the words under it, however low the window is. */
+  #cm-opening .cm-sign--card .cm-sign__paper { width: min(100%, calc((100 * var(--cm-vh, 1vh) - 272px) * 1.68)); }
+  #cm-opening .cm-live--ranch { justify-content: center; align-items: flex-end; }
+  #cm-opening .cm-live--ranch .cm-live__side { width: min(100%, 720px); margin: 0; }
+}
+/* While the player types on a phone the keyboard takes the lower half: the paper and its keys move to the top. */
+#cm-opening .cm-live.is-typing { align-items: flex-start; }
+#cm-opening .cm-live.is-typing :is(.cm-live__say, .cm-live__leave) { display: none; }
+
+/* A phone: the die shows its face (its words stay for screen readers). */
+@media (max-width: 599px), (max-height: 500px) {
+  #cm-opening .cm-name-slot__dice > span:not(.cm-name-slot__dice-icon) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #cm-opening .cm-name-slot__dice { justify-content: center; width: 52px; padding: 0; }
+}
+/* A low window: the paper reaches the top on the right, so the way out stands over the picture. */
+@media (min-aspect-ratio: 1/1) and (max-height: 640px) {
+  #cm-opening .cm-live__leave { right: auto; left: var(--vn-safe-x); }
+}
+/* A phone on its side: nothing cut. */
+@media (max-height: 500px) {
+  #cm-opening .cm-opening-story { row-gap: 6px; }
+  #cm-opening .cm-opening-story[data-beat-kind="choice"] .cm-cutscene__dialogue { min-height: 84px; }
+  /* She stands between the two cards: the question is about how she looks. */
+  #cm-opening .cm-opening-story[data-beat-kind="choice"] .cm-cutscene__choices { width: min(calc(94 * var(--cm-vw, 1vw)), 760px); column-gap: clamp(150px, calc(27 * var(--cm-vw, 1vw)), 230px); }
+  #cm-opening .cm-opening-story__photo { height: min(calc(30 * var(--cm-vh, 1vh)), 130px); }
+  #cm-opening .cm-live__side { gap: 26px; }
+  #cm-opening .cm-live__say { min-height: 84px; }
+  #cm-opening .cm-sign { gap: 6px; }
+  #cm-opening .cm-sign--card .cm-sign__paper { width: min(100%, calc((100 * var(--cm-vh, 1vh) - 196px) * 1.68)); min-width: 260px; }
+  #cm-opening .cm-sign--note .cm-sign__paper { width: min(100%, 330px); }
+}
+
+/* ---- Reduced motion: every scene is simply there -------------------------------------- */
+:root[data-motion="reduced"] #cm-opening .cm-egg-answer__finger { opacity: 1; transform: none; }
+
+/* A computer or a TV: the photos grow with the screen. */
+@media (min-width: 1200px) and (min-height: 760px) {
+  #cm-opening .cm-live--ranch .cm-live__side { width: min(100%, 1120px); }
+  #cm-opening .cm-live:not(.cm-live--ranch) .cm-live__say { min-height: 130px; }
+  #cm-opening :is(.cm-sign__label, .cm-sign__partner em) { font-size: var(--fs-body); }
+  #cm-opening .cm-sign input::placeholder { font-size: var(--fs-title-2); }
+  #cm-opening :is(.cm-sign input, .cm-sign__written) { font-size: var(--fs-display); }
+  #cm-opening .cm-opening-story__photo { height: min(calc(24 * var(--cm-vh, 1vh)), 260px); }
+}

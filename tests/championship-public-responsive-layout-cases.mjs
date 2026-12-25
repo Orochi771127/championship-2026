@@ -102,17 +102,15 @@ test('Hunt result composition reaches desktop without inheriting compact viewpor
  assert.match(ruleFor('.cm-vs2-result__body > .cm-vs2-evidence'),/grid-column: 1 \/ -1/);
  assert.match(ruleFor('.cm-vs2-result__body > *'),/min-width: 0; max-width: 100%; overflow-wrap: anywhere/);
 });
-test('entry is one full-bleed city scene with bounded controls, contain film, and unchanged story trajectory',()=>{
+test('entry is one full-bleed city scene with bounded controls, and contain film',()=>{
  const css=source('opening.css'),wide=css.slice(css.indexOf('/* Public landscape entry:'));
  assert.match(wide,/grid-template: none; gap: 0; padding: 0/);
  assert.match(wide,/width: 100%; height: 100%; max-height: none;[\s\S]*?background-size: cover/);
  assert.match(wide,/--cm-entry-action-width: min\(32vw, 340px\)/);
  assert.match(wide,/\.cm-title__partner \{[^}]*object-fit: contain/);
  assert.match(wide,/justify-content: flex-start/);assert.match(wide,/\.cm-title__film-video \{ object-fit: contain; \}/);
- assert.match(wide,/\.cm-opening-story__arena--2 \{ grid-column: 4; grid-row: 1; \}/);
- assert.match(wide,/\.cm-opening-story__text \{[^}]*overflow-y: auto;[^}]*pointer-events: auto;/);
- assert.doesNotMatch(wide,/\.cm-opening-story__card\s*\{[^}]*(?:top:|height:|transform:)/);
- assert.match(css,/\.cm-opening-story__card \{[^}]*top: 50%;[^}]*height: 50%;/);
+ // The prologue is a film with its own sheet since 2026-12-25 (championship-new-prologue-cases.mjs).
+ assert.doesNotMatch(css,/\.cm-opening-story__(?:arena|card|text)/);
 });
 
 test('landscape partners anchor real feet to the unchanged background cover coordinates',()=>{

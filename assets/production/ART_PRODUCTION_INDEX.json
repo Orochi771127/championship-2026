@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 924,
+    "registeredRuntimeBundles": 925,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9807,6 +9807,20 @@
       "frames": "20x20 nearest, alert question sweat heart note pause anger point grip wave",
       "sha256": "35d911c6c23f37ef2868dcf7d5df636297d9d1be5a9ad3f2b7316defa6329b37",
       "bytes": 729
+    },
+    {
+      "assetId": "art:opening:new-prologue-r1:20261225",
+      "manifestPath": "assets/production/opening/new-prologue-r1-20261225/manifest.json",
+      "manifestSha256": "16dba2c33a3c1019cde0ac96c0e70a5bbdac98afbda109b8dfc10e5c20e7b31c",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_OWNER_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "scope": "New Game prologue films, scenes, licence card, note and stamp; Owner 2026-12-25 approved the prologue and its release",
+      "count": 23
     }
   ]
 }

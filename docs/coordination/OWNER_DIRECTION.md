@@ -1,5 +1,19 @@
 # Championship Owner Direction
 
+<!-- record-id: NEW_PROLOGUE_20261225 -->
+## 2026-12-25 — The New Game opening is replaced: one film, and both names are written inside it
+
+Owner: 「我覺得新序章就可以先把現在遊戲的序章替換掉」, 「把那個新序章裡面的取名那個地方跟系統做結合…就是把舊的那個系統取名替換掉」, 「走路只要走兩步，然後旁邊的海報…改成那個龍跟小滿打架的那個照片，然後主角要說阿忘記看那場比賽了，然後拿出那個手機…主角看著發光的螢幕，然後就接到燈開始熄滅」, 「我也好想要有搭檔可以一起參加比賽喔」, 「電腦版還有直立手機橫的手機值都調配好」.
+
+- Order: light opens on the river path, two steps, the match poster, 「啊！我忘記看那場比賽了！」, the phone until night, the wish, the lamps go out, a hand reaches for the heart, the Association's call saves it, Ai-chan, the world of photos and wishes, the egg.
+- The match itself is no longer played. This replaces the match pages of `OPENING_REPLAY_20261219`; its canon stays (photos and wishes make a world, never partners; Ai-chan comes by phone; no door).
+- The player's name goes on the tamer licence and the partner's name on the paper note on the shell: typed or drawn by lot. The two old naming screens are gone.
+- The box coming out IS the choice (Owner: 「我以為愛講拿出那箱蛋的時候就是已經開始選蛋了」): box, choose an egg, 「等等！」 the licence, catch the egg, knock, its name.
+- One look with the rest of the game (Owner: 「風格要一致不要有都另外做」): the prologue uses the story mode's box, plate and keys (`ui/storyVn.css`) and the shared size tokens. It has no type sizes, boxes or buttons of its own.
+- The hero's and passers-by's eyes stay hidden: the hero is whoever plays. The partner is never drawn before it hatches.
+- Pictures carry no words. Every word is live text in five languages over a silent film, so a language never needs its own film. Upright and lying screens each have their own cut of every film.
+- `app/openingStoryScript.js` is the page list, `app/openingStoryFilm.js` plays the films, `app/openingSound.js` ties each sound to a moment of its film. After any change of films or pictures run `scripts/build-new-prologue-manifest.mjs`, then `scripts/pin-new-prologue-files.mjs`.
+
 <!-- record-id: CARD_TALENT_BALANCE_20261224 -->
 ## 2026-12-24 — Skill cards and commander talents follow the approved table
 

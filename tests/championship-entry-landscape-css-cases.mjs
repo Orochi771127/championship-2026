@@ -26,12 +26,17 @@ function property(source, name, expected) {
   assert.equal(match[1].trim().replace(/\s+/g, ' '), expected);
 }
 
-test('opening uses a shrinkable track and bounded independently scrollable cards', () => {
+test('the opening fills the visible window, and its own scenes stay inside it', () => {
   property(block(opening, '#cm-opening'), 'grid-template-rows', 'minmax(0, 1fr)');
-  const cards = block(opening, '.cm-opening__letter,\n.cm-opening__name,\n.cm-opening__egg-choice');
-  for (const [name, value] of [['min-height', '0'], ['max-height', '100%'], ['overflow-y', 'auto'], ['overscroll-behavior', 'contain']]) property(cards, name, value);
-  assert.match(opening, /\.cm-opening__egg-choice \{ width:min\(100%,380px\); max-height:100%; overflow:auto;/);
-  property(block(opening, '.cm-opening__name input'), 'min-height', '56px');
+  // The keyboard makes the window shorter; the opening follows it.
+  const host = block(opening, 'body[data-landscape-entry] #cm-opening');
+  property(host, 'top', 'var(--cm-visible-viewport-top, 0px)'); property(host, 'height', 'var(--cm-visible-viewport-height, 100dvh)');
+  const story = fs.readFileSync(new URL('src/championship/app/openingStory.css', root), 'utf8');
+  const side = block(story, '#cm-opening .cm-live__side');
+  property(side, 'max-height', '100%'); property(side, 'min-height', '0');
+  property(block(story, '#cm-opening .cm-sign input'), 'min-height', '44px');
+  // While a name is typed only the paper and its keys stay, at the top.
+  property(block(story, '#cm-opening .cm-live.is-typing'), 'align-items', 'flex-start');
 });
 
 test('existing title art bounds, device-size controls and horizontal actions remain', () => {
@@ -43,8 +48,6 @@ test('existing title art bounds, device-size controls and horizontal actions rem
   // The unbrowsed film/story reflow stays deferred; retain the released composition.
   property(block(opening, 'body[data-portrait-frame] #cm-title .cm-title__film'), 'width', '390px');
   property(block(opening, '#cm-title .cm-title__film-video'), 'object-fit', 'cover');
-  property(block(opening, '.cm-opening-story__card'), 'height', '50%');
-  property(block(opening, '.cm-opening-story__card'), 'pointer-events', 'none');
   assert.doesNotMatch(opening, /@media \(orientation: landscape\) and \(max-height: 600px\)/);
 });
 

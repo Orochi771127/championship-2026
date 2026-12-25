@@ -47,7 +47,8 @@ export const GAME_SFX_R3_TAKES = Object.freeze({
   story: Object.freeze({ talk: 3, discover: 2, step: 3, choice: 2, bond: 1, warning: 1, clear: 1 }),
   // The New Game opening (app/openingSound.js says which page plays which).
   opening: Object.freeze({ "replay-hit": 1, "crowd-chant": 1, "noise-wipe": 1, "knock-palm": 1, "crowd-win": 1, "phone-ring": 1,
-    "pick-up": 1, change: 1, "world-gather": 1, "world-born": 1, glow: 1, "mail-ding": 1, "shell-tap": 1, "knock-egg": 1 })
+    "pick-up": 1, change: 1, "world-gather": 1, "world-born": 1, glow: 1, "mail-ding": 1, "shell-tap": 1, "knock-egg": 1,
+    sign: 3, pencil: 3 })
 });
 
 const takePath = (folder, name, take = 0) => `${R3_ROOT}${folder}/${name}_${"abcd"[take]}.mp3`;
