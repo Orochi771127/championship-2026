@@ -31,8 +31,9 @@ test('every cue names a real recording and a moment some page shows, and every o
 
 test('a sound comes with its own frame: the first step, then the second, once each',()=>{
   const {sound,run,keys}=rig();sound.page(beat('walk-poster'));
-  run('river',4.3,4.66);assert.deepEqual(keys(),[]);
-  run('river',4.66,5.2);assert.deepEqual(keys(),['step']);run('river',5.2,6);assert.deepEqual(keys(),['step','step']);
+  run('river',4,4.3);assert.deepEqual(keys(),[]);
+  run('river',4.3,4.9);assert.deepEqual(keys(),['step']);run('river',4.9,5.4);assert.deepEqual(keys(),['step','step']);
+  run('river',5.4,7);assert.deepEqual(keys(),['step','step','step'],'the feet come together');
 });
 
 test('a page turned early keeps its later sounds, and what still rings in it is stopped',()=>{
