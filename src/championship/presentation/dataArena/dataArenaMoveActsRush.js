@@ -13,6 +13,23 @@ const DOWN = Math.PI / 2;
 /** The same view, but what it draws fades out over the last quarter. */
 const fading = (v, t) => ({ a: v.a, p: (name, k, at, look) => v.p(name, k, at, { ...look, alpha: clamp((1 - t) * 4) }) });
 
+/** A baked wave (pack great-wave) running the way `turn`: the nearest of its five ways, mirrored to the left. It stands on the floor at `at`. */
+const water = (v, clip, t, at, scale, { turn = v.a, ...more } = {}) => {
+  const c = Math.cos(turn), tilt = Math.atan2(Math.sin(turn), Math.abs(c)) * 180 / Math.PI, way = tilt > 67.5 ? "d" : tilt > 22.5 ? "dr" : tilt > -22.5 ? "r" : tilt > -67.5 ? "ur" : "u";
+  return v.p(`great-wave/${clip}-${way}`, t, { x: at.x, y: at.floor ?? at.y, behind: at.behind }, { scaleX: c < -0.01 ? -scale : scale, scaleY: scale, ...more });
+};
+/** The wave on its way: gets up during the first steps, then rolls. */
+const surge = (v, at, scale, { late = 0, beat = 0, ...more } = {}) => { const up = (v.u - late) / 0.14; if (up < 1) water(v, "rise", 0.4 + 0.6 * clamp(up), at, scale, more); else water(v, "roll", (v.u * 2.6 + beat) % 1, at, scale, more); };
+/** The wave falls over, runs on a little and dries. Once it lies flat the fighters stand in it. */
+const topple = (v, at, scale, { run = 36, late = 0, turn = v.a, wait = false, life = 0.85 } = {}) => {
+  const from = { x: at.x, y: at.floor ?? at.y, behind: at.behind }, c = Math.cos(turn), s = Math.sin(turn) * FLOOR;
+  if (wait && late) v.add(late, (t, u, sec) => water(u, "roll", (sec * 2.6) % 1, from, scale, { turn }));
+  v.add(life, (t, u) => { const far = run * out(t / 0.4); water(u, "crash", t, { x: from.x + c * far, y: from.y + s * far, behind: from.behind || t > 0.3 }, scale, { turn }); }, late);
+};
+/** Where the water meets the foe: a ring of it jumps up round its feet. */
+const splash = (v, o, scale, late = 0) => { v.pop("shared-ink/crown", { x: o.x, y: o.y + 4 }, 0.46, scale, { late }); v.burst("shared-ink/drop", o, { n: 8, wide: 2.4, r1: 104, up: 58, scale: 1.6, spin: 2, late }); };
+const FLOOR = 0.5, far2near = (v) => v.c >= 0 ? [-1, 1] : [1, -1];
+
 /** How high the arena's picture of a thrown foe is, t seconds after the grab (its own lift: up .34, stays .66, down .15). */
 const aloft = (t) => 192 * (t < 0.34 ? out(t / 0.34) : t < 1 ? 1 : Math.max(0, 1 - ((t - 1) / 0.15) ** 2));
 const crash = (v, o) => { v.floorMark("shared-ink/crater", o, 0.9, 1.1, { alpha: 0.85 }); v.dustRing(o, 98, { n: 13, scale: 1.3 }); v.burst("martial/stone", o, { n: 7, r1: 84, up: 58, scale: 0.26 }); v.pop("shared-ink/hit", v.by(o, 0, 0, 30), 0.3, 1.8); };
@@ -329,25 +346,30 @@ export const RUSH_CARDS = Object.freeze({
     }
   }),
 
-  // 巨浪推進: goes right through the foe.
-  "pb-285": card("rush", { rest: 0.5 }, {
-    // Rides on the back of the wave.
+  // 巨浪推進: goes right through the foe. One breaking wave, baked for five ways it can run (scripts/vfx/water).
+  "pb-285": card("rush", { packs: ["great-wave"], rest: 0.5 }, {
+    // Rides on the back of the wave; at the foe the crest comes down on it.
     wavecrest: {
-      body(it, b) { it.lift += b.tall * 0.5 * (b.u < 0 ? 0 : b.met ? 1 - ease(b.after / 0.4) : ease(b.u / 0.08)); if (b.u >= 0 && b.after < 0.3) { it.pose = "special"; it.phase = 0.46; it.tilt = -b.sign * 0.1; } },
-      hold(v) { v.wall("surf-breaker/wash", v.age * 2, v.body, -10, { gap: 24, scale: 0.3 + 0.4 * v.k }); },
-      go(v) { if (v.after < 0.36) { const q = 1 - ease(v.after / 0.36); v.wall("surf-breaker/wave-face", v.age * 2, { x: v.me.x, y: v.me.y }, 26, { gap: 34, scale: 0.9 * (0.35 + 0.65 * q), alpha: clamp(q * 3) }); if (v.every(0.03)) v.floorMark("surf-breaker/wash", v.by(v.me, -30), 0.6, 0.7, { rotation: v.a }); } },
-      hit(v, o) { v.pop("shared-ink/crown", { x: o.x, y: o.y + 4 }, 0.5, 1.8); v.burst("shared-ink/drop", o, { n: 10, wide: 2.4, r1: 110, up: 66, scale: 1.8, spin: 2 }); }
+      body(it, b) { it.lift += b.tall * 0.5 * (b.u < 0 ? 0 : b.met ? 1 - ease(b.after / 0.4) : ease(b.u / 0.12)); if (b.u >= 0 && b.after < 0.3) { it.pose = "special"; it.phase = 0.46; it.tilt = -b.sign * 0.1; } },
+      hold(v) { water(v, "rise", 0.4 * v.k, v.by(v.body, 26), 0.9); },
+      go(v) { if (v.marks.broke) return; surge(v, v.by(v.me, 26), 0.95); },
+      hit(v, o) { if (!v.once("broke")) return; topple(v, v.by(o, -6), 1, { run: 40 }); splash(v, o, 1.5, 0.08); },
+      land(v, at) { if (v.once("broke")) topple(v, at, 0.9, { run: 30 }); }
     },
-    // Two walls of water stand up on both sides; the body shoots down the alley.
+    // Two walls of water stand up on both sides and lean over the alley; behind the body they fall in.
     waterlane: {
       body(it, b) { if (!b.met) { it.tilt = b.sign * 0.3; squash(it, 0.12); } },
-      go(v) { if (v.after < 0.34) { const q = 1 - ease(v.after / 0.34); for (const w of [-1, 1]) for (let i = 0; i < 3; i++) { const at = v.by(v.me, 14 - i * 38, w * (30 + 7 * i)); v.p("surf-breaker/breaking-lip", (v.age * 2 + i * 0.2) % 1, { ...at, behind: v.s * 1 + v.c * w < 0 }, { scaleX: (v.c < 0 ? -1 : 1) * 0.6, scaleY: 0.62 * q, alpha: clamp(q * 3) }); } if (v.every(0.025)) v.floorMark("surf-breaker/wash", v.by(v.me, -20), 0.6, 0.6, { rotation: v.a }); } },
-      hit(v, o) { for (const w of [-1, 1]) v.pop("shared-ink/crown", v.by(o, 8, w * 26), 0.46, 1.2, { late: 0.03 }); v.pop("shared-ink/hit", v.by(o, 0, 0, o.chest), 0.28, 1.6, { tint: 0xcdf4ff }); v.add(0.4, (t, u) => { for (const w of [-1, 1]) u.p("surf-breaker/breaking-lip", 0.6, u.by(o, 0, w * mix(34, 10, ease(t * 2))), { scaleX: 0.6 * (u.c < 0 ? -1 : 1), scaleY: 0.7 * (1 - t), alpha: 1 - t }); }); }
+      hold(v) { for (const w of far2near(v)) water(v, "rise", 0.4 * v.k, v.by(v.body, 6, w * 72), 0.66, { turn: v.a - w * Math.PI / 2 }); },
+      go(v) { if (v.marks.broke) return; for (const w of far2near(v)) surge(v, v.by(v.me, -8, w * 72), 0.7, { turn: v.a - w * Math.PI / 2 }); },
+      hit(v, o) { if (!v.once("broke")) return; splash(v, o, 1.7); for (const w of far2near(v)) topple(v, v.by(o, -14, w * 66), 0.74, { turn: v.a - w * Math.PI / 2, run: 46 }); },
+      land(v, at) { if (v.once("broke")) for (const w of far2near(v)) topple(v, v.by(at, -14, w * 66), 0.7, { turn: v.a - w * Math.PI / 2, run: 30 }); }
     },
-    // Three waves, each one higher than the last, the body in the last.
+    // Three waves, each one higher than the last, the body in the last; they break one after another.
     waveset: {
-      go(v) { const near = v.met ? 1 : v.run; for (let i = 0; i < 3; i++) { const q = clamp(1 - v.after / (0.2 + i * 0.12)); if (v.after < 0 || q > 0) v.wall("surf-breaker/wave-face", v.age * 1.6 + i * 0.3, v.me, 74 - i * 42, { gap: 30, n: 2 + (i % 2), scale: (0.4 + 0.2 * i) * (v.after < 0 ? ease(near * 3) : q), alpha: v.after < 0 ? 1 : clamp(q * 3) }); } },
-      hit(v, o) { v.pop("shared-ink/crown", { x: o.x, y: o.y + 4 }, 0.42, 1.3); v.pop("shared-ink/crown", v.by(o, 30), 0.46, 1.7, { late: 0.1 }); v.floorMark("surf-breaker/wash", v.by(o, 20), 0.6, 1); v.burst("shared-ink/drop", o, { n: 8, wide: 1.8, r1: 118, up: 40, scale: 1.8, spin: 2 }); }
+      hold(v) { water(v, "rise", 0.4 * v.k, v.by(v.body, 40), 0.5); },
+      go(v) { if (v.marks.broke) return; for (const i of v.s < 0 ? [0, 1, 2] : [2, 1, 0]) surge(v, v.by(v.me, 92 - i * 44), 0.5 + 0.2 * i, { late: i * 0.05, beat: i * 0.3 }); },
+      hit(v, o) { if (!v.once("broke")) return; for (let i = 0; i < 3; i++) topple(v, v.by(o, 26 - i * 22), 0.55 + 0.2 * i, { run: 30, late: i * 0.09, wait: true }); splash(v, o, 1.2); splash(v, v.by(o, 14), 1.6, 0.18); },
+      land(v, at) { if (v.once("broke")) for (let i = 0; i < 3; i++) topple(v, v.by(at, 26 - i * 22), 0.5 + 0.18 * i, { run: 24, late: i * 0.09, wait: true }); }
     }
   }),
 

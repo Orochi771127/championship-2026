@@ -393,6 +393,7 @@
     "src/championship/presentation/battleEffectSprites.js",
     "src/championship/presentation/battleFieldAmbient.js",
     "src/championship/presentation/battleFocusViewport.js",
+    "src/championship/presentation/battleFx/autoCrownWave.js",
     "src/championship/presentation/battleFx/autoMoveAtlas.js",
     "src/championship/presentation/battleFx/autoMoveBindings.js",
     "src/championship/presentation/battleFx/battleFxCamera.js",
@@ -12011,6 +12012,7 @@
     "src/championship/presentation/battleEffectSprites.js",
     "src/championship/presentation/battleFieldAmbient.js",
     "src/championship/presentation/battleFocusViewport.js",
+    "src/championship/presentation/battleFx/autoCrownWave.js",
     "src/championship/presentation/battleFx/autoMoveAtlas.js",
     "src/championship/presentation/battleFx/autoMoveBindings.js",
     "src/championship/presentation/battleFx/battleFxCamera.js",
@@ -12984,6 +12986,9 @@
     "assets/production/data-arena/pb-pixel-parts/burrow.json",
     "assets/production/data-arena/pb-pixel-parts/burrow.png",
     "assets/production/data-arena/pb-pixel-parts/burrow.webp",
+    "assets/production/data-arena/pb-pixel-parts/crown-wave.json",
+    "assets/production/data-arena/pb-pixel-parts/crown-wave.png",
+    "assets/production/data-arena/pb-pixel-parts/crown-wave.webp",
     "assets/production/data-arena/pb-pixel-parts/fangs.json",
     "assets/production/data-arena/pb-pixel-parts/fangs.png",
     "assets/production/data-arena/pb-pixel-parts/fangs.webp",
@@ -13014,6 +13019,9 @@
     "assets/production/data-arena/pb-pixel-parts/granite.json",
     "assets/production/data-arena/pb-pixel-parts/granite.png",
     "assets/production/data-arena/pb-pixel-parts/granite.webp",
+    "assets/production/data-arena/pb-pixel-parts/great-wave.json",
+    "assets/production/data-arena/pb-pixel-parts/great-wave.png",
+    "assets/production/data-arena/pb-pixel-parts/great-wave.webp",
     "assets/production/data-arena/pb-pixel-parts/grove.json",
     "assets/production/data-arena/pb-pixel-parts/grove.png",
     "assets/production/data-arena/pb-pixel-parts/grove.webp",
@@ -62638,8 +62646,12 @@
         "sha256": "b469a5ff81d2615561f545789eef5955165122cba99b6c2ea0d859435b7c0e90"
       },
       {
+        "path": "src/championship/presentation/battleFx/autoCrownWave.js",
+        "sha256": "55516dc52887403ce719fe2485eab570c4ddb3282dff2a5a77753a6fef2e53d6"
+      },
+      {
         "path": "src/championship/presentation/battleFx/autoMoveAtlas.js",
-        "sha256": "5856e96d47dd5485c874462f6a6465c55676dac160cfe3c2a243a03ddc2990c2"
+        "sha256": "5d524326f9919351e08836aa1055d6bcf1a8dd3682143c1551b873438c7a5c07"
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveBindings.js",
@@ -62655,7 +62667,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-        "sha256": "ddc748317047ecb0e180f0419a396d59e7937cbc5d476e70eb26430d770e0f70"
+        "sha256": "230b3d5d8adf9bdf781c1c3062aa8eeffb97a26c299d4c83cf379ec1f001f14e"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -62807,7 +62819,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveActsRush.js",
-        "sha256": "ffdf06ffd43ab5f8efc62ba9c189ab1b1694fbe7b8c495d37a9d4dd7b68f5e42"
+        "sha256": "d0dfc9b4b01c3251fef6af79760ce13a5eebeb64a5b10d59b49b5b8d531be912"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveActsShots.js",
@@ -66530,6 +66542,18 @@
         "sha256": "70616e8182f8fb43c0f9300e7d42642de668964f2b6f16c755bc1fe0eb6e602c"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/crown-wave.json",
+        "sha256": "b89deb29c752ae472c09029a8c25120642088fdc726b11bdf079a7bcf9fc4a8b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crown-wave.png",
+        "sha256": "f303517cb2f492af355df9b91c013b1b0f46cdc50533469fefe38d93dad0156b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crown-wave.webp",
+        "sha256": "78425c1428140a239f11946c169c60f76b1fce5856abca0c439e442f1a460a43"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/fangs.json",
         "sha256": "3b603fd5d5ed4de135cc34cab62dadb3d6620ed15fe43c1da00ece2327f1e422"
       },
@@ -66648,6 +66672,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/granite.webp",
         "sha256": "a9c2294bfb357079ef210b7f13d7f57faf9bad1a4f0d6619e556ec043bccd9ec"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/great-wave.json",
+        "sha256": "e59e7c3794ba3055b4f4feccae25986f421e9fad55e6d4f78f629fd61faf406f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/great-wave.png",
+        "sha256": "35dde1329846ca5338566d0fad2ae0847c22bd54f9a5ebf252cf35a7daa3b3a6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/great-wave.webp",
+        "sha256": "d02cfe0f35423f8487ed42d7f231ac022fab73e8efb220729e99abc38d2ff975"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/grove.json",

@@ -361,7 +361,7 @@ test('whole-screen light is held back when signature moves and knockouts follow 
   assert.ok(BATTLE_FX_COMFORT.stormGapMs >= 2000 && BATTLE_FX_COMFORT.flashGapMs >= 1200);
   const layer = read('src/championship/presentation/battleFx/battleFxLayer.js');
   assert.match(layer, /if \(stormFree\) element\?\.storm\(/, 'a second backdrop inside the gap is skipped');
-  assert.match(layer, /elapsed - lastStrongFlashAt >= BATTLE_FX_COMFORT\.flashGapMs \? 0\.45 : 0\.12/, 'a second knockout only flickers');
+  assert.match(layer, /elapsed - lastStrongFlashAt >= BATTLE_FX_COMFORT\.flashGapMs \? 0\.24 : 0\.12/, 'a second knockout only flickers');
   assert.match(layer, /n\.node\.position\.set\(clamp\(n\.x, halfW, Math\.max\(halfW, viewport\.width - halfW\)\)/, 'numbers keep their whole width on screen');
   assert.match(layer, /\(ctx\.insets\?\.top \?\? 0\) \+ halfH/, 'and stay off the card rows');
 });

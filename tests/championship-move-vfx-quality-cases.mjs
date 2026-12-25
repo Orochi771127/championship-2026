@@ -354,7 +354,7 @@ test("refinement pass 9: the kit's wind-up, release and close, and the battle la
   const layer = fs.readFileSync("src/championship/presentation/battleFx/battleFxLayer.js", "utf8");
   assert.match(layer, /function spawnRing\([^)]*\) \{\n    if \(piecesBaked\(\)\) return;/, "the drawn rings stand down");
   assert.match(layer, /function pillar\([^)]*\) \{\n    if \(piecesBaked\(\)\) return;/, "the drawn light pillar stands down");
-  assert.match(layer, /setPieces\.play\('prop-dust'/, "a fall bursts as a dirt explosion");
+  assert.doesNotMatch(layer, /prop-dust/, "a beaten body never bursts as a dirt explosion (Owner 2026-12-25; its landing: championship-battle-fall-dust-cases)");
 });
 
 test("refinement pass 10: the Data Arena's event rings are baked energy rings and a fire hit is a ring of fire", async () => {

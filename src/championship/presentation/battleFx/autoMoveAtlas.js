@@ -4,6 +4,7 @@ import {createPbPartLibrary} from '../dataArena/dataArenaPbPartLibrary.js';
 import {moveVfxSignature} from '../vfx/moveVfxSignatures.js';
 import {BATTLE_FX_PALETTES} from './battleFxPalettes.js';
 import {autoMoveBindings} from './autoMoveBindings.js';
+import {CROWN_WAVE_MOVE, CROWN_WAVE_PACK, createCrownWaves} from './autoCrownWave.js';
 
 const records = new Map([...autoMoveBindings.keys()].map(key => [key, key]));
 const bodyAnchors = new Map([
@@ -76,9 +77,14 @@ const beamFinishers = new Map([
   [208, {element:'EARTH', packs:['granite','psion'], draw:drawStoneSeal}]
 ]);
 
+// The dust of a body that hits the floor: the widest frame of the clip is `px` art pixels; it opens to `wide` bodies,
+// and a puff of `puff` bodies is pressed out at either end, beside the body and never over it.
+export const FALL_DUST = Object.freeze({pack: 'motion-ink', clip: 'slam-dust', px: 86, wide: 1.5, puff: 0.5, ms: 480, slides: 0.5});
+
 // Use the same packed, nearest-sampled parts as the PB player. The native
 // prelude, contact receipts and individual bodies supply the timing and pose.
 function prepareParts(prepare, key) {
+  if (key === CROWN_WAVE_MOVE) prepare(CROWN_WAVE_PACK);
   const path = pathArt.get(key);
   if (path) prepare(path.pack);
   const lead = leadArt.get(key);
@@ -500,12 +506,33 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
   const flights = new Map(), owned = new Set(), contactIds = new Set();
   const attachedContacts = new Map(), ownedTaunts = new Set();
   const parts = createPbPartLibrary(PIXI, ground, front);
+  const crowns = createCrownWaves({parts, reducedMotion});
+  const falls = [];
   const strokes = new Map(), impacts = new Map(), loading = new Set(), contactClips = new Map();
   function prepare(pack) {
     const task = parts.preparePack(pack);
     if (!task || loading.has(task)) return;
     loading.add(task);
     task.then(() => loading.delete(task), () => loading.delete(task));
+  }
+  prepare(FALL_DUST.pack); // any battle can end in a knockout
+  /** A beaten body meets the floor: flat dust opens around it, under the fighters. False while its art is not in yet. */
+  function settle(body) {
+    if (!(body?.width > 0) || !parts.ready(FALL_DUST.pack)) return false;
+    falls.push({slot: body.slot, x: body.x, y: body.groundY, width: body.width, age: 0});
+    return true;
+  }
+  function drawFalls(dt, bodies) {
+    for (let i = falls.length - 1; i >= 0; i--) {
+      const fall = falls[i], t = fall.age / FALL_DUST.ms, body = bodies?.get(fall.slot);
+      if (body?.down && t < FALL_DUST.slides) { fall.x = body.x; fall.y = body.groundY; } // the body still slides a little way
+      fall.age += dt;
+      if (t >= 1) { falls.splice(i, 1); continue; }
+      const at = reducedMotion ? 0.5 : t, out = 1 - (1 - at) ** 2, unit = fall.width / FALL_DUST.px, alpha = 1 - t * t * t;
+      parts.draw(FALL_DUST.pack, FALL_DUST.clip, at, fall.x, fall.y, {scale: unit * FALL_DUST.wide, alpha, layer: 'under'});
+      for (const side of [-1, 1]) parts.draw(FALL_DUST.pack, FALL_DUST.clip, 0.15 + at * 0.8, fall.x + side * fall.width * (0.42 + 0.26 * out), fall.y - fall.width * 0.03,
+        {scale: unit * FALL_DUST.puff, flip: side, alpha});
+    }
   }
   function drawImpact(accent) {
     const {element, x, y, width, age, duration, tint} = accent;
@@ -621,6 +648,9 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       else if (clip.strike) mark(clip.strike);
     }
     if (!reducedMotion) charge(parts,view,bodies);
+    for (const event of events) if (event.type === 'MOVE_CONTACT' && crowns.contact(event.contact,bodies)) contactIds.add(event.contact.id);
+    crowns.update(view,bodies,partDt,rect,scale);
+    drawFalls(partDt,bodies);
     for (const [slot,accent] of impacts) {
       accent.age += partDt;
       // Leave the ground mark at the hit and raise the column along the
@@ -879,6 +909,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     for (const id of replaced.keys()) if (!actors.some(a=>a.id===id)) replaced.delete(id);
     for (const actor of actors) {
       const o=actor.origin;
+      if (crowns.owns(o)) owned.add(actor.id);
       if (o?.moveId === 38 && o.selector === 0x5101 && !o.contactProbe) ramLead.set(actor.id,o);
       const lead = leadArt.get(o?.moveId);
       if (lead && !o.contactProbe && impactDiscs.has(o.selector) && !showing(o) && !replaced.has(actor.id)
@@ -910,14 +941,14 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     atlas.endFrame(dt);
   }
   return {update, supports:key=>records.has(key), ownsActor:id=>owned.has(id), ownsContact:id=>contactIds.has(id),
-    impact, hasBeamFinisher:key=>beamFinishers.has(key),
+    impact, hasBeamFinisher:key=>beamFinishers.has(key), body:crowns.body, settle,
     ownsTaunt:id=>ownedTaunts.has(id),
     ownsNativeImpact:id=>claimedContacts.has(id),
     ownsSupport:r=>ownedSupport.has(r), ownsHeal:(slot,amount)=>heals.has(slot+"/"+amount),
     diagnostics:()=>({...atlas.diagnostics(),flightIds:[...owned],contactIds:[...contactIds],
       pb:{draws:parts.drawCount(),misses:parts.misses(),pending:loading.size,strokes:strokes.size,impacts:impacts.size}}),
     dispose(){
-      parts.dispose(); loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
+      parts.dispose(); crowns.clear(); falls.length = 0; loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
       waitingRevives.clear(); attachedContacts.clear(); ownedTaunts.clear(); claimedContacts.clear();
       claimedSupport.clear(); cues.clear(); recipients.clear(); ownedSupport.clear(); heals.clear();
       flights.clear(); owned.clear(); contactIds.clear(); contactClips.clear(); atlas.dispose();
