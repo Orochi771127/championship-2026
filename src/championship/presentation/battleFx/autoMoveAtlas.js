@@ -4,6 +4,7 @@ import {createPbPartLibrary} from '../dataArena/dataArenaPbPartLibrary.js';
 import {moveVfxSignature} from '../vfx/moveVfxSignatures.js';
 import {BATTLE_FX_PALETTES} from './battleFxPalettes.js';
 import {autoMoveBindings} from './autoMoveBindings.js';
+import {CROWN_WAVE_MOVE, CROWN_WAVE_PACK, createCrownWaves} from './autoCrownWave.js';
 
 const records = new Map([...autoMoveBindings.keys()].map(key => [key, key]));
 const bodyAnchors = new Map([
@@ -76,9 +77,16 @@ const beamFinishers = new Map([
   [208, {element:'EARTH', packs:['granite','psion'], draw:drawStoneSeal}]
 ]);
 
+// The dust a body kicks up as it hits the floor (scripts/vfx/dust): `back` stands behind it, `front` lies before it.
+// Three clouds (Owner 2026-12-25: 「要根據每一隻的大小不同」): hatchlings and the extra-small class, humanoid and standard,
+// large and giant. `upTo` = the last weight each serves, `px` = its widest frame in art pixels, which opens to `wide` bodies.
+export const FALL_DUST = Object.freeze({pack: 'fall-dust', wide: 1.65, ms: 620, slides: 0.5, still: 0.3,
+  sizes: Object.freeze([{name: 's', upTo: 0.82, px: 60}, {name: 'm', upTo: 1.08, px: 116}, {name: 'l', upTo: Infinity, px: 162}].map(Object.freeze))});
+
 // Use the same packed, nearest-sampled parts as the PB player. The native
 // prelude, contact receipts and individual bodies supply the timing and pose.
 function prepareParts(prepare, key) {
+  if (key === CROWN_WAVE_MOVE) prepare(CROWN_WAVE_PACK);
   const path = pathArt.get(key);
   if (path) prepare(path.pack);
   const lead = leadArt.get(key);
@@ -500,12 +508,37 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
   const flights = new Map(), owned = new Set(), contactIds = new Set();
   const attachedContacts = new Map(), ownedTaunts = new Set();
   const parts = createPbPartLibrary(PIXI, ground, front);
+  const crowns = createCrownWaves({parts, reducedMotion});
+  const falls = [];
   const strokes = new Map(), impacts = new Map(), loading = new Set(), contactClips = new Map();
   function prepare(pack) {
     const task = parts.preparePack(pack);
     if (!task || loading.has(task)) return;
     loading.add(task);
     task.then(() => loading.delete(task), () => loading.delete(task));
+  }
+  prepare(FALL_DUST.pack); // any battle can end in a knockout
+  /** The middle of the body as drawn: a lying partner often reaches out to one side of its own feet. */
+  const middle = body => body.framingBounds ? (body.framingBounds.left + body.framingBounds.right) / 2 : body.x;
+  /** A beaten body meets the floor: dust pops up around it. False while its art is not in yet. */
+  function settle(body, weight = 1) {
+    if (!(body?.width > 0) || !parts.ready(FALL_DUST.pack)) return false;
+    const {name, px} = FALL_DUST.sizes.find(size => weight <= size.upTo);
+    // As wide as the body asks; a tall narrow one counts by its bulk.
+    const width = Math.max(body.width * 0.8, Math.sqrt(body.width * (body.height || body.width)));
+    falls.push({slot: body.slot, x: middle(body), y: body.groundY, name, scale: width * FALL_DUST.wide / px, ms: FALL_DUST.ms * (0.45 + 0.55 * weight), age: 0});
+    return true;
+  }
+  function drawFalls(dt, bodies) {
+    for (let i = falls.length - 1; i >= 0; i--) {
+      const fall = falls[i], t = fall.age / fall.ms, body = bodies?.get(fall.slot);
+      if (body?.down && t < FALL_DUST.slides) { fall.x += (middle(body) - fall.x) * Math.min(1, dt / 50); fall.y = body.groundY; } // it still slides a little way
+      fall.age += dt;
+      if (t >= 1) { falls.splice(i, 1); continue; }
+      const at = reducedMotion ? FALL_DUST.still : t, look = {scale: fall.scale, alpha: reducedMotion ? 1 - t : 1};
+      parts.draw(FALL_DUST.pack, `back-${fall.name}`, at, fall.x, fall.y, {...look, layer: 'under'});
+      parts.draw(FALL_DUST.pack, `front-${fall.name}`, at, fall.x, fall.y, look);
+    }
   }
   function drawImpact(accent) {
     const {element, x, y, width, age, duration, tint} = accent;
@@ -621,6 +654,9 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       else if (clip.strike) mark(clip.strike);
     }
     if (!reducedMotion) charge(parts,view,bodies);
+    for (const event of events) if (event.type === 'MOVE_CONTACT' && crowns.contact(event.contact,bodies)) contactIds.add(event.contact.id);
+    crowns.update(view,bodies,partDt,rect,scale);
+    drawFalls(partDt,bodies);
     for (const [slot,accent] of impacts) {
       accent.age += partDt;
       // Leave the ground mark at the hit and raise the column along the
@@ -879,6 +915,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     for (const id of replaced.keys()) if (!actors.some(a=>a.id===id)) replaced.delete(id);
     for (const actor of actors) {
       const o=actor.origin;
+      if (crowns.owns(o)) owned.add(actor.id);
       if (o?.moveId === 38 && o.selector === 0x5101 && !o.contactProbe) ramLead.set(actor.id,o);
       const lead = leadArt.get(o?.moveId);
       if (lead && !o.contactProbe && impactDiscs.has(o.selector) && !showing(o) && !replaced.has(actor.id)
@@ -910,14 +947,14 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     atlas.endFrame(dt);
   }
   return {update, supports:key=>records.has(key), ownsActor:id=>owned.has(id), ownsContact:id=>contactIds.has(id),
-    impact, hasBeamFinisher:key=>beamFinishers.has(key),
+    impact, hasBeamFinisher:key=>beamFinishers.has(key), body:crowns.body, settle,
     ownsTaunt:id=>ownedTaunts.has(id),
     ownsNativeImpact:id=>claimedContacts.has(id),
     ownsSupport:r=>ownedSupport.has(r), ownsHeal:(slot,amount)=>heals.has(slot+"/"+amount),
     diagnostics:()=>({...atlas.diagnostics(),flightIds:[...owned],contactIds:[...contactIds],
       pb:{draws:parts.drawCount(),misses:parts.misses(),pending:loading.size,strokes:strokes.size,impacts:impacts.size}}),
     dispose(){
-      parts.dispose(); loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
+      parts.dispose(); crowns.clear(); falls.length = 0; loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
       waitingRevives.clear(); attachedContacts.clear(); ownedTaunts.clear(); claimedContacts.clear();
       claimedSupport.clear(); cues.clear(); recipients.clear(); ownedSupport.clear(); heals.clear();
       flights.clear(); owned.clear(); contactIds.clear(); contactClips.clear(); atlas.dispose();

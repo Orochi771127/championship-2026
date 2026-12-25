@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Water wave template</title>
+<style>html,body{margin:0;background:#5f8f3d;color:#fff;font:14px sans-serif}canvas{image-rendering:pixelated;display:block}nav{padding:6px}button{margin:2px}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<nav></nav><canvas id="view"></canvas>
+<script type="module">
+import {createWaveScene, CLIPS, HEADINGS} from './wave-scene.js';
+const scene = window.waveScene = createWaveScene();
+window.waveClips = CLIPS; window.waveHeadings = HEADINGS; window.waveReady = true;
+// Hand viewer: pick a clip, a heading and a camera height; the bake uses the same scene.
+if (!new URLSearchParams(location.search).has('bake')) {
+  const nav = document.querySelector('nav'), canvas = document.querySelector('#view'), pick = {clip: 'roll', heading: 'r', el: null};
+  const row = (key, names) => names.forEach(name => { const b = document.createElement('button'); b.textContent = name ?? 'game camera'; b.onclick = () => { pick[key] = name; }; nav.append(b); });
+  row('clip', Object.keys(CLIPS)); row('heading', Object.keys(HEADINGS)); row('el', [null, 5, 20, 38, 60, 89]);
+  let n = 0;
+  setInterval(() => {
+    const clip = CLIPS[pick.clip], f = scene.frame(pick.clip, n++ % clip.frames, pick.heading, pick.el);
+    canvas.width = f.w; canvas.height = f.h; canvas.style.width = `${f.w * 3}px`;
+    canvas.getContext('2d').putImageData(new ImageData(f.rgba, f.w, f.h), 0, 0);
+  }, 70);
+}
+</script>

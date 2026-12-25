@@ -295,7 +295,7 @@ export function createCardScripts({ live, moveShow, cards }) {
         if (it.kind === "rush" && show.clock == null && rec.named) { show.struck ??= rec.beat; show.beat = rec.beat; show.last = final !== false; } // on the world map the blow falls with the start: there the rush plays on
         const v = rec.view; if (rec.over && !v.bits.length) stage(rec), rec.view.bits = v.bits; const w = rec.view; w.turn(rec.angle);
         if (!w.body) { w.body = rec.body; w.me = { ...rec.body, lift: 0 }; w.H = show.tall; w.foe = rec.spot ?? { x, y: groundY, height: 74 }; w.g ??= {}; }
-        it.shows[show.name].hit?.(w, { x, y: groundY, height: rec.spot?.height ?? 74, chest: groundY - y }, { n: rec.hits - 1, final: final !== false });
+        it.shows[show.name].hit?.(w, { x, y: groundY, height: rec.spot?.height ?? 74, chest: groundY - y }, { n: rec.hits - 1, final: final !== false, ahead: it.kind === "rush" && !rec.named && !w.met });
       }
     };
     const let_go = (rec, at) => { rec.released = rec.view.clock; rec.from = { ...at }; const foe = bodyOf(rec.foe?.()); if (foe) { rec.spot = foe; rec.show.far = clamp(Math.hypot(foe.x - at.x, foe.y - at.y), 60, 520); } rec.show.landed = rec.show.struck = rec.show.reached = rec.show.beat = rec.show.last = null; rec.show.hits = 0; };

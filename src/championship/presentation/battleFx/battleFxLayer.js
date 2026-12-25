@@ -30,6 +30,7 @@ import {battleEffectCellIsOriginal} from '../battleEffectSprites.js';
 import {createPixelHitBursts} from '../vfx/pixelHitBursts.js';
 import {createPixelMotes} from '../vfx/pixelMotes.js';
 import {productArenaMoveRecord} from '../../contracts/productArenaMoves.js';
+import {createBattleTime} from './battleTime.js';
 import {moveVfxChoreography as sharedChoreography, moveVfxSupportChoreography} from '../vfx/moveVfxChoreography.js';
 import {createMoveVfxSetPieces, bakedPieceLook, paintBakedPieceFrames, loadMoveVfx00GameDevsSprites, resolve00GameDevsPiece} from '../vfx/moveVfxSetPieces.js';
 /** Palette key -> the element its motes wear (as unifiedMoveVfxResolver reads a bank's family colour). */
@@ -186,6 +187,13 @@ function createTextures(PIXI) {
 // Warm grey-brown: reads on dark floors as dust and on pale sand as kicked-up dirt.
 const DUST = 0xa89580;
 const DEBRIS = [0x8f8070, 0x6f6152, 0xb0a08c];
+// A knockout's fall: native pixels of height that count as in the air and as down, the wait for one that only sinks, the thud.
+const FALL = Object.freeze({airborne: 1, floor: 0.25, sinkMs: 420, longestMs: 6000, shake: 0.32});
+/** How heavy a body falls, by the size classes of stage-body-size: 1 = standard (20 native pixels on the field), 0.5 a hatchling, 1.35 a giant. */
+export function fallWeight({width = 0, height = 0} = {}, nativeScale = 1) {
+  const size = Math.sqrt(Math.max(1, width) * Math.max(1, height)) / (nativeScale > 0 ? nativeScale : 1) / 20;
+  return Math.min(1.5, Math.max(0.4, size));
+}
 const MOVING_FORMS = new Set(['projectile', 'stream', 'beam', 'area']);
 const FOLLOW_FORMS = new Set(['projectile', 'stream', 'beam']);
 
@@ -362,6 +370,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
   const anchors = {NATIVE_IMPACT: 0, PROJECTILE_END: 0, BODY_SIDE: 0};
   // The last hits and the body each landed on, for review captures (read-only; never drives drawing).
   const hitLog = [], dotLog = {ticks: 0};
+  const falls = new Map(), fallTime = createBattleTime(); // slot -> a beaten fighter on its way to the floor
   let lastCtx = null;
 
   // ---------------------------------------------------------------- primitives
@@ -968,31 +977,50 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         const info = slot(event.slot);
         if (!info) continue;
         if (!sounded?.has(event)) impactAudio?.playKo?.({ pan: info.team === ctx.localTeam ? -0.22 : 0.22 });
-        // The fall: a dust burst, two rings and debris where it lands.
-        dust({x: info.x, groundY: info.groundY, count: rich ? 10 : 5, spread: info.width * 0.7, scale: 1.3, life: 900});
-        if (piecesBaked()) setPieces.play('prop-dust', {x: info.x, y: info.groundY, groundY: info.groundY, palette: BATTLE_FX_PALETTES.earth,
-          size: info.width, unit: lastCtx?.nativeScale ?? 1, scale: 1.3});
-        spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 1.8, tint: 0xffffff, life: 520});
-        spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 1.1, tint: BATTLE_FX_PALETTES.light.edge, life: 420, delay: 90});
-        debris({x: info.x, y: info.groundY, groundY: info.groundY, count: rich ? 12 : 6, palette: BATTLE_FX_PALETTES.earth, power: 1.1});
+        // The body is still in the air: its dust waits for the floor (updateFalls).
+        falls.set(event.slot, {air: false, still: 0, age: 0});
         // Hold on the knockout, then pull back out to the remaining fighters.
         ctx.camera?.director?.sequence([{slots: [event.slot], durationMs: 900, boost: 0.26, includeDown: true}, {slots: null, durationMs: 700, boost: -0.08}]);
-        ctx.camera?.director?.shake(0.45);
         // A knockout flashes white once; another inside the comfort gap only flickers.
-        screenFlash = Math.max(screenFlash, elapsed - lastStrongFlashAt >= BATTLE_FX_COMFORT.flashGapMs ? 0.45 : 0.12);
-        if (screenFlash >= 0.45) lastStrongFlashAt = elapsed;
+        screenFlash = Math.max(screenFlash, elapsed - lastStrongFlashAt >= BATTLE_FX_COMFORT.flashGapMs ? 0.24 : 0.12);
+        if (screenFlash >= 0.24) lastStrongFlashAt = elapsed;
         if (event.teamDown) { showBanner('K.O.!', {size: 44, fill: 0xffe36a, life: 1500}); ctx.camera?.director?.slowMo?.(BATTLE_FX_JUICY.slowMoMs); }
         else { const p = toScreen(ctx, info.x, info.top); word({screenX: p.x, screenY: p.y - 8, content: text('倒下！'), size: 20, fill: 0xffb4a0}); }
       }
     }
   }
 
+  /**
+   * A beaten fighter's body meets the floor (Owner 2026-12-25: the old burst was one huge cloud and read as an explosion).
+   * The battle throws it, holds, and lets it drop 0.6 to 1.8 s after the last blow: only then the thud, with a small
+   * cloud of dust that pops up around the body. A fighter that sinks where it stands is never in the air.
+   * It waits in the battle's own time: the body hangs still through a freeze, somebody's special or a held room battle.
+   */
+  function updateFalls(view, ctx, dtMs) {
+    const spent = fallTime(view, dtMs);
+    for (const [slot, fall] of falls) {
+      const info = ctx.slotInfo?.(slot);
+      fall.age += spent;
+      if (!info || !info.down || fall.age > FALL.longestMs) { falls.delete(slot); continue; }
+      const lift = info.liftNative ?? 0;
+      if (lift > FALL.airborne) { fall.air = true; continue; }
+      fall.still += spent;
+      if (lift > FALL.floor || !(fall.air || fall.still >= FALL.sinkMs)) continue;
+      falls.delete(slot);
+      const weight = fallWeight(info, ctx.nativeScale); // a hatchling drops with a puff, a giant with a thud
+      if (ctx.autoMoveAtlas?.settle?.(info, weight) !== true) dust({x: info.x, groundY: info.groundY, count: rich ? 4 : 2, spread: info.width * 0.5, scale: 0.5 * weight, life: 380});
+      if (reducedMotion) continue;
+      fxFor(slot).squash = 1;
+      ctx.camera?.director?.shake(FALL.shake * weight ** 1.5);
+    }
+  }
   /** Landing on the arena: a dust ring at the feet. */
   function land(slot, ctx, strength = 1) {
     const info = ctx.slotInfo?.(slot);
     // The native landing record and the scene's own height check can both
     // report one landing; one dust ring per fighter per quarter second.
-    if (!info || elapsed - (landedAt.get(slot) ?? -1e9) < 250) return;
+    // A beaten body has its own landing (updateFalls).
+    if (!info || info.down || elapsed - (landedAt.get(slot) ?? -1e9) < 250) return;
     landedAt.set(slot, elapsed);
     // Dust only: a grey stroked ring read as a flat disc on pale sand (Owner 2026-11-03).
     dust({x: info.x, groundY: info.groundY, count: Math.round((rich ? 7 : 3) * strength), spread: info.width * 0.6, scale: 1.15});
@@ -1095,6 +1123,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
     // LAYERED_SFX_R3_20261224: the recordings answer first; the calls in `handle` are for what has none.
     sounded = impactAudio?.observe?.(events, {view, localTeam: ctx.localTeam}) ?? null;
     handle(events, ctx);
+    updateFalls(view, ctx, dtMs);
     settleEndings();
     drawStreaks();
     // Hit-stop (juicy): the dressing holds for 60 ms; the battle keeps stepping
@@ -1345,9 +1374,9 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
     },
     /** Per-slot character dressing the scene applies to its own sprite. */
     actorFx(slot) {
-      const fx = actorFx.get(slot);
-      if (!fx) return null;
-      const wave = Math.sin(elapsed / 28);
+      const fx = actorFx.get(slot), own = lastCtx?.autoMoveAtlas?.body?.(slot) ?? null; // a move that moves its caster's whole body
+      if (!fx) return own;
+      const wave = Math.sin(elapsed / 28), ownX = own?.squashX ?? 1, ownY = own?.squashY ?? 1;
       if (juicy) {
         // Wind-up squash (1.12 x 0.88 at its peak) eases out over 140 ms; the
         // knock is an eased 8-12 px push along the hit with a small shiver.
@@ -1355,10 +1384,10 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         const push = easeOut(fx.knock);
         const lungeSnap = reducedMotion ? 0 : Math.sin(fx.lunge * Math.PI) * fx.lungeDir * 7;
         return {flash: fx.flash, flashTint: fx.flashTint,
-          squashX: 1 + fx.squash * 0.1 + windup * 0.12, squashY: 1 - fx.squash * 0.08 - windup * 0.12,
+          squashX: (1 + fx.squash * 0.1 + windup * 0.12) * ownX, squashY: (1 - fx.squash * 0.08 - windup * 0.12) * ownY,
           offsetX: reducedMotion ? 0 : push * fx.knockDir * fx.knockPx + fx.knock * wave * 1.2 + lungeSnap};
       }
-      return {flash: fx.flash, squashX: 1 + fx.squash * 0.1, squashY: 1 - fx.squash * 0.08,
+      return {flash: fx.flash, squashX: (1 + fx.squash * 0.1) * ownX, squashY: (1 - fx.squash * 0.08) * ownY,
         offsetX: reducedMotion ? 0 : fx.knock * fx.knockDir * 3 + fx.knock * wave * 1.2 + Math.sin(fx.lunge * Math.PI) * fx.lungeDir * 4};
     },
     /** Juicy hit-stop: whether this slot's drawn frame should hold this frame. */
@@ -1396,7 +1425,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
       hitStop = null;
       element?.dispose();
       kit?.dispose(); standIns.clear();
-      pixelHits?.dispose(); motes?.dispose(); burstAt.clear(); setPieces?.dispose();
+      pixelHits?.dispose(); motes?.dispose(); burstAt.clear(); falls.clear(); setPieces?.dispose();
       if (hyperSheet) {
         for (const sheet of [hyperSheet.body, hyperSheet.light]) {
           if (!sheet) continue;

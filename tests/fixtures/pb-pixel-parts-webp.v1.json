@@ -74,6 +74,12 @@
       "webpSha256": "70616e8182f8fb43c0f9300e7d42642de668964f2b6f16c755bc1fe0eb6e602c",
       "webpBytes": 22594
     },
+    "crown-wave": {
+      "pngSha256": "f303517cb2f492af355df9b91c013b1b0f46cdc50533469fefe38d93dad0156b",
+      "pngBytes": 111258,
+      "webpSha256": "78425c1428140a239f11946c169c60f76b1fce5856abca0c439e442f1a460a43",
+      "webpBytes": 66666
+    },
     "dragon-sigil": {
       "pngSha256": "a48fdefd858d34c3342beb8e23be59c90530dff4c8144f8c90714f89f95e57ee",
       "pngBytes": 22971,
@@ -91,6 +97,12 @@
       "pngBytes": 18555,
       "webpSha256": "036c5ddfbf03c7ae820b98a13f268908fd0333f41dd57e99eb2a5ce6e752aa49",
       "webpBytes": 8434
+    },
+    "fall-dust": {
+      "pngSha256": "078bf8f1b10311dc1ec356cdc080fc2168a70e7eecb7e1a2c76ec61449b0c3db",
+      "pngBytes": 45472,
+      "webpSha256": "5de822051ef7b37b0e4fb1ea3b8f5ebdbe3479cd49b1364b5a6da3dd3b125983",
+      "webpBytes": 23418
     },
     "fangs": {
       "pngSha256": "e2fdc2b0c752b1f8824604ed80e245ddcb6d355b6092459fadbcca278754eac6",
@@ -139,6 +151,12 @@
       "pngBytes": 139048,
       "webpSha256": "a9c2294bfb357079ef210b7f13d7f57faf9bad1a4f0d6619e556ec043bccd9ec",
       "webpBytes": 62020
+    },
+    "great-wave": {
+      "pngSha256": "35dde1329846ca5338566d0fad2ae0847c22bd54f9a5ebf252cf35a7daa3b3a6",
+      "pngBytes": 276788,
+      "webpSha256": "d02cfe0f35423f8487ed42d7f231ac022fab73e8efb220729e99abc38d2ff975",
+      "webpBytes": 169628
     },
     "grove": {
       "pngSha256": "4d44fa52639af292c37e2d30e6fdc90286e8af06a527ba275b110e157be1c787",

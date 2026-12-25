@@ -59,7 +59,12 @@ test("each of the 326 moves has its art on disk: frames, the PNG master and a We
   for (const field of Object.keys(BOSS_FIELDS)) for (const pack of bossArtPacks(field)) used.add(pack);
   const { STAGE_FIELD_PACK } = await import("../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js");
   used.add(STAGE_FIELD_PACK);
-  assert.deepEqual([...used].sort(), onDisk, "every pack belongs to a move, gatekeeper or stage field and every used pack exists");
+  // The whale's ultimate in the normal battle has a wave of its own.
+  const { CROWN_WAVE_PACK } = await import("../src/championship/presentation/battleFx/autoCrownWave.js");
+  used.add(CROWN_WAVE_PACK);
+  // The dust of a knockout in the normal battle.
+  used.add((await import("../src/championship/presentation/battleFx/autoMoveAtlas.js")).FALL_DUST.pack);
+  assert.deepEqual([...used].sort(), onDisk, "every pack belongs to a move, gatekeeper, normal-battle ultimate or stage field and every used pack exists");
 
   const index = JSON.parse(fs.readFileSync("tests/fixtures/pb-pixel-parts-webp.v1.json", "utf8"));
   assert.equal(index.encoding, "webp-lossless-exact");
