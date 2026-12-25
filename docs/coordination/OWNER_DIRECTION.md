@@ -1,5 +1,13 @@
 # Championship Owner Direction
 
+<!-- record-id: GITHUB_COPY_KEPT_ONLY_20261225 -->
+## 2026-12-25 — The GitHub copy only has to be kept; the official site comes first
+
+Owner: 「GitHub 那一版不重要啊，可不可以另外存一個檔？現在是正式服有上去比較重要，然後github版只要有存起來就好。」
+
+- The repository keeps the source and the art. The old GitHub address already shows the "moved" page only (2026-12-24).
+- `character-asset-bridge.yml` checked the reduced copy for GitHub Pages and its 1 GB limit. It runs by hand only and never holds up a merge or the official site.
+
 <!-- record-id: NEW_PROLOGUE_20261225 -->
 ## 2026-12-25 — The New Game opening is replaced: one film, and both names are written inside it
 
