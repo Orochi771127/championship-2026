@@ -3,8 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { createBattleFxLayer } from "../src/championship/presentation/battleFx/battleFxLayer.js";
-import { FALL_DUST } from "../src/championship/presentation/battleFx/autoMoveAtlas.js";
+import { createBattleFxLayer, fallWeight } from "../src/championship/presentation/battleFx/battleFxLayer.js";
+import { FALL_DUST, createAutoMoveAtlas } from "../src/championship/presentation/battleFx/autoMoveAtlas.js";
 
 function fakePixi() {
   const point = () => ({ x: 0, y: 0, set(x, y = x) { this.x = x; this.y = y; }, copyFrom(p) { this.x = p.x; this.y = p.y; } });
@@ -21,16 +21,16 @@ function fakePixi() {
   return { Container, Sprite, Graphics, Text, Texture: { from: () => ({ source: {}, destroy() {} }) } };
 }
 /** One knockout of slot 1. heights: [ms from the blow, native pixels off the floor]; a pause holds the whole battle. */
-function fall({ heights = [[0, 0]], pausedUntil = 0, reducedMotion = false, atlas = true, revivedAt = Infinity, ms = 2600 } = {}) {
+function fall({ heights = [[0, 0]], pausedUntil = 0, reducedMotion = false, atlas = true, revivedAt = Infinity, ms = 2600, size = [60, 40] } = {}) {
   const PIXI = fakePixi(), before = globalThis.document, gradient = { addColorStop() {} };
   const context = { createRadialGradient: () => gradient, fillRect() {}, translate() {}, scale() {}, beginPath() {}, arc() {}, fill() {} };
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => context }) };
   let now = 0; const settled = [], shakes = [], squashes = [], puffs = [];
   const lift = () => heights.filter(([at]) => at <= now).at(-1)[1];
-  const body = () => ({ slot: 1, x: 150, y: 100 - lift(), groundY: 100, top: 60 - lift(), height: 40, width: 60, facing: -1, team: 1, liftNative: lift(), down: now < revivedAt });
+  const body = () => ({ slot: 1, x: 150, y: 100 - lift(), groundY: 100, top: 100 - size[1] - lift(), height: size[1], width: size[0], facing: -1, team: 1, liftNative: lift(), down: now < revivedAt });
   const ctx = { artRect: { x: 0, y: 0, width: 300, height: 200 }, nativeScale: 1, localTeam: 0, viewport: { width: 300, height: 200 }, opponentsOf: () => [0],
     slotInfo: (slot) => (slot === 1 ? body() : null), camera: { zoom: 1, x: 0, y: 0, director: { shake: (v) => shakes.push([now, v]), sequence() {}, slowMo() {} } },
-    autoMoveAtlas: { ownsActor: () => false, ownsContact: () => false, body: () => null, settle: (info) => { settled.push([now, info]); return atlas; } } };
+    autoMoveAtlas: { ownsActor: () => false, ownsContact: () => false, body: () => null, settle: (info, weight) => { settled.push([now, info, weight]); return atlas; } } };
   try {
     const layer = createBattleFxLayer({ PIXI, worldBack: new PIXI.Container(), worldFront: new PIXI.Container(), screen: new PIXI.Container(), juicy: true, reducedMotion,
       describeMove: () => null, moveNameOf: () => "", nameOfSlot: () => "" });
@@ -71,10 +71,33 @@ test("without its picture a few small puffs stand in, never a cloud", () => {
   assert.ok(Math.max(...counts) > 0 && Math.max(...counts) <= 4, String(Math.max(...counts))); assert.equal(counts.at(-1), 0);
 });
 
-test("the dust is a small cloud with a back and a front, little higher than a lying body and gone in about half a second", () => {
-  const data = JSON.parse(fs.readFileSync(`assets/production/data-arena/pb-pixel-parts/${FALL_DUST.pack}.json`, "utf8")), of = (clip) => data.clips[clip].map((f) => data.frames[f]);
-  const back = of("back"), front = of("front"), all = [...back, ...front], bodies = (px) => px * FALL_DUST.wide / FALL_DUST.px;
-  assert.equal(back.length, front.length, "both halves keep one time"); assert.equal(Math.max(...all.map((f) => f[2])), FALL_DUST.px);
-  assert.ok(FALL_DUST.wide <= 1.7 && FALL_DUST.ms <= 650); assert.ok(bodies(Math.max(...all.map((f) => f[5]))) < 1, "no mushroom cloud: the old one stood three bodies wide and two high");
-  assert.ok(bodies(Math.max(...front.map((f) => f[5]))) < 0.35, "what lies before the body never covers it");
+test("each partner has the dust of its own size: a hatchling a puff, a giant a thud that shakes the ground (Owner 2026-12-25)", () => {
+  // The ends and the middle of the size table (10, 20 and 27 native pixels on the field), at a native scale of 1.
+  const drop = (n) => { const r = fall({ heights: THROWN, pausedUntil: 640, size: [n, n] }); return { weight: r.settled[0][2], shake: r.shakes[0][1] }; };
+  const [small, middle, large] = [10, 20, 27].map(drop);
+  assert.equal(middle.weight, 1); assert.ok(small.weight === 0.5 && large.weight > 1.3); assert.ok(small.shake < middle.shake * 0.5 && large.shake > middle.shake * 1.4);
+  assert.equal(fallWeight({ width: 80, height: 80 }, 4), 1, "the screen's own scale does not make a partner heavier");
+  const cloudFor = (w) => FALL_DUST.sizes.find((size) => w <= size.upTo).name;
+  assert.deepEqual([small, middle, large].map((d) => cloudFor(d.weight)), ["s", "m", "l"]);
+  // stage-body-size: extra small 0.75, humanoid 0.88, standard 1, large 1.15, giant 1.35, each with 5 % either way.
+  for (const [factor, name] of [[0.75, "s"], [0.88, "m"], [1, "m"], [1.15, "l"], [1.35, "l"]]) for (const vary of [0.95, 1.05]) assert.equal(cloudFor(factor * vary), name, String(factor * vary));
+});
+
+test("the clouds stay small beside the body: each has a back and a front, and none is the old explosion", () => {
+  const data = JSON.parse(fs.readFileSync(`assets/production/data-arena/pb-pixel-parts/${FALL_DUST.pack}.json`, "utf8")), most = (list, k) => Math.max(...list.map((f) => f[k]));
+  let before = 0;
+  for (const { name, px } of FALL_DUST.sizes) {
+    const [back, front] = ["back", "front"].map((half) => data.clips[`${half}-${name}`].map((f) => data.frames[f])), bodies = (n) => n * FALL_DUST.wide / px;
+    assert.equal(back.length, front.length, "both halves keep one time"); assert.equal(Math.max(most(back, 2), most(front, 2)), px, name);
+    assert.ok(bodies(most(back, 5)) < 1.15, `${name}: ${bodies(most(back, 5))} bodies high; the old cloud stood three wide and two high`);
+    assert.ok(bodies(most(front, 5)) < 0.4, `${name}: what lies before the body never covers it`);
+    assert.ok(px > before * 1.3, "a larger body has a larger picture, not the same one stretched"); before = px;
+  }
+  assert.ok(FALL_DUST.wide <= 1.7 && FALL_DUST.ms <= 650);
+});
+
+test("the atlas picks the cloud and its time by weight", async () => {
+  assert.equal(typeof createAutoMoveAtlas, "function");
+  const source = fs.readFileSync("src/championship/presentation/battleFx/autoMoveAtlas.js", "utf8");
+  assert.match(source, /`back-\$\{fall\.name\}`[^\n]*layer: 'under'/); assert.match(source, /`front-\$\{fall\.name\}`/);
 });

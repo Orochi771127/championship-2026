@@ -78,8 +78,10 @@ const beamFinishers = new Map([
 ]);
 
 // The dust a body kicks up as it hits the floor (scripts/vfx/dust): `back` stands behind it, `front` lies before it.
-// The widest frame is `px` art pixels and opens to `wide` bodies.
-export const FALL_DUST = Object.freeze({pack: 'fall-dust', px: 116, wide: 1.65, ms: 620, slides: 0.5, still: 0.3});
+// Three clouds (Owner 2026-12-25: 「要根據每一隻的大小不同」): hatchlings and the extra-small class, humanoid and standard,
+// large and giant. `upTo` = the last weight each serves, `px` = its widest frame in art pixels, which opens to `wide` bodies.
+export const FALL_DUST = Object.freeze({pack: 'fall-dust', wide: 1.65, ms: 620, slides: 0.5, still: 0.3,
+  sizes: Object.freeze([{name: 's', upTo: 0.82, px: 60}, {name: 'm', upTo: 1.08, px: 116}, {name: 'l', upTo: Infinity, px: 162}].map(Object.freeze))});
 
 // Use the same packed, nearest-sampled parts as the PB player. The native
 // prelude, contact receipts and individual bodies supply the timing and pose.
@@ -516,21 +518,26 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     task.then(() => loading.delete(task), () => loading.delete(task));
   }
   prepare(FALL_DUST.pack); // any battle can end in a knockout
+  /** The middle of the body as drawn: a lying partner often reaches out to one side of its own feet. */
+  const middle = body => body.framingBounds ? (body.framingBounds.left + body.framingBounds.right) / 2 : body.x;
   /** A beaten body meets the floor: dust pops up around it. False while its art is not in yet. */
-  function settle(body) {
+  function settle(body, weight = 1) {
     if (!(body?.width > 0) || !parts.ready(FALL_DUST.pack)) return false;
-    falls.push({slot: body.slot, x: body.x, y: body.groundY, width: body.width, age: 0});
+    const {name, px} = FALL_DUST.sizes.find(size => weight <= size.upTo);
+    // As wide as the body asks; a tall narrow one counts by its bulk.
+    const width = Math.max(body.width * 0.8, Math.sqrt(body.width * (body.height || body.width)));
+    falls.push({slot: body.slot, x: middle(body), y: body.groundY, name, scale: width * FALL_DUST.wide / px, ms: FALL_DUST.ms * (0.45 + 0.55 * weight), age: 0});
     return true;
   }
   function drawFalls(dt, bodies) {
     for (let i = falls.length - 1; i >= 0; i--) {
-      const fall = falls[i], t = fall.age / FALL_DUST.ms, body = bodies?.get(fall.slot);
-      if (body?.down && t < FALL_DUST.slides) { fall.x = body.x; fall.y = body.groundY; } // the body still slides a little way
+      const fall = falls[i], t = fall.age / fall.ms, body = bodies?.get(fall.slot);
+      if (body?.down && t < FALL_DUST.slides) { fall.x += (middle(body) - fall.x) * Math.min(1, dt / 50); fall.y = body.groundY; } // it still slides a little way
       fall.age += dt;
       if (t >= 1) { falls.splice(i, 1); continue; }
-      const at = reducedMotion ? FALL_DUST.still : t, look = {scale: fall.width * FALL_DUST.wide / FALL_DUST.px, alpha: reducedMotion ? 1 - t : 1};
-      parts.draw(FALL_DUST.pack, 'back', at, fall.x, fall.y, {...look, layer: 'under'});
-      parts.draw(FALL_DUST.pack, 'front', at, fall.x, fall.y, look);
+      const at = reducedMotion ? FALL_DUST.still : t, look = {scale: fall.scale, alpha: reducedMotion ? 1 - t : 1};
+      parts.draw(FALL_DUST.pack, `back-${fall.name}`, at, fall.x, fall.y, {...look, layer: 'under'});
+      parts.draw(FALL_DUST.pack, `front-${fall.name}`, at, fall.x, fall.y, look);
     }
   }
   function drawImpact(accent) {

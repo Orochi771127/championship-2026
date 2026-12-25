@@ -188,6 +188,11 @@ const DUST = 0xa89580;
 const DEBRIS = [0x8f8070, 0x6f6152, 0xb0a08c];
 // A knockout's fall: native pixels of height that count as in the air and as down, the wait for one that only sinks, the thud.
 const FALL = Object.freeze({airborne: 1, floor: 0.25, sinkMs: 420, longestMs: 6000, shake: 0.32});
+/** How heavy a body falls, by the size classes of stage-body-size: 1 = standard (20 native pixels on the field), 0.5 a hatchling, 1.35 a giant. */
+export function fallWeight({width = 0, height = 0} = {}, nativeScale = 1) {
+  const size = Math.sqrt(Math.max(1, width) * Math.max(1, height)) / (nativeScale > 0 ? nativeScale : 1) / 20;
+  return Math.min(1.5, Math.max(0.4, size));
+}
 const MOVING_FORMS = new Set(['projectile', 'stream', 'beam', 'area']);
 const FOLLOW_FORMS = new Set(['projectile', 'stream', 'beam']);
 
@@ -1000,10 +1005,11 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
       if (!held) fall.still += dtMs;
       if (lift > FALL.floor || !(fall.air || fall.still >= FALL.sinkMs)) continue;
       falls.delete(slot);
-      if (ctx.autoMoveAtlas?.settle?.(info) !== true) dust({x: info.x, groundY: info.groundY, count: rich ? 4 : 2, spread: info.width * 0.5, scale: 0.5, life: 380});
+      const weight = fallWeight(info, ctx.nativeScale); // a hatchling drops with a puff, a giant with a thud
+      if (ctx.autoMoveAtlas?.settle?.(info, weight) !== true) dust({x: info.x, groundY: info.groundY, count: rich ? 4 : 2, spread: info.width * 0.5, scale: 0.5 * weight, life: 380});
       if (reducedMotion) continue;
       fxFor(slot).squash = 1;
-      ctx.camera?.director?.shake(FALL.shake);
+      ctx.camera?.director?.shake(FALL.shake * weight ** 1.5);
     }
   }
   /** Landing on the arena: a dust ring at the feet. */

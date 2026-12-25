@@ -156652,7 +156652,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/autoMoveAtlas.js",
-      "sha256": "e272ee8cc1e2db4207ecca40b1bdd9d4dad6aef3bec87844f1d1096ceb0a7a34"
+      "sha256": "a5d28faa0cb4da97301df33952d1c35d6954471307add95cbf729d2ddcde8f85"
     },
     {
       "path": "src/championship/presentation/battleFx/autoMoveBindings.js",
@@ -156668,7 +156668,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-      "sha256": "9c2459ccd21f82b092f314cc3741cd235fe0ac35247f10ffaff72c83f4c4249b"
+      "sha256": "12529820a73794ecfcff6e0fbd4466d5025975908fb00c2768b10d5f338ecf67"
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -162813,7 +162813,7 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/fall-dust.json",
-      "sha256": "b73456df9b48996ecc8bf14a36e0119b7d2ba0c54c165c378a091cc3554ffcdc",
+      "sha256": "43c2b9ac9bface01db07c26e0a8bdcbfb601f1e331eae2a59ca5857d23b849b6",
       "jsonFields": [
         "back",
         "clips",
@@ -162823,11 +162823,11 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/fall-dust.png",
-      "sha256": "17dc201a97454494dbb28b7278e2285d2eca90816d4853a43f145a211440b7d8"
+      "sha256": "078bf8f1b10311dc1ec356cdc080fc2168a70e7eecb7e1a2c76ec61449b0c3db"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/fall-dust.webp",
-      "sha256": "aaadc4e2397d84b7abec20d63b1444c93d5d951e487227b4cb56c2c8726a013c"
+      "sha256": "5de822051ef7b37b0e4fb1ea3b8f5ebdbe3479cd49b1364b5a6da3dd3b125983"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/glacier.json",
