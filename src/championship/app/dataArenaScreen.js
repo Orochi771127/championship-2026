@@ -2244,7 +2244,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         }
         case "RIVAL_DODGE": toast(t("fct.dodge"), { x: event.x, y: event.y - 64, tone: "dodge", key: "rival-dodge", gap: 450 }); break;
         case "OFFER": if (root.dataset.state !== "REPLAY") showLevelUp(event.options); break; // a replay picks what was picked
-        case "RESULT": if (root.dataset.state === "REPLAY") { replayPaused = true; if (replayPauseBtn) replayPauseBtn.textContent = t("replay.play"); } else if (onlineMatch) showOnlineResult(); else showResult(); break;
+        case "RESULT": cutIn?.clear(); if (root.dataset.state === "REPLAY") { replayPaused = true; if (replayPauseBtn) replayPauseBtn.textContent = t("replay.play"); } else if (onlineMatch) showOnlineResult(); else showResult(); break;
         default: break;
       }
     }
@@ -2476,6 +2476,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       guardTiming(state);
     }
     cutIn?.hold(paused || replayPaused);
+    // The menu of an online fight does not stop it: the strip runs on, unseen under the menu.
+    if (cutIn) cutIn.element.style.visibility = overlay.hidden ? "" : "hidden";
     scene.render(dtMs, paused || replayPaused || document.hidden);
     revealFightersUnderHud();
     if (root.dataset.state !== "SELECT") updateHud();
