@@ -80,7 +80,7 @@ export function relayStand({ viewport, zoom, own, foe, boxes = [], safe = null, 
     };
     const away = Math.hypot(ox + ideal.x * zoom - middle.x, oy + ideal.y * zoom - middle.y) / unit;
     const moved = held ? Math.hypot(x - held.x, y - held.y) * zoom / unit : 0;
-    return body(own, 14, 16) + (foe ? body(foe, 9, 2) : 0) + away * away * 0.0012 + moved * 0.12;
+    return body(own, 26, 16) + (foe ? body(foe, 9, 2) : 0) + away * away * 0.0012 + moved * 0.12;
   };
   const place = (x, y) => ({ x: clamp(x, limits.left, limits.right), y: clamp(y, limits.top, limits.bottom) });
   let best = place(held?.x ?? ideal.x - (middle.x - w / 2) / zoom, held?.y ?? ideal.y - (middle.y - h / 2) / zoom), least = cost(best.x, best.y);
