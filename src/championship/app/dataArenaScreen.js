@@ -431,7 +431,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const field = el("div", "da-field");
   // Arcade theme (Owner 2026-10-28): a power skill's cut-in strip with a 35 %
   // spotlight on the caster. DOM only; the arena keeps stepping underneath.
-  const cutIn = juicyPresentationEnabled(document) ? createSkillCutInLayer({ host: field, spotlight: gameMode !== "RELAY", queue: gameMode === "RELAY" }) : null;
+  const cutIn = juicyPresentationEnabled(document) ? createSkillCutInLayer({ host: field, spotlight: gameMode !== "RELAY", queue: gameMode === "RELAY", staleMs: Infinity }) : null;
   const hud = el("div", "da-hud");
   const performanceStrip = el("div", "da-performance-strip");
   performanceStrip.hidden = true;
@@ -891,7 +891,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     window.addEventListener('pagehide',finishLostVictory,{signal});
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) finishLostVictory('hidden');
+    if (document.hidden) { finishLostVictory('hidden'); cutIn?.hold(true); }
     if (onlineMatch) { if (document.hidden) { releaseInputs(); audio?.suspend(); } roomLink.away(document.hidden); }
     else if (document.hidden) { releaseInputs(); audio?.suspend(); if (root.dataset.state === "PLAY") togglePause(true); }
     accumulator = 0;
@@ -2367,6 +2367,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const exitBtn = button("da-chip-btn da-replay-bar__exit", t("replay.exit"), () => {
       replayPlayer = null;
       replayPaused = false;
+      cutIn?.clear();
       clearReplayUi();
       showResult(true);
     }, signal);
@@ -2471,7 +2472,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       guardTiming(state);
     }
-    cutIn?.hold(paused || replayPaused || document.hidden);
+    cutIn?.hold(paused || replayPaused);
     scene.render(dtMs, paused || replayPaused || document.hidden);
     revealFightersUnderHud();
     if (root.dataset.state !== "SELECT") updateHud();

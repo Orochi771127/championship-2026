@@ -53,7 +53,7 @@ export function skillCutInFaceFrame(portrait) {
  * @param {HTMLElement} options.host  positioned element over the field
  * @param {boolean} [options.spotlight]  dim the field around the caster (Data Arena, Dex)
  */
-export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globalThis.document, spotlight = false, queue = false,
+export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globalThis.document, spotlight = false, queue = false, staleMs = SKILL_CUT_IN_QUEUE.staleMs,
   now = () => globalThis.performance?.now?.() ?? Date.now(), setTimer = (fn, ms) => globalThis.setTimeout?.(fn, ms) } = {}) {
   if (!host) throw new TypeError("SKILL_CUT_IN_HOST");
   const layer = juicyNode(doc, "div", "cm-cutin-layer");
@@ -85,7 +85,7 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
   function showNext() {
     while (!disposed && !strip && waiting.length) {
       const item = waiting.shift();
-      if (now() - item.at > SKILL_CUT_IN_QUEUE.staleMs) dropped++;
+      if (now() - item.at > staleMs) dropped++;
       else show(item.input);
     }
   }
@@ -202,10 +202,11 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
     strip = null;
   }
 
-  /** The page is paused: the strip stands still with it. */
+  /** The page is paused: the strip stands still with it, out of the way of the pause menu. */
   function hold(paused) {
     if (!strip || strip.held === Boolean(paused)) return;
     strip.held = Boolean(paused);
+    strip.node.style.visibility = paused ? "hidden" : "";
     for (const animation of strip.animations) { try { if (paused) animation.pause?.(); else animation.play?.(); } catch { /* gone */ } }
   }
 

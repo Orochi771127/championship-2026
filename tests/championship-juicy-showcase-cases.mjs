@@ -628,7 +628,9 @@ test("cut-in queue: each strip plays out, two may wait, the older waiting one gi
   const long = createSkillCutInLayer({ host: doc.createElement("div"), doc, setTimer: (end, ms) => { stands = ms; } });
   long.play({ moveName: "長", length: 1600 }); long.hold(true); long.hold(false);
   assert.equal(stands, 1600);
-  long.play({ moveName: "次" }); long.clear();
+  long.play({ moveName: "次" }); long.hold(true);
+  assert.equal(long.element.querySelector(".cm-cutin").style.visibility, "hidden", "the pause menu is not covered");
+  long.clear();
   assert.equal(long.getDiagnostics().showing, false, "a new match starts without the old strip");
   long.dispose();
 });
