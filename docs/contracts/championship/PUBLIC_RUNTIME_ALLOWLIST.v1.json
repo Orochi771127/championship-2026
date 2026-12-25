@@ -155216,11 +155216,11 @@
     },
     {
       "path": "src/championship/app/openingPresentation.js",
-      "sha256": "d878d62fbb2c0327e8400acc044c31235e1acdfcbe03cc29ae4e7d01564b900e"
+      "sha256": "f3c6a4196c87f8013780be73b42f366b0901da04f46c80f1e3a603911c899d45"
     },
     {
       "path": "src/championship/app/openingSound.js",
-      "sha256": "2d02d7c8dd266214a474d93b7f03a957bc118779831ce249ee98ab35bc427cbd"
+      "sha256": "72ec6a1e4237c16d583777ac44ccd45c3bcc1dfbba3d6e89cd5c842de3c97cbc"
     },
     {
       "path": "src/championship/app/openingStoryPresentation.js",

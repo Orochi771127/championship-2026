@@ -9,7 +9,7 @@ import {ceremonyAudioOutput} from '../presentation/ceremony/ceremonyRunner.js';
 import {playGameSfxSample,primeGameSfxGroup,primeGameSfxSample} from '../presentation/gameSfxSampleBank.js';
 
 /**
- * at      seconds in the film
+ * at      seconds in the film; a recording whose blow comes late (world-born: 1.03 s) starts that much earlier
  * sound   "group/key" of the sample bank
  * gain    against the bank's usual 0.85
  * long    stops when the reader turns the page early
@@ -20,16 +20,17 @@ const cue=(at,sound,extra={})=>{const [group,key]=sound.split('/');return Object
 export const OPENING_FILM_SOUNDS=Object.freeze({
   river:Object.freeze([
     cue(2.0,'opening/glow',{gain:.5,long:true}),
-    cue(4.68,'story/step'),cue(5.35,'story/step'),
-    cue(7.3,'ui/open'),cue(7.9,'ui/sparkle',{gain:.6}),
+    // A step sounds when the front foot lands, the lowest point of the walk; then the feet come together.
+    cue(4.33,'story/step'),cue(5,'story/step'),cue(5.46,'story/step',{gain:.5}),
+    cue(7.3,'ui/open'),cue(8.17,'ui/sparkle',{gain:.6}),
     // 「啊！」 and the phone out of the pocket.
     cue(11.33,'story/discover',{still:true}),cue(15.02,'ui/card'),cue(15.3,'ui/chirp',{gain:.6}),
     // The match is only heard: the light of the screen is all the player sees.
-    cue(16.3,'opening/crowd-chant',{gain:.5,long:true,still:true}),cue(19.6,'opening/crowd-win',{gain:.45,long:true}),
+    cue(16.3,'opening/crowd-chant',{gain:.5,long:true,still:true}),cue(19.42,'opening/crowd-win',{gain:.45,long:true}),
     // Three lamps, one after the other; the whirl; the hand.
     cue(27.29,'props/switch'),cue(28.04,'props/switch'),cue(28.79,'props/switch'),
     cue(29.3,'opening/noise-wipe',{gain:.8,still:true}),cue(31.2,'ui/curse',{gain:.7,long:true}),
-    cue(34.64,'ui/danger',{leads:true}),cue(35.3,'ceremony/rise',{gain:.7,long:true}),
+    cue(34.78,'ui/danger',{leads:true}),cue(35.3,'ceremony/rise',{gain:.7,long:true}),
     // The Association's call: the light goes home.
     cue(38.89,'opening/phone-ring',{leads:true}),cue(40.7,'opening/phone-ring'),cue(42.6,'opening/replay-hit'),
     cue(43.5,'ui/open',{gain:.7}),cue(47.6,'opening/phone-ring',{long:true}),cue(50.2,'opening/phone-ring',{long:true})
@@ -38,21 +39,21 @@ export const OPENING_FILM_SOUNDS=Object.freeze({
     // The ring page loops, and so does its sound: a phone rings until it is answered.
     cue(0,'opening/phone-ring',{long:true,still:true}),
     cue(3.42,'opening/pick-up',{still:true}),cue(7.05,'ui/open',{gain:.6}),
-    cue(14.72,'opening/knock-palm',{gain:.7}),
-    cue(18.44,'opening/change',{still:true}),cue(19.38,'ui/sparkle')
+    cue(14.93,'opening/knock-palm',{gain:.7}),
+    cue(18.6,'opening/change',{still:true}),cue(19.38,'ui/sparkle')
   ]),
   desk:Object.freeze([
-    cue(4.9,'opening/world-gather',{long:true,still:true}),cue(9.72,'opening/world-born',{leads:true}),
+    cue(4.9,'opening/world-gather',{long:true,still:true}),cue(9.25,'opening/world-born',{leads:true,long:true}),
     cue(13.98,'opening/glow',{still:true}),
     cue(21.96,'ui/card'),cue(24.35,'ui/card'),
     // The box is heavy, it lands, the eggs shine. 「等等！」 stops the hand; the box goes away.
-    cue(29.22,'ceremony/impact',{gain:.6}),cue(29.55,'ui/gachaShine',{gain:.7,still:true}),
+    cue(29.42,'ceremony/impact',{gain:.6}),cue(29.55,'ui/gachaShine',{gain:.7,still:true}),
     cue(35.05,'story/discover',{gain:.7,still:true}),cue(35.97,'ui/open',{gain:.5})
   ]),
   ranch:Object.freeze([
     // Three lamps come on ahead; the steps go away from us; the gate opens.
     ...[[1.0,'props/switch',1],[1.75,'props/switch',1],[2.4,'props/switch',1],
-      ...[1.88,2.47,3.05,3.63,4.22,4.8,5.38,5.97,6.55].map((at,i)=>[at,'story/step',.8-.05*i])]
+      ...[1.59,2.18,2.76,3.34,3.93,4.51,5.09,5.68,6.26,6.84].map((at,i)=>[at,'story/step',.8-.05*i])]
       .sort((a,b)=>a[0]-b[0]).map(([at,sound,gain])=>cue(at,sound,{gain})),
     cue(7.0,'ceremony/gate',{leads:true,still:true})
   ])

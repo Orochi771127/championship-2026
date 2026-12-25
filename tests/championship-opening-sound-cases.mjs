@@ -31,8 +31,20 @@ test('every cue names a real recording and a moment some page shows, and every o
 
 test('a sound comes with its own frame: the first step, then the second, once each',()=>{
   const {sound,run,keys}=rig();sound.page(beat('walk-poster'));
-  run('river',4.3,4.66);assert.deepEqual(keys(),[]);
-  run('river',4.66,5.2);assert.deepEqual(keys(),['step']);run('river',5.2,6);assert.deepEqual(keys(),['step','step']);
+  run('river',4,4.3);assert.deepEqual(keys(),[]);
+  run('river',4.3,4.5);assert.deepEqual(keys(),['step']);run('river',4.5,5.2);assert.deepEqual(keys(),['step','step']);
+  run('river',5.2,7);assert.deepEqual(keys(),['step','step','step'],'the feet come together');
+});
+
+test('on the way to the ranch every step is heard as the front foot lands, and all before the gate',()=>{
+  const steps=OPENING_FILM_SOUNDS.ranch.filter(row=>row.key==='step').map(row=>row.at),gate=OPENING_FILM_SOUNDS.ranch.find(row=>row.key==='gate').at;
+  assert.equal(steps.length,10);steps.forEach((at,i)=>assert.ok(Math.abs(at-(1.59+7/12*i))<.02,`step ${i} at ${at}`));assert.ok(steps.at(-1)<gate);
+});
+
+test('the blow of the new world comes when the last photo is gone, and never over the page after an early turn',()=>{
+  const {sound,run,keys,stopped}=rig(),page=parts.find(part=>part.clip==='desk'&&part.range[0]<=9.25&&part.range[1]>9.25),next=parts.find(part=>part.clip==='desk'&&part.range[0]===page.range[1]);
+  sound.page(page);run('desk',9,9.6);assert.deepEqual(keys(),['world-born']);
+  assert.ok(next);sound.page(next);assert.deepEqual(stopped,['world-born']);
 });
 
 test('a page turned early keeps its later sounds, and what still rings in it is stopped',()=>{
