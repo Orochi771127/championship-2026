@@ -42,5 +42,8 @@ if (index.summary.registeredRuntimeBundles !== entries.length) { changed.add('ar
 const HELD = 'tests/championship-public-map-projection-cases.mjs', held = readFileSync(HELD, 'utf8'), indexText = `${JSON.stringify(index, null, 2)}\n`;
 const heldNow = held.replace(/(ART_PRODUCTION_INDEX\.json'\)\),')[0-9a-f]{64}/, `$1${createHash('sha256').update(indexText).digest('hex')}`);
 if (heldNow !== held) { changed.add(`hash in ${HELD}`); if (!check) writeFileSync(HELD, heldNow); }
+// The page that checks alternate forms is a second copy of the entry page; its own list holds it to a hash.
+const FORMS = 'scripts/alternate-form-qa-recipe.json', forms = readFileSync(FORMS, 'utf8'), formsNow = forms.replace(/("alternate-form-qa\.html": ")[0-9a-f]{64}/, `$1${sha('alternate-form-qa.html')}`);
+if (formsNow !== forms) { changed.add('hash alternate-form-qa.html'); if (!check) writeFileSync(FORMS, formsNow); }
 if (!check) for (const [file, value] of [[WEB, web], [ALLOW, allow], [INDEX, index]]) writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 console.log([...changed].join('\n') || 'nothing to change'); process.exit(check && changed.size ? 1 : 0);
