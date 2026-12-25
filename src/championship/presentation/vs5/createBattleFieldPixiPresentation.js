@@ -370,7 +370,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     return {frame, options, marks, pose:burstShowPose(frame, options), beat:burstShowBeat(frame, options),
       own:1 - smoothEvolution(frame / 14) + smoothEvolution((frame - (marks.total - 20)) / 18)};
   }
-  const makeAutoMoveAtlas = () => fxLayer ? createAutoMoveAtlas({PIXI:stage.PIXI, ground:fxBack, front:fxFront, reducedMotion}) : null;
+  const makeAutoMoveAtlas = () => fxLayer ? createAutoMoveAtlas({PIXI:stage.PIXI, ground:fxBack, front:fxFront, reducedMotion, plainHits:juicy}) : null;
   let autoMoveAtlas = makeAutoMoveAtlas();
   let tracker = fxLayer ? createBattleFxEventTracker() : null;
   // One authored map only. The camera covers the viewport and stays within
@@ -657,7 +657,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         // Camera framing follows the actually drawn animation cell, including
         // wide wings, facing, squash and rotation; VFX keep native body geometry.
         const framingBounds=drawnBounds(sprite,texture,trim);
-        slotInfos.set(combatant.slot, {slot:combatant.slot, x, y:y-lift, groundY:y, liftNative:(combatant.nativeMotion?.heightNativePx ?? 0),
+        slotInfos.set(combatant.slot, {slot:combatant.slot, x, drawnX:x+(dress?.offsetX ?? 0), y:y-lift, groundY:y, liftNative:(combatant.nativeMotion?.heightNativePx ?? 0),
           top:y-lift-bodyHeight, height:bodyHeight, width:bodyWidth,
           facing:combatant.stand.facing, team:combatant.team, down:combatant.down, engaged:combatant.engaged,framingBounds,
           left:x-bodyWidth/2, right:x+bodyWidth/2, bottom:y, spread:entry.spreadX});

@@ -309,7 +309,7 @@ test('PR 484: a punch holds its contact pose, replaces its stand-in, and a whirl
   const shown = () => [...live].filter(s => s.visible !== false).map(s => [s.x, s.y, s.sx, s.sy, s.rotation, s.alpha]);
 
   // The plain sheet is in, the drawn fist is not yet.
-  advance([71, 171, 94].map(moveId => ({ type: 'LAUNCH', moveId, slot: 0 }))); await settle();
+  advance([71, 580, 94].map(moveId => ({ type: 'LAUNCH', moveId, slot: 0 }))); await settle();
   advance([contact(1, 71)]);
   const sheet = () => [...live].filter(s => s.visible !== false && s.label === 'auto-move/71/contact').length;
   assert.equal(sheet(), 1, 'the stand-in');
@@ -322,7 +322,7 @@ test('PR 484: a punch holds its contact pose, replaces its stand-in, and a whirl
   assert.equal(sheet(), 0, 'one arm, not two');
   for (let i = 0; i < 20; i++) advance();
 
-  advance([contact(3, 171)]);
+  advance([contact(3, 580)]);
   const pose = shown();
   assert.ok(pose.length > 0);
   for (let i = 0; i < 3; i++) { advance([], true); assert.deepEqual(shown(), pose, `held frame ${i + 1}`); }

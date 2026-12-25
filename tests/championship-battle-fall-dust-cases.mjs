@@ -6,33 +6,18 @@ import fs from "node:fs";
 import { createBattleFxLayer, fallWeight } from "../src/championship/presentation/battleFx/battleFxLayer.js";
 import { FALL_DUST } from "../src/championship/presentation/battleFx/autoMoveAtlas.js";
 import { realAtlas } from "./helpers/auto-atlas.mjs";
+import { fakePixi, withFakeCanvas } from "./helpers/fake-pixi.mjs";
 
-function fakePixi() {
-  const point = () => ({ x: 0, y: 0, set(x, y = x) { this.x = x; this.y = y; }, copyFrom(p) { this.x = p.x; this.y = p.y; } });
-  class Container {
-    constructor(options = {}) { Object.assign(this, { label: options.label, children: [], parent: null, visible: true, alpha: 1, rotation: 0, position: point(), scale: point() }); this.scale.set(1); }
-    addChild(...nodes) { for (const node of nodes) { node.parent = this; this.children.push(node); } return nodes[0]; }
-    removeChild(node) { this.children = this.children.filter((child) => child !== node); node.parent = null; }
-    destroy() {} get width() { return 40; } get height() { return 16; }
-  }
-  class Sprite extends Container { constructor(texture) { super(); Object.assign(this, { texture, anchor: point(), tint: 0xffffff, blendMode: "normal" }); } }
-  class Graphics extends Container {}
-  for (const name of ["clear", "rect", "roundRect", "ellipse", "moveTo", "lineTo", "stroke", "fill", "poly"]) Graphics.prototype[name] = function () { return this; };
-  class Text extends Container { constructor({ text, style }) { super(); Object.assign(this, { text, style: { ...style }, anchor: point() }); } }
-  return { Container, Sprite, Graphics, Text, Texture: { from: () => ({ source: {}, destroy() {} }) } };
-}
 /** One knockout of slot 1. heights: [ms of the battle from the blow, native pixels off the floor]; stands: [from, to] = the battle stands still for that long. */
 function fall({ heights = [[0, 0]], pausedUntil = 0, stands = [0, 0], reducedMotion = false, atlas = true, revivedAt = Infinity, ms = 2600, size = [60, 40] } = {}) {
-  const PIXI = fakePixi(), before = globalThis.document, gradient = { addColorStop() {} };
-  const context = { createRadialGradient: () => gradient, fillRect() {}, translate() {}, scale() {}, beginPath() {}, arc() {}, fill() {} };
-  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => context }) };
+  const PIXI = fakePixi();
   let now = 0, fought = 0, frame = 0; const settled = [], shakes = [], squashes = [], puffs = [];
   const lift = () => heights.filter(([at]) => at <= fought).at(-1)[1];
   const body = () => ({ slot: 1, x: 150, y: 100 - lift(), groundY: 100, top: 100 - size[1] - lift(), height: size[1], width: size[0], facing: -1, team: 1, liftNative: lift(), down: now < revivedAt });
   const ctx = { artRect: { x: 0, y: 0, width: 300, height: 200 }, nativeScale: 1, localTeam: 0, viewport: { width: 300, height: 200 }, opponentsOf: () => [0],
     slotInfo: (slot) => (slot === 1 ? body() : null), camera: { zoom: 1, x: 0, y: 0, director: { shake: (v) => shakes.push([now, v]), sequence() {}, slowMo() {} } },
     autoMoveAtlas: { ownsActor: () => false, ownsContact: () => false, body: () => null, settle: (info, weight) => { settled.push([now, info, weight, fought]); return atlas; } } };
-  try {
+  withFakeCanvas(() => {
     const layer = createBattleFxLayer({ PIXI, worldBack: new PIXI.Container(), worldFront: new PIXI.Container(), screen: new PIXI.Container(), juicy: true, reducedMotion,
       describeMove: () => null, moveNameOf: () => "", nameOfSlot: () => "" });
     for (let first = true; now <= ms; now += 16, first = false) {
@@ -42,7 +27,7 @@ function fall({ heights = [[0, 0]], pausedUntil = 0, stands = [0, 0], reducedMot
       squashes.push([now, layer.actorFx(1)?.squashX ?? 1]); puffs.push([now, layer.getDiagnostics().particles]);
     }
     layer.dispose();
-  } finally { globalThis.document = before; }
+  });
   return { settled, shakes, squashes, puffs };
 }
 const THROWN = [[0, 0], [700, 6], [900, 20], [1100, 9], [1200, 0]];
