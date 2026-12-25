@@ -192,6 +192,8 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
       Object.assign(option.style,{left:`${x-nests.wide/2}px`,top:`${y-reach}px`,width:`${nests.wide}px`,height:`${reach+16}px`});
       input.type='radio';input.name='starterEgg';input.dataset.sfx='silent';input.value=String(egg.speciesIndex);input.checked=egg.speciesIndex===eggSpeciesIndex;input.setAttribute('form',n.id);
       input.setAttribute('aria-label',`${fixedNameText(egg.formalName)} · ${names.elements[egg.element.key]}`);
+      // A tap on the egg that is chosen already changes nothing, but the shell still answers the finger.
+      input.addEventListener('click',()=>{if(egg.speciesIndex===eggSpeciesIndex)sound.card('pick',{pitchVariance:.06});});
       input.addEventListener('change',()=>{eggSpeciesIndex=egg.speciesIndex;sound.card('pick',{pitchVariance:.06});tell();});
       const image=picture(egg,'cm-egg-card__egg');image.style.height=`${height}px`;image.style.width=`${height*egg.width/egg.height}px`;
       option.append(input,image);grid.append(option);

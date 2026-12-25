@@ -61224,11 +61224,11 @@
       },
       {
         "path": "src/championship/app/openingPresentation.js",
-        "sha256": "98fcc162341f938a3df67dab0a8027f03dff6fb31bd3ca98b1c617d4705ad590"
+        "sha256": "f3c6a4196c87f8013780be73b42f366b0901da04f46c80f1e3a603911c899d45"
       },
       {
         "path": "src/championship/app/openingSound.js",
-        "sha256": "30d159e16913ab183ed5cf8cafc5b96bacae9745895d2132c47eec41afb7c10e"
+        "sha256": "72ec6a1e4237c16d583777ac44ccd45c3bcc1dfbba3d6e89cd5c842de3c97cbc"
       },
       {
         "path": "src/championship/app/openingStoryPresentation.js",

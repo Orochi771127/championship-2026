@@ -335,8 +335,11 @@ async function namesInTheStory(page, out) {
   await page.locator('[data-name-again]').waitFor({ timeout: 8000 });
   await inside(page, 'write again', '[data-name-again]', '.cm-cutscene__dialogue');
   assert.ok((await box(page, '[data-name-again]')).height >= 44);
+  const filmTime = () => page.evaluate(() => document.querySelector('.cm-film__video[data-front]')?.currentTime ?? 0), stood = await filmTime();
   await page.click('[data-name-again]');
   await page.waitForFunction(() => document.querySelector('.cm-sign--card[data-state="here"] #cm-opening-name')?.value === '星夜');
+  await page.waitForTimeout(300);
+  assert.ok(await filmTime() >= stood - 0.05, 'the box is not put away a second time');
   await page.fill('#cm-opening-name', '星野');
   await page.click('.cm-sign--card button[type=submit]');
   await page.waitForFunction(() => document.querySelector('.cm-sign__written')?.textContent === '星野' && document.querySelector('.cm-cutscene__line')?.getAttribute('aria-label')?.includes('星野'), null, { timeout: 8000 });

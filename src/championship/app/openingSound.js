@@ -43,7 +43,7 @@ export const OPENING_FILM_SOUNDS=Object.freeze({
     cue(18.6,'opening/change',{still:true}),cue(19.38,'ui/sparkle')
   ]),
   desk:Object.freeze([
-    cue(4.9,'opening/world-gather',{long:true,still:true}),cue(9.25,'opening/world-born',{leads:true}),
+    cue(4.9,'opening/world-gather',{long:true,still:true}),cue(9.25,'opening/world-born',{leads:true,long:true}),
     cue(13.98,'opening/glow',{still:true}),
     cue(21.96,'ui/card'),cue(24.35,'ui/card'),
     // The box is heavy, it lands, the eggs shine. 「等等！」 stops the hand; the box goes away.
