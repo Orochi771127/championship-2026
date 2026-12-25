@@ -5,6 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { auditReleasePayload, releaseBlockerReason, RELEASE_BLOCKER_REASONS } from '../scripts/lib/release-gate.mjs';
+import { HEAVY_TESTS, dependencies, heavyDecision } from '../scripts/lib/ci-heavy-selection.mjs';
+import { RELEASE_CHECKS } from '../scripts/run-release-checks.mjs';
 
 const index = {
   entries: [
@@ -81,4 +83,33 @@ test('the old GitHub address shows only the page that leads to the official site
   assert.deepEqual(Object.keys(text), ['zh-Hans', 'en', 'ja', 'th', 'vi']);
   const keys = [...page.matchAll(/data-t="(\w+)"/g)].map(match => match[1]).sort();
   for (const [lang, words] of Object.entries(text)) assert.deepEqual(Object.keys(words).sort(), keys, lang);
+});
+
+test('the boss fight simulations run for every change that can reach them, and when in doubt', () => {
+  assert.equal(heavyDecision(['docs/README.md', 'src/championship/app/styles.css']).run, false);
+  for (const file of [...HEAVY_TESTS, 'tests/support/bossPlayer.mjs', 'src/championship/modes/dataArena/dataArenaSimulation.js',
+    'src/championship/modes/dataArena/dataArenaBossData.js', 'package-lock.json', '.github/workflows/ci.yml']) {
+    assert.equal(heavyDecision(['docs/README.md', file]).run, true, file);
+  }
+  assert.equal(heavyDecision(null).run, true, 'unknown changes');
+  assert.equal(heavyDecision([]).run, true, 'no readable change');
+  assert.equal(heavyDecision(['docs/README.md'], () => "import fs from 'node:fs'; fs.readFileSync(name);").run, true, 'a hidden read');
+  assert.equal(heavyDecision(['docs/README.md'], () => { throw new Error('gone'); }).run, true, 'a missing file');
+  const { files } = dependencies(['a/x.mjs'], file => ({ 'a/x.mjs': "import '../b/y.js'; export { z } from './z.js';", 'b/y.js': "const w = import('./w.js');" })[file] ?? '');
+  assert.deepEqual([...files].sort(), ['a/x.mjs', 'a/z.js', 'b/w.js', 'b/y.js']);
+});
+
+test('one check runs by itself; the browser checks wait for the release run and none is lost', () => {
+  const read = name => fs.readFileSync(`.github/workflows/${name}`, 'utf8');
+  const ci = read('ci.yml');
+  assert.match(ci, /^  pull_request:/m);
+  assert.match(ci, /deterministic-tests:/, 'the name that protects main');
+  assert.match(ci, /fetch-depth: 2[\s\S]*CI_CHANGED_FROM: HEAD\^1/);
+  for (const name of RELEASE_CHECKS) {
+    assert.match(read(name), /^  workflow_dispatch:/m, name);
+    assert.doesNotMatch(read(name), /^  (?:pull_request|push|schedule):/m, name);
+  }
+  const browser = fs.readdirSync('.github/workflows').filter(name => /playwright install/.test(read(name)));
+  const elsewhere = ['friends-playtest-browser.yml', 'm201-density8-renderer-review.yml'];
+  assert.deepEqual(browser.filter(name => !RELEASE_CHECKS.includes(name) && !elsewhere.includes(name)), []);
 });

@@ -1,25 +1,7 @@
 name: Alternate forms real browser acceptance
+# Runs by hand, before a deploy: node scripts/run-release-checks.mjs
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'scripts/alternate-form-qa-build.cjs'
-      - 'scripts/alternate-form-qa-recipe.json'
-      - 'tests/alternate-form-compiled-support.cjs'
-      - 'tests/alternate-form-compiled-cases.cjs'
-      - 'tests/fixtures/alternate-form-public-roster-observer.mjs'
-      - '.github/workflows/alternate-form-browser.yml'
-      - 'tests/championship-alternate-form-browser.cjs'
-      - 'tests/alternate-form-browser-support.cjs'
-      - 'tests/championship-alternate-form-browser-contract-cases.mjs'
-      - 'alternate-form-qa.html'
-      - 'qa/alternate-form-*.json'
-      - 'src/championship/app/alternateFormQa*.js'
-      - 'src/data/championship/product-species-extensions.r1.json'
-      - 'src/data/championship/alternate-form-assets.r1.json'
-      - 'src/championship/presentation/acceptedDatabasePortraits.js'
-      - 'src/championship/contracts/productSpeciesExtensions.js'
-      - 'src/championship/presentation/**'
 permissions:
   contents: read
 jobs:

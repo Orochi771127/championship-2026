@@ -1,13 +1,7 @@
 name: Currency HUD isolated browser acceptance
+# Runs by hand, before a deploy: node scripts/run-release-checks.mjs
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/currency-layout-browser.yml'
-      - 'tests/championship-currency-layout-browser.cjs'
-      - 'src/championship/app/championshipStatusBar.js'
-      - 'src/championship/app/styles.css'
-      - 'src/championship/app/portraitFrame.js'
 permissions:
   contents: read
 jobs:

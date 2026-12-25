@@ -1,18 +1,7 @@
 name: UI audit browser regressions
 
+# Runs by hand, before a deploy: node scripts/run-release-checks.mjs
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/ui-audit-browser.yml'
-      - 'tests/championship-ui-audit-browser.cjs'
-      - 'tests/alternate-form-browser-support.cjs'
-      - 'tests/browser-qa-output.cjs'
-      - 'assets/production/**'
-      - 'src/championship/**'
-      - 'src/data/championship/**'
-      - 'championship.html'
-      - 'package.json'
-      - 'package-lock.json'
   workflow_dispatch:
 
 permissions:

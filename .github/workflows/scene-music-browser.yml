@@ -1,27 +1,7 @@
 name: Scene music actual browser evidence
+# Runs by hand, before a deploy: node scripts/run-release-checks.mjs
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/scene-music-browser.yml'
-      - 'tests/championship-scene-music-browser.mjs'
-      - 'tests/browser-qa-output.cjs'
-      - 'tests/fixtures/championship-owned-party.html'
-      - 'src/championship/app/main.js'
-      - 'src/championship/app/settings/**'
-      - 'src/championship/app/ui/settings.css'
-      - 'src/championship/app/ChampionshipPersistentSavePort.js'
-      - 'src/championship/app/dataArenaScreen.js'
-      - 'src/championship/app/vs5Screens.js'
-      - 'src/championship/presentation/*Music*.js'
-      - 'src/championship/presentation/musicPresentation.js'
-      - 'src/championship/presentation/audioBus.js'
-      - 'src/championship/text/**'
-      - 'assets/production/scene-music-r1/**'
-      - 'assets/production/original-music-r1/**'
-      - 'championship.html'
-      - 'package.json'
-      - 'package-lock.json'
 permissions:
   contents: read
 jobs:

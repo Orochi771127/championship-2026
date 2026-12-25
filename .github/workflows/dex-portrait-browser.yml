@@ -1,33 +1,7 @@
 name: Dex portrait mounted browser evidence
+# Runs by hand, before a deploy: node scripts/run-release-checks.mjs
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/dex-portrait-browser.yml'
-      - 'tests/championship-dex-portrait-browser.cjs'
-      - 'tests/championship-database-swipe-browser.cjs'
-      - 'tests/championship-database-swipe-cases.mjs'
-      - 'tests/alternate-form-browser-support.cjs'
-      - 'tests/browser-qa-output.cjs'
-      - 'src/championship/app/**'
-      - 'src/championship/database/**'
-      - 'src/championship/presentation/databaseHeroPortraits.js'
-      - 'src/data/championship/database-hero-portraits.r1.json'
-      - 'src/data/championship/qa-database-hero-portraits.r1.json'
-      - 'src/data/championship/public-playtest.r1.json'
-      - 'assets/production/database-handpainted-r1-20261015/**'
-      - 'assets/production/ART_PRODUCTION_INDEX.json'
-      - 'championship.html'
-      - 'scripts/build-github-pages.mjs'
-      - 'scripts/validate-github-pages.mjs'
-      - 'scripts/lib/**'
-      - 'docs/contracts/championship/WEB_BUILD_INPUTS.v1.json'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'src/data/championship/product-species-extensions.r1.json'
-      - 'src/data/championship/alternate-form-assets.r1.json'
-      - 'src/championship/presentation/acceptedDatabasePortraits.js'
-      - 'src/championship/contracts/productSpeciesExtensions.js'
 permissions:
   contents: read
 jobs:
