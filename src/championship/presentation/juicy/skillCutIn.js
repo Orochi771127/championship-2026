@@ -53,7 +53,7 @@ export function skillCutInFaceFrame(portrait) {
  * @param {HTMLElement} options.host  positioned element over the field
  * @param {boolean} [options.spotlight]  dim the field around the caster (Data Arena, Dex)
  */
-export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globalThis.document, spotlight = false, queue = false,
+export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globalThis.document, spotlight = false, queue = false, staleMs = SKILL_CUT_IN_QUEUE.staleMs,
   now = () => globalThis.performance?.now?.() ?? Date.now(), setTimer = (fn, ms) => globalThis.setTimeout?.(fn, ms) } = {}) {
   if (!host) throw new TypeError("SKILL_CUT_IN_HOST");
   const layer = juicyNode(doc, "div", "cm-cutin-layer");
@@ -85,11 +85,11 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
   function showNext() {
     while (!disposed && !strip && waiting.length) {
       const item = waiting.shift();
-      if (now() - item.at > SKILL_CUT_IN_QUEUE.staleMs) dropped++;
+      if (now() - item.at > staleMs) dropped++;
       else show(item.input);
     }
   }
-  function show({ team = "ally", portrait = null, species = null, silhouette = false, moveName = "", moveIcon = null, casterName = "", palette = "neutral", focus = null } = {}) {
+  function show({ team = "ally", portrait = null, species = null, silhouette = false, moveName = "", moveIcon = null, casterName = "", palette = "neutral", focus = null, length = SKILL_CUT_IN_TIMING.length } = {}) {
     if (strip) { clear(strip); strip = null; }
     const env = ceremonyEnvironment(doc);
     const node = juicyNode(doc, "div", "cm-cutin");
@@ -101,7 +101,11 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
       if (typeof element?.animate !== "function") return;
       animations.push(element.animate(keyframes, { fill: "both", ...options }));
     };
-    const T = SKILL_CUT_IN_TIMING;
+    // A longer strip (a held 3v3 power move) comes and goes at the same speed and only stands longer.
+    // A shorter one (two at once in a 2x replay) runs the whole show faster, so it is gone before the fight goes on.
+    const S = SKILL_CUT_IN_TIMING, more = Math.max(0, length - S.length), fast = Math.min(1, Math.max(200, length) / S.length);
+    const T = more ? { ...S, length: S.length + more, leave: S.leave + more, dimHold: S.dimHold + more, dimEnd: S.dimEnd + more }
+      : fast < 1 ? Object.fromEntries(Object.entries(S).map(([key, ms]) => [key, ms * fast])) : S;
     if (spotlight) {
       const dim = juicyNode(doc, "i", "cm-cutin__dim");
       if (focus && Number.isFinite(focus.x) && Number.isFinite(focus.y)) {
@@ -109,7 +113,7 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
         dim.style.setProperty("--fy", `${Math.round(focus.y)}px`);
       }
       node.append(dim);
-      animate(dim, [{ opacity: 0 }, { opacity: 1, offset: 80 / T.dimEnd }, { opacity: 1, offset: T.dimHold / T.dimEnd }, { opacity: 0 }],
+      animate(dim, [{ opacity: 0 }, { opacity: 1, offset: 80 * fast / T.dimEnd }, { opacity: 1, offset: T.dimHold / T.dimEnd }, { opacity: 0 }],
         { duration: T.dimEnd, easing: "ease-out" });
     }
     const band = juicyNode(doc, "div", "cm-cutin__band");
@@ -166,7 +170,7 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
       animate(band, [
         { opacity: 1, transform: `translateX(${110 * side}%) rotate(-8deg)` },
         { opacity: 1, offset: T.enter / T.length, transform: `translateX(${-4 * side}%) rotate(-8deg)` },
-        { opacity: 1, offset: 230 / T.length, transform: "translateX(0) rotate(-8deg)" },
+        { opacity: 1, offset: 230 * fast / T.length, transform: "translateX(0) rotate(-8deg)" },
         { opacity: 1, offset: T.leave / T.length, transform: `translateX(${-3 * side}%) rotate(-8deg)` },
         { opacity: 0.9, transform: `translateX(${-112 * side}%) rotate(-8deg)` }
       ], { duration: T.length, easing: "linear" });
@@ -177,13 +181,13 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
       if (art) animate(art, [{ transform: `scale(1.1)${mirror}` }, { transform: `scale(1)${mirror}` }], { duration: T.length, easing: "ease-out" });
       if (body) animate(body.element, [{ transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: T.length, easing: "ease-out" });
       animate(words.lastChild, [
-        { opacity: 0, transform: "scale(1.7)" }, { opacity: 0, offset: 110 / T.length, transform: "scale(1.7)" },
-        { opacity: 1, offset: 240 / T.length, transform: "scale(0.96)" }, { opacity: 1, offset: 300 / T.length, transform: "scale(1)" },
+        { opacity: 0, transform: "scale(1.7)" }, { opacity: 0, offset: 110 * fast / T.length, transform: "scale(1.7)" },
+        { opacity: 1, offset: 240 * fast / T.length, transform: "scale(0.96)" }, { opacity: 1, offset: 300 * fast / T.length, transform: "scale(1)" },
         { opacity: 1, transform: "scale(1)" }
       ], { duration: T.length, easing: "ease-out" });
     }
     if (env.motion !== "reduced") playCeremonySound("cutin", doc);
-    const entry = { node, animations, image, body };
+    const entry = { node, animations, image, body, held: false };
     strip = entry;
     played++;
     const finished = animations[animations.length - 1]?.finished;
@@ -191,6 +195,21 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
     if (finished) finished.then(end, () => {});
     else setTimer(end, T.length);
     return true;
+  }
+
+  /** The fight is over or starts again: nothing of it stays on screen or in the queue. */
+  function drop() {
+    waiting.length = 0;
+    if (strip) clear(strip);
+    strip = null;
+  }
+
+  /** The page is paused: the strip stands still with it, out of the way of the pause menu. */
+  function hold(paused) {
+    if (!strip || strip.held === Boolean(paused)) return;
+    strip.held = Boolean(paused);
+    strip.node.style.visibility = paused ? "hidden" : "";
+    for (const animation of strip.animations) { try { if (paused) animation.pause?.(); else animation.play?.(); } catch { /* gone */ } }
   }
 
   /** The 550 ms slanted name capsule for an ordinary skill, at a screen point. */
@@ -228,14 +247,14 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
   return Object.freeze({
     element: layer,
     play,
+    hold,
+    clear: drop,
     capsule,
     getDiagnostics: () => Object.freeze({ played, capsules: capsulesShown, showing: Boolean(strip), live: capsules.size, waiting: waiting.length, dropped }),
     dispose() {
       if (disposed) return;
       disposed = true;
-      waiting.length = 0;
-      if (strip) clear(strip);
-      strip = null;
+      drop();
       for (const entry of capsules) clear(entry);
       capsules.clear();
       layer.remove();

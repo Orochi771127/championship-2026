@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { relayKit, relayMove } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 import { RELAY_ROSTER } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
-import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
+import { createDataArenaSimulation, RELAY_POWER_HOLD_SECONDS } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 
 // (This team has no resonance, which would rightly add its own share to a power move; the middle of this field is dry ground.)
 const RULE = 0.55, TEAM = ["relay-species-102", "relay-species-112", "relay-species-143"];
@@ -41,7 +41,7 @@ test("a power shot still flies through an ordinary shot it meets: the rule is fo
   for (const [power, other] of [["pb-194", "pb-074"], ["pb-020", "pb-272"], ["pb-065", "pb-074"], ["pb-138", "pb-137"], ["pb-235", "pb-180"]]) for (const side of ["player", "rival"]) {
     const { sim, player, rival } = onDryGround(420), [me, foe] = side === "player" ? [player, rival] : [rival, player];
     // Both leave so that they meet between the two fighters: the slower windup starts first.
-    const lead = Math.round((Math.max(0.18, sim.moveInfo(power, true).windup) + 0.55 - sim.moveInfo(other, false).windup) * 60);
+    const lead = Math.round((Math.max(0.18, sim.moveInfo(power, true).windup) + RELAY_POWER_HOLD_SECONDS - sim.moveInfo(other, false).windup) * 60);
     const casts = [[Math.max(0, -lead), me, foe, power, true], [Math.max(0, lead), foe, me, other, false]]; let met = null; const landed = { [power]: 0, [other]: 0 };
     for (let i = 0; i < 300; i++) {
       for (const [at, from, to, id, ultimate] of casts) if (i === at) assert.ok(sim.internals.beginCast(from, id, to.x, to.y, { ultimate }), id);

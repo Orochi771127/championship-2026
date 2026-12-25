@@ -622,7 +622,22 @@ test("cut-in queue: each strip plays out, two may wait, the older waiting one gi
   plain.dispose();
   const main = fs.readFileSync("src/championship/app/main.js", "utf8"), arena = fs.readFileSync("src/championship/app/dataArenaScreen.js", "utf8");
   assert.match(main, /cutIn = createSkillCutInLayer\(\{ host, queue: true \}\)/, "the normal battle queues");
-  assert.doesNotMatch(arena, /createSkillCutInLayer\([^)]*queue/, "the arena keeps its own timing");
+  assert.match(arena, /createSkillCutInLayer\(\{[^)]*queue: gameMode === "RELAY"/, "only the 3v3, which holds the fight, queues");
+  // Owner 2026-12-25: a held 3v3 power move shows the strip for as long as it is told, and a paused page holds it.
+  let stands = null;
+  const long = createSkillCutInLayer({ host: doc.createElement("div"), doc, setTimer: (end, ms) => { stands = ms; } });
+  long.play({ moveName: "長", length: 1600 }); long.hold(true); long.hold(false);
+  assert.equal(stands, 1600);
+  long.clear();
+  // Two at once in a 2x replay ask for 400 ms each: no strip may still be up when the fight goes on.
+  long.play({ moveName: "快", length: 400 });
+  assert.equal(Math.round(stands), 400);
+  long.clear();
+  long.play({ moveName: "次" }); long.hold(true);
+  assert.equal(long.element.querySelector(".cm-cutin").style.visibility, "hidden", "the pause menu is not covered");
+  long.clear();
+  assert.equal(long.getDiagnostics().showing, false, "a new match starts without the old strip");
+  long.dispose();
 });
 
 test("look-ups: titles, palettes, signature move and portraits come from the catalogs", () => {

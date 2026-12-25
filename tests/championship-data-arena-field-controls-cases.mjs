@@ -8,7 +8,7 @@ import { RELAY_FIELD_PAD } from '../src/championship/modes/dataArena/dataArenaRe
 import { createDataArenaGrid } from '../src/championship/modes/dataArena/dataArenaGrid.js';
 import { RELAY_SWAP_SECONDS } from '../src/championship/modes/dataArena/dataArenaRelay.js';
 import { createDataArenaCamera, relayPerformanceShot } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
-import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
+import { createDataArenaSimulation, RELAY_POWER_HOLD_SECONDS } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 import { createReviewedArenaPlayback, reviewedArenaClip } from '../src/championship/presentation/reviewedCharacterAnimation.js';
 
 // Owner 2026-12-23 「只是放大3v3」: 1.25x the old range each way. A fight still opens at the old distance, so the new
@@ -116,6 +116,43 @@ test('standalone landscape fills the viewport and keeps both bodies through a re
   const far = frame({ x: 1488, y: 940 }, { x: 176, y: 240, airZ: 120 }, 32);
   assert.ok(far.zoom < opening.zoom);
   assert.equal(frame(east, west).zoom, far.zoom);
+});
+
+// The keys of a phone on its side with a cut-out (852 x 393, 59 px each side), as the page measures them.
+const PHONE = { viewport: { width: 852, height: 393 }, safe: { left: 59, right: 59, top: 0, bottom: 21 },
+  boxes: [[59,8,272,30],[405,46,447,67],[703,2,747,46],[749,2,793,46],[59,272,151,364],[63,66,107,110],[119,66,163,110],[575,307,629,362],[640,307,694,362],
+    [545,175,604,233],[553,245,605,297],[614,220,666,272],[671,193,724,245],[735,190,788,243],[707,288,783,364]].map(([left, top, right, bottom]) => ({ left, top, right, bottom })) };
+const mirrored = { ...PHONE, boxes: PHONE.boxes.map(b => ({ ...b, left: 852 - b.right, right: 852 - b.left })) };
+const FIELD = { worldWidth: 1920, worldHeight: 1344, stage: { width: 1664, height: 1088 }, bleed: { x: 768, y: 448 }, relayWide: true, landscapeRelay: true, shake: false };
+
+test('the own partner leads the shot: never under a key, the thumb pad or the cut-out, on both hands', () => {
+  const pairs = [[[1616,752],[304,752]],[[304,752],[1616,752]],[[1790,752],[1100,752]],[[130,752],[900,752]],[[1700,1090],[1200,900]],[[220,1090],[700,900]],[[220,330],[700,500]],[[1700,330],[1200,500]],[[1000,752],[900,752]]];
+  for (const phone of [PHONE, mirrored]) for (const [[x, y], [ox, oy]] of pairs) {
+    const camera = createDataArenaCamera(FIELD), target = { x, y }, opponent = { x: ox, y: oy };
+    let v; for (let i = 0; i < 90; i++) v = camera.update({ dtMs: 1000 / 60, ...phone, target, opponent });
+    assert.ok(Math.abs(v.zoom - 852 / 1664) < 1e-9, 'partners keep their size');
+    const box = (b, half, tall) => ({ l: v.x + (b.x - half) * v.zoom, r: v.x + (b.x + half) * v.zoom, t: v.y + (b.y - tall) * v.zoom, b: v.y + (b.y + 14) * v.zoom });
+    const me = box(target, 34, 90), foe = box(opponent, 34, 90), where = JSON.stringify({ x, y, ox, oy, me });
+    assert.ok(me.l >= 59 && me.r <= 793 && me.t >= 0 && me.b <= 372, where);
+    for (const k of phone.boxes) assert.ok(me.r <= k.left || me.l >= k.right || me.b <= k.top || me.t >= k.bottom, where + JSON.stringify(k));
+    assert.ok(foe.l >= 0 && foe.r <= 852 && foe.t >= 0 && foe.b <= 393, 'the rival stays in the shot');
+  }
+});
+
+test('the shot rests under small steps, follows a long walk and glides to a partner sent in at the far end', () => {
+  const camera = createDataArenaCamera(FIELD), opponent = { x: 900, y: 752 }, step = (x, dtMs = 1000 / 60) => camera.update({ dtMs, ...PHONE, target: { x, y: 752 }, opponent });
+  let v; for (let i = 0; i < 90; i++) v = step(1000);
+  const rest = v;
+  for (let i = 0; i < 90; i++) { v = step(1000 + 12 * Math.sin(i / 6)); assert.ok(Math.abs(v.x - rest.x) < 1.5, `a small step moved the shot by ${v.x - rest.x}`); }
+  for (let i = 0; i < 160; i++) v = step(1000 + i * 4);
+  assert.ok(v.x < rest.x - 40, 'it goes along');
+  let last = v, moved = 0;
+  for (let i = 0; i < 60; i++) { v = step(300); assert.ok(Math.abs(v.x - last.x) < 28, `jump of ${v.x - last.x}`); moved += v.x - last.x; last = v; }
+  assert.ok(moved > 60 && v.x + 300 * v.zoom > 59 + 17, 'and arrives');
+  for (let i = 0; i < 15; i++) v = step(1700);
+  const mid = v;
+  for (let i = 0; i < 30; i++) assert.ok(Math.abs(step(1700, 0).x - mid.x) < 1e-9, 'a paused page keeps the picture where it is');
+  assert.ok(Math.abs(step(1700).x - mid.x) < 28, 'and goes on from there');
 });
 
 function match() {
@@ -260,7 +297,7 @@ test('two simultaneous R casts spend once, freeze live projectiles and leave a p
   assert.equal(events.filter(e=>e.type==='ULT_CAST').length,2);
   sim.internals.spawnProjectile({kind:'RBOLT', team:'player', x:468,y:752,vx:120,vy:0,radius:5,damage:1,life:4});
   const shot = s.projectiles.at(-1), origin = shot.x;
-  assert.equal(checkFilm(sim,{ult:true},33),33);
+  assert.equal(checkFilm(sim,{ult:true},60*RELAY_POWER_HOLD_SECONDS),60*RELAY_POWER_HOLD_SECONDS);
   assert.equal(shot.x,origin);
   assert.equal(paid,p.energy);
   assert.equal(sim.drainEvents().length,0);
@@ -465,7 +502,7 @@ test('lava AI leaves the public warning, goes around a blocking shelf and shoots
   const site=s.relay.arena.fissures[0];
   Object.assign(r,{x:site.x,y:site.y+4});
   s.reviewPuppetRivals=false;
-  for(let i=0;i<185;i++) sim.step({});
+  for(let i=0;i<185;i++) { while(s.relay.performance) sim.step({}); sim.step({}); } // battle time: a rival's power move holds it
   assert.ok(Math.hypot(r.x-site.x,r.y-site.y)>45);
   const shelf=grid.props.find(a=>a.basaltShelf && a.col===site.col);
   assert.ok(shelf, JSON.stringify({time:s.tournament.roundTime, phase:s.relay.arena.phase, rival:[r.x,r.y],props:grid.props.map(a=>a.col)}));
@@ -522,7 +559,7 @@ test('wide shot includes the entire danger footprint plus a two-tile escape befo
     held=last.zoom;
   }
   assert.equal(last.zoom,base);
-  assert.ok(draw(area,relayPerformanceShot({ cues:[{ framing:'AREA' }], elapsed:.2 })).zoom < base);
+  assert.ok(draw(area,relayPerformanceShot({ cues:[{ framing:'AREA', duration:RELAY_POWER_HOLD_SECONDS, x:1488, y:747 }], elapsed:1.7 })).zoom < base);
 });
 
 test('paused single casts frame either caster at opposite touchlines and hand back the exact live camera before release', () => {
@@ -535,26 +572,30 @@ test('paused single casts frame either caster at opposite touchlines and hand ba
   }
   for (const caster of [target, opponent]) {
     const camera = create(), wide = create(), calm = create(true);
-    const cue = { ...caster, framing: 'SINGLE', kind: 'POWER', duration: .55 };
+    const cue = { ...caster, framing: 'SINGLE', kind: 'POWER', duration: RELAY_POWER_HOLD_SECONDS };
     let previous = null;
-    for (let i = 0; i <= 36; i++) {
+    for (let i = 0; i <= 125; i++) {
       const elapsed = i / 60;
       const shot = relayPerformanceShot(elapsed < cue.duration ? { cues: [cue], elapsed } : null);
       const base = wide.update(input);
       const view = camera.update({ ...input, performanceFocus: shot });
       assert.deepEqual(calm.update({ ...input, performanceFocus: shot }), base);
-      if (i === 14) {
+      if (i === 40) {
         assert.ok(view.zoom >= 1.40 * base.zoom);
         const foot = view.x + caster.x * view.zoom;
         assert.ok(foot > viewport.width * .20 && foot < viewport.width * .80);
+        const head = view.y + (caster.y - 90) * view.zoom, feet = view.y + caster.y * view.zoom;
+        assert.ok(head > viewport.height * .5 && feet < viewport.height * .9, 'the caster stands below the banner');
         assert.ok(Math.abs(view.centerX - caster.x) < Math.abs(base.centerX - caster.x));
       }
       if (previous) assert.ok(Math.abs(view.zoom - previous.zoom) < base.zoom * .075);
-      if (i >= 31) assert.deepEqual(view, base);
+      if (i >= 97) assert.deepEqual(view, base, 'the wide field is back 0.4 s before the release');
       previous = view;
     }
+    // Owner 2026-12-25: a power move that covers ground or travels gets the look too, and the wide shot is back before release.
     for (const framing of ['AREA', 'TRAVEL']) {
-      assert.equal(relayPerformanceShot({ cues: [{ ...cue, framing }], elapsed: .2 }), null);
+      const at = elapsed => relayPerformanceShot({ cues: [{ ...cue, framing }], elapsed }).weight;
+      assert.equal(at(.6), 1); assert.equal(at(1.6), 0);
     }
     assert.equal(relayPerformanceShot({ cues: [cue, { ...cue, ...opponent }], elapsed: .2 }), null);
   }
@@ -654,7 +695,7 @@ test('a frozen lingering hazard permits a new caster shot, then regains the two 
   const viewport = { width:812, height:375 }, target = {x:1488,y:747}, opponent = {x:176,y:399};
   const areaFrame = { left:850, right:1310, top:318, bottom:778 };
   const input = { viewport, target, opponent, areaFrame, dtMs:1000/60 };
-  for (const cue of [{ ...target, kind:'POWER', framing:'SINGLE', duration:.55 },
+  for (const cue of [{ ...target, kind:'POWER', framing:'SINGLE', duration:RELAY_POWER_HOLD_SECONDS },
     { ...opponent, kind:'EVOLVE', duration:1.4 }]) {
     const camera = createDataArenaCamera(world);
     let wide;
@@ -663,7 +704,7 @@ test('a frozen lingering hazard permits a new caster shot, then regains the two 
     for (let i=0; i<=count+25; i++) {
       const film = i < count ? { cues:[cue], elapsed:i/60 } : null;
       const v = camera.update({ ...input, performanceFocus:relayPerformanceShot(film) });
-      if (i === (cue.kind === 'POWER' ? 14 : 54)) assert.ok(v.zoom >= wide.zoom * 1.4);
+      if (i === (cue.kind === 'POWER' ? 40 : 54)) assert.ok(v.zoom >= wide.zoom * 1.4);
       if (i >= count) {
         for (const [x,y] of [[target.x+44,target.y+24], [opponent.x-44,opponent.y-132],
           [areaFrame.left-64,areaFrame.top-64], [areaFrame.right+64,areaFrame.bottom+64]]) {

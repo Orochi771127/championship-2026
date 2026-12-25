@@ -113,6 +113,7 @@ const near = (a, b, slack) => a.length === b.length && a.every((value, i) => Mat
     await b.page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event("visibilitychange")); });
     note("and goes on when it is back", await until(async () => (await a.snap()).time > held + 0.5, 8000) === true);
 
+    note("the key of an online fight is a menu, not a pause", await b.page.locator(".da-hud__pause").getAttribute("data-glyph") === "menu");
     await b.page.keyboard.press("Escape"); await sleep(300); const before = (await b.snap()).time; await b.shot("09-menu");
     // A partner's entrance holds the clock for a moment, so wait for it to move.
     note("the menu does not stop an online fight", await until(async () => (await b.snap()).time > before + 0.3, 5000) === true && await b.page.getByText("認輸", { exact: true }).isVisible());

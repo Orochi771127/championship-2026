@@ -2153,6 +2153,8 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   }
 }
 
+/* Heard, not seen: what a picture on screen already says, for screen readers. */
+.da-spoken { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
 .da-performance-strip { display: none; }
 @media (orientation: landscape) {
   .da-standalone[data-state="PLAY"] .da-performance-strip:not([hidden]) {

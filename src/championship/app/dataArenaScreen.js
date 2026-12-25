@@ -180,6 +180,7 @@ const RELAY_CONTROL_PATHS = {
   power: 'M13 1l-9 13h6l-1 9 11-15h-7z M3 3l4 2-2 3z M19 16l4 1-4 3z',
   burst: 'M12 2l8 8-3 2-5-5-5 5-3-2zm0 8l9 6-9 7-9-7zm0 4l-4 2 4 3 4-3z',
   pause: 'M5 3h5v18H5zm9 0h5v18h-5z',
+  menu: 'M3 4h18v4H3zm0 6h18v4H3zm0 6h18v4H3z',
   MANUAL: 'M6 13V7c0-2 3-2 3 0v5h1V4c0-2 3-2 3 0v8h1V6c0-2 3-2 3 0v7h1V9c0-2 3-2 3 0v7l-4 6H9l-6-8c-1-2 1-4 3-1z',
   AUTO: 'M11 2h2v3h5l3 3v11l-3 2H6l-3-2V8l3-3h5z M6 10v4h4v-4zm8 0v4h4v-4zm-6 7v1h8v-1z',
   COMMANDER: 'M3 4l6 3 3-5 4 5 5-3-2 12H5zm2 14h14v3H5z',
@@ -431,10 +432,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const field = el("div", "da-field");
   // Arcade theme (Owner 2026-10-28): a power skill's cut-in strip with a 35 %
   // spotlight on the caster. DOM only; the arena keeps stepping underneath.
-  const cutIn = juicyPresentationEnabled(document) ? createSkillCutInLayer({ host: field, spotlight: true }) : null;
+  const cutIn = juicyPresentationEnabled(document) ? createSkillCutInLayer({ host: field, spotlight: gameMode !== "RELAY", queue: gameMode === "RELAY", staleMs: Infinity }) : null;
   const hud = el("div", "da-hud");
-  const performanceStrip = el("div", "da-performance-strip");
-  performanceStrip.hidden = true;
+  // The banner shows a power move; the same words stay here for screen readers, which cannot read the banner.
+  const performanceStrip = el("div", cutIn ? "da-spoken" : "da-performance-strip");
+  performanceStrip.hidden = !cutIn;
   performanceStrip.setAttribute("role", "status");
   const overlay = el("div", "da-overlay");
   // Menus and result cards wear the game's arcade paper (ui/tokens.css) under any theme.
@@ -891,7 +893,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     window.addEventListener('pagehide',finishLostVictory,{signal});
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) finishLostVictory('hidden');
+    if (document.hidden) { finishLostVictory('hidden'); cutIn?.hold(true); }
     if (onlineMatch) { if (document.hidden) { releaseInputs(); audio?.suspend(); } roomLink.away(document.hidden); }
     else if (document.hidden) { releaseInputs(); audio?.suspend(); if (root.dataset.state === "PLAY") togglePause(true); }
     accumulator = 0;
@@ -904,14 +906,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // then intersect it with the sprites as actually drawn (including jumps and recovery).
   // Convert the live controls to stage pixels. Retain the most recent
   // thumb footprint when released so repeated taps do not pump the lens.
-  let thumb=null, lastLayout='';
-  function measureHill() {
-    if(!bossStage || !scene) return;
+  let thumb=null, lastLayout='', safeProbe=null, measureKeysAt=0;
+  function measureKeys() {
+    if(gameMode!=='RELAY' || isPortrait() || !scene) return;
     const layout=[root.dataset.input,root.dataset.touchLayout,stage.screen.width,stage.screen.height].join('/');
-    if(layout!==lastLayout) { lastLayout=layout; thumb=null; measureControlsAt=0; }
-    if(performance.now()<measureControlsAt) return;
+    if(layout!==lastLayout) { lastLayout=layout; thumb=null; measureControlsAt=measureKeysAt=0; }
+    if(performance.now()<measureKeysAt) return;
     const rect=field.getBoundingClientRect();
     if(!rect.width || !rect.height) return;
+    measureKeysAt=performance.now()+250;
     const sx=stage.screen.width/rect.width, sy=stage.screen.height/rect.height;
     const boxes=[];
     // Measure the unlockable disc in the real layout, even before it is
@@ -928,7 +931,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     ultButton.hidden=hidden;
     if(thumb) boxes.push(thumb);
-    scene.setBossControls(boxes);
+    // What the phone itself covers: the cut-out at the side and the home bar.
+    if(!safeProbe) { safeProbe=el('span'); safeProbe.setAttribute('aria-hidden','true');
+      safeProbe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; }
+    if(!safeProbe.isConnected) root.appendChild(safeProbe);
+    const s=safeProbe.getBoundingClientRect(), over=value=>Math.max(0,value);
+    scene.setControls(boxes, s.width ? {left:over(s.left-rect.left)*sx,right:over(rect.right-s.right)*sx,top:over(s.top-rect.top)*sy,bottom:over(rect.bottom-s.bottom)*sy} : null);
   }
   function revealFightersUnderHud() {
     if (gameMode !== "RELAY" || root.dataset.state !== "PLAY" || isPortrait()) return;
@@ -955,7 +963,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
   }
   function buildHud() {
-    measureControlsAt = 0;
+    measureControlsAt = measureKeysAt = 0;
     hud.replaceChildren();
     const top = el("div", "da-hud__top");
     const left = el("div", "da-hud__vitals");
@@ -997,8 +1005,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const xp = el("div", "da-bar da-bar--xp"); xp.appendChild(hudRefs.xpFill);
     hudRefs.hypeFill = el("span", "da-bar__fill");
     const hype = el("div", "da-bar da-bar--hype"); hype.append(el("span", "da-bar__label", t("hud.hype")), hudRefs.hypeFill);
-    const pause = button("da-hud__pause", "Ⅱ", () => togglePause(), signal);
-    pause.setAttribute("aria-label", t("hud.pause"));
+    // An online match never pauses: there the key opens the small menu with the way out, and looks like one.
+    const online = typeof onlineMatch !== "undefined" && Boolean(onlineMatch);
+    const pause = button("da-hud__pause", online ? "☰" : "Ⅱ", () => togglePause(), signal);
+    pause.setAttribute("aria-label", t(online ? "online.menu" : "hud.pause"));
     hudRefs.touchControlMode = button("da-hud__mode", t(`relay.control.${sim?.getControlMode?.() ?? controlModePref}`).replace(/\s+[A-Z]$/, ""), () => { if (root.dataset.state === "PLAY") cycleControlMode(); }, signal);
     hudRefs.touchControlMode.title = t("relay.control.hint");
     hudRefs.touchControlMode.hidden = gameMode !== "RELAY";
@@ -1148,7 +1158,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       for (const [node, kind, label] of [
         [basicButton, 'attack', t('relay.touch.attack')], [guardTouchButton, 'guard', t('relay.guard')],
         [dashButton, 'dash', t('touch.dash')], [ultButton, 'power', t('relay.touch.ult')],
-        [burstButton, 'burst', t('relay.touch.burst')], [pause, 'pause', t('hud.pause')],
+        [burstButton, 'burst', t('relay.touch.burst')], [pause, online ? 'menu' : 'pause', pause.getAttribute('aria-label')],
         [hudRefs.attack, 'attack', t('relay.touch.attack')], [hudRefs.burst, 'burst', t('relay.burst.button')],
         [moveHint, 'stick', t('relay.touch.move')], [hudRefs.ult, 'power', moveName(activeKit?.ultimate ?? '')]
       ]) relayControlGlyph(node, kind, label);
@@ -1197,7 +1207,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       performanceStrip.dataset.cues = stripKey;
       performanceStrip.textContent = cues.map(c => t(c.side === "player" ? "relay.power.mine" : "relay.power.foe",
         { move: moveName(c.moveId) })).join("　／　");
-      performanceStrip.hidden = !cues.length;
+      performanceStrip.hidden = !cues.length && !cutIn;
     }
     const snap = sim.getSnapshot();
     const p = snap.player, m = snap.mate;
@@ -2170,6 +2180,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           if (gameMode === "RELAY" && audio?.moves?.cast({ ...voiceOf(event), windup: ultimateLead(event) })) { /* its own wind-up */ }
           else if (event.performance) audio?.playWindup?.({ ...spec, duration: event.windup, pan: p });
           else audio?.playMove({ ...spec, phase: "release", ultimate: true, pan: p });
+          // Owner 2026-12-25: a 3v3 power move stops the fight under the regular battle's banner, on both sides.
+          if (event.performance && cutIn) { ultCutIn(event); break; }
           if (gameMode === "RELAY" && relayTrial) {
             if (sim.getState().relay?.performance) break;
             const label = hudRefs.powerNotice;
@@ -2233,10 +2245,18 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         }
         case "RIVAL_DODGE": toast(t("fct.dodge"), { x: event.x, y: event.y - 64, tone: "dodge", key: "rival-dodge", gap: 450 }); break;
         case "OFFER": if (root.dataset.state !== "REPLAY") showLevelUp(event.options); break; // a replay picks what was picked
-        case "RESULT": if (root.dataset.state === "REPLAY") { replayPaused = true; if (replayPauseBtn) replayPauseBtn.textContent = t("replay.play"); } else if (onlineMatch) showOnlineResult(); else showResult(); break;
+        case "RESULT": cutIn?.clear(); if (root.dataset.state === "REPLAY") { replayPaused = true; if (replayPauseBtn) replayPauseBtn.textContent = t("replay.play"); } else if (onlineMatch) showOnlineResult(); else showResult(); break;
         default: break;
       }
     }
+  }
+  // The banner is gone 0.4 s before the fight goes on; two moves at one moment share the hold.
+  function bannerLength(film) {
+    if (!film) return undefined;
+    // An evolution on the same step holds longer than the move itself: the banner keeps to the move.
+    const powers = film.cues.filter(c => c.kind === "POWER"), speed = root.dataset.state === "REPLAY" ? replaySpeed : spectatorMode ? spectatorSpeed : 1;
+    if (!powers.length) return undefined;
+    return Math.round((powers[0].duration - film.elapsed - 0.4) * 1000 / powers.length / speed);
   }
   function ultCutIn(event) {
     if (!cutIn || !sim) return;
@@ -2256,7 +2276,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       ? speciesName(activeBurstForm.form)
       : (mine ? cast.partners.find((p) => p.speciesId === speciesId)?.name ?? "" : rivalName(rival?.definitionId ?? rival?.id));
     cutIn.play({ team: mine ? "ally" : "enemy", species: speciesId, moveName: moveName(event.moveId), moveIcon: /^relay/.test(String(event.moveId)) ? null : moveIconSrc(event.moveId),
-      casterName, palette: element ?? (mine ? "light" : "dark"), focus });
+      casterName, palette: element ?? (mine ? "light" : "dark"), focus, ...(event.performance ? { length: bannerLength(state.relay?.performance) } : {}) });
   }
   let vignetteTimer = null;
   function flashVignette() {
@@ -2320,6 +2340,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     replayPlayer = createRelayReplayPlayer(replay);
     replaySpeed = 1;
     replayPaused = false;
+    cutIn?.clear();
     sim = createDataArenaSimulation(replay.config);
     scene?.dispose(); scene = null;
     mountScene();
@@ -2349,6 +2370,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     track.appendChild(replayProgressFill);
     const exitBtn = button("da-chip-btn da-replay-bar__exit", t("replay.exit"), () => {
       replayPlayer = null;
+      replayPaused = false;
+      cutIn?.clear();
       clearReplayUi();
       showResult(true);
     }, signal);
@@ -2444,8 +2467,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const state = sim.getState();
     audio?.setLaser(state.laser.firing && root.dataset.state === "PLAY" && !paused, state.laser.heat / sim.stats.heatCapacity);
     scene.setAimGuide?.(touchActive && root.dataset.state === "PLAY" ? aimGuide() : null);
+    measureKeys();
     if (bossStage) {
-      measureHill();
       const boss=state.relay?.boss;
       if(oath && state.tournament?.status==='INTRO' && state.time>=knockTimes[knocks]) {
         knocks++;
@@ -2453,6 +2476,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       guardTiming(state);
     }
+    cutIn?.hold(paused || replayPaused);
+    // The menu of an online fight does not stop it: the strip runs on, unseen under the menu.
+    if (cutIn) cutIn.element.style.visibility = overlay.hidden ? "" : "hidden";
     scene.render(dtMs, paused || replayPaused || document.hidden);
     revealFightersUnderHud();
     if (root.dataset.state !== "SELECT") updateHud();
@@ -2559,6 +2585,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const clean = action => { try { action(); } catch (error) { console.error("DATA_ARENA_CLEANUP_FAILED", error); } };
     clean(() => { if (tickerCallback && stage) stage.app.ticker.remove(tickerCallback); });
     tickerCallback = null;
+    // A replay watched to its end leaves its pause on, and a banner may still stand: neither belongs to the next match.
+    if (typeof replayPaused !== "undefined") replayPaused = false;
+    if (typeof cutIn !== "undefined") clean(() => cutIn?.clear?.());
     if (bossStage) {
       endingDirector?.stop();
       rescuePanel?.sheet.remove();
@@ -2835,7 +2864,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         touch.style.visibility='visible';
         touch.style.opacity=hud.style.opacity='.01';
         updateHud();
-        measureHill();
+        measureKeys();
         scene.warmBoss(campaign.mechanic);
         if(lamp && campaign.mechanic.rage) {
           // Prime the same composited layers as the reveal, underneath loading.
@@ -4499,7 +4528,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               if ((scene.getTimeScale?.() ?? 1) > 0) sim.step(inp);
               if (bossStage) { bossRelease(); bossClock(st); guardTiming(st); }
               const events = sim.drainEvents(); if (events.length) handleEvents(events);
-              if(bossStage && i===0) measureHill();
+              if(i===0) measureKeys();
               scene.render(STEP_MS, false);
             }
             updateHud();

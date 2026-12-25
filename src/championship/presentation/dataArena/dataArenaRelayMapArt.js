@@ -68,9 +68,15 @@ export async function loadRelayMapArt({PIXI,map,quality,href,signal,fetchImpl,re
     await Promise.all([load('sheet',low?'ground-low.webp':'ground.webp'),record.holes&&load('holes','holes.webp'),low&&load('canvas','canvas-low.webp')]);
   }
   let disposed=false;
-  return {manifest:{kind:'RELAY_BATTLE',id:map.battleFieldId,portrait:map.portrait,artPad:map.artPad??0},art,fieldTexture,propArt:new Map(),PIXI,renderer,record,extra,
+  return {manifest:{kind:'RELAY_BATTLE',id:map.battleFieldId,portrait:map.portrait,artPad:map.artPad??0,bleed:pictureBleed(map)},art,fieldTexture,propArt:new Map(),PIXI,renderer,record,extra,
     detach(){art.displayObject.parent?.removeChild(art.displayObject);art.foregroundObject?.parent?.removeChild(art.foregroundObject);},
     async dispose(){if(disposed)return;disposed=true;art.displayObject.parent?.removeChild(art.displayObject);art.foregroundObject?.parent?.removeChild(art.foregroundObject);await art.dispose();await Promise.allSettled(held.map(src=>scope.Assets.unload(src)));}};
+}
+
+/** How far (world px) the field's wide picture reaches past the grid on each side; the camera may look that far. */
+function pictureBleed(map) {
+  const c=map.bossCourt?null:BATTLE_FIELD_CANVASES[map.battleFieldId], pad=map.artPad??0;
+  return c?{x:c.offsetX-pad,y:c.offsetY-pad}:null;
 }
 
 export function mountRelayMapArt({environment,ground,objects,water,reducedMotion=false,waterAt=null}) {

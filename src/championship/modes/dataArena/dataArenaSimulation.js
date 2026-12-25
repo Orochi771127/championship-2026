@@ -95,6 +95,9 @@ const NEUTRAL_INPUT = Object.freeze({ moveX: 0, moveY: 0, aimX: null, aimY: null
 // SURVIVAL (P4 prototype, 2026-11-16): the harbor match with a closing storm and eleven rival tamers.
 export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", "SURVIVAL"]);
 
+/** A power move stops the whole 3v3 this long, whoever casts it: its banner first, then the wide field to plan on (Owner 2026-12-25). */
+export const RELAY_POWER_HOLD_SECONDS = 2;
+
 export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, relayFilms = false, relayFieldCover = RELAY_FIELD_COVER, relayPlayerSide = null, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayPersonalities = {}, relayAiSkill = null, relayRivalPassiveSkillII = {}, relayMechanic = null, relayRemote = null } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
@@ -2289,7 +2292,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       caster.action.windup = caster.cast.windup;
       beginRelayPerformance({ kind: 'POWER', side: caster === player ? 'player' : 'rival', actionId: caster.cast.actionId,
         moveId, x: caster.x, y: caster.y, framing: broad || move.thunderCloud ? 'AREA' : move.type === 'LUNGE' ? 'TRAVEL' : 'SINGLE',
-        duration: move.thunderCloud ? 0.05 : 0.55 });
+        duration: RELAY_POWER_HOLD_SECONDS });
     } else if (caster.cast.windup <= 0) finishCast(caster);
     return true;
   }
@@ -3246,7 +3249,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const body = cue.side === 'player' ? player : state.rivals[0];
       const shown = cue.kind === 'EVOLVE' ? burstOfBody(body) : null;
       if (cue.kind === 'EVOLVE') { if (shown) shown.performanceAge = Math.min(cue.duration, film.elapsed); }
-      else if (cue.actionId != null && body?.action?.id === cue.actionId) body.action.anticipation = Math.min(1, film.elapsed / cue.duration);
+      else if (cue.actionId != null && body?.action?.id === cue.actionId) body.action.anticipation = Math.min(1, film.elapsed / Math.min(1.1, cue.duration));
     }
     if (film.elapsed + 1e-8 < film.duration) return;
     // Resolve simultaneous waves from the original positions before applying either push.
