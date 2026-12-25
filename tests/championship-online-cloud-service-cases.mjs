@@ -202,7 +202,7 @@ function fakeLibrary(log) {
 
 /** One account's cloud with the migration's If-Match rule, reachable from several devices; each device keeps its own storage across reloads. */
 function fakeCloud({ linked = true } = {}) {
-  let row = null, lose = false, drop = false, signups = 0;
+  let row = null, lose = false, drop = false, signups = 0, codes = 0;
   const now = "2026-12-16T00:00:00.000Z";
   const rpc = {
     ensure_tamer_profile: () => ({ userId: "u1", tamerCode: "555000111" }),
@@ -214,7 +214,8 @@ function fakeCloud({ linked = true } = {}) {
       return { ok: true, serverRevision: row.serverRevision, contentSha256: row.contentSha256, updatedAt: now };
     },
     download_cloud_save: () => row ? { ok: true, ...row, updatedAt: now } : { ok: false, reason: "NO_CLOUD_SAVE" },
-    delete_my_online_data() { row = null; return { ok: true }; }
+    delete_my_online_data() { row = null; return { ok: true }; },
+    create_transfer_code() { codes++; return row ? { ok: true, transferCode: "K7M-2QX" } : { ok: false, reason: "BACKUP_REQUIRED" }; }
   };
   const user = () => ({ id: "u1", is_anonymous: !linked, identities: [{ provider: linked ? "google" : "anonymous" }] });
   function open(kept, online) {
@@ -225,7 +226,7 @@ function fakeCloud({ linked = true } = {}) {
       win, nav, sessionStorage: createChampionshipOnlineSessionPort({ storage: kept.storage }), loadLibrary: async () => library });
     return { service, kept, reload: () => open(kept, true), goOnline() { nav.onLine = true; handlers.online(); } };
   }
-  return { row: () => row, signups: () => signups, loseNextAnswer() { lose = true; }, dropNextRequest() { drop = true; }, endSession(device) { device.kept.session = null; },
+  return { row: () => row, signups: () => signups, codes: () => codes, loseNextAnswer() { lose = true; }, dropNextRequest() { drop = true; }, endSession(device) { device.kept.session = null; },
     clearRow() { row = null; },
     supportPutsBack(payload) { row = { ...row, serverRevision: row.serverRevision + 1, contentSha256: "f".repeat(64), payload }; },
     device: ({ online = true } = {}) => open({ storage: memoryStorage(), session: linked ? { user: user() } : null }, online) };
@@ -565,6 +566,29 @@ test("review 2026-12-25: a save support put back for a guest is not written over
   assert.equal(cloud.row().payload, saveText("a", 3));
   assert.equal((await page.service.backupNow(saveText("a", 8), { force: true })).ok, true);
   assert.equal((await page.service.backupInBackground(saveText("a", 9))).ok, true);
+});
+
+test("a transfer code is made only after the server confirmed the newest save, for a guest and for an account (2026-12-25)", async () => {
+  for (const linked of [false, true]) {
+    const cloud = fakeCloud({ linked }), phone = cloud.device();
+    assert.equal((await phone.service.createTransferCode(saveText("a", 1))).ok, true); assert.equal(cloud.row().gameRevision, 1, "the first code makes the first copy");
+    for (const lost of ["dropNextRequest", "loseNextAnswer"]) {
+      const before = cloud.codes(); cloud[lost]();
+      const refused = await phone.service.createTransferCode(saveText("a", lost === "dropNextRequest" ? 2 : 3));
+      assert.equal(refused.ok, false, `${lost}, linked ${linked}`); assert.equal(refused.stage, "BACKUP"); assert.ok(refused.reason); assert.equal(refused.transferCode, undefined);
+      assert.equal(cloud.codes(), before, "no code was even asked for");
+    }
+    assert.equal((await phone.service.createTransferCode(saveText("a", 4))).ok, true); assert.equal(cloud.row().payload, saveText("a", 4));
+    // Nothing new to send: the server still confirms it in this press, so a copy it no longer has is made again.
+    cloud.clearRow(); await phone.service.createTransferCode(saveText("a", 4)); assert.equal(cloud.row().payload, saveText("a", 4));
+    cloud.supportPutsBack(saveText("a", 2)); const before = cloud.codes();
+    assert.equal((await phone.service.createTransferCode(saveText("a", 4))).reason, "CONFLICT", "another copy up there: the player chooses first"); assert.equal(cloud.codes(), before);
+  }
+  const guests = fakeCloud({ linked: false }), player = guests.device();
+  await player.service.createTransferCode(saveText("a", 5)); assert.equal((await player.service.createTransferCode(saveText("b", 1))).ok, true);
+  assert.equal(guests.row().payload, saveText("b", 1), "a guest's new game goes along, not the old one");
+  const offline = fakeCloud().device({ online: false }), out = await offline.service.createTransferCode(saveText("a", 1));
+  assert.deepEqual([out.ok, out.stage, out.reason], [false, "BACKUP", "NETWORK"]);
 });
 
 test("driven browsers and test copies of the game never fill the live project with guests", () => {

@@ -428,6 +428,22 @@ test("the passport panel shows the provider keys and puts the in-app routes firs
   panel.dispose();
 });
 
+test("the account page shows no transfer code when the newest backup failed, and takes an older one away (2026-12-25)", async () => {
+  const doc = fakeDocument(), asked = []; let answer = { ok: true, transferCode: "K7M-2QX" };
+  const real = createChampionshipCloudService({ config: resolveOnlineServiceConfig({ file: {}, runtime: null }), win: noWin, nav: { onLine: true } });
+  const service = { ...real, get state() { return real.state; }, subscribe: fn => real.subscribe(fn), createTransferCode: async text => { asked.push(text); return answer; } };
+  const panel = createOnlineAccountPanel({ service, doc, getSaveText: () => "stored", getTransferText: () => "newest" });
+  panel.mount(doc.createElement("div"));
+  await service.getIdentitySummary(); panel.refresh();
+  const key = panel.element.querySelectorAll("button").find(b => b.dataset.onlineAction === "transferCode"), box = panel.element.querySelector(".cm-passport__codebox"), status = panel.element.querySelector(".cm-online__status");
+  const press = async () => { await key.click(); await new Promise(done => setImmediate(done)); };
+  await press(); assert.deepEqual([box.hidden, box.dataset.transferCode], [false, "K7M-2QX"]);
+  answer = { ok: false, stage: "BACKUP", reason: "NETWORK" };
+  await press(); assert.deepEqual([box.hidden, box.dataset.transferCode, box.children.length], [true, undefined, 0]);
+  assert.equal(status.textContent, "雲端備份失敗：網路連線中斷"); assert.deepEqual(asked, ["newest", "newest"]);
+  panel.dispose();
+});
+
 test("a login that is not open yet keeps its place, says so and starts nothing (Owner 2026-12-24)", async () => {
   const { createTitleSignInKeys, createPassportStrip } = await import("../src/championship/app/onlineAccountPanel.js");
   const doc = fakeDocument(), pressed = [];

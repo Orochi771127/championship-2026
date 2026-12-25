@@ -422,7 +422,23 @@ export function createChampionshipCloudService({
       const next = room?.roomCode ? Object.freeze({ roomCode: String(room.roomCode), matchId: room.matchId ?? null }) : null;
       if (next?.roomCode !== state.activeRoom?.roomCode) emit({ activeRoom: next });
     },
-    async createTransferCode() { const a = await adapter(); await identityFor(); return a.createTransferCode(); },
+    /**
+     * A code hands over the account's cloud copy, so it is only made once the server has confirmed this very save in
+     * this same press. A refused or lost backup answers { ok:false, stage:"BACKUP", reason } and makes no code.
+     * Without a save on this device the cloud copy is all there is.
+     */
+    async createTransferCode(saveText = null) {
+      if (saveText) {
+        let sent;
+        try {
+          // A guest's own copy may be another game's (a new game takes its place); then this save is confirmed by the server itself.
+          sent = backsUp() === "guest" ? await this.backupInBackground(saveText) : null;
+          if (!sent || sent.unchanged || sent.reason === "NOT_MATCHED") sent = await this.backupNow(saveText);
+        } catch (error) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); sent = { reason: error?.reason ?? "NETWORK" }; }
+        if (sent?.ok !== true) return Object.freeze({ ok: false, stage: "BACKUP", reason: sent?.reason ?? "SYNC_UNCONFIRMED" });
+      }
+      const a = await adapter(); await identityFor(); return a.createTransferCode();
+    },
     async redeemTransferCode(code) { const a = await adapter(); await identityFor(); return a.redeemTransferCode(code); },
 
     async findTamer(code) { const a = await adapter(); return a.findTamer(code); },

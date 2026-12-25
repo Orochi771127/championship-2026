@@ -98,7 +98,7 @@ function paintProviderKeys(keys, identity, { simulated, oauthProviders, closedPr
   }
 }
 
-export function createOnlineAccountPanel({ service, doc = globalThis.document, getSaveText = () => null, restoreSave = async () => ({ ok: false, reason: "RESTORE_UNAVAILABLE" }),
+export function createOnlineAccountPanel({ service, doc = globalThis.document, getSaveText = () => null, getTransferText = getSaveText, restoreSave = async () => ({ ok: false, reason: "RESTORE_UNAVAILABLE" }),
   confirm = null, googleSignIn = false, oauthProviders = [], closedProviders = [], standalone = false, onProviderBound = null, chooseSaveSide = null, downloadBackup = null,
   fallbackCode = null, emailSignIn = true, available = true, clipboard = globalThis.navigator?.clipboard ?? null } = {}) {
   if (!service) throw new TypeError("ONLINE_SERVICE_REQUIRED");
@@ -250,11 +250,14 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
   backup.addEventListener("click", () => run(onlineText("syncSyncing"), backupNow));
   restore.addEventListener("click", () => run(null, () => reconcileWithCloud({ allowEmpty: false })));
   transfer.addEventListener("click", () => run(null, async () => {
-    // The code points at the cloud copy, and a guest's may be some minutes old.
-    if (service.backsUp?.() === "guest" && getSaveText()) await service.backupInBackground(getSaveText());
-    let out = await service.createTransferCode();
-    // A first transfer needs a cloud copy to point at: make it, then ask again.
-    if (out?.reason === "BACKUP_REQUIRED" && getSaveText()) { const made = await service.backupNow(getSaveText()); if (made?.ok) out = await service.createTransferCode(); }
+    codeBox.hidden = true; codeBox.replaceChildren(); delete codeBox.dataset.transferCode;
+    // The code points at the cloud copy: no code before the newest save is up there.
+    const out = await service.createTransferCode(getTransferText());
+    if (!out?.ok && out?.stage === "BACKUP") {
+      if (out.reason === "CONFLICT" || out.reason === "CHOICE_OPEN") await reconcileWithCloud({ allowEmpty: false });
+      else say(onlineText("backupFailed", { reason: onlineReasonText(out.reason) }), "error");
+      return;
+    }
     if (!out?.ok) { say(onlineReasonText(out?.reason), "error"); return; }
     codeBox.hidden = false; codeBox.replaceChildren(el("span", "cm-passport__codebox-label", onlineText("transferYourCode")), el("strong", "cm-passport__codebox-value", out.transferCode));
     codeBox.dataset.transferCode = out.transferCode;
