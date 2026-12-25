@@ -433,10 +433,14 @@ export function createChampionshipCloudService({
         try {
           // A guest's own copy may be another game's (a new game takes its place); then this save is confirmed by the server itself.
           sent = backsUp() === "guest" ? await this.backupInBackground(saveText) : null;
-          if (!sent || sent.unchanged || sent.reason === "NOT_MATCHED") sent = await this.backupNow(saveText);
+          if (!sent || sent.unchanged || sent.reason === "NOT_MATCHED") {
+            // Another tab may have changed the login both tabs share: this game never goes to that account unasked.
+            const kind = backsUp(), who = state.account?.userId ?? null;
+            sent = await queued(async () => !kind || !who || await samePlayer(kind, who) ? uploadSave(saveText) : { reason: "NOT_MATCHED" });
+          }
         } catch (error) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); sent = { reason: error?.reason ?? "NETWORK" }; }
         if (sent?.ok !== true) return Object.freeze({ ok: false, stage: "BACKUP", reason: sent?.reason ?? "SYNC_UNCONFIRMED" });
-      }
+      } else if (config.configured && !state.account?.userId) return Object.freeze({ ok: false, reason: "NO_LOCAL_SAVE" });
       const a = await adapter(); await identityFor(); return a.createTransferCode();
     },
     async redeemTransferCode(code) { const a = await adapter(); await identityFor(); return a.redeemTransferCode(code); },

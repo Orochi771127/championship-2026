@@ -202,7 +202,7 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
    */
   async function reconcileWithCloud({ allowEmpty = true } = {}) {
     const cloud = await service.peekCloudSave();
-    if (!cloud?.ok) { if (!allowEmpty) say(onlineText("noCloudSave"), "error"); return; }
+    if (!cloud?.ok) { if (!allowEmpty) say(cloud?.reason === "NO_CLOUD_SAVE" ? onlineText("noCloudSave") : onlineReasonText(cloud?.reason ?? "NETWORK"), "error"); return; }
     const text = getSaveText();
     if (text && cloud.contentSha256 === await sha256Hex(text)) { service.adoptCloudBaseline(cloud); say(onlineText("arbiterSame"), "ok"); return; }
     const choice = await choose({ local: localSummary(), remote: summarizeSaveText(cloud.payload ?? "").valid ? summarizeSaveText(cloud.payload) : cloud.summary ?? null,

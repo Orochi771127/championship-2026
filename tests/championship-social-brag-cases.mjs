@@ -441,7 +441,17 @@ test("the account page shows no transfer code when the newest backup failed, and
   answer = { ok: false, stage: "BACKUP", reason: "NETWORK" };
   await press(); assert.deepEqual([box.hidden, box.dataset.transferCode, box.children.length], [true, undefined, 0]);
   assert.equal(status.textContent, "雲端備份失敗：網路連線中斷"); assert.deepEqual(asked, ["newest", "newest"]);
+  // A choice that waits: with the network gone the page says so, never that there is no cloud save.
+  service.peekCloudSave = async () => ({ ok: false, reason: "RPC_ERROR" }); answer = { ok: false, stage: "BACKUP", reason: "CONFLICT" };
+  await press(); assert.deepEqual([box.hidden, status.textContent], [true, "網路連線中斷"]);
   panel.dispose();
+  const broken = createOnlineAccountPanel({ service, doc, getTransferText: () => { throw Object.assign(new Error("x"), { reason: "SAVE_UNREADABLE" }); } });
+  broken.mount(doc.createElement("div")); broken.refresh(); asked.length = 0;
+  await broken.element.querySelectorAll("button").find(b => b.dataset.onlineAction === "transferCode").click(); await new Promise(done => setImmediate(done));
+  assert.equal(broken.element.querySelector(".cm-online__status").textContent, "讀不到本機存檔，請改用「從雲端還原」"); assert.equal(asked.length, 0);
+  broken.dispose();
+  const main = fs.readFileSync("src/championship/app/main.js", "utf8"), text = main.slice(main.indexOf("const transferSaveText"), main.indexOf("function adoptCloudSave"));
+  assert.match(text, /safeSaveRoute\(\)\?\.\(\)[\s\S]*accountSaveText\(\)[\s\S]*SAVE_UNREADABLE/); assert.match(main, /getTransferText: transferSaveText/);
 });
 
 test("a login that is not open yet keeps its place, says so and starts nothing (Owner 2026-12-24)", async () => {

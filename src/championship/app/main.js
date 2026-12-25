@@ -4921,8 +4921,16 @@ function cloudSaveLine() {
 }
 /** The save text for an account action, with the save's own id stored first: the cloud copy is matched by that id. */
 const accountSaveText = () => { try { app.ensureSaveReference?.(); } catch { /* the stored text stands */ } return localSaveText(); };
-/** What a transfer code hands over: the play of this very moment, saved first wherever an autosave may write. */
-const transferSaveText = () => { if (!cloudRestorePending) try { safeSaveRoute()?.(); } catch { /* the stored text stands */ } return accountSaveText(); };
+/**
+ * What a transfer code hands over: the play of this very moment, saved first wherever an autosave may write. A save that
+ * is there but cannot be read is not "no save": that would quietly hand over the older cloud copy.
+ */
+const transferSaveText = () => {
+  if (!cloudRestorePending) try { safeSaveRoute()?.(); } catch { /* the stored text stands */ }
+  const text = accountSaveText(), stored = text ? null : app.savePort.exportRecovery();
+  if (stored?.text || stored?.error) throw Object.assign(new Error('SAVE_UNREADABLE'), { reason: 'SAVE_UNREADABLE' });
+  return text;
+};
 /** The write itself. The account page also opens from the title's settings, where no save is open (a new device
  * typing a transfer code has nowhere else to do it): there the app holds the one-tab lock just for this write. */
 async function adoptCloudSave(payload) {

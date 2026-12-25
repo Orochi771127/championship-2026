@@ -589,6 +589,12 @@ test("a transfer code is made only after the server confirmed the newest save, f
   assert.equal(guests.row().payload, saveText("b", 1), "a guest's new game goes along, not the old one");
   const offline = fakeCloud().device({ online: false }), out = await offline.service.createTransferCode(saveText("a", 1));
   assert.deepEqual([out.ok, out.stage, out.reason], [false, "BACKUP", "NETWORK"]);
+  // A new device without a game: no guest is made for a code that could hand over nothing.
+  const empty = fakeCloud({ linked: false }); assert.equal((await empty.device().service.createTransferCode(null)).reason, "NO_LOCAL_SAVE"); assert.equal(empty.signups(), 0);
+  // Another tab signed in to another account whose copy happens to stand at the same revision: nothing of it is replaced.
+  const shared = fakeCloud(), tab = shared.device(); await tab.service.backupNow(saveText("a", 1));
+  tab.kept.session = { user: { id: "u2", email: "p@example.com", is_anonymous: false, identities: [{ provider: "google" }] } };
+  const theirs = shared.row(); assert.deepEqual([(await tab.service.createTransferCode(saveText("a", 2))).reason, shared.codes()], ["NOT_MATCHED", 0]); assert.equal(shared.row(), theirs);
 });
 
 test("driven browsers and test copies of the game never fill the live project with guests", () => {
