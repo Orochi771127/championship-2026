@@ -156480,7 +156480,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "ee69cad94f7aaa3acd7029130a712ab7b0312a43b074a92396e0f2a5e592d7c8"
+      "sha256": "749b8b446b6aec100d5e296c13d5d4de911342740ef652c4e523dfb42e67fe87"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -156548,7 +156548,7 @@
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
-      "sha256": "712faca9911ca2fcdd289f1d8e50cf6a5f2ad319abf15a1df2f10fa4a15ed167"
+      "sha256": "2dd43860fe43895e0021554f3696492f19cf501a63fdb50f7dc6376749a6fb6a"
     },
     {
       "path": "src/championship/app/downloadSaveBackup.js",
@@ -156840,7 +156840,7 @@
     },
     {
       "path": "src/championship/app/styles.css",
-      "sha256": "22965d47badd852b27ad52b2c14a9a15642fcc4eaa75baafb55082eca6dff8cd"
+      "sha256": "0dcc33b569276dff742fc6820b3bd92a13c1ca1961c70af6f455fac9314caf4c"
     },
     {
       "path": "src/championship/app/tamerInfoScreen.js",
@@ -156992,7 +156992,7 @@
     },
     {
       "path": "src/championship/app/ui/screenLayout.css",
-      "sha256": "feaf5959d9eb6044d84bfcc95d1d260b7c24bd026c53a648a0f4c12c9cf35113"
+      "sha256": "4c37e38c8996ca8c2cae37eeadbe77f4cc3b31ac63a02751628f3bd99d2922c3"
     },
     {
       "path": "src/championship/app/ui/settings.css",
@@ -157052,7 +157052,7 @@
     },
     {
       "path": "src/championship/app/vs3Screens.js",
-      "sha256": "947a7212477906d19f3720cdbc7cc248bb1566ad77837daea22f43a7458664f3"
+      "sha256": "96a44dd17dd13623ce369612efa3f31ac75ed0b907352d101ad1a2451e5a9699"
     },
     {
       "path": "src/championship/app/vs4Screens.js",
@@ -157468,7 +157468,7 @@
     },
     {
       "path": "src/championship/contracts/productSyncLevel.js",
-      "sha256": "ce7f8100a167ecd50671143888c96535f070fe8abcc2bc35821a5c470ac3397d"
+      "sha256": "bdcd12922430bd22a39de556a638488d4d3e10f9c12a1e9cd37368630053ac46"
     },
     {
       "path": "src/championship/contracts/productTacticPractice.js",
@@ -160316,23 +160316,23 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "9be7db5c1cf8bbfd8d147a62260aeab08c08fcbf4e5420e00b5d8aaf06821b86"
+      "sha256": "f8c19b3baa8bff89724d0c27351b545d6286938057fdce1a095136915157a2cc"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "80f8c16dc51246eb02668431a8e678be83e8798a48fcdf4ce8b82f04d820b077"
+      "sha256": "fd9ef96a407997a0df34c67aa79310446eedd2b68f82ebf5c52c16e46f00e353"
     },
     {
       "path": "src/championship/text/uiText.js",
-      "sha256": "abf2be2de9e9de6e0050efbe86587474afbee3ed710f464834b816401984a4f2"
+      "sha256": "b64c6f1834636c9b73b6938cb37b604b326b92761e99b051c149ed5b0fa11f55"
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "43bbbbb29a28b7bf685586ec7f3910219dcb4a1b8a0366fe0d819c67fd0848cc"
+      "sha256": "ad16238566e0668b5f63a9715712516fbd54ddcbad35c14d5886f03ee9020389"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "c2ce25317ec3068f6e415c7a1e02522d57787c736139aa15377671c90f287572"
+      "sha256": "711035be6a64f44a705d958aefdfa8bbb29bc0043d2ee10a066e7ac551c72cb3"
     },
     {
       "path": "src/championship/text/waveRunText.js",

@@ -25,7 +25,7 @@ import {openEvolutionText} from '../text/openEvolutionText.js';
 import {talentIcon} from '../presentation/talentIconArt.js';
 import {partnerCardIcon} from './ui/partnerCardIcon.js';
 import {battleGlyph,STYLE_GLYPHS} from './battleGlyphs.js';
-import { syncVitalPercent, syncBreakthroughsAt } from "../contracts/productSyncLevel.js";
+import { syncVitalPercent, syncArenaPowerPercent, syncBreakthroughsAt } from "../contracts/productSyncLevel.js";
 import { developerPresentation } from "./vs2PresentationAuthority.js";
 // The Digimon roster -- the original's ui/digimon_list_* scenes.
 //
@@ -891,7 +891,9 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   starLine.hidden = true;
   starLine.setAttribute("role", "img");
   controls.append(starLine); // a row of its own under the keys; the shell's wide grid has no cell to spare
+  const pct = (value) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
   const starText = (sync) => [uiText("STAR_LINE", { star: sync.star, level: sync.level, cap: sync.cap }),
+    uiText("FUSION_POWER_BADGE", { power: pct(syncArenaPowerPercent(sync.level, sync.star, sync.starPoints)) }),
     sync.starNeed > 0 ? uiText("STAR_METER", { points: sync.starPoints, need: sync.starNeed }) : uiText("STAR_FULL")].join(" · ");
   const fusionStarText = (stars) => !stars ? null : stars.gained > 0 ? uiText("FUSION_STAR_UP", { before: stars.before.star, after: stars.after.star })
     : stars.points > 0 && stars.after.need > 0 ? uiText("STAR_METER", { points: stars.after.points, need: stars.after.need }) : null;
@@ -903,7 +905,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   };
   /** Draw the strip for `sync`; `gained` stars stamp in (after a fusion that raised them). */
   function paintStarStrip(sync, { gained = 0 } = {}) {
-    const key = [sync.star, sync.level, sync.cap, sync.starPoints, sync.starNeed, sync.capped].join(":");
+    const powerPct = syncArenaPowerPercent(sync.level, sync.star, sync.starPoints);
+    const key = [sync.star, sync.level, sync.cap, sync.starPoints, sync.starNeed, sync.capped, powerPct].join(":");
     if (starLine.dataset.key === key && !gained) return;
     starLine.dataset.key = key;
     starLine.dataset.star = String(sync.star);
@@ -912,6 +915,9 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     starLine.title = sync.capped ? uiText("FUSION_CAPPED") : "";
     starLine.replaceChildren(starPips({ star: sync.star, gained, size: 20 }),
       starLevelGauge({ level: sync.level, cap: sync.cap, capped: sync.capped }), meterGroup(sync.starPoints, sync.starNeed));
+    const powerPill = element("span", "cm-partner-star__power", uiText("FUSION_POWER_BADGE", { power: pct(powerPct) }), false);
+    powerPill.dataset.boosted = String(powerPct > 0);
+    starLine.append(powerPill);
   }
   // Say why two of the three stay grey instead of leaving a silent row.
   const controlsNote = element("p", "cm-partner-controls-note", "移除與報名尚未開放。");
@@ -965,6 +971,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   const fusionViz = element("div", "cm-partner-fusion__viz", "", false);
   fusionViz.hidden = true;
   fusionViz.setAttribute("aria-hidden", "true");
+  const fusionDeltas = element("div", "cm-partner-fusion__deltas", "", false);
+  fusionDeltas.hidden = true;
   const fusionPreview = element("p", "cm-partner-fusion__preview", "", false);
   fusionPreview.setAttribute("role", "status");
   const fusionActions = element("div", "cm-partner-rename__actions");
@@ -980,7 +988,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   fusionExtract.hidden = true;
   fusionExtract.setAttribute("aria-pressed", "false");
   fusionExtract.addEventListener("click", () => { fusionExtracting = !fusionExtracting; renderFusion(); requestArcadeFx(fusionExtract, "toggle"); });
-  fusionPanel.append(fusionTitle, fusionList, fusionExtract, fusionViz, fusionPreview, fusionActions);
+  fusionPanel.append(fusionTitle, fusionList, fusionExtract, fusionViz, fusionDeltas, fusionPreview, fusionActions);
   const fusionMessage = element("p", "cm-partner-rename__message");
   fusionMessage.setAttribute("role", "status");
   let fusionPicked = [], fusionExtracting = false;
@@ -1003,16 +1011,20 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       box.checked = fusionPicked.includes(fodder.instanceId);
       box.disabled = Boolean(fodder.refusal) || (!box.checked && fusionPicked.length >= (frame?.max ?? 5));
       box.dataset.fusionFodder = fodder.instanceId;
+      row.dataset.selected = String(box.checked);
+      row.dataset.disabled = String(box.disabled);
       box.addEventListener("change", () => {
         fusionPicked = box.checked ? [...fusionPicked, fodder.instanceId] : fusionPicked.filter((id) => id !== fodder.instanceId);
         renderFusion();
       });
+      const checkMark = element("span", "cm-partner-fusion__check", box.checked ? "✓" : "", false);
+      checkMark.setAttribute("aria-hidden", "true");
       const name = element("span", "cm-partner-fusion__name", "", false);
       name.textContent = fodder.displayName;
       const facts = element("span", "cm-partner-fusion__facts", "", false);
       facts.textContent = fodder.refusal ? uiText(fodder.refusal)
         : [fodder.grade, `Lv.${fodder.level}`, fodder.line < 1 ? "×0.6" : "×1.0"].filter(Boolean).join(" · "); // no grade: no lone "—"
-      row.append(box, name, facts);
+      row.append(box, checkMark, name, facts);
       if (box.checked) for (const warning of fodder.warnings ?? []) {
         const note = element("span", "cm-partner-fusion__warning", "", false);
         note.textContent = warning.kind === "LEVEL" ? uiText("FUSION_LOSE_LEVEL", { level: warning.level })
@@ -1031,6 +1043,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       const extracted = fusionPicked.length ? fusion?.preview?.(entry.instanceId, fusionPicked, { extract: true }) : null;
       fusionConfirm.disabled = !extracted?.extract?.length;
       fusionViz.hidden = true;
+      fusionDeltas.hidden = true;
       fusionPreview.textContent = extracted?.extract?.length ? uiText("FUSION_EXTRACT_PREVIEW", { items: extractList(extracted.extract) }) : "";
       return;
     }
@@ -1045,14 +1058,54 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
         gained ? meterGroup(0, stars.after.need, stars.after.points) : meterGroup(stars.before.points, stars.before.need, stars.after.points - stars.before.points));
       fusionViz.dataset.gained = String(stars.gained);
     }
+    fusionDeltas.hidden = !preview;
+    if (preview) {
+      const powerBefore = preview.arenaPowerPercent?.before ?? syncArenaPowerPercent(preview.before.level, preview.before.star, preview.before.starPoints);
+      const powerAfter = preview.arenaPowerPercent?.after ?? syncArenaPowerPercent(preview.after.level, preview.after.star, preview.after.starPoints);
+      const powerGain = Math.round((powerAfter - powerBefore) * 10) / 10;
+      const vitalBefore = preview.vitalPercent?.before ?? syncVitalPercent(preview.before.level, preview.before.star, preview.before.starPoints);
+      const vitalAfter = preview.vitalPercent?.after ?? syncVitalPercent(preview.after.level, preview.after.star, preview.after.starPoints);
+      const vitalGain = Math.round((vitalAfter - vitalBefore) * 10) / 10;
+      const makeChip = (labelKey, valueText, { badge = "", accent = false } = {}) => {
+        const chip = element("div", "cm-partner-fusion__delta");
+        if (accent) chip.dataset.accent = "true";
+        chip.append(element("span", "cm-partner-fusion__delta-label", labelKey),
+          element("strong", "cm-partner-fusion__delta-val", valueText, false));
+        if (badge) chip.append(element("span", "cm-partner-fusion__delta-gain", badge, false));
+        return chip;
+      };
+      const chips = [
+        makeChip("FUSION_DELTA_POWER_LABEL", `+${pct(powerBefore)}% → +${pct(powerAfter)}%`, { badge: powerGain > 0 ? `+${pct(powerGain)}%` : "", accent: powerGain > 0 }),
+        makeChip("FUSION_DELTA_VITAL_LABEL", `+${pct(vitalBefore)}% → +${pct(vitalAfter)}%`, { badge: vitalGain > 0 ? `+${pct(vitalGain)}%` : "" }),
+        makeChip("FUSION_DELTA_LEVEL_LABEL", preview.after.level > preview.before.level
+          ? `Lv.${preview.before.level} → Lv.${preview.after.level}` : `Lv.${preview.after.level}`,
+          { badge: `+${number(preview.amount)} EXP`, accent: preview.after.level > preview.before.level })
+      ];
+      if (preview.stars) {
+        const { stars } = preview;
+        chips.push(makeChip("FUSION_DELTA_STAR_LABEL", stars.gained > 0
+          ? `★${stars.before.star} → ★${stars.after.star}`
+          : stars.after.need > 0 ? `★${stars.after.star} (${stars.after.points}/${stars.after.need})` : uiText("STAR_FULL"),
+          { badge: stars.gained > 0 ? `Lv.${preview.after.cap}` : stars.points > 0 ? `+${stars.points}` : "", accent: stars.gained > 0 }));
+      }
+      fusionDeltas.replaceChildren(...chips);
+    }
     const unlockedBreakthroughs = preview
       ? syncBreakthroughsAt(preview.after.level).filter((entry) => entry.level > preview.before.level)
       : [];
-    const vitalDelta = preview && preview.after.level > preview.before.level
-      ? uiText("FUSION_COMBAT_VITAL", { before: syncVitalPercent(preview.before.level), after: syncVitalPercent(preview.after.level) })
+    const powerBeforeText = preview ? (preview.arenaPowerPercent?.before ?? syncArenaPowerPercent(preview.before.level, preview.before.star, preview.before.starPoints)) : 0;
+    const powerAfterText = preview ? (preview.arenaPowerPercent?.after ?? syncArenaPowerPercent(preview.after.level, preview.after.star, preview.after.starPoints)) : 0;
+    const powerDelta = preview && powerAfterText > powerBeforeText
+      ? uiText("FUSION_POWER_DELTA", { before: pct(powerBeforeText), after: pct(powerAfterText) })
+      : null;
+    const vitalBeforeText = preview ? (preview.vitalPercent?.before ?? syncVitalPercent(preview.before.level, preview.before.star, preview.before.starPoints)) : 0;
+    const vitalAfterText = preview ? (preview.vitalPercent?.after ?? syncVitalPercent(preview.after.level, preview.after.star, preview.after.starPoints)) : 0;
+    const vitalDelta = preview && vitalAfterText > vitalBeforeText
+      ? uiText("FUSION_COMBAT_VITAL", { before: pct(vitalBeforeText), after: pct(vitalAfterText) })
       : null;
     fusionPreview.textContent = !preview ? ""
       : [`Lv.${preview.before.level} → Lv.${preview.after.level}`, `+${number(preview.amount)} EXP`,
+        powerDelta,
         vitalDelta,
         ...unlockedBreakthroughs.map((entry) => uiText("FUSION_BREAKTHROUGH_UNLOCK", { level: entry.level })),
         fusionStarText(preview.stars),
@@ -1113,11 +1166,17 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       return;
     }
     // 傳承: the receipt names what the base took, as the preview did.
-    fusionMessage.textContent = `${entry.displayName ?? ""} Lv.${result.gain.before.level} → Lv.${result.gain.after.level} · +${number(result.gain.amount)} EXP`
+    const powerBefore = result.gain.arenaPowerPercent?.before ?? syncArenaPowerPercent(result.gain.before.level, result.gain.before.star, result.gain.before.starPoints);
+    const powerAfter = result.gain.arenaPowerPercent?.after ?? syncArenaPowerPercent(result.gain.after.level, result.gain.after.star, result.gain.after.starPoints);
+    const powerPart = powerAfter > powerBefore
+      ? ` · ${uiText("FUSION_POWER_DELTA", { before: pct(powerBefore), after: pct(powerAfter) })}` : "";
+    fusionMessage.textContent = `${entry.displayName ?? ""} Lv.${result.gain.before.level} → Lv.${result.gain.after.level} · +${number(result.gain.amount)} EXP${powerPart}`
       + (fusionStarText(result.gain.stars) ? ` · ${fusionStarText(result.gain.stars)}` : "")
       + (result.inherit?.length ? ` · ${uiText("FUSION_INHERIT", { n: number(result.inherit.length) })}` : "");
+    fusionMessage.dataset.surge = "true";
+    setTimeout(() => { delete fusionMessage.dataset.surge; }, 950);
     // R3: the moment it pays off. A star gained is a ceremony (the fusion is already saved); otherwise the strip
-    // flashes with the level-up or sparkle cue.
+    // flashes and surges with the level-up or sparkle cue while the partner cheers.
     const stars = result.gain.stars, leveled = result.gain.after.level > result.gain.before.level;
     starUpGained = stars?.gained > 0 ? stars.gained : 0;
     if (starUpGained > 0) {
@@ -1128,14 +1187,16 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       root.append(stage);
       starCeremony = playCeremony({ host: stage, kind: "star-up", cue: "medal", label,
         build: (stage, env) => buildStarUp(stage, env, { kicker: uiText("STAR_UP_KICKER"), title: entry.displayName ?? "",
-          meta: uiText("STAR_UP_META", { star: stars.after.star, cap: result.gain.after.cap }),
+          meta: uiText("STAR_UP_META_POWER", { star: stars.after.star, cap: result.gain.after.cap, power: pct(powerAfter) }),
           species: Number.isSafeInteger(entry.identity?.recordIndex) ? entry.identity.recordIndex : null,
           star: stars.after.star, gained: stars.gained, hint: uiText("輕觸繼續") }),
         onDone: () => { starCeremony = null; stage.remove(); } });
     } else {
       requestArcadeFx(starLine, leveled ? "levelup" : "sparkle");
+      motion.hop(runner?.element);
       starLine.dataset.flash = "true";
-      setTimeout(() => { delete starLine.dataset.flash; }, 700);
+      starLine.dataset.surge = "true";
+      setTimeout(() => { delete starLine.dataset.flash; delete starLine.dataset.surge; }, 900);
     }
     if (Array.isArray(result.entries)) {
       entries = result.entries;

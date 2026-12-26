@@ -68,7 +68,27 @@ export const STAR_POINTS_NEEDED = deepFreeze({ 1: 6, 2: 10, 3: 16, 4: 24 });
 export const STAR_FODDER_POINTS = deepFreeze({ SAME_SPECIES: { UR: 5, S: 4, A: 3, B: 2, C: 2 }, SAME_SPECIES_DEFAULT: 2, LOWER_STAGE: 1 });
 /** A fodder that had stars of its own hands over this share of the points it had gathered. */
 export const STAR_CARRIED_SHARE = 0.5;
+/** Data Arena partner power bonus per star above ★1 (★2 +3% .. ★5 +12%), scaled along the star meter. */
+export const STAR_ARENA_POWER_BONUS = 0.03;
+/** Auto-battle max HP / max TP percent bonus per star above ★1 (★2 +2% .. ★5 +8%), scaled along the star meter. */
+export const STAR_VITAL_PERCENT_BONUS = 2;
 const starOfValue = (value) => (Number.isSafeInteger(value) ? Math.max(1, Math.min(STAR_MAX, value)) : 1);
+/** Continuous star progress above ★1 (0 at ★1 0/6; 0.333 after one same-species fodder; 4 at ★5). */
+export function starProgressSteps(star = 1, starPoints = 0) {
+  const s = starOfValue(star);
+  if (s >= STAR_MAX) return STAR_MAX - 1;
+  const need = STAR_POINTS_NEEDED[s] ?? 0;
+  const partial = need > 0 ? Math.min(count(starPoints), need) / need : 0;
+  return (s - 1) + partial;
+}
+/** Data Arena partner power bonus from stars and star-meter progress (0 at ★1 0/6). */
+export function syncStarArenaBonus(star = 1, starPoints = 0) {
+  return Math.round(starProgressSteps(star, starPoints) * STAR_ARENA_POWER_BONUS * 1000) / 1000;
+}
+/** Auto-battle HP/TP percent bonus from stars and star-meter progress (0 at ★1 0/6). */
+export function syncStarVitalBonus(star = 1, starPoints = 0) {
+  return Math.round(starProgressSteps(star, starPoints) * STAR_VITAL_PERCENT_BONUS * 10) / 10;
+}
 /** The Sync Level a partner of `star` stars can reach. */
 export function starLevelCap(star) {
   return Math.min(SYNC_LEVEL_MAX, STAR_LEVEL_STEP * starOfValue(star));
@@ -198,15 +218,20 @@ export function syncBreakthroughsAt(lv) {
   return SYNC_BREAKTHROUGHS.filter((entry) => lv >= entry.level);
 }
 
-/** Percent bonus to max HP / max TP at a level (0 at Lv.1). */
-export function syncVitalPercent(lv) {
-  return Math.round((level(lv) - 1) * 0.6 * 10) / 10;
+/** Percent bonus to max HP / max TP at a level and star progress (0 at Lv.1 ★1 0/6). */
+export function syncVitalPercent(lv, star = 1, starPoints = 0) {
+  return Math.round(((level(lv) - 1) * 0.6 + syncStarVitalBonus(star, starPoints)) * 10) / 10;
 }
 
-/** Data Arena partner power multiplier at a level. */
-export function syncArenaPower(lv) {
+/** Data Arena partner power multiplier at a level and star progress. */
+export function syncArenaPower(lv, star = 1, starPoints = 0) {
   const value = level(lv);
-  return 1 + (value - 1) * 0.004 + syncBreakthroughsAt(value).reduce((sum, entry) => sum + entry.arena, 0);
+  return 1 + (value - 1) * 0.004 + syncBreakthroughsAt(value).reduce((sum, entry) => sum + entry.arena, 0) + syncStarArenaBonus(star, starPoints);
+}
+
+/** Total Data Arena partner power bonus as a clean percentage (0 at Lv.1 ★1 0/6; 1 after one same-species fusion). */
+export function syncArenaPowerPercent(lv, star = 1, starPoints = 0) {
+  return Math.round((syncArenaPower(lv, star, starPoints) - 1) * 1000) / 10;
 }
 
 /** Curve steps a level adds, by native offset. */
@@ -300,11 +325,12 @@ export function feedSyncCrystals(state, instanceId, amount) {
  * The battle copy of an individual at `lv`: max/current HP and TP scaled, curve
  * steps added. The original profile is untouched.
  */
-export function boostSyncNativeProfile(profile, lv) {
+export function boostSyncNativeProfile(profile, lv, star = 1, starPoints = 0) {
   const value = level(lv);
+  const vitalBonus = syncVitalPercent(value, star, starPoints);
   const next = structuredClone(profile);
-  if (value <= 1) return next;
-  const f = next.fields, factor = 1 + syncVitalPercent(value) / 100;
+  if (value <= 1 && !(vitalBonus > 0)) return next;
+  const f = next.fields, factor = 1 + vitalBonus / 100;
   const scale = (key, cap) => { f[key] = Math.min(cap, Math.round(f[key] * factor)); };
   scale("058", VITAL_MAX); scale("05c", VITAL_MAX);
   f["050"] = Math.min(f["058"], Math.round(f["050"] * factor));
@@ -378,5 +404,12 @@ export function fuseSyncPartners(state, baseId, fodders, { bonusPercent = 0 } = 
       stars: { points: starPoints, gained: after.star - before.star,
         before: { star: before.star, points: before.starPoints, need: before.starNeed }, after: { star: after.star, points: after.starPoints, need: after.starNeed } },
       breakthroughs: gains.flatMap((gain) => gain.breakthroughs),
-      vitalPercent: { before: syncVitalPercent(before.level), after: syncVitalPercent(after.level) } }) };
+      arenaPowerPercent: {
+        before: syncArenaPowerPercent(before.level, before.star, before.starPoints),
+        after: syncArenaPowerPercent(after.level, after.star, after.starPoints)
+      },
+      vitalPercent: {
+        before: syncVitalPercent(before.level, before.star, before.starPoints),
+        after: syncVitalPercent(after.level, after.star, after.starPoints)
+      } }) };
 }
