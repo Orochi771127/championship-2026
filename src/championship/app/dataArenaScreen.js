@@ -28,7 +28,7 @@ import { dataArenaCast, loadDataArenaCharacter } from "../presentation/dataArena
 import { mountDataArenaScene } from "../presentation/dataArena/dataArenaPixiScene.js";
 import { missingPbMoveParts, preloadPbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
 import { fieldedFighters, preloadOwnSpecials } from "../presentation/dataArena/dataArenaSignatureShow.js";
-import { ownSpecialRecord, withOwnSpecial } from "../modes/dataArena/dataArenaSignature.js";
+import { TEAM_METER, ownSpecialRecord, withOwnSpecial } from "../modes/dataArena/dataArenaSignature.js";
 import { loadDataArenaEnvironment } from "../presentation/dataArena/dataArenaEnvironment.js";
 import { loadDataArenaInteractionArt } from "../presentation/dataArena/dataArenaInteractionArt.js";
 import { createDataArenaAudio, meteorHasImpact, playMoveBlow, playRelayImpact, relayAudioFrame } from "../presentation/dataArena/dataArenaAudio.js";
@@ -145,7 +145,7 @@ const basicText = (id) => RELAY_BASIC_IDS.has(id) ? `${t("kit.basic")}｜${t(`mo
 // OWN_SPECIALS_20261226: the power key's move is the partner's own special of the normal battle: its name, icon and element.
 const specialRecord = (id) => typeof ownSpecialRecord === "function" ? ownSpecialRecord(id) : null;
 const specialText = (id) => { const record = specialRecord(id); return record === null ? null : `${battleMoveName(record) ?? id}｜${t("relay.touch.ult")}`; };
-const arenaKit = (id, moves, size) => { const kit = relayKit(id, moves, size); return typeof withOwnSpecial === "function" ? withOwnSpecial(kit, `species-${relayPartner(id)?.speciesIndex}`) : kit; };
+const specialKit = (id, moves, size) => { const kit = relayKit(id, moves, size); return typeof withOwnSpecial === "function" ? withOwnSpecial(kit, `species-${relayPartner(id)?.speciesIndex}`) : kit; };
 const moveText = (id) => specialText(id) ?? pb324Text(id) ?? basicText(id) ?? ownMoveText(id) ?? t(`move.${id}`);
 // Ten-element tag of a skill card: a pool move's own element, an own original move's effect element (2026-11-26).
 const moveEl10 = (id) => {
@@ -492,6 +492,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     } catch { return "pb"; }
   })();
   const relayTrial = relayRulesPref === "pb";
+  const arenaKit = relayTrial ? specialKit : relayKit; // the classic rules (QA) keep their own power move
   // Owner 2026-12-08 「每一場我方應該要隨機在左邊或右邊」: each match picks our end from its seed; QA (loopback) may pin it.
   const relaySidePin = (() => {
     if (!qa) return null;
@@ -1399,8 +1400,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const overLeft = overState === 'none' || !Number.isFinite(own.until) ? 0 : Math.max(0, Math.ceil(own.until - snap.time));
       put('overLimit', hudRefs.overLimit, (n, value) => { const [state, left] = value.split('|'); n.hidden = state === 'none'; n.dataset.state = state;
         n.textContent = state === 'none' ? '' : uiText(state === 'exhausted' ? 'BATTLE_EXHAUSTED' : 'BATTLE_OVER_LIMIT_LEFT', { name: '', seconds: Number(left) }); }, `${overState}|${overLeft}`);
-      if (snap.relay.rivalBurst?.warn && !rivalBurstWarned) { rivalBurstWarned = true; audio?.fight?.rivalBurstNear(); fightSound({ type: 'ARENA_WARNING' }, () => audio?.play('warn')); tactical(t('relay.burst.rivalWarn'), { tone: 'warn', key: 'burst-warn' }); }
-      if (!snap.relay.rivalBurst?.warn) rivalBurstWarned = false;
+      // A full meter is a burst or a special: the call does not say which.
+      const rivalNear = snap.relay.meter ? snap.relay.meter.foe >= TEAM_METER.warn : Boolean(snap.relay.rivalBurst?.warn);
+      if (rivalNear && !rivalBurstWarned) { rivalBurstWarned = true; audio?.fight?.rivalBurstNear(); fightSound({ type: 'ARENA_WARNING' }, () => audio?.play('warn')); tactical(t('relay.burst.rivalWarn'), { tone: 'warn', key: 'burst-warn' }); }
+      if (!rivalNear) rivalBurstWarned = false;
       const choosing = snap.relay.choosing;
       const cooldown = choosing ? 0 : snap.relay.switchCooldown;
       // Trial: after a knock-out the bench keys glow until the automatic pick (prompt: RELAY_CHOOSE banner).
@@ -2160,7 +2163,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           else if (event.reason === "COOLDOWN") buttonFlag(slot, t("btn.cooling"), { shake: true });
           else if (event.reason === "SPENT") buttonFlag(slot, t("btn.spent"), { shake: true });
           else if (event.reason === "NO_EFFECT") buttonFlag(slot, t("fct.noEffect"), { shake: true });
-          else if (event.reason === "ULT_NOT_READY") { buttonFlag("ult", t(gameMode === "RELAY" ? "btn.noTp" : "btn.charging"), { shake: true }); if (gameMode === "RELAY") flashTp(); }
+          else if (event.reason === "ULT_NOT_READY") { const tp = gameMode === "RELAY" && !sim?.getState().relay?.meters; buttonFlag("ult", t(tp ? "btn.noTp" : "btn.charging"), { shake: true }); if (tp) flashTp(); }
           break;
         }
         case "ULT_READY": fightSound(event, () => audio?.play("level")); buttonFlag("ult", t("btn.ready"), { tone: "good" }); break;

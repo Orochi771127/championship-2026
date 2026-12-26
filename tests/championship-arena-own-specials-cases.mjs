@@ -8,7 +8,7 @@ import { TEAM_METER, isOwnSpecial, ownSpecialMove, ownSpecialOf, ownSpecialRecor
 import { SIGNATURE_SHOW_MOVES, loadSignatureShows, signatureShow, signatureShowMovesOf } from "../src/championship/presentation/signatureShows/index.js";
 import { SHOW_PICTURES, castTick, createArenaSignatureShows, fieldedFighters, fieldedSpecials } from "../src/championship/presentation/dataArena/dataArenaSignatureShow.js";
 import { createMoveSounds, moveSoundKeys } from "../src/championship/presentation/dataArena/dataArenaMoveSounds.js";
-import { relayPerformanceShot } from "../src/championship/presentation/dataArena/dataArenaCamera.js";
+import { createDataArenaCamera, relayPerformanceShot } from "../src/championship/presentation/dataArena/dataArenaCamera.js";
 import { battleMoveName } from "../src/championship/text/battleMoveNames.js";
 import { campaignMechanic, campaignRivals } from "../src/championship/contracts/productCampaign.js";
 
@@ -156,6 +156,12 @@ test("the show counts back from the blow, waits with the held fight and ends wit
   shows.event({ type: "CAST_INTERRUPTED", moveId: id, actionId: 3 }, caster, null);
   shows.update(1 / 60, null);
   assert.equal(shows.size() + drawn.length, 0);
+  // A second film in the middle of the wind-up (the rival's special, a swap) stops the show; it does not start over.
+  assert.equal(shows.event({ type: "ULT_CAST", moveId: id, actionId: 3 }, caster, { x: 150, y: 0, hp: 1 }), true);
+  shows.update(1 / 60, null);
+  const stopped = JSON.stringify(drawn);
+  for (let elapsed = 0; elapsed < 2; elapsed += 0.25) { shows.update(0, { elapsed, duration: 2 }); assert.equal(JSON.stringify(drawn), stopped, `${elapsed}`); }
+  shows.clear(); shows.update(1 / 60, null);
   assert.equal(shows.event({ type: "ULT_CAST", moveId: "pb-001", actionId: 4 }, caster, null), false, "any other move keeps its own drawing");
 });
 
@@ -172,6 +178,26 @@ test("the camera stays on the caster, goes over to both and holds until the figh
   const cue = { kind: "POWER", x: 100, y: 200, duration: 2, show: { x: 300, y: 240 } }, at = (elapsed) => relayPerformanceShot({ elapsed, duration: 2, cues: [cue] });
   assert.equal(at(0.6).x, 100);
   assert.deepEqual([at(1.6).x, at(1.6).y, at(1.6).weight, at(1.99).weight], [200, 220, 1, 1]);
+});
+
+test("the shot does not jump when the hold ends before the blow, and lets go afterwards", () => {
+  for (const [width, height, gap] of [[844, 390, 190], [844, 390, 520], [1600, 900, 190]]) for (const side of [1, -1]) {
+    const camera = createDataArenaCamera({ worldWidth: 1800, worldHeight: 1200, relayWide: true, landscapeRelay: true, shake: false, stage: { width: 1200, height: 800 } });
+    const target = { x: 900, y: 600 }, opponent = { x: 900 + gap * side, y: 640 }, cue = { kind: "POWER", side: "player", x: target.x, y: target.y, duration: 2, show: { x: opponent.x, y: opponent.y } };
+    const at = (elapsed) => { const c = camera.update({ dtMs: 1000 / 60, viewport: { width, height }, target, opponent, performanceFocus: elapsed == null ? null : relayPerformanceShot({ elapsed, duration: 2, cues: [cue] }) });
+      return [c.x + target.x * c.zoom, c.y + target.y * c.zoom, c.zoom]; };
+    for (let i = 0; i < 90; i++) at(null);
+    const free = at(null);
+    let last = free, most = 0, held = null;
+    const step = (now) => { most = Math.max(most, Math.hypot(now[0] - last[0], now[1] - last[1])); last = now; };
+    for (let t = 0; t < 2; t += 1 / 60) step(at(t));
+    held = last;
+    for (let i = 0; i < 21; i++) step(at(null));
+    assert.ok(Math.hypot(last[0] - held[0], last[1] - held[1]) < 4 && Math.abs(last[2] - held[2]) < 0.01, `still there at the blow: ${held} ${last}`);
+    for (let i = 0; i < 120; i++) step(at(null));
+    assert.ok(most < width * 0.04, `${width} ${gap} ${side}: ${most} px in one frame`);
+    assert.ok(Math.hypot(last[0] - free[0], last[1] - free[1]) < 3 && Math.abs(last[2] - free[2]) < 0.01, "back to the normal shot");
+  }
 });
 
 test("a special sounds as in the normal battle: its wind-up ends on the release, one blow, no echo from the damage", () => {

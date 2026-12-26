@@ -96,7 +96,8 @@ export function createArenaSignatureShows({ parts, place, reducedMotion = false 
         if (show.struck === null) {
           const cast = body.cast?.actionId === show.actionId ? body.cast : null;
           // Released: the blow is on its way. Neither a cast nor a blow any more: it was cut short.
-          if (cast) show.tick = castTick(look, cast, film);
+          // Another held film on top of it stops it where it is; it never starts over.
+          if (cast) show.tick = Math.max(show.tick, castTick(look, cast, film));
           else if (dt > 0 && (show.late = (show.late ?? 0) + dt) > 0.3) { live.delete(id); continue; }
           show.stand = now ?? show.stand;
         } else {

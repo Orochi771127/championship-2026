@@ -62564,7 +62564,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "e59f927903f432b7c946c4b7665a4276a3e0d0b7171f78fe1c6d41a64eeef915"
+        "sha256": "e1b10fdb2cd9277c43f3cb9057a4b15017fad47266756a5e7322766f83b0edf8"
       },
       {
         "path": "src/championship/app/founderPurchase.js",
@@ -63936,7 +63936,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSignature.js",
-        "sha256": "b1d050e17b4b06583a485218f7a16f71bd867e38db50098a410e91b9174cd1b6"
+        "sha256": "c797444520cf7d04e61644b20450821eb757192f66d34c8af77d2f102e858f85"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
@@ -64180,7 +64180,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
-        "sha256": "4cb671c957a52ac7d4960a71d753c777edeb82d9a81e79767639b30efc86e13b"
+        "sha256": "85d053b2fa08bbbdd244896622edff6fa74b893de7bfd9349d3c4996b2080536"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaCharacterAction.js",
@@ -64328,7 +64328,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaSignatureShow.js",
-        "sha256": "59dcfd3e3d210b7209dcbb3c974641b640ae7a7cc79215923a6d3e29c91582ff"
+        "sha256": "37ec50222e7c3a1d96cc500f46b7c468d2851917612b3b2ee4a2edd87d7d9569"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaTextures.js",
@@ -66180,11 +66180,11 @@
       },
       {
         "path": "src/championship/text/dataArenaText.js",
-        "sha256": "918975b8241d1f57d7c8ad7c1dde15baba5a06f1ef1b6d6a811abe93031d46ae"
+        "sha256": "8ffd0244abd883250c86f4aaa5930919128adb8b355b8451127a3544d950c90d"
       },
       {
         "path": "src/championship/text/dataArenaTextI18n.js",
-        "sha256": "f7d4fdcff89eabf445fc353a99ea7dcbe405c12f661ab988d68a3e97d89edfd7"
+        "sha256": "0a70b96a7b9d95da1e794abc47e57c2c51e855483c44b195f787fa687b3521ae"
       },
       {
         "path": "src/championship/text/evolutionPresentationText.js",

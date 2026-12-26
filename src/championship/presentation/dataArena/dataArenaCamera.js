@@ -260,6 +260,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           evolutionTail = { ...heldEvolution, elapsed: 0 };
           heldEvolution = null;
         }
+        let afterShow = 0;
         if (evolutionTail) {
           evolutionTail.elapsed += Math.max(0, dtMs);
           const stay = evolutionTail.cue.show ? 700 : 0; // a special's blow comes 0.35 s after the hold
@@ -267,6 +268,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           anchorX += evolutionTail.x * tail;
           anchorY += evolutionTail.y * tail;
           weight += tail;
+          if (evolutionTail.cue.show) afterShow = tail;
           if (evolutionTail.elapsed >= 360 + stay) evolutionTail = null;
         }
         // A Journey zone keeps the whole field in view, so 1.45x of it stays small. Its films close in as far as the
@@ -290,10 +292,13 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
             anchorX: ox + zoom * anchorX / weight, anchorY: oy + zoom * anchorY / weight,
             zoomQ12: 4096 * (1 + weight), share: BATTLE_PRELUDE_ZOOM_SHARE })
             : zoneFilmView(anchorX / weight, anchorY / weight, Math.min(1, weight));
-          if (landscapeRelay && shot?.cue.kind === "POWER") {
+          const power = shot?.cue.kind === "POWER";
+          if (landscapeRelay && (power || afterShow > 0)) {
             // The move's banner crosses the upper half: the caster stands clear below it, between pad and keys.
-            shotView = { ...shotView, x: shotView.x + (viewport.width * 0.44 - shotView.anchorX) * weight,
-              y: shotView.y + (viewport.height * (0.8 - 0.2 * (shot.over ?? 0)) - shotView.anchorY) * weight };
+            // After an own special's hold the same place is kept until its blow, then let go with the rest of the shot.
+            const part = power ? weight : afterShow;
+            shotView = { ...shotView, x: shotView.x + (viewport.width * 0.44 - shotView.anchorX) * part,
+              y: shotView.y + (viewport.height * (0.8 - 0.2 * (power ? shot.over ?? 0 : 1)) - shotView.anchorY) * part };
           }
           let share = 1;
           const handback = shot?.handback ?? 1;
@@ -316,7 +321,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           screenX = ox * scale + shotView.x * share;
           screenY = oy * scale + shotView.y * share;
           if (shot?.evolution || shot?.cue.show) {
-            heldEvolution = { cue: shot.cue, x: anchorX / weight, y: anchorY / weight, weight: weight * share };
+            heldEvolution = { cue: shot.cue, x: anchorX / weight, y: anchorY / weight, weight: shot.cue.show ? weight : weight * share };
           }
         }
         return { zoom: totalZoom, x: screenX, y: screenY, centerX: (viewport.width / 2 - screenX) / totalZoom,

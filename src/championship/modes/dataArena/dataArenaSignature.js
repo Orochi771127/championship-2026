@@ -22,6 +22,7 @@ const indexOf = species => Number(/(\d+)$/.exec(species ?? '')?.[1] ?? NaN);
 
 export const TEAM_METER = Object.freeze({
   full: 100,
+  warn: 80,            // the rival's meter is called out from here on, as its burst gauge was
   share: 0.5,          // of what one fighter's own burst gauge used to take from the same blow
   rivalBurst: 0.5,     // how often a rival that could burst does, instead of casting its special
   autoWait: 6          // auto play leaves a full meter to the player's burst key this long
