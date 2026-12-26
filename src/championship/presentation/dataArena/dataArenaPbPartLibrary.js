@@ -370,6 +370,14 @@ function loadPackSource(pack) {
   }
   return packLoads.get(pack);
 }
+/** Decodes one pack ahead of the scene that draws with it. */
+export const loadPbPack = pack => globalThis.Image && globalThis.document && typeof fetch === "function" ? loadPackSource(pack).catch(() => null) : Promise.resolve(null);
+/** Only fetches a pack into the browser's own cache: a partner on the bench costs no picture memory. */
+export function fetchPbPack(pack) {
+  if (!globalThis.document || typeof fetch !== "function" || packSources.has(pack)) return;
+  const root = new URL(ATLAS_DIRECTORY, document.baseURI);
+  for (const type of [".json", ATLAS_IMAGE_TYPES[0]]) void fetch(new URL(pack + type, root), { priority: "low" }).then(response => response.blob()).catch(() => {});
+}
 // A lobby preview borrows one decoded sheet without evicting a match's other packs.
 export function loadPbPreviewSheet(moveId) {
   const [pack] = packNamesOf(moveId);
@@ -483,6 +491,15 @@ export function createPbPartLibrary(PIXI, ground, front, weather = null, ownsPac
     ownDrawCount: () => ownDraws, // without the parts every move shares
     misses: () => [...misses],
     packsOf: id => packNamesOf(id),
+    held: () => [...packs.keys()],
+    /** Lets go of one pack while the scene goes on (a partner that left the field). */
+    release(pack) {
+      const entry = packs.get(pack); if (!entry) return;
+      packs.delete(pack); releasePackSource(pack);
+      for (const layer of layerNames) for (const sprite of pools[layer]) if (sprite.texture?.source === entry.base.source) { sprite.texture = PIXI.Texture.EMPTY; sprite.visible = false; }
+      for (const cel of entry.textures) cel?.texture.destroy(false);
+      entry.base.destroy(true);
+    },
     /** The scene knows who fights now: what the wave before left and nobody uses is let go. */
     settle() {
       for (const pack of passedOn) if (!packs.has(pack) && !pending.has(pack)) releasePackSource(pack);

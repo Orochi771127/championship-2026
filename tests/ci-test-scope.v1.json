@@ -39,6 +39,7 @@
     "tests/championship-ui-font-coverage-cases.mjs",
     "tests/championship-boot-retry-cases.mjs",
     "tests/championship-arena-move-art-preload-cases.mjs",
+    "tests/championship-arena-own-specials-cases.mjs",
     "tests/championship-pb-moves-any-mode-cases.mjs",
     "tests/championship-pb-moves-pixel-share-cases.mjs",
     "tests/championship-pb-moves-readable-cases.mjs",

@@ -27,6 +27,8 @@ import { createChampionshipDataArenaPort } from "./ChampionshipPersistentSavePor
 import { dataArenaCast, loadDataArenaCharacter } from "../presentation/dataArena/dataArenaRoster.js";
 import { mountDataArenaScene } from "../presentation/dataArena/dataArenaPixiScene.js";
 import { missingPbMoveParts, preloadPbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
+import { fieldedFighters, preloadOwnSpecials } from "../presentation/dataArena/dataArenaSignatureShow.js";
+import { TEAM_METER, ownSpecialRecord, withOwnSpecial } from "../modes/dataArena/dataArenaSignature.js";
 import { loadDataArenaEnvironment } from "../presentation/dataArena/dataArenaEnvironment.js";
 import { loadDataArenaInteractionArt } from "../presentation/dataArena/dataArenaInteractionArt.js";
 import { createDataArenaAudio, meteorHasImpact, playMoveBlow, playRelayImpact, relayAudioFrame } from "../presentation/dataArena/dataArenaAudio.js";
@@ -140,7 +142,11 @@ const ownMoveText = (id) => { const own = relayOwnMoveInfo(id); if (!own) return
 // RELAY_PB_ONLY_20261208 (Owner: 「3v3招式應該只留那326招」): a basic attack is named 普攻, never a move of its own.
 const RELAY_BASIC_IDS = new Set(Object.values(RELAY_ACTION_PROFILES).map((profile) => profile.basic));
 const basicText = (id) => RELAY_BASIC_IDS.has(id) ? `${t("kit.basic")}｜${t(`move.${id}`).split(/\s*[｜|]\s*/)[1] ?? ""}` : null;
-const moveText = (id) => pb324Text(id) ?? basicText(id) ?? ownMoveText(id) ?? t(`move.${id}`);
+// OWN_SPECIALS_20261226: the power key's move is the partner's own special of the normal battle: its name, icon and element.
+const specialRecord = (id) => typeof ownSpecialRecord === "function" ? ownSpecialRecord(id) : null;
+const specialText = (id) => { const record = specialRecord(id); return record === null ? null : `${battleMoveName(record) ?? id}｜${t("relay.touch.ult")}`; };
+const specialKit = (id, moves, size) => { const kit = relayKit(id, moves, size); return typeof withOwnSpecial === "function" ? withOwnSpecial(kit, `species-${relayPartner(id)?.speciesIndex}`) : kit; };
+const moveText = (id) => specialText(id) ?? pb324Text(id) ?? basicText(id) ?? ownMoveText(id) ?? t(`move.${id}`);
 // Ten-element tag of a skill card: a pool move's own element, an own original move's effect element (2026-11-26).
 const moveEl10 = (id) => {
   const pb = typeof pb324Move === 'function' ? pb324Move(id) : null;
@@ -148,10 +154,10 @@ const moveEl10 = (id) => {
   const element = relayOwnMoveInfo(id) && typeof dataArenaMoveElement === 'function' ? dataArenaMoveElement(id) : null;
   return PB324_ELEMENT_META[element] ? element : null;
 };
-const el10Tag = (id) => { const el10 = moveEl10(id); return el10 ? [el("span", "da-skill__el10", taxonomyText(`element.${el10}`))] : []; };
+const el10Tag = (id, el10 = moveEl10(id)) => { return el10 ? [el("span", "da-skill__el10", taxonomyText(`element.${el10}`))] : []; };
 const moveName = (id) => moveText(id).split(/\s*[｜|]\s*/)[0];
 // UNIFIED_MOVES_20261118: the move's icon (shared with the auto battle and the Dex), none for a basic attack.
-const arenaMoveIcon = (id) => { const icon = id && typeof moveIcon === 'function' && !/^relay/.test(String(id)) ? moveIcon(id, 'cm-move-icon da-move-icon') : null; return icon ? [icon] : []; };
+const arenaMoveIcon = (id) => { const icon = id && typeof moveIcon === 'function' && !/^relay/.test(String(id)) ? moveIcon(specialRecord(id) ?? id, 'cm-move-icon da-move-icon') : null; return icon ? [icon] : []; };
 const moveEffect = (id) => moveText(id).split(/\s*[｜|]\s*/)[1] ?? "";
 const basicName = (partnerId) => { const record = relayBasicRecord(relayPartner(partnerId)?.speciesIndex); return (record !== null && battleMoveName(record)) || t(`move.${RELAY_ACTION_PROFILES[partnerId].basic}`); };
 // Skill-button colour key only: relay partners carry their roster element.
@@ -486,6 +492,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     } catch { return "pb"; }
   })();
   const relayTrial = relayRulesPref === "pb";
+  const arenaKit = relayTrial ? specialKit : relayKit; // the classic rules (QA) keep their own power move
   // Owner 2026-12-08 「每一場我方應該要隨機在左邊或右邊」: each match picks our end from its seed; QA (loopback) may pin it.
   const relaySidePin = (() => {
     if (!qa) return null;
@@ -1069,7 +1076,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // A burst fighter uses its form's relay role (Owner 2026-11-08, BURST_TRUE_FORM_20261108).
     const currentPartner = sim?.getState().player.formPartnerId ?? sim?.getState().player.partnerId ?? partnerId;
     root.dataset.element = partnerElement(currentPartner);
-    const activeKit = gameMode === "RELAY" ? relayKit(currentPartner, relayLoadouts[currentPartner], kitSizeUi()) : DATA_ARENA_KITS[currentPartner];
+    const activeKit = gameMode === "RELAY" ? arenaKit(currentPartner, relayLoadouts[currentPartner], kitSizeUi()) : DATA_ARENA_KITS[currentPartner];
     const kitMoves = activeKit?.moves ?? [];
     kitMoves.forEach((id, slot) => {
       const node = button("da-slot", "", () => { if (root.dataset.state === "PLAY") { latch.cast = slot; latch.castAuto = holdAimMode() || !pointer.mouse; } }, signal);
@@ -1350,8 +1357,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         if (!hudRefs.teamRows[index]) return;
         // Burst evolution: the form's name while burst; the gauge or a mark in the tag's own state slot.
         const name = member.burst?.phase === 'BURST' ? speciesName(member.burst.form) : cast.partners.find(p => p.partnerId === member.partnerId)?.name ?? '';
-        const state = member.burst ? member.burst.phase === 'CHARGING' ? `${member.burst.gauge}%` : member.burst.phase === 'READY' ? t('relay.burst.ready')
-          : member.burst.phase === 'BURST' ? t('relay.burst.mark') : '' : '';
+        // The 3v3's one team meter stands once, by the partner on the field.
+        const meter = snap.relay.meter?.own, filling = meter != null && (!member.burst || ['CHARGING', 'READY', 'SPENT', 'WEAK'].includes(member.burst.phase));
+        const phaseShown = !filling ? member.burst?.phase ?? '' : index !== snap.relay.active ? '' : meter >= 100 ? 'READY' : 'CHARGING';
+        const state = phaseShown === 'CHARGING' ? `${filling ? meter : member.burst.gauge}%` : phaseShown === 'READY' ? t('relay.burst.ready')
+          : phaseShown === 'BURST' ? t('relay.burst.mark') : '';
         const share = Math.round(Math.max(0, member.hp) / member.maxHp * 20) / 20;
         put(`team${index}`, hudRefs.teamRows[index], (node, value) => {
           const [active, hp, label, shown, phase] = value.split('|');
@@ -1359,7 +1369,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           node.children[1].textContent = label; node.children[2].style.setProperty('--hp', hp); node.children[3].textContent = shown;
           if (phase === 'CHARGING') withGameIcon(node.children[3], 'lightning', 14);
           node.dataset.burst = phase; node.title = label;
-        }, `${index === snap.relay.active ? 1 : 0}|${share}|${name}|${state}|${member.burst?.phase ?? ''}`);
+        }, `${index === snap.relay.active ? 1 : 0}|${share}|${name}|${state}|${phaseShown}`);
       });
       if (Array.isArray(snap.relay.rivalTeam)) {
         snap.relay.rivalTeam.forEach((rm, idx) => {
@@ -1375,7 +1385,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       // The stage's rule stands in full under the clock as the fight opens, then folds to its name.
       if (hudRefs.mechanic) put('mechanicOpen', hudRefs.mechanic, (node, open) => node.classList.toggle('is-open', open), snap.time < 7);
-      put('tpFull', hudRefs.energy, (node, v) => node.classList.toggle('is-full', v), snap.kit.energy >= DATA_ARENA_RELAY.ultimateTp);
+      put('tpFull', hudRefs.energy, (node, v) => node.classList.toggle('is-full', v), !snap.relay.meter && snap.kit.energy >= DATA_ARENA_RELAY.ultimateTp);
       // The burst call: the button fills with the gauge and glows while READY until pressed (Owner 2026-11-08).
       const own = snap.relay.burst;
       const burstState = !own || own.phase === 'SPENT' || own.phase === 'WEAK' ? 'none' : own.phase;
@@ -1390,8 +1400,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const overLeft = overState === 'none' || !Number.isFinite(own.until) ? 0 : Math.max(0, Math.ceil(own.until - snap.time));
       put('overLimit', hudRefs.overLimit, (n, value) => { const [state, left] = value.split('|'); n.hidden = state === 'none'; n.dataset.state = state;
         n.textContent = state === 'none' ? '' : uiText(state === 'exhausted' ? 'BATTLE_EXHAUSTED' : 'BATTLE_OVER_LIMIT_LEFT', { name: '', seconds: Number(left) }); }, `${overState}|${overLeft}`);
-      if (snap.relay.rivalBurst?.warn && !rivalBurstWarned) { rivalBurstWarned = true; audio?.fight?.rivalBurstNear(); fightSound({ type: 'ARENA_WARNING' }, () => audio?.play('warn')); tactical(t('relay.burst.rivalWarn'), { tone: 'warn', key: 'burst-warn' }); }
-      if (!snap.relay.rivalBurst?.warn) rivalBurstWarned = false;
+      // A full meter is a burst or a special: the call does not say which.
+      const rivalNear = snap.relay.meter ? snap.relay.meter.foe >= TEAM_METER.warn : Boolean(snap.relay.rivalBurst?.warn);
+      if (rivalNear && !rivalBurstWarned) { rivalBurstWarned = true; audio?.fight?.rivalBurstNear(); fightSound({ type: 'ARENA_WARNING' }, () => audio?.play('warn')); tactical(t('relay.burst.rivalWarn'), { tone: 'warn', key: 'burst-warn' }); }
+      if (!rivalNear) rivalBurstWarned = false;
       const choosing = snap.relay.choosing;
       const cooldown = choosing ? 0 : snap.relay.switchCooldown;
       // Trial: after a knock-out the bench keys glow until the automatic pick (prompt: RELAY_CHOOSE banner).
@@ -1527,9 +1539,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const ultMu = gameMode === 'RELAY' ? snap.relay?.matchups?.ultimate ?? null : null;
     const ultEff = ultMu?.effectiveness ?? 'NEUTRAL';
     const ultInRange = ultMu ? ultMu.inRange : true;
-    const ultValue = `${gameMode === 'RELAY' ? Math.min(1, kit.energy / DATA_ARENA_RELAY.ultimateTp) : Math.round((kit.ult / kit.ultMax) * 40) / 40}|${ultReady ? 1 : 0}|${ultEff}|${ultInRange ? 1 : 0}`;
+    const teamMeter = gameMode === 'RELAY' ? snap.relay.meter?.own ?? null : null; // shared with the burst; a zone boss's stage still asks TP
+    const ultValue = `${gameMode === 'RELAY' ? teamMeter !== null ? Math.round(teamMeter / 5) / 20 : Math.min(1, kit.energy / DATA_ARENA_RELAY.ultimateTp) : Math.round((kit.ult / kit.ultMax) * 40) / 40}|${ultReady ? 1 : 0}|${ultEff}|${ultInRange ? 1 : 0}`;
     if (gameMode === 'RELAY') {
-      put('ultMeta', hudRefs.ult.querySelector('.da-slot__meta'), text, kit.ultimateCooldown > 0 ? String(Math.ceil(kit.ultimateCooldown)) : String(DATA_ARENA_RELAY.ultimateTp));
+      put('ultMeta', hudRefs.ult.querySelector('.da-slot__meta'), text, kit.ultimateCooldown > 0 ? String(Math.ceil(kit.ultimateCooldown)) : teamMeter !== null ? `${teamMeter}%` : String(DATA_ARENA_RELAY.ultimateTp));
       put('ultCooling', hudRefs.ult, (node, v) => node.classList.toggle('is-cooling', v), kit.ultimateCooldown > 0);
       put('tultMeta', ultButton.querySelector('.da-tbtn__meta'), text, kit.ultimateCooldown > 0 ? String(Math.ceil(kit.ultimateCooldown)) : '');
       put('tultLabel', ultButton.firstChild, text, t('relay.touch.ult'));
@@ -2150,7 +2163,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           else if (event.reason === "COOLDOWN") buttonFlag(slot, t("btn.cooling"), { shake: true });
           else if (event.reason === "SPENT") buttonFlag(slot, t("btn.spent"), { shake: true });
           else if (event.reason === "NO_EFFECT") buttonFlag(slot, t("fct.noEffect"), { shake: true });
-          else if (event.reason === "ULT_NOT_READY") { buttonFlag("ult", t(gameMode === "RELAY" ? "btn.noTp" : "btn.charging"), { shake: true }); if (gameMode === "RELAY") flashTp(); }
+          else if (event.reason === "ULT_NOT_READY") { const tp = gameMode === "RELAY" && !sim?.getState().relay?.meters; buttonFlag("ult", t(tp ? "btn.noTp" : "btn.charging"), { shake: true }); if (tp) flashTp(); }
           break;
         }
         case "ULT_READY": fightSound(event, () => audio?.play("level")); buttonFlag("ult", t("btn.ready"), { tone: "good" }); break;
@@ -2256,7 +2269,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // An evolution on the same step holds longer than the move itself: the banner keeps to the move.
     const powers = film.cues.filter(c => c.kind === "POWER"), speed = root.dataset.state === "REPLAY" ? replaySpeed : spectatorMode ? spectatorSpeed : 1;
     if (!powers.length) return undefined;
-    return Math.round((powers[0].duration - film.elapsed - 0.4) * 1000 / powers.length / speed);
+    // A partner's own special already plays in the second half of the hold: its banner makes room for it.
+    const until = powers.some(c => c.show) ? 1.05 : powers[0].duration - 0.4;
+    return Math.round(Math.max(0.5, until - film.elapsed) * 1000 / powers.length / speed);
   }
   function ultCutIn(event) {
     if (!cutIn || !sim) return;
@@ -2275,7 +2290,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const casterName = activeBurstForm?.phase === "BURST" && activeBurstForm.form
       ? speciesName(activeBurstForm.form)
       : (mine ? cast.partners.find((p) => p.speciesId === speciesId)?.name ?? "" : rivalName(rival?.definitionId ?? rival?.id));
-    cutIn.play({ team: mine ? "ally" : "enemy", species: speciesId, moveName: moveName(event.moveId), moveIcon: /^relay/.test(String(event.moveId)) ? null : moveIconSrc(event.moveId),
+    cutIn.play({ team: mine ? "ally" : "enemy", species: speciesId, moveName: moveName(event.moveId), moveIcon: /^relay/.test(String(event.moveId)) ? null : moveIconSrc(specialRecord(event.moveId) ?? event.moveId),
       casterName, palette: element ?? (mine ? "light" : "dark"), focus, ...(event.performance ? { length: bannerLength(state.relay?.performance) } : {}) });
   }
   let vignetteTimer = null;
@@ -2808,6 +2823,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       moveArt = onHill
         ? preloadPbMoveParts([...(sim.relayMoveIds?.() ?? []), ...bossArtSources(campaign.mechanic.field)])
         : preloadPbMoveParts(sim.relayMoveIds?.() ?? []);
+      if (typeof preloadOwnSpecials === "function" && sim.relaySpecials) moveArt = Promise.all([moveArt, preloadOwnSpecials(sim.relaySpecials(), fieldedFighters(sim.getState()))]);
     }
     // Harbor art is loaded on entry only; a failed pack keeps the playable
     // geometry and existing presentation available. No character texture changes.
@@ -3555,7 +3571,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     /** Relay loadout: three tappable skill slots and the power move; a slot opens its choices as chips. */
     function skillChips(id) {
-      const selected = relayKit(id, relayLoadouts[id], kitSizeUi());
+      const selected = arenaKit(id, relayLoadouts[id], kitSizeUi());
       const wrap = el("div", "da-chips");
       const slots = el("div", "da-chips__slots");
       selected.moves.forEach((moveId, slot) => {
@@ -3573,10 +3589,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         slots.appendChild(chip);
       });
       const ultPb = typeof pb324Move === "function" ? pb324Move(selected.ultimate) : null;
+      const ultEl10 = moveEl10(selected.ultimate) ?? (specialRecord(selected.ultimate) !== null ? speciesTaxonomyForId(`species-${relayPartner(id)?.speciesIndex}`)?.element ?? null : null);
       const ult = el("div", "da-skill da-skill--ult");
-      if (moveEl10(selected.ultimate)) ult.dataset.el10 = moveEl10(selected.ultimate);
-      const ultElTag = el10Tag(selected.ultimate);
-      ult.append(el("span", "da-skill__key", kitKey(touchActive, "ult")), ...ultElTag, ...arenaMoveIcon(selected.ultimate), el("strong", "da-skill__name", moveName(selected.ultimate)), cost({ energy: DATA_ARENA_RELAY.ultimateTp }));
+      if (ultEl10) ult.dataset.el10 = ultEl10;
+      const ultElTag = el10Tag(selected.ultimate, ultEl10);
+      ult.append(el("span", "da-skill__key", kitKey(touchActive, "ult")), ...ultElTag, ...arenaMoveIcon(selected.ultimate), el("strong", "da-skill__name", moveName(selected.ultimate)), ...(specialRecord(selected.ultimate) !== null && !bossStage ? [] : [cost({ energy: DATA_ARENA_RELAY.ultimateTp })]));
       slots.appendChild(ult);
       wrap.appendChild(slots);
       const [openId, openSlot] = (openChips ?? "").split(":");
@@ -3768,11 +3785,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const stats = el("span", "da-partner__stats");
       const meter = (label, value, max) => { const line = el("span", "da-meter"); line.append(el("span", "", label)); const bar = el("span", "da-meter__bar"); bar.style.setProperty("--v", Math.min(1, value / max).toFixed(2)); line.append(bar); return line; };
       stats.append(meter(t("stat.hp"), partner.hp, 140), meter(t("stat.laser"), partner.laserDps, 60), meter(t("stat.speed"), partner.speed, 280));
-      const own = gameMode === "RELAY" ? relayKit(id, relayLoadouts[id], kitSizeUi()) : DATA_ARENA_KITS[id];
+      const own = gameMode === "RELAY" ? arenaKit(id, relayLoadouts[id], kitSizeUi()) : DATA_ARENA_KITS[id];
       const pills = el("span", "da-partner__skills");
       pills.setAttribute("aria-hidden", "true");
       pills.append(...(own?.moves ?? []).map((move) => el("span", "da-pill", moveName(move))),
-        ...(own?.ultimate ? [el("span", "da-pill da-pill--ult", `${moveName(own.ultimate)}${gameMode === "RELAY" ? ` · ${DATA_ARENA_RELAY.ultimateTp} TP` : ""}`)] : []));
+        ...(own?.ultimate ? [el("span", "da-pill da-pill--ult", `${moveName(own.ultimate)}${gameMode === "RELAY" && (bossStage || specialRecord(own.ultimate) === null) ? ` · ${DATA_ARENA_RELAY.ultimateTp} TP` : ""}`)] : []));
       card.append(stats, pills);
       return card;
     }
@@ -4494,6 +4511,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               body.burn = 0; body.poison = 0; body.poisonStacks = 0; body.paralyze = 0; body.sleep = 0; body.root = 0; body.slow = 0; body.slowTimer = 0; body.wet = 0; }
             st.projectiles.length = 0; st.zones.length = 0; st.telegraphs.length = 0; if (st.beams) st.beams.length = 0;
             if (moveId) st.player.kit = ultimate ? { ...st.player.kit, ultimate: moveId } : { ...st.player.kit, moves: [moveId, ...st.player.kit.moves.slice(1)] };
+            if (ultimate && st.relay?.meters) st.relay.meters.player.gauge = 100;
             st.player.energy = 100; st.player.cooldowns = {}; st.player.dashCharges = Math.max(1, st.player.dashCharges ?? 1); st.player.dashRecharge = 0; st.player.guardCooldown = 0;
             return { player: { x: st.player.x, y: st.player.y }, rival: { x: rival.x, y: rival.y }, kit: st.player.kit };
           },
@@ -4503,13 +4521,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           rivalCast(moveId, ultimate = false) {
             const st = sim?.getState(); const rival = st?.rivals.find((r) => r.active && r.hp > 0); if (!rival) return false;
             rival.energy = 100; rival.cooldowns = {}; rival.cast = null; rival.recovery = 0;
+            if (ultimate && st.relay?.meters) st.relay.meters.rival.gauge = 100;
             return sim.internals.beginCast(rival, moveId, st.player.x, st.player.y, { ultimate: Boolean(ultimate) });
           },
           fx(on) { return scene?.setEffectsVisible?.(Boolean(on)) ?? false; },
           /** 3v3 trial check: knock the active fighter out (the choose window and bench keys can be looked at). */
           faint() { const st = sim?.getState(); if (!st?.player) return false; st.player.hp = 0; return true; },
           /** Burst filming: make the active fighter's planned burst ready (false when it has no plan). */
-          burstReady() { const st = sim?.getState(); const burst = st?.relay?.team?.[st.relay.active]?.burst; if (!burst) return false; burst.phase = "READY"; return true; },
+          burstReady() { const st = sim?.getState(); const burst = st?.relay?.team?.[st.relay.active]?.burst; if (!burst) return false; burst.gauge = 100; burst.phase = "READY"; return true; },
           /** Film state: the running performance cues (EVOLVE, SWAP, POWER) and how far in. */
           film() { const film = sim?.getState()?.relay?.performance; return film ? { elapsed: film.elapsed, cues: film.cues.map(({ kind, side, duration }) => ({ kind, side, duration })) } : null; },
           /** Hand the player's fighter an input for the next step (walk, dash or guard answers). */

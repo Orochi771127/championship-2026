@@ -73,6 +73,23 @@ test("swaps, bursts, guards and orbs on one device are the same ones on the othe
   assert.ok(seen.BURST > 0 && seen.GUARD_START > 0 && seen.RELAY_SWITCH > 0, `the match used them: ${JSON.stringify(seen)}`);
 });
 
+test("a special on one device is the same special on the other, for one team meter each", async () => {
+  const duel = await arenaDuel({ seed: 5, control: "MANUAL", lagMs: 120 });
+  await duel.meet(); await duel.ready();
+  await duel.play(60 * 150, (i, sides) => sides.map(me => {
+    const st = me.sim.getState(), foe = st.rivals[0], dx = foe.x - st.player.x, dy = foe.y - st.player.y, gap = Math.hypot(dx, dy) || 1;
+    if (i % 600 === 300 + me.i * 200) st.relay.meters.player.gauge = 100;
+    return { moveX: gap > 150 ? dx / gap : 0, moveY: gap > 150 ? dy / gap : 0, aimX: foe.x, aimY: foe.y, autoAim: true, ult: true };
+  }));
+  const list = (me, mine) => me.events.filter(event => event.type === "ULT_CAST" && (event.team === "player") === mine).map(event => event.moveId);
+  for (const me of duel.sides) {
+    const other = duel.sides[1 - me.i], cast = list(me, true);
+    assert.ok(cast.length >= 2 && cast.every(id => id.startsWith("special-")), `${cast}`);
+    assert.deepEqual(list(other, false), cast);
+  }
+  same(duel, "health bars agree");
+});
+
 test("what the attacker saw land mostly did, on a slow line too; the one who is hit decides", async () => {
   for (const [lagMs, floor] of [[60, 0.65], [300, 0.5]]) {
     let saw = 0, took = 0;
