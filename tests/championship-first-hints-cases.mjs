@@ -61,10 +61,10 @@ async function once(t,{app,storage},id,light,options={}){
 }
 const REAL={clockPolicy:'REALTIME_V1'};
 
-test('the slice: nine hints in a fixed order, each owed once where it belongs, kept beside the cards, and none for an older game',()=>{
-  assert.deepEqual(FIRST_HINT_IDS,['ILLNESS','INJURY','WASTE','FOOD_OLD','NIGHT','TALENT_POINT','GROWTH','HUNT_BAIT','HUNT_SLEEP_SHOT']);
-  // The plan's seven triggers: droppings; illness or injury; the first night; old food; a bait or a sleep shot; growth; a talent point.
-  assert.deepEqual(FIRST_HINTS.map(hint=>hint.where),['RANCH','RANCH','RANCH','RANCH','RANCH','RANCH','ROW','HUNT','HUNT']);
+test('the slice: ten hints in a fixed order, each owed once where it belongs, kept beside the cards, and none for an older game',()=>{
+  assert.deepEqual(FIRST_HINT_IDS,['COLLAPSED','ILLNESS','INJURY','WASTE','FOOD_OLD','NIGHT','TALENT_POINT','GROWTH','HUNT_BAIT','HUNT_SLEEP_SHOT']);
+  // The plan's triggers + Batch 1 COLLAPSED: collapsed; illness or injury; droppings; old food; the first night; a talent point; growth; a bait or a sleep shot.
+  assert.deepEqual(FIRST_HINTS.map(hint=>hint.where),['RANCH','RANCH','RANCH','RANCH','RANCH','RANCH','RANCH','ROW','HUNT','HUNT']);
   assert.equal(FIRST_HINT_FOOD_FRESHNESS,1440/4,'three of the four hours gone');
   for(const hint of FIRST_HINTS){assert.equal(hint.text,`FIRST_HINT_${hint.id}`);assert.ok(Object.isFrozen(hint));}
   // Every lit key is one the game has.
@@ -91,6 +91,15 @@ test('the slice: nine hints in a fixed order, each owed once where it belongs, k
   assert.deepEqual(normalizeFirstSteps({...JSON.parse(JSON.stringify(state)),hints:['WASTE','WASTE','X','ILLNESS']}).hints,['ILLNESS','WASTE']);
   assert.equal(firstHintDue(null,'RANCH',{WASTE:true}),null,'an older game is told nothing');
   assert.equal(markFirstHintShown(null,'WASTE'),null);
+});
+
+test('collapsed: the first collapsed partner takes priority and lights the matching rescue tool',async t=>{
+  const sick=await started(t,save=>{save.creature.nativeProfile.fields['138']=1;save.creature.nativeProfile.fields['180']=1200;save.creature.nativeProfile.fields['13c']=1;});
+  await once(t,sick,'COLLAPSED',{tool:'medicine'});
+  const hurt=await started(t,save=>{save.creature.nativeProfile.fields['134']=1;save.creature.nativeProfile.fields['180']=1200;save.creature.nativeProfile.fields['13c']=1;});
+  await once(t,hurt,'COLLAPSED',{tool:'woundMedicine'});
+  const hungry=await started(t,save=>{save.creature.nativeProfile.fields['008']=2;save.creature.nativeProfile.fields['184']=1200;save.creature.nativeProfile.fields['13c']=1;});
+  await once(t,hungry,'COLLAPSED',{tool:'feed'});
 });
 
 test('illness: the first sick partner lights 藥品',async t=>{
@@ -368,7 +377,7 @@ test('the hint on the page: a key inside a menu is lit through its menu key, and
 test('the lines: one short line each, numbers as the game shows them, said in every language',t=>{
   t.after(()=>setLocale('zh-Hant'));
   const keys=[...FIRST_HINTS.filter(hint=>hint.where!=='ROW').map(hint=>hint.text),'FIRST_HINT_DISMISS'];
-  assert.equal(keys.length,9,'growth has no line of its own: its row already speaks');
+  assert.equal(keys.length,10,'growth has no line of its own: its row already speaks');
   setLocale('zh-Hant');
   const zh=Object.fromEntries(keys.map(key=>[key,uiText(key)]));
   for(const [key,line] of Object.entries(zh)){
