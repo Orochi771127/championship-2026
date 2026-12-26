@@ -2,16 +2,136 @@
   "schemaVersion": 1,
   "characters": [
     {
+      "speciesId": "species-088",
+      "displayCode": "MA22",
+      "path": "assets/production/characters/chibi-pixel-20261123/MA22/signature.v1.json",
+      "sha256": "a4b34e0231e5154dc2eacfa214ca7c70164b44627b9097074116fb7c3228e587"
+    },
+    {
+      "speciesId": "species-149",
+      "displayCode": "AW18",
+      "path": "assets/production/characters/chibi-pixel-20261123/AW18/signature.v1.json",
+      "sha256": "de6dab9e1226e3ea272207aab96ec6204e555485bc7100798f42124513d205f4"
+    },
+    {
       "speciesId": "species-156",
       "displayCode": "AW25",
       "path": "assets/production/characters/chibi-pixel-20261123/AW25/signature.v1.json",
       "sha256": "bfaa168829b04856b7581960cf2e2e9079d49ef073d8ac8d7bcf21a33afcd9e5"
     },
     {
+      "speciesId": "species-179",
+      "displayCode": "AW50",
+      "path": "assets/production/characters/chibi-pixel-20261123/AW50/signature.v1.json",
+      "sha256": "1877961f72b72d124b9817e448d7b143d935941a7620e777224fb9e08d4394ff"
+    },
+    {
+      "speciesId": "species-180",
+      "displayCode": "AW04",
+      "path": "assets/production/characters/chibi-pixel-20261123/AW04/signature.v1.json",
+      "sha256": "c99809fbd59a6a4406a9c6ca117cf7010199852873593fe24514fa3152109ada"
+    },
+    {
+      "speciesId": "species-193",
+      "displayCode": "UL10",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL10/signature.v1.json",
+      "sha256": "2adef3d1a025fd13efed6eb178a5849ff5f35db723d349ca42a3f677f49ae78e"
+    },
+    {
+      "speciesId": "species-195",
+      "displayCode": "UL12",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL12/signature.v1.json",
+      "sha256": "874eca5b692ebebd0eb9f905e5a21b0294abda282ea3926634586c4de055b0bc"
+    },
+    {
+      "speciesId": "species-196",
+      "displayCode": "UL14",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL14/signature.v1.json",
+      "sha256": "02c191ffc0bb04efec0d9e828112d20b9db26ac11bf9e49ef04581d48381a34b"
+    },
+    {
+      "speciesId": "species-198",
+      "displayCode": "UL19",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL19/signature.v1.json",
+      "sha256": "a4925180fbaf152ed97df3c4833109ef481effeb868c3ec438f8803e36af6237"
+    },
+    {
+      "speciesId": "species-201",
+      "displayCode": "UL23",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL23/signature.v1.json",
+      "sha256": "c8a03ebd0c56727cab48b55a330e719bd9a73209c5812621c8891528ddec1c3b"
+    },
+    {
+      "speciesId": "species-202",
+      "displayCode": "UL24",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL24/signature.v1.json",
+      "sha256": "8ee2e7509684d58b39138807983768340daed3a23480756d5e46cd9d174e8b2f"
+    },
+    {
+      "speciesId": "species-205",
+      "displayCode": "UL27",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL27/signature.v1.json",
+      "sha256": "71eeb0d06e04600f85f31fba5787646cb0656dbfb58a4dad2adbce03529fd06d"
+    },
+    {
+      "speciesId": "species-206",
+      "displayCode": "UL29",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL29/signature.v1.json",
+      "sha256": "af9c89123528e449c98932d47a7d87c7bc87a3a06c61ac8e6476f16a158a95de"
+    },
+    {
+      "speciesId": "species-208",
+      "displayCode": "UL31",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL31/signature.v1.json",
+      "sha256": "97e26e432ae2c610888a70bfd01ef4ef383c12390bbc2aad1edb50b2d330658d"
+    },
+    {
+      "speciesId": "species-210",
+      "displayCode": "UL35",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL35/signature.v1.json",
+      "sha256": "ea8a9f6383058e700ce2df393f20252308f76012465286b721b7848fda65e0c5"
+    },
+    {
+      "speciesId": "species-211",
+      "displayCode": "UL33",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL33/signature.v1.json",
+      "sha256": "5ef73806a1d1b912d16b491f13afa2d07947e407e607c6132ac8543431567f64"
+    },
+    {
+      "speciesId": "species-214",
+      "displayCode": "UL38",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL38/signature.v1.json",
+      "sha256": "c2447fa06500f13bcce3a6ff29ea7ed024b010f0e051175ece301e0a6b46a9b6"
+    },
+    {
+      "speciesId": "species-215",
+      "displayCode": "UL39",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL39/signature.v1.json",
+      "sha256": "f6406bc5bc467c12872f96f117ef28f3501761c3f64ae212abd1bfd02cf6b3c0"
+    },
+    {
+      "speciesId": "species-217",
+      "displayCode": "UL22",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL22/signature.v1.json",
+      "sha256": "d55964ee25815ce31c24070d52e1fa8ef8d720bc216e01a008f4576e1fb22b2e"
+    },
+    {
       "speciesId": "species-220",
       "displayCode": "UL01",
       "path": "assets/production/characters/chibi-pixel-20261123/UL01/signature.v1.json",
       "sha256": "3ddc03762f755a3be73d255e7517ddc41773073ba226ae5ed1fbe8fe9f9422e8"
+    },
+    {
+      "speciesId": "species-221",
+      "displayCode": "UL17",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL17/signature.v1.json",
+      "sha256": "c342929f559f254b4c2bb70130ce19560e5773f1c525da915334ec2eee803e2b"
+    },
+    {
+      "speciesId": "species-229",
+      "displayCode": "UL34",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL34/signature.v1.json",
+      "sha256": "bf29401317fe208ae89cac6b62e9c6cac8523c1f240e195e0f2b0e5a4a277350"
     }
   ]
 }

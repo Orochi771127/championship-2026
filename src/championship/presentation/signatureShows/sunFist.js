@@ -4,7 +4,8 @@
 //
 // One show for every mode, like bambooGrove.js: who, whom and which tick (1/60 s), nothing of a battle. The fist takes its
 // angle from the two bodies, so any direction works (pack `sun-fist`, scripts/vfx/specials).
-import {clamp, drawBurst, drawGather, drawMark, drawWake, layout, mix, smooth} from './sunParts.js';
+import {clamp, layout, mix, smooth} from './stage.js';
+import {drawBurst, drawGather, drawMark, drawWake} from './sunParts.js';
 
 export const SUN_FIST = Object.freeze({pack: 'sun-fist', strike: 86, latest: 112, ticks: 182, after: 80, leave: 132});
 

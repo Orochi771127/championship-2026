@@ -489,6 +489,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       const heldFrames = entry.heldFrames ?? 0, animationFrame = (view.animationFrame ?? view.clock.frames) + heldFrames;
       const signature = stepSignatureMove(entry.signature ??= {}, {focus, frame:view.animationFrame ?? view.clock.frames, evolving:Boolean(evolution),
         sequenceId:combatant.nativeAnimation?.sequenceId ?? combatant.animationRequest?.sequenceId});
+      if (signature) signature.tick = autoMoveAtlas?.specialTick(combatant.slot, signature.tick) ?? signature.tick; // it strikes when the damage comes
       let motion = null;
       if (evolution && evolution.pose.pose === 'win' && entry.winPose !== false) {
         motion = entry.actor.battleAnimator?.apply({battleFrame:animationFrame, sequenceId:33, sequenceRequestId:'evolution', specialPrelude:true}) ?? null;

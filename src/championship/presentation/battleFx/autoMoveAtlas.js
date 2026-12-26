@@ -741,6 +741,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     for (const a of view.nativeLifecycle?.effectActors ?? []) {
       const o = a.origin;
       if (straightPart(o) === 1 && straightTips.has(castOf(o))) continue;
+      if (shows.owns(o)) continue; // the show carries this cast, its flying art too
       const family = autoMoveBindings.get(o?.moveId)?.family;
       if (family !== 'travel' && family !== 'beam') continue;
       if (!o.contactProbe && !(nativeFlightSelectors.has(o.moveId) && nativeFlightSelectors.get(o.moveId) === o.selector)) continue;
@@ -967,7 +968,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     atlas.endFrame(dt);
   }
   return {update, supports:key=>records.has(key), ownsActor:id=>owned.has(id), ownsContact:id=>contactIds.has(id),
-    impact, hasBeamFinisher:key=>beamFinishers.has(key), body:slot=>shows.body(slot) ?? crowns.body(slot), settle, takesHit:hits.takes, strike:hits.strike,
+    impact, hasBeamFinisher:key=>beamFinishers.has(key), body:slot=>shows.body(slot) ?? crowns.body(slot), specialTick:shows.clock, settle, takesHit:hits.takes, strike:hits.strike,
     ownsTaunt:id=>ownedTaunts.has(id),
     ownsNativeImpact:id=>claimedContacts.has(id),
     ownsSupport:r=>ownedSupport.has(r), ownsHeal:(slot,amount)=>heals.has(slot+"/"+amount),
