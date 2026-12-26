@@ -12,7 +12,7 @@ import { relayPartner } from './dataArenaRelayRoster.js';
 import { partnerLook } from '../../contracts/championshipContracts.js';
 
 /** Changed whenever two builds could not fight each other; both sides must bring the same one. */
-export const ARENA_NET_VERSION = 5; // 5 (2026-12-25): a power move holds the fight 2 s; an older tab goes on after 0.55 s. 4 (2026-12-24): an evolution holds the fight 4 s or 5 s; an older tab goes on after 1.7 s. 3 (2026-12-23): the 3v3 range is larger; an older tab fights on the small field. 2 (2026-12-22): moves without damage settle on the device of the one they touch; an older tab would not
+export const ARENA_NET_VERSION = 6; // 6 (2026-12-26): the power key casts the partner's own special and shares one team meter with the burst; an older tab knows neither the move nor the meter. 5 (2026-12-25): a power move holds the fight 2 s; an older tab goes on after 0.55 s. 4 (2026-12-24): an evolution holds the fight 4 s or 5 s; an older tab goes on after 1.7 s. 3 (2026-12-23): the 3v3 range is larger; an older tab fights on the small field. 2 (2026-12-22): moves without damage settle on the device of the one they touch; an older tab would not
 export const ARENA_NET = Object.freeze({
   snapshotSteps: 5, // 12 a second at 60 steps
   urgentSteps: 2,   // a hit or a new state is told at once, but never more often than this

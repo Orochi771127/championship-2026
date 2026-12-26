@@ -38,6 +38,11 @@ export function relayPerformanceShot(film) {
   // fight is held. The wide shot with the whole warning is back 0.4 s before the fight goes on, so both sides can plan.
   const weight = smoothStep(film.elapsed / (evolution ? 0.28 : 0.3))
     * (evolution ? 1 : 1 - smoothStep((film.elapsed - (cue.duration - 0.9)) / 0.5));
+  // A partner's own special: from the caster over to the two of them, and close by until its blow has come.
+  if (cue.show) {
+    const over = smoothStep((film.elapsed - 0.95) / 0.45);
+    return { x: cue.x + (cue.show.x - cue.x) * 0.5 * over, y: cue.y + (cue.show.y - cue.y) * 0.5 * over, evolution: false, weight: smoothStep(film.elapsed / 0.3), handback: over, over, cue };
+  }
   // Both reveals finish half a second before the wave. Reacquire the live frame in that remaining hold.
   const handback = evolution ? smoothStep((film.elapsed - (cue.duration - .40)) / .36) : 0;
   return { x: cue.x, y: cue.y, evolution, weight, handback, cue };
@@ -257,11 +262,12 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         }
         if (evolutionTail) {
           evolutionTail.elapsed += Math.max(0, dtMs);
-          const tail = evolutionTail.weight * (1 - smoothStep(evolutionTail.elapsed / 360)) * (1 - weight);
+          const stay = evolutionTail.cue.show ? 700 : 0; // a special's blow comes 0.35 s after the hold
+          const tail = evolutionTail.weight * (1 - smoothStep((evolutionTail.elapsed - stay) / 360)) * (1 - weight);
           anchorX += evolutionTail.x * tail;
           anchorY += evolutionTail.y * tail;
           weight += tail;
-          if (evolutionTail.elapsed >= 360) evolutionTail = null;
+          if (evolutionTail.elapsed >= 360 + stay) evolutionTail = null;
         }
         // A Journey zone keeps the whole field in view, so 1.45x of it stays small. Its films close in as far as the
         // standalone field does (cover fit, then 1.45x), set the body in the middle of the HUD-free area and keep the
@@ -287,7 +293,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           if (landscapeRelay && shot?.cue.kind === "POWER") {
             // The move's banner crosses the upper half: the caster stands clear below it, between pad and keys.
             shotView = { ...shotView, x: shotView.x + (viewport.width * 0.44 - shotView.anchorX) * weight,
-              y: shotView.y + (viewport.height * 0.8 - shotView.anchorY) * weight };
+              y: shotView.y + (viewport.height * (0.8 - 0.2 * (shot.over ?? 0)) - shotView.anchorY) * weight };
           }
           let share = 1;
           const handback = shot?.handback ?? 1;
@@ -309,7 +315,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           totalZoom *= scale;
           screenX = ox * scale + shotView.x * share;
           screenY = oy * scale + shotView.y * share;
-          if (shot?.evolution) {
+          if (shot?.evolution || shot?.cue.show) {
             heldEvolution = { cue: shot.cue, x: anchorX / weight, y: anchorY / weight, weight: weight * share };
           }
         }

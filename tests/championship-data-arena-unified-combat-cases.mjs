@@ -2020,7 +2020,7 @@ test("phase 21 / original moves return: own moves first, original shapes, own ef
   assert.ok(sceneSrc.includes("originalLobbed = originalFx.lob(") && sceneSrc.includes("if (!originalLobbed) elementFx.meteorDrop?.("));
   assert.ok(sceneSrc.includes("originalFx?.update(dt * 1000);"));
   assert.ok(v2Src.includes("ownsBurst") && v2Src.includes('if (!crisp && (pk === "fire"'), "PixelFX drops its cloud puffs over original cells");
-  assert.ok(screenSrc.includes("const el10Tag = (id) =>"), "lobby cards tag own moves with their element");
+  assert.ok(screenSrc.includes("const el10Tag = (id, el10 = moveEl10(id)) =>"), "lobby cards tag own moves with their element");
 });
 
 test("passive Skill II belongs to a saved individual, never their species or native special move slots", async () => {
@@ -2063,7 +2063,7 @@ test("an equipped passive stays with the individual through tier-two burst", () 
     });
     sim.reviewHoldRivals(true);
     const s = sim.getState();
-    s.relay.team[s.relay.active].burst.phase = "READY";
+    Object.assign(s.relay.team[s.relay.active].burst, { gauge: 100, phase: "READY" });
     sim.step({ burst: true });
     // The whole evolution II show is five seconds (burstEvolutionTimeline.js).
     for (let i = 0; i < 300; i++) sim.step({});
@@ -2144,17 +2144,17 @@ test("RELAY AI can select a ready lunge ultimate within its actual travel distan
 
 // The third rival of a Journey stage whose lead carries a lunge ultimate (until 2026-12-21 this was 1-1 with PB-308,
 // a thunder move its wood rival should never have had; main-line rivals now fight with their own element's moves).
-test("the third rival of a Journey stage can launch and release its lunge ultimate in normal auto play", async () => {
+test("the third rival of a Journey stage can launch and release its own special in normal auto play", async () => {
   const { campaignRivals, campaignMechanic, CAMPAIGN_ZONES } = await import("../src/championship/contracts/productCampaign.js");
   const { relaySpeciesKit } = await import("../src/championship/modes/dataArena/dataArenaRelayKits.js");
-  const { PB324_BY_ID } = await import("../src/championship/modes/dataArena/dataArenaPb324Catalog.js");
+  const { ownSpecialOf } = await import("../src/championship/modes/dataArena/dataArenaSignature.js");
   let stage = null;
   for (const zone of CAMPAIGN_ZONES) for (let s = 1; s <= 6 && !stage; s++) {
     if (campaignMechanic(zone.zone, s)?.kind === "BOSS") continue;
-    const lead = campaignRivals(zone.zone, s)[2], ult = relaySpeciesKit(Number(lead.speciesId.slice(-3)), lead.element).ultimate;
-    if (PB324_BY_ID[ult]?.type === "LUNGE") stage = { zone, s, ult };
+    const ult = ownSpecialOf(campaignRivals(zone.zone, s)[2].speciesId);
+    if (ult) stage = { zone, s, ult };
   }
-  assert.ok(stage, "a Journey lead with a lunge ultimate");
+  assert.ok(stage, "a Journey lead with its own special");
   const sim = createDataArenaSimulation({
     seed: 3, mode: "RELAY", relayRules: "pb", moveSystem: "v2", controlMode: "AUTO", aiDifficulty: "normal",
     partnerId: "ember-lizard", relayReserveId: "relay-species-079", relayThirdId: "relay-species-087",

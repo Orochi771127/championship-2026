@@ -46,6 +46,9 @@ import { createDataArenaRelayEffects } from './dataArenaRelayEffects.js';
 import { createArenaMoveAtlas } from './dataArenaMoveAtlas.js';
 import { createDataArenaElementFx } from './dataArenaElementFx.js';
 import { createDataArenaPixelFxV2 } from './dataArenaPixelFxV2.js';
+import { createPbPartLibrary } from './dataArenaPbPartLibrary.js';
+import { createArenaSignatureShows, fieldedFighters } from './dataArenaSignatureShow.js';
+import { isOwnSpecial } from '../../modes/dataArena/dataArenaSignature.js';
 import { createStageFieldArt, drawStagePatches, drawStageThorns, stageGroundKey } from './dataArenaStagePatchArt.js';
 import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js';
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
@@ -387,6 +390,27 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
   }
   prepareFieldedKits();
+  // The partners' own specials: the shows of the normal battle, on the 3v3's own floor (OWN_SPECIALS_20261226).
+  const ownShows = state.gameMode === 'RELAY' && state.relayRules === 'pb' && typeof createArenaSignatureShows === 'function'
+    ? createArenaSignatureShows({ parts: createPbPartLibrary(PIXI, groundVfx, particles, null, () => true), place: showPlace, reducedMotion }) : null;
+  if (ownShows) rollback.push(() => ownShows.dispose());
+  /** A fighter as a show sees it: the floor under its drawing (raised with a flying one) and its drawn size. */
+  function showPlace(body) {
+    const box = casterView(body.id)?.drawnBox?.();
+    return box?.height > 0 ? { x: body.x, y: body.y - floorOffset(body.x, body.y) - flightRise(body.id), width: Math.min(box.width, box.height * 1.6), height: box.height } : null;
+  }
+  /** A show can carry its caster's drawing off (up into the sky, over to the foe); the fighter itself stays where it is. */
+  function carryBody(actorView, body) {
+    const by = ownShows?.body(body), { sprite, shadow } = actorView, was = shadow.carried;
+    if (was && shadow.x === was.x && shadow.y === was.y) shadow.position.set(was.homeX, was.homeY); // not set anew this frame
+    shadow.carried = null;
+    if (!by) return;
+    sprite.position.set(sprite.x + by.offsetX, sprite.y + by.offsetY - by.lift);
+    sprite.scale.set(sprite.scale.x * by.squashX, sprite.scale.y * by.squashY);
+    const homeX = shadow.x, homeY = shadow.y;
+    shadow.position.set(homeX + by.offsetX, homeY + by.offsetY); // on the floor under it
+    shadow.carried = { homeX, homeY, x: shadow.x, y: shadow.y };
+  }
   const purePixelFx = Boolean(elementFx?.isPixelFxV2);
   // STAGE_MECHANICS_20261215: the mud or vines a Journey stage lays as its rule, under every other ground mark.
   // The still part is redrawn only when it changes (stageGroundKey); the few moving marks are redrawn each frame.
@@ -2989,6 +3013,20 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
     for (const event of events) {
       if (deferToLanding(event)) continue;
+      if (ownShows && event.type !== 'MOVE_CONTACT') {
+        const caster = event.casterId != null || event.type === 'ULT_CAST' ? casterBody(event) : null;
+        const foe = caster === state.player ? state.rivals.find(r => r.active !== false && r.hp > 0) ?? null : state.player;
+        if (ownShows.event(event, caster, foe)) {
+          environmentView?.observe?.(event);
+          if (event.type === 'ULT_CAST') { lockOnCallout(event); crowdReact("CHEER", event.x, 1.2); }
+          if (event.type === 'ZONE_BURST') { camera.addTrauma(0.3); hitStop = Math.max(hitStop, reducedMotion ? 0 : 0.055); }
+          if (event.type === 'CAST_RELEASE') {
+            const release = lastRelease[event.team === 'player' ? 'player' : 'rival'] = { moveId: event.moveId, speciesId: casterSpecies(event), angle: event.angle ?? 0, ultimate: true };
+            if (event.actionId != null) { releasedActions.set(event.actionId, release); if (releasedActions.size > 96) releasedActions.delete(releasedActions.keys().next().value); }
+          }
+          continue;
+        }
+      }
       environmentView?.observe?.(event);
       bossArt?.observe(event,state.time,state.relay?.boss);
       const confirmed = event.contact;
@@ -4795,12 +4833,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       : state.laser.firing || player.cast || player.lunge || player.recovery > 0 ? DATA_ARENA_SEQUENCES.ATTACK
       : Math.hypot(player.vx, player.vy) > 30 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
     // No shield blink while a film holds the clock: it would freeze half-faded over the whole close-up.
-    const blink = !reducedMotion && player.invulnerable > 0 && player.state !== "DASH" && !film?.cues.some(c => c.side === "player") && Math.floor(elapsed * 14) % 2 === 0;
+    const blink = !reducedMotion && player.invulnerable > 0 && player.state !== "DASH" && !isOwnSpecial(player.cast?.moveId) && !film?.cues.some(c => c.side === "player") && Math.floor(elapsed * 14) % 2 === 0;
     const sink = player.state === "FALLING" ? clamp(player.stateTime / 0.7, 0, 1) : 0;
     const rivalNow = state.rivals.find((rival) => rival.active !== false && rival.hp > 0) ?? null;
     const playerFlight = updateFlight('player', player, playerView, rivalNow, Boolean(rescue || riding));
     playerView.update(film?.cues.some(c => c.side === "player") ? performanceMs : dtMs, { flight: playerFlight, x: rescue?.x ?? player.x, y: rescue?.y ?? (riding ? mate.y - 2 : player.y), facing: rescue ? 1 : player.facing, flash: player.hitFlash,
       alpha: blink ? 0.35 : 1, lift: rescue?.lift ?? (riding ? 44 : (player.airZ ?? 0)), seq: playerSeq, sink });
+    carryBody(playerView, player);
     if(rescue) {
       // Frame the smallest partners at the same readable height as the rest.
       const sprite=playerView.sprite, tex=sprite.texture, box=tex.trim??tex.orig;
@@ -4878,7 +4917,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         : rival.cast || rival.lunge || rival.recovery > 0 ? DATA_ARENA_SEQUENCES.ATTACK : Math.hypot(rival.vx, rival.vy) > 30 || rival.dashTimer > 0 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
       if (rival.zoneBoss) bossArt.restore(actorView.sprite);
       const rivalFlight = rival === state.rivals[0] ? updateFlight('rival', rival, actorView, player, Boolean(rescue || rival.zoneBoss)) : null;
-      actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { flight: rivalFlight, x: rescue?.bx ?? rival.x, y: rescue?.by ?? rival.y, facing: rescue ? -1 : rival.facing, flash: rival.zoneBoss && rival.hp<=0 ? 0 : rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
+      actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { flight: rivalFlight, x: rescue?.bx ?? rival.x, y: rescue?.by ?? rival.y, facing: rescue ? -1 : rival.facing, flash: rival.zoneBoss && rival.hp<=0 ? 0 : rival.hitFlash, alpha: rival.invulnerable > 0 && !isOwnSpecial(rival.cast?.moveId) && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
+      carryBody(actorView, rival);
       relayDeployment(actorView, rival);
       if (!rescue && rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<GATEKEEPER_HEIGHT*.41 &&
           state.player.y<rival.y && state.player.y>rival.y-GATEKEEPER_HEIGHT) actorView.container.alpha=.64;
@@ -4936,6 +4976,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     statusFx?.retireExcept(statusShown); statusShown.clear();
     // Run elementFx AFTER actor views update so follow() / visualX / visualY have zero 1-frame lag!
     elementFx?.update(fxDt * 1000);
+    ownShows?.field(fieldedFighters(state));
+    ownShows?.update(hitStop > 0 || film ? 0 : dt, film);
 
     // Enemies.
     const seen = new Set();

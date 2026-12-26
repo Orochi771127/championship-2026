@@ -289,7 +289,10 @@ function checkFilm(sim, input, expectedTicks) {
 test('two simultaneous R casts spend once, freeze live projectiles and leave a playable guard window before release', () => {
   const {sim,s,p,r} = fieldMatch();
   const cast = (a,b) => sim.internals.beginCast(a, a.kit.ultimate, b.x,b.y,{ultimate:true});
+  assert.equal(cast(p,r),false,'an empty team meter: no special');
+  s.relay.meters.player.gauge=s.relay.meters.rival.gauge=100;
   assert.ok(cast(p,r)); assert.ok(cast(r,p));
+  assert.deepEqual([s.relay.meters.player.gauge,s.relay.meters.rival.gauge],[0,0]);
   const paid = p.energy;
   assert.equal(cast(p,r),false);
   assert.equal(s.relay.performance.cues.length,2);
@@ -311,12 +314,12 @@ test('two simultaneous R casts spend once, freeze live projectiles and leave a p
   assert.ok(!releases.some(e=>e.type==='EVOLUTION_WAVE'));
 });
 
-test('ordinary casts use battle time and threshold reads unrounded TP', () => {
+test('ordinary casts use battle time and the power key reads the unrounded team meter', () => {
   const {sim,s,p,r} = fieldMatch();
   p.cooldowns = {};
-  p.energy = 79.99;
+  s.relay.meters.player.gauge = 99.99;
   assert.equal(sim.getSnapshot().kit.powerReady,false);
-  p.energy=80;
+  s.relay.meters.player.gauge = 100;
   assert.equal(sim.getSnapshot().kit.powerReady,true);
   const before=s.time;
   assert.ok(sim.internals.beginCast(p,p.kit.moves[0],r.x,r.y));
@@ -329,7 +332,7 @@ test('one final evolution wave per entrant, with wall, column, distance and simu
   for (const kind of ['near','outside','column','wall','simultaneous']) {
     const {sim,s,p,r} = fieldMatch();
     const b=s.relay.team[s.relay.active].burst;
-    b.phase='READY';
+    b.gauge=100; b.phase='READY';
     if (kind==='outside') r.x=p.x+158;
     if (kind==='column') {
       const prop=sim.grid.spawnTemporaryProp({col:18,row:23,material:'BASALT'});
@@ -341,7 +344,7 @@ test('one final evolution wave per entrant, with wall, column, distance and simu
     }
     if (kind==='simultaneous') {
       assert.ok(r.burst);
-      r.burst.phase='READY'; r.burst.requested=true;
+      r.burst.gauge=100; r.burst.phase='READY'; r.burst.requested=true;
     }
     sim.step({burst:true});
     const x=r.x;
@@ -423,7 +426,7 @@ test('a Journey zone holds and films swaps and bursts like the public 3v3; witho
   };
   {
     const { sim, s } = zone(true);
-    s.relay.team[s.relay.active].burst.phase = 'READY';
+    Object.assign(s.relay.team[s.relay.active].burst, { gauge: 100, phase: 'READY' });
     sim.step({ burst: true });
     assert.deepEqual(s.relay.performance?.cues.map(c => c.kind), ['EVOLVE'], 'the burst is held');
     assert.equal(checkFilm(sim, { burst: true }, 300), 300, 'for the whole 5 s');
@@ -434,7 +437,7 @@ test('a Journey zone holds and films swaps and bursts like the public 3v3; witho
   }
   {
     const { sim, s } = zone(false);
-    s.relay.team[s.relay.active].burst.phase = 'READY';
+    Object.assign(s.relay.team[s.relay.active].burst, { gauge: 100, phase: 'READY' });
     sim.step({ burst: true });
     assert.ok(!s.relay.performance, 'no burst film');
     sim.step({ switchPartner: true });

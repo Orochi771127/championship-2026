@@ -7,6 +7,7 @@ import {
 import { RELAY_MAP_IDS } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
 import { DATA_ARENA_KITS } from '../src/championship/modes/dataArena/dataArenaConfig.js';
 import { journeyProgress, normalizeJourney } from '../src/championship/contracts/productJourney.js';
+import { ownSpecialOf } from '../src/championship/modes/dataArena/dataArenaSignature.js';
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 import { DATA_ARENA_UPGRADES } from '../src/championship/modes/dataArena/dataArenaUpgrades.js';
 import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
@@ -155,7 +156,7 @@ test('every main-line rival fights with the PB moves of its own element, plus wh
       const allowed = [learned.signature, learned.secondPart, ...relaySecondMoves(index, own), ...relayCoverageMoves(index, own)];
       const off = id => PB324_BY_ID[id]?.element !== own;
       if (body.kit.moves.slice(0, 3).filter(off).length > 1) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: two borrowed moves`);
-      if (off(body.kit.ultimate)) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: ultimate ${body.kit.ultimate}`);
+      if (body.kit.ultimate !== ownSpecialOf(body.speciesId)) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: ultimate ${body.kit.ultimate}`);
       for (const id of body.kit.moves) {
         seen.add(id);
         if (off(id) && !allowed.includes(id)) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: ${id} ${PB324_BY_ID[id]?.element}`);
