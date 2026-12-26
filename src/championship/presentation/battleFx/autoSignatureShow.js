@@ -1,0 +1,73 @@
+// The partners' own specials in the normal battle: this file only tells a show (presentation/signatureShows) who, whom
+// and which tick. Presentation only: the battle keeps its launch, contact, damage and length. The tick is the one the
+// partner's special drawings are played on, so body and effects cannot drift apart.
+import {SIGNATURE_SHOW_MOVES, signatureShow} from '../signatureShows/index.js';
+
+const MOVES = new Set(SIGNATURE_SHOW_MOVES);
+
+export function createSignatureShows({parts, reducedMotion = false}) {
+  const live = new Map(); // caster slot -> its show
+  const shown = new Map(); // caster slot -> the move its last show was for: the battle's own sprites of it outlive the show
+  const px = (at, rect, scale) => ({x: rect.x + at.x * scale, y: rect.y + at.y * scale, width: at.width * scale, height: at.height * scale});
+  // Where the battle has it standing, not where a show has carried its drawing.
+  const native = (body, rect, scale) => ({x: ((body.standX ?? body.x) - rect.x) / scale, y: ((body.standY ?? body.groundY) - rect.y) / scale, width: body.width / scale, height: body.height / scale});
+
+  function begin(launch, cue, species, bodies, rect, scale) {
+    const body = bodies?.get(launch.ownerSlot), look = signatureShow(launch.moveId, species);
+    shown.delete(launch.ownerSlot);
+    if (!look || !(body?.width > 0) || body.down || !parts.ready(look.pack)) return;
+    let foe = bodies.get(launch.targetSlot);
+    if (!(foe?.width > 0)) {
+      let gap = Infinity; foe = null;
+      for (const other of bodies.values()) if (other.team !== body.team && !other.down && other.width > 0) {
+        const far = Math.hypot(other.x - body.x, other.groundY - body.groundY); if (far < gap) { gap = far; foe = other; }
+      }
+    }
+    if (!foe) return;
+    shown.set(launch.ownerSlot, launch.moveId);
+    live.set(launch.ownerSlot, {look, moveId: launch.moveId, object: launch.object, start: cue.startFrame, tick: 0, struck: null, since: null, hit: false, leave: look.leave,
+      side: Math.sign(foe.x - body.x) || Math.sign(body.facing) || 1, from: native(body, rect, scale), to: native(foe, rect, scale)});
+  }
+
+  /** `dt`: ms of the picture. After its blow the battle hurries on to make up for the freeze; what falls and flies does not. */
+  function update(view, bodies, dt, rect, scale) {
+    const cue = view.specialPrelude, frame = view.animationFrame ?? view.clock?.frames ?? 0;
+    for (const launch of view.nativeLifecycle?.active ?? []) {
+      if (!MOVES.has(launch.moveId) || launch.phase !== 'PRELUDE' || cue?.slot !== launch.ownerSlot || cue.moveId !== launch.moveId) continue;
+      if (live.get(launch.ownerSlot)?.start !== cue.startFrame) begin(launch, cue, view.combatants?.[launch.ownerSlot]?.speciesId, bodies, rect, scale);
+    }
+    for (const [slot, show] of live) {
+      const {look} = show, body = bodies?.get(slot), tick = frame - show.start;
+      if (show.struck !== null) show.since += dt * 0.06;
+      if (tick < 0 || (tick >= look.ticks && show.since >= look.after)) { live.delete(slot); continue; }
+      show.tick = tick;
+      if (show.struck === null && (show.hit || tick >= look.latest)) { show.struck = tick; show.since = 0; }
+      // It evolves: the new form stands where the battle has it. It is hit, thrown or walks off (its drawings end by the same
+      // rule, stepSignatureMove): it goes back at once. A move shifts its caster a few pixels by itself, that is not it.
+      if (body?.evolving) show.gone = true;
+      if (body && tick > 90 && tick < show.leave) {
+        const now = native(body, rect, scale);
+        if (body.down || body.acting === false || Math.hypot(now.x - show.from.x, now.y - show.from.y) > 24) show.leave = tick;
+      }
+      show.px = {from: px(show.from, rect, scale), to: px(show.to, rect, scale), side: show.side, tick, struck: show.struck, since: show.since, leave: show.leave, reducedMotion};
+      look.draw(parts, show.px);
+    }
+  }
+
+  return {
+    update,
+    /** The battle's own hit: the grove comes down. */
+    contact(c) {
+      const show = live.get(c.slot);
+      if (!show || show.moveId !== c.moveId) return false;
+      show.hit = true;
+      return true;
+    },
+    /** True for the battle's plain effect sprites of a cast that has its show. */
+    owns: origin => origin != null && shown.has(origin.slot) && shown.get(origin.slot) === origin.moveId,
+    /** Where the caster's drawing is, next to where the battle has it standing. */
+    body(slot) { const show = live.get(slot); return show?.px && !show.gone ? show.look.body?.(show.px) ?? null : null; },
+    size: () => live.size,
+    clear: () => { live.clear(); shown.clear(); }
+  };
+}

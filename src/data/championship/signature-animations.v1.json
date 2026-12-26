@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "characters": [
+    {
+      "speciesId": "species-156",
+      "displayCode": "AW25",
+      "path": "assets/production/characters/chibi-pixel-20261123/AW25/signature.v1.json",
+      "sha256": "bfaa168829b04856b7581960cf2e2e9079d49ef073d8ac8d7bcf21a33afcd9e5"
+    },
+    {
+      "speciesId": "species-220",
+      "displayCode": "UL01",
+      "path": "assets/production/characters/chibi-pixel-20261123/UL01/signature.v1.json",
+      "sha256": "3ddc03762f755a3be73d255e7517ddc41773073ba226ae5ed1fbe8fe9f9422e8"
+    }
+  ]
+}

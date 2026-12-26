@@ -1277,7 +1277,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
       if (bar.holdMs === 0) bar.ghost = Math.max(ratio, bar.ghost - dtMs / 900);
       if (bar.ghost < ratio) bar.ghost = ratio;
       if (!info || combatant.down) continue;
-      const p = toScreen(ctx, info.x, info.top);
+      const p = toScreen(ctx, info.x, info.top - (info.poseLift ?? 0));
       const width = clamp(info.width * (ctx.camera?.zoom ?? 1) * 0.8, 28, 54), height = 4;
       const x = clamp(p.x - width / 2, 4, viewport.width - width - 4), y = responsiveLayout ? clamp(p.y - 10, 4, Math.max(4, viewport.height - height - 4)) : Math.max(4, p.y - 10);
       const color = combatant.team === ctx.localTeam ? 0x45e0a8 : 0xff8a5c;
@@ -1402,7 +1402,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
     /** Per-slot character dressing the scene applies to its own sprite. */
     actorFx(slot) {
       const fx = actorFx.get(slot), own = lastCtx?.autoMoveAtlas?.body?.(slot) ?? null; // a move that moves its caster's whole body
-      if (!fx) return own;
+      if (!fx) return own && {...own, offsetX: 0, carried: own};
       const wave = Math.sin(elapsed / 28), ownX = own?.squashX ?? 1, ownY = own?.squashY ?? 1;
       if (juicy) {
         // Wind-up squash (1.12 x 0.88 at its peak) eases out over 140 ms; the
@@ -1412,10 +1412,10 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         const lungeSnap = reducedMotion ? 0 : Math.sin(fx.lunge * Math.PI) * fx.lungeDir * 7;
         return {flash: fx.flash, flashTint: fx.flashTint,
           squashX: (1 + fx.squash * 0.1 + windup * 0.12) * ownX, squashY: (1 - fx.squash * 0.08 - windup * 0.12) * ownY,
-          offsetX: reducedMotion ? 0 : push * fx.knockDir * fx.knockPx + fx.knock * wave * 1.2 + lungeSnap};
+          offsetX: reducedMotion ? 0 : push * fx.knockDir * fx.knockPx + fx.knock * wave * 1.2 + lungeSnap, carried: own};
       }
       return {flash: fx.flash, squashX: (1 + fx.squash * 0.1) * ownX, squashY: (1 - fx.squash * 0.08) * ownY,
-        offsetX: reducedMotion ? 0 : fx.knock * fx.knockDir * 3 + fx.knock * wave * 1.2 + Math.sin(fx.lunge * Math.PI) * fx.lungeDir * 4};
+        offsetX: reducedMotion ? 0 : fx.knock * fx.knockDir * 3 + fx.knock * wave * 1.2 + Math.sin(fx.lunge * Math.PI) * fx.lungeDir * 4, carried: own};
     },
     /** Juicy hit-stop: whether this slot's drawn frame should hold this frame. */
     holdFor(slot) { return Boolean(hitStop?.slots.has(slot)); },
