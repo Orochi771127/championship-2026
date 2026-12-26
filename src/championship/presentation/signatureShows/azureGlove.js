@@ -18,6 +18,7 @@ export function drawAzureGlove(parts, show) {
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
 
   if (reducedMotion) {
+    for (const age of again) if (age < 26) still('pow', 7, 3, to.x, heart, {layer: 'top', scale: big * 0.7, alpha: 1 - age / 26});
     if (since >= AZURE_GLOVE.after) return true;
     const alpha = Math.min(clamp((tick - 16) / 12), blown < 0 ? 1 : 1 - blown / 26); if (alpha <= 0) return true;
     still('ring-back', 10, 3, to.x, to.y - 4 * big, {layer: 'under', alpha}); still('ring-front', 10, 3, to.x, to.y - 4 * big, {layer: 'top', alpha}); if (blown >= 0) still('upper', 8, 2, to.x, to.y - 10 * big, {layer: 'under', alpha});
@@ -66,5 +67,5 @@ export function drawAzureGlove(parts, show) {
   return true;
 }
 
-/** Its own drawings carry the boxing: nothing moves its body. */
+/** It acts with its ordinary attack: nothing moves its body. */
 export const show = Object.freeze({...AZURE_GLOVE, draw: drawAzureGlove});

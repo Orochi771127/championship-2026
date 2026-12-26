@@ -17,6 +17,7 @@ export function drawPhoenixEgg(parts, show) {
   const back = {x: from.x, y: chest + 6 * size};
 
   // It strikes up to six times: a thinner ray each time.
+  if (reducedMotion) for (const age of again) if (age < 26) still('halo', 6, 2, to.x, heart, {layer: 'top', scale: wide * 0.74, alpha: 1 - age / 26}); // less motion: one still picture for each further hit
   if (!reducedMotion) for (const age of again) if (age < 22) { still('ray', 6, 1 + Math.floor(age / 4.4), to.x, to.y + 4 * wide, {layer: 'top', scale: wide * 0.8}); if (age < 18) still('halo', 6, Math.floor(age / 3), to.x, heart, {layer: 'top', scale: wide * 0.74}); }
   if (since >= PHOENIX_EGG.after) return true;
   if (reducedMotion) {

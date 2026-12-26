@@ -48,5 +48,5 @@ export function drawFrostfireCross(parts, show) {
   return true;
 }
 
-/** Its own drawings carry the two strokes: nothing moves its body. */
+/** It acts with its ordinary attack: nothing moves its body. */
 export const show = Object.freeze({...FROSTFIRE_CROSS, draw: drawFrostfireCross});

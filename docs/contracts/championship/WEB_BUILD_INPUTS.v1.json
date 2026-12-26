@@ -64012,7 +64012,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/azureGlove.js",
-        "sha256": "595051a2900ac50b7d8e8cfe429da7b661448ff8fb46707db8cffab3432c1fd5"
+        "sha256": "47cec2329bf9c8f0f93769dfef4b25700fb6260b95bee6ee1f56e55cdeb5f968"
       },
       {
         "path": "src/championship/presentation/signatureShows/bambooGrove.js",
@@ -64020,7 +64020,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/blackPlume.js",
-        "sha256": "167c22cd52759464ab74e166ace0428d6de1052d76f31882cb49b518e0d053e6"
+        "sha256": "eaf11a61161c86b21d6e5bdc61e9a300eb01a61284a9a792136ad322284d6d18"
       },
       {
         "path": "src/championship/presentation/signatureShows/bloodMoon.js",
@@ -64036,15 +64036,15 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/bubbleJukebox.js",
-        "sha256": "d03081994dbe92fcbe64dbc77fcbcfac9b02b4d5b71001a9bf447e52786eaa63"
+        "sha256": "76a27a61ff4feb8230ea77f3c5f8b0575fd68e27b1fd99e9c96fb8e7c445cbd2"
       },
       {
         "path": "src/championship/presentation/signatureShows/candleCircle.js",
-        "sha256": "32ad2caf490958cddd2ee916ee4753bf76313166012c77607b62a4f14e3c7c18"
+        "sha256": "ffed8c39005c27ae92840f58f3bbfb4fb522362135427808eb7a438019220f67"
       },
       {
         "path": "src/championship/presentation/signatureShows/charcoalKiln.js",
-        "sha256": "0d5979f945ac7e25328cdee36cb88c4ebebeeaf678e29a74b073adc27dae1642"
+        "sha256": "092a792af84486077918010e1ccb71c41c914f7c2d4ef51a859602e8c0d6d6d5"
       },
       {
         "path": "src/championship/presentation/signatureShows/cloakFist.js",
@@ -64052,11 +64052,11 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/cloudTwister.js",
-        "sha256": "2624fa11407b8bf3343762ea901aa9686e10fae9073a5a954f1546198f56ec1b"
+        "sha256": "78e118549103037fcb1b532c152de43bb8d9729b9c7978dc7a6b34b3eaae5927"
       },
       {
         "path": "src/championship/presentation/signatureShows/coronaWheel.js",
-        "sha256": "65ec6f40233537734e09184300b4738ac6df89a94d198f6c911046a0c2ad4d9b"
+        "sha256": "05ed22f03fa27af1f98c9a7c0231acce52074638297e6f5a45cf280b3d1902c7"
       },
       {
         "path": "src/championship/presentation/signatureShows/crownHoard.js",
@@ -64064,19 +64064,19 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/crystalBloom.js",
-        "sha256": "aa1768529f318984f9a7359332b95a767750998f319e97f7d29d108ee338d2c0"
+        "sha256": "e929826305a7761e829adea45d01acae6f258107972fe5a346acfd67b4fdca01"
       },
       {
         "path": "src/championship/presentation/signatureShows/crystalBoulder.js",
-        "sha256": "9b898f6dffb1bb226e626da1c25d0b102ec84cda743b56dc516abebb2389c617"
+        "sha256": "df59cfabfae47810da840cf97827c7314b1f78eaae4b349655166ca7d1c4b1ef"
       },
       {
         "path": "src/championship/presentation/signatureShows/darkGlaive.js",
-        "sha256": "ee2ed879b7ee486ca5e1204d6b2b0a4c11c2aabe074a23857a0a3c10af2462bd"
+        "sha256": "9b6a2183a4729da901ae6675826d6f739d9dbe3334f0ce4e4e6e1280bad0adb1"
       },
       {
         "path": "src/championship/presentation/signatureShows/drillHorn.js",
-        "sha256": "74a1208fa0aed0e970bc65c14b7d53a9545675342f2584fe1d520ca65a9eb65c"
+        "sha256": "b64e8839f6ae65137eecc0b84e4965886a7b730039b562431318619a6d2a8e28"
       },
       {
         "path": "src/championship/presentation/signatureShows/featherBlade.js",
@@ -64088,15 +64088,15 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/flameTalon.js",
-        "sha256": "42575ff67719ec133b6e4699f99b79735a50c795068f98cfd62473783bac76b2"
+        "sha256": "4f1de6234ec00f3d9ec253d75ce81ff0b263576795200247f513a7b98e592df0"
       },
       {
         "path": "src/championship/presentation/signatureShows/frostfireCross.js",
-        "sha256": "d806484140180b113804d08093e20d5941c31d94a1bd39c4e32acd236da5bd99"
+        "sha256": "9a0862301b8f5594ac7d326fcbbc9c9ed33c2ab4e1a507fb14eabae14bd92799"
       },
       {
         "path": "src/championship/presentation/signatureShows/goldenRam.js",
-        "sha256": "ae531080c1d40d7e0e14e89d94f46e1786d744669b9304982e549760cf5b88a7"
+        "sha256": "50332f46d7e784e37f2b829ddd4c1abbe45d5500e2cdddd136c2a1024f45cea2"
       },
       {
         "path": "src/championship/presentation/signatureShows/griffinCrest.js",
@@ -64104,15 +64104,15 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/groundEye.js",
-        "sha256": "99016a1866a21628482adc0a7d652e80f11da31e8c8c154b244ac460aa7f342e"
+        "sha256": "c28b130b6ecfb2c58b9067462ea477255953d8384f3a932f99d77d0f9868bc89"
       },
       {
         "path": "src/championship/presentation/signatureShows/holyCross.js",
-        "sha256": "07b70078b75f0efc192efd6c46f31fc91f75461bed3935db9ba5aca28c372133"
+        "sha256": "627233366648188fdc9bac612839b1151a10a0f533493b0aa4c5467ca683bf4a"
       },
       {
         "path": "src/championship/presentation/signatureShows/hornRod.js",
-        "sha256": "d70ff0f00cd7eeffeb6f57b20f9db4c37b7059d9f5343d419e4475e151777575"
+        "sha256": "9675dde78e449f6635406b4596824c5a38f75d90a2b1123bac8dd67081873b6e"
       },
       {
         "path": "src/championship/presentation/signatureShows/iceWave.js",
@@ -64152,19 +64152,19 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/peaPod.js",
-        "sha256": "1a30e8df7e7c7fc0d92b5a0fb177b826fecde89cb48b9dc88c6aad5e5bc1f60d"
+        "sha256": "e806e216cbac5d2e0dfd3c03fd506f030e3d512dec091012becef6a4f1fd807a"
       },
       {
         "path": "src/championship/presentation/signatureShows/phoenixEgg.js",
-        "sha256": "f79dd110bd92f4f33e26f524ac11f3378310ba5b6c5acb4136004f6dee0436c4"
+        "sha256": "f7e2afcfd58a64c17750c07a75f28d31f71603de433c542bcbb42255f73bb4fc"
       },
       {
         "path": "src/championship/presentation/signatureShows/plateFurnace.js",
-        "sha256": "0e140028b0879100f5bc37ea132efe4f63dfdffd58b48d0273ee8dd4aa5c5fa1"
+        "sha256": "14a462c207f100c432a7230efac2e25c6c44f92deb52e39a2e76b7cf3cafa9fe"
       },
       {
         "path": "src/championship/presentation/signatureShows/prankBox.js",
-        "sha256": "4ce3f1d875a58e02bfe17bc1755bdd69271fc5ff3a8c65db92e41b133f01d127"
+        "sha256": "f0a2f0ded1819bca25278a7d5fdb1e94891c42c4dbb75db813bd4d433704bb15"
       },
       {
         "path": "src/championship/presentation/signatureShows/pufferBalloon.js",
@@ -64172,7 +64172,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/puppetMallet.js",
-        "sha256": "74e84e2be1659a2445cd79d99176284667a5db8f2027021c459f06158df6ee60"
+        "sha256": "9e4c25a94c4c829c041fa56329d5cda86bbf4e2b6e8199865c599bd620c7d662"
       },
       {
         "path": "src/championship/presentation/signatureShows/railCannon.js",
@@ -64180,7 +64180,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/roseBud.js",
-        "sha256": "274b4e887d9fb323b0f48393d097c5fdbc8fa50babeca5f5aa1a154c5f6b3075"
+        "sha256": "2e6e00618ce8e67a7d701eb8a14a5d34c43776d66b5dabba838c09342d6686a4"
       },
       {
         "path": "src/championship/presentation/signatureShows/roseThrone.js",
@@ -64188,11 +64188,11 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/runeSeal.js",
-        "sha256": "d28c3265cf55858cbe04587e20c07d2d0037912c08edecf428655a87ef45b90d"
+        "sha256": "2751cfe0894cfa5813fc0753196535644b3dff343500690af21d60043709b52d"
       },
       {
         "path": "src/championship/presentation/signatureShows/sandPyramid.js",
-        "sha256": "b00193128ebb22466bf2269d0e12ae03cb69e405d3e1602b9a40a2fd2b3f0f24"
+        "sha256": "5008e7a30217f3bc06c33a4efbb8c1834ee72bbd1059fbef0d66b9090e9ad146"
       },
       {
         "path": "src/championship/presentation/signatureShows/seaTemple.js",
@@ -64200,7 +64200,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/shellWhirlpool.js",
-        "sha256": "6d442d9333a2f46fbd3464f9fd5a81c784cad9a884d5efcf3fa7ad67bd90c25f"
+        "sha256": "971362093fbf0e07e4309a035cdfbd462661e37b534a0f65e48917050a952ee4"
       },
       {
         "path": "src/championship/presentation/signatureShows/silverMoon.js",
@@ -64232,7 +64232,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/staticFluff.js",
-        "sha256": "12594bcb3788685e48fa498e4ee23e8679974a67d57477750c6a7870d67d1038"
+        "sha256": "5f80662e8517b0aee14e9268bfe0be211450bb0c73fc2f730305fc82655ddbae"
       },
       {
         "path": "src/championship/presentation/signatureShows/steelPendulum.js",
@@ -64252,7 +64252,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/swampTail.js",
-        "sha256": "8000ca4b908f306323f96ee78a3017ea74c8dc5ca5c68dcbb50cdebe584d94df"
+        "sha256": "ae99be188324ec53304551d11510f7ffba66dd1b626737a6c9c18a63f25f899e"
       },
       {
         "path": "src/championship/presentation/signatureShows/thunderHorn.js",
@@ -64260,7 +64260,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/tidePearl.js",
-        "sha256": "4a92705f5d4dcad3fdf873d67ef67188527ae77dcfee77d5e8558a6cfd88ce5b"
+        "sha256": "87135a4901c095d068a96784faa66ce38b8320d0202bb2da06374ef2969484e3"
       },
       {
         "path": "src/championship/presentation/signatureShows/twinBlade.js",
@@ -64272,7 +64272,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/waterBall.js",
-        "sha256": "5d140637239f27e6326da54ce048d052e445348c5d6da5755096bf6d35fa8d8f"
+        "sha256": "997b8f736ae9542f135955d258c0fedd1f93a1f1bee8183cb3026c42443f3aef"
       },
       {
         "path": "src/championship/presentation/signatureShows/wingCross.js",

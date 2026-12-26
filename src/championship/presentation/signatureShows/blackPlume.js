@@ -53,5 +53,5 @@ export function drawBlackPlume(parts, show) {
   return true;
 }
 
-/** Its own drawings carry the beat of its wings: nothing moves its body. */
+/** It acts with its ordinary attack: nothing moves its body. */
 export const show = Object.freeze({...BLACK_PLUME, draw: drawBlackPlume});

@@ -14,6 +14,7 @@ export function drawGoldenRam(parts, show) {
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
   const near = to.x - flip * to.width * 0.34, axle = 69 * 0.92 * big;
 
+  if (reducedMotion) for (const age of again) if (age < 26) still('burst', 7, 3, to.x, heart, {layer: 'top', scale: big * 0.66, alpha: 1 - age / 26}); // less motion: one still picture for each further hit
   if (!reducedMotion) for (const age of again) if (age < 20) still('burst', 7, 2 + Math.floor(age / 4), to.x, heart, {layer: 'top', scale: big * 0.66}); // the hits that follow
   if (since >= GOLDEN_RAM.after) return true;
 

@@ -37,7 +37,7 @@ export function drawCrystalBoulder(parts, show) {
   // The ball: four stones at first, then a house.
   const grown = tick < 30 ? 0 : clamp((tick - 30) / 36), house = grown > 0.3, scale = big * (house ? mix(0.56, 1, (grown - 0.3) / 0.7) : mix(0.5, 1.22, smooth((tick - 16) / 30)));
   if (tick >= 16 && blown < OVER) {
-    const count = house ? 6 : 4, reach = (house ? 84 : 36) * scale, spin = Math.floor(tick * 0.18 + s / (0.24 * radius) + (wait ? tick * 0.4 : 0)), i = (back ? count - 1 - spin % count : spin) % count, p = spot(s);
+    const count = house ? 6 : 4, reach = (house ? 84 : 36) * scale, spin = Math.floor(tick * 0.18 + s / (0.24 * radius) + (wait ? tick * 0.4 : 0)), turned = (spin % count + count) % count, i = back ? count - 1 - turned : turned, p = spot(s);
     const hop = blown < 0 ? 3 * Math.abs(Math.sin(tick * 0.5)) * go * big : Math.sin(Math.PI * over) * to.height * 0.62, layer = blown < 0 && !back || s < 30 * size ? 'under' : 'top';
     still(`${house ? 'boulder' : 'small'}-${way}`, count, i, p.x + (wait ? (tick % 4 < 2 ? 2 : -2) * big : 0), p.y - reach * 0.9 - hop, {layer, flip: turn, scale});
   }
@@ -60,5 +60,5 @@ export function drawCrystalBoulder(parts, show) {
   return true;
 }
 
-/** Its own drawings carry the push: nothing moves its body. */
+/** It acts with its ordinary attack: nothing moves its body. */
 export const show = Object.freeze({...CRYSTAL_BOULDER, draw: drawCrystalBoulder});

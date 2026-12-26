@@ -40,5 +40,5 @@ export function drawRoseBud(parts, show) {
   return true;
 }
 
-/** Her own drawings carry the dance: nothing moves her body. */
+/** She acts with her ordinary attack: nothing moves her body. */
 export const show = Object.freeze({...ROSE_BUD, draw: drawRoseBud});

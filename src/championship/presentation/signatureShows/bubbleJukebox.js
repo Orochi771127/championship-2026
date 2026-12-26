@@ -48,5 +48,5 @@ export function drawBubbleJukebox(parts, show) {
   return true;
 }
 
-/** His own drawings carry the song: nothing moves his body. */
+/** He acts with his ordinary attack: nothing moves his body. */
 export const show = Object.freeze({...BUBBLE_JUKEBOX, draw: drawBubbleJukebox});

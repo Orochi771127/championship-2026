@@ -50,5 +50,5 @@ export function drawShellWhirlpool(parts, show) {
   return true;
 }
 
-/** Its own drawings carry the spin: nothing moves its body. */
+/** It acts with its ordinary attack: nothing moves its body. */
 export const show = Object.freeze({...SHELL_WHIRLPOOL, draw: drawShellWhirlpool});

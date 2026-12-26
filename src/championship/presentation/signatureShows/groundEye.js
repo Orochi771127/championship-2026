@@ -45,5 +45,5 @@ export function drawGroundEye(parts, show) {
   return true;
 }
 
-/** Its own drawings carry the stare: nothing moves its body. */
+/** It acts with its ordinary attack: nothing moves its body. */
 export const show = Object.freeze({...GROUND_EYE, draw: drawGroundEye});

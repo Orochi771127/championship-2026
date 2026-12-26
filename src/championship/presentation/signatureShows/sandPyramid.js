@@ -14,6 +14,7 @@ export function drawSandPyramid(parts, show) {
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
   const base = to.y - 6 * big;
 
+  if (reducedMotion) for (const age of again) if (age < 26) still('geyser', 7, 3, to.x, to.y + 6 * big, {layer: 'top', scale: big * 0.66, alpha: 1 - age / 26}); // less motion: one still picture for each further hit
   if (!reducedMotion) for (const age of again) if (age < 22) still('geyser', 7, 2 + Math.floor(age / 4.6), to.x, to.y + 6 * big, {layer: 'top', scale: big * 0.66}); // a smaller spout for a further hit
   if (since >= SAND_PYRAMID.after) return true;
 

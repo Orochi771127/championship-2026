@@ -57,5 +57,5 @@ export function drawStaticFluff(parts, show) {
   return true;
 }
 
-/** Its own drawings carry the bristling: nothing moves its body. */
+/** It acts with its ordinary attack: nothing moves its body. */
 export const show = Object.freeze({...STATIC_FLUFF, draw: drawStaticFluff});

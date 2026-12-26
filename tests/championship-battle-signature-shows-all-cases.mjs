@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { SIGNATURE_SHOW_MOVES, signatureShow, signatureShowMovesOf, loadSignatureShows } from "../src/championship/presentation/signatureShows/index.js";
 import { landsAt, showTick } from "../src/championship/presentation/signatureShows/stage.js";
 import { createSignatureShows } from "../src/championship/presentation/battleFx/autoSignatureShow.js";
+import { listMoveRecordsForSpecies } from "../src/championship/battle/battleCatalogs.js";
 import animations from "../src/data/championship/signature-animations.v1.json" with { type: "json" };
 
 // What holds for the special of EVERY partner, whatever is on the stage. A new show only needs its row in the registry.
@@ -33,7 +34,9 @@ test("there is a row for each, with its drawings and its times in order", () => 
   for (const [name, show] of shows) assert.ok(show.strike > 40 && show.strike <= show.latest && show.latest < show.ticks && show.after > 20 && show.strike + show.after <= show.ticks + 4, name);
   let drawn = 0;
   for (const [name, , id] of shows) {
-    const row = animations.characters.find((c) => c.speciesId === id); if (!row) continue; // it acts with its own attack
+    const row = animations.characters.find((c) => c.speciesId === id);
+    for (const move of signatureShowMovesOf(id)) assert.ok(listMoveRecordsForSpecies(Number(id.slice(8))).some((m) => m.recordIndex === move && m.kind === 1), `${name}: not a special of this partner`);
+    if (!row) continue; // it acts with its ordinary attack
     drawn += 1;
     const own = JSON.parse(readFileSync(new URL(`../${row.path}`, import.meta.url), "utf8")); assert.equal(own.speciesId, id);
     assert.deepEqual(own.clips.map((c) => c.moveId), signatureShowMovesOf(id), name);
@@ -141,5 +144,11 @@ test("each further hit of a long cast has its picture, also long after the first
     const log = battle(Number(species), move, { hits, active: 300 });
     for (const f of hits) assert.ok(log[f + 6].calls > 0, `${species}: hit ${f}`);
     assert.equal(log.at(-1).calls, 0, `${species}: the field is empty at the end`);
+  }
+});
+
+test("with less motion, too, each further hit has its picture", () => {
+  for (const [name, show] of shows) if (show.echo) for (const age of [2, 10]) {
+    assert.ok(played(name, show, show.strike + show.after + 20, { reducedMotion: true, again: [age] }).length > 0, `${name}: ${age} ticks after a further hit`);
   }
 });
