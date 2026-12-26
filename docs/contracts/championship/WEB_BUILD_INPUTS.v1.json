@@ -562,9 +562,30 @@
     "src/championship/presentation/signatureAnimations.js",
     "src/championship/presentation/signatureMoveClip.js",
     "src/championship/presentation/signatureShows/bambooGrove.js",
+    "src/championship/presentation/signatureShows/bloodMoon.js",
+    "src/championship/presentation/signatureShows/boneHoof.js",
+    "src/championship/presentation/signatureShows/brassGong.js",
+    "src/championship/presentation/signatureShows/crownHoard.js",
+    "src/championship/presentation/signatureShows/fireScythe.js",
+    "src/championship/presentation/signatureShows/iceWave.js",
     "src/championship/presentation/signatureShows/index.js",
+    "src/championship/presentation/signatureShows/lowSun.js",
+    "src/championship/presentation/signatureShows/mirrorBall.js",
+    "src/championship/presentation/signatureShows/moonWheel.js",
+    "src/championship/presentation/signatureShows/phoenixEgg.js",
+    "src/championship/presentation/signatureShows/puppetMallet.js",
+    "src/championship/presentation/signatureShows/railCannon.js",
+    "src/championship/presentation/signatureShows/roseThrone.js",
+    "src/championship/presentation/signatureShows/sandPyramid.js",
+    "src/championship/presentation/signatureShows/seaTemple.js",
+    "src/championship/presentation/signatureShows/skySpear.js",
+    "src/championship/presentation/signatureShows/stage.js",
+    "src/championship/presentation/signatureShows/starDial.js",
+    "src/championship/presentation/signatureShows/steelPendulum.js",
     "src/championship/presentation/signatureShows/sunFist.js",
     "src/championship/presentation/signatureShows/sunParts.js",
+    "src/championship/presentation/signatureShows/twinBlade.js",
+    "src/championship/presentation/signatureShows/wingCross.js",
     "src/championship/presentation/stageBodySize.js",
     "src/championship/presentation/starEmblemArt.js",
     "src/championship/presentation/story/HybridStoryDirector.js",
@@ -6033,10 +6054,12 @@
     "assets/production/characters/chibi-pixel-20261123/AW03/web-atlas-v2/9b537d66bc2fffc54c10346a8ea205ca453d81e995a19b94946dda16a941340f.webp",
     "assets/production/characters/chibi-pixel-20261123/AW03/web-atlas-v2/d83d6506ffdb40135da3883471cdec8f1172c1e754a41c88ec15322a0b80ef36.webp",
     "assets/production/characters/chibi-pixel-20261123/AW04/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/AW04/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/AW04/web-atlas-v2/30057262466707a722ce6ba9383a98f24ea16f6dd1a908b1d23e26591075f319.webp",
     "assets/production/characters/chibi-pixel-20261123/AW04/web-atlas-v2/346e7faaf017f7f3d971ed3f430ce3de206fb92c73f56d34bcb9851f2db3df64.webp",
     "assets/production/characters/chibi-pixel-20261123/AW04/web-atlas-v2/51920eca2e3efe4406578a4ced4bc3b8c1166cb19d8282c27bd77cc86735b27c.webp",
     "assets/production/characters/chibi-pixel-20261123/AW04/web-atlas-v2/731104eb4ea758bafd9caa5f4c332f9980c466dcec702bb5b09e3674c6b7c812.webp",
+    "assets/production/characters/chibi-pixel-20261123/AW04/web-atlas-v2/e086d26960fdaf012bc2a7d32301b5ee9b3c3a1c5c742169c0350934f76aede8.webp",
     "assets/production/characters/chibi-pixel-20261123/AW04/web-atlas-v2/f9410d7b87bace20703953f9b30d455db4e9c95b36db26519dd3d50ca9942bff.webp",
     "assets/production/characters/chibi-pixel-20261123/AW05/animation.public-v1.json",
     "assets/production/characters/chibi-pixel-20261123/AW05/web-atlas-v2/185fc9e22a0864d66642b8139a0f265dc158cebc8e254a0b0a56468f344352ab.webp",
@@ -6117,11 +6140,13 @@
     "assets/production/characters/chibi-pixel-20261123/AW17/web-atlas-v2/ccfb0b008021e800d643facf5380869b6e7631327c0ea34774d36f29d33dfbe4.webp",
     "assets/production/characters/chibi-pixel-20261123/AW17/web-atlas-v2/d884f507c3fc1e73e37fec2ad043d158481dc226f3e015b7f2b034e3601f17c4.webp",
     "assets/production/characters/chibi-pixel-20261123/AW18/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/AW18/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/15eec514a60eb9556ba79b983f0848832bda62f994b79d2207d1c99d6ea5565c.webp",
     "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/172befd2eaac8b83a56b0e903a33183f57e792ac4c091d4969390a3ce992238f.webp",
     "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/19668cbd929fbf47abcfc14c0d4492574a8a27eed96f64d8e954e79ff9ae4392.webp",
     "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/52545ef2bfa2d4e9a0c6cc8d8b3c6cded9bf76a5f639de5cb8940367aa5e1224.webp",
     "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/68a1bb50c32599b81889d2e4af32697511fac1824cb5fa74b201a5d1fdbf67c0.webp",
+    "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/bba4536a10b57675e2d43a8b898885a6106b32c7f9c60d8402dffef4d2d42415.webp",
     "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/f8ba02d82a3fcdc2639a3a6b754822799c3b7b1ddd66917355e4712db9b90d2f.webp",
     "assets/production/characters/chibi-pixel-20261123/AW19/animation.public-v1.json",
     "assets/production/characters/chibi-pixel-20261123/AW19/web-atlas-v2/3bec011a3ca1a06326ccfbc373d7b6a93487474b79f16df61e3cd3c55cb1dd3f.webp",
@@ -6328,10 +6353,12 @@
     "assets/production/characters/chibi-pixel-20261123/AW49/web-atlas-v2/b451e57d0e54e9db5ab5925db584252beb0d2031129d001273d730c2a7550f78.webp",
     "assets/production/characters/chibi-pixel-20261123/AW49/web-atlas-v2/b54abf713f445dcb8eae70d604a694e5559c5aea996919ba4eb28264b869ac73.webp",
     "assets/production/characters/chibi-pixel-20261123/AW50/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/AW50/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/AW50/web-atlas-v2/23a57635f63cb9895772c74a5f6041542b0c7bdf7f7c57207c941966382c414c.webp",
     "assets/production/characters/chibi-pixel-20261123/AW50/web-atlas-v2/343c3d37df4693b5c2b374a4a724bfabe3892728c5b38f6a9f340ac6fc293704.webp",
     "assets/production/characters/chibi-pixel-20261123/AW50/web-atlas-v2/871aa090f0c54a01b60c84e67bacab9ae05db7f21cdb05d6ff87ef53258530a2.webp",
     "assets/production/characters/chibi-pixel-20261123/AW50/web-atlas-v2/b63baafa8b2736d040140a24ee442f05abd4e2ff9750a0104cd24832f86ec0d7.webp",
+    "assets/production/characters/chibi-pixel-20261123/AW50/web-atlas-v2/ce6512d3de290334722fe1da5e23e6163e065e6c4a5384af3e0b01fff89264b6.webp",
     "assets/production/characters/chibi-pixel-20261123/AW50/web-atlas-v2/f34f82e27d9206d7c6a6b2ec0f1338eafb5eb1504cce867ee0bf5c5edc1aa3db.webp",
     "assets/production/characters/chibi-pixel-20261123/AW51/animation.public-v1.json",
     "assets/production/characters/chibi-pixel-20261123/AW51/web-atlas-v2/042f45005daf1dff98fee064ecf0ae596df8a0d8f7090cb1eed1e1b37591a588.webp",
@@ -6623,8 +6650,10 @@
     "assets/production/characters/chibi-pixel-20261123/MA21/web-atlas-v2/e29815e3667ed5de46ece56d2306bddde398ea24e8915947a098ad1ede15d302.webp",
     "assets/production/characters/chibi-pixel-20261123/MA21/web-atlas-v2/e57f6fb7cca8b6d89f00ccad084ac68810ac2766ee63b77ff1298190937df16f.webp",
     "assets/production/characters/chibi-pixel-20261123/MA22/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/MA22/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/MA22/web-atlas-v2/090e8e118fcf5ff7ff03c2b3c5c7d35d6394f98eb3f5f342f5ec18b28ea2a873.webp",
     "assets/production/characters/chibi-pixel-20261123/MA22/web-atlas-v2/787d0328d23527a7e27fa683b8c4b7a47ae1dbbe8c752c7bd8142b3ad4502286.webp",
+    "assets/production/characters/chibi-pixel-20261123/MA22/web-atlas-v2/b2df0680e29d1458df8cc17a78cf6c6bc3b743b1ecc7d8f7cb15a055dd13f214.webp",
     "assets/production/characters/chibi-pixel-20261123/MA22/web-atlas-v2/efe412843e0e7c6c2f01f9b00cff345e0756d3ba4dc5c30daa404f119991cab1.webp",
     "assets/production/characters/chibi-pixel-20261123/MA23/animation.public-v1.json",
     "assets/production/characters/chibi-pixel-20261123/MA23/web-atlas-v2/5f8327924fb7d500e36e1652f036c8e9b695f4a8fc71b16137288b6f45e820f4.webp",
@@ -6928,6 +6957,8 @@
     "assets/production/characters/chibi-pixel-20261123/UL09/web-atlas-v2/db859739bb7cb2cb9868de784f8467cc1c595243ae97b59c6592d0f7647b16ab.webp",
     "assets/production/characters/chibi-pixel-20261123/UL09/web-atlas-v2/f4830ecc77d14cb36da63d52c4abd8e9a1b4b4b13f632aade412791a1f5a6a97.webp",
     "assets/production/characters/chibi-pixel-20261123/UL10/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL10/signature.v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL10/web-atlas-v2/037c9890532e9cc5dceef174b14c03b51728bd90d9daa70736c2c70e41b314ed.webp",
     "assets/production/characters/chibi-pixel-20261123/UL10/web-atlas-v2/2822eb01015fdda8c94e157d0fa138caa8d2b0f573c9c38e1d9fc6a2e91377ad.webp",
     "assets/production/characters/chibi-pixel-20261123/UL10/web-atlas-v2/54790251ab473972be0204b7f15cd41a2482e31428b285ee769245625d4a6a3f.webp",
     "assets/production/characters/chibi-pixel-20261123/UL10/web-atlas-v2/634cc0d8b6db545b86b756229f888c293faa5e6df08bb1def0ced8f8760e4163.webp",
@@ -6944,11 +6975,13 @@
     "assets/production/characters/chibi-pixel-20261123/UL11/web-atlas-v2/c73d58e623fe93fb96e1d4e15618cb01c140398915c4b1140b2c2ee62f63d2a6.webp",
     "assets/production/characters/chibi-pixel-20261123/UL11/web-atlas-v2/dfe5f7c98964315ad8bf6dbfea69405e1062daa8246ff3979044aa4841e77936.webp",
     "assets/production/characters/chibi-pixel-20261123/UL12/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL12/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/05e6055692a1cb107fb63fc9660fdb1e15ebe374abe065817b145293ce6a18b1.webp",
     "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/3474a0e206175c1960c89c04a555e71f171bbaf19d52091d7345d59d7427eade.webp",
     "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/5549f946516720fc15068d11b5deffb67ea993225e5d526bebf9f8677eefc27f.webp",
     "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/97e33110c33d1374aaffcb6cfe30a293f775c00956ec22c88a346e6206042f44.webp",
     "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/e5b65bc51f5f83a941597343e1ebf2e13a8ced618a064e74279f747e8043b4d7.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/ede09cfa02affd1972dab469d3a204735d9607bb73ac60bc4801d19acda71f78.webp",
     "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/ef3c67f818557e97dee931e82c29fbd48dc061a3ed821dec34941a85c57d37fe.webp",
     "assets/production/characters/chibi-pixel-20261123/UL13/animation.public-v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL13/web-atlas-v2/176579f6295d1650ed9ead5bdbecd613187667ba2a4c96c0badfca99e45c3de4.webp",
@@ -6961,6 +6994,8 @@
     "assets/production/characters/chibi-pixel-20261123/UL13/web-atlas-v2/d931f06076ade872cb1f9da73e3775052ef84b9c3ccb3f654df8c5562a369dc3.webp",
     "assets/production/characters/chibi-pixel-20261123/UL13/web-atlas-v2/fdbeb5243c8fa61f55fa4ca14257bbcdf412dbe028ce1519c3bb444cfdd91ed7.webp",
     "assets/production/characters/chibi-pixel-20261123/UL14/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL14/signature.v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL14/web-atlas-v2/5fc3a667e9e595ed56e6588e4264ec3f1918be0dda4aa3a2554f6077e3ed1490.webp",
     "assets/production/characters/chibi-pixel-20261123/UL14/web-atlas-v2/78367cf0ce37795af362e2125a63c662f903a9c9872e03ae69f268790330bc52.webp",
     "assets/production/characters/chibi-pixel-20261123/UL14/web-atlas-v2/830f7abcf15423d691de9154c3cac1e72240b204950d3ea7294f3c2a65483af1.webp",
     "assets/production/characters/chibi-pixel-20261123/UL14/web-atlas-v2/93e13de4aeed0af102ba17cce424c316ba4ed2bd37ec1c0d798379433474f403.webp",
@@ -6982,12 +7017,14 @@
     "assets/production/characters/chibi-pixel-20261123/UL16/web-atlas-v2/c265bd8a63fa473e865ac91fb48209c546a5c083b2588972fae0bd25e78fcf29.webp",
     "assets/production/characters/chibi-pixel-20261123/UL16/web-atlas-v2/de929d828c92f326a195e422697ed87665db8c1816479b92e93e2873a5943f49.webp",
     "assets/production/characters/chibi-pixel-20261123/UL17/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL17/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/3099d16dec04c06be273463bbf29e8e240b3adc5f9d781845b279873a52a7de4.webp",
     "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/5f9f51ac19cea5bcaeeea229d9f5a1f840326231ee0e7c2a6da88246e4b9cbcd.webp",
     "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/6e933a9a7dfa7d66c3e79b99ec6d81d2d6fc4016c24e26049e23b4dcfc6733ae.webp",
     "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/79a1dd0d90cc5bd26e83b6a728c63def8962f6d83a02f30469b151e8ed8ff77c.webp",
     "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/8865de834995667ef7c0740c0ce0696b6029d8393bba2bc62b49e23407f4a821.webp",
     "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/d79045ec0b7d4a1d18a5a48c80cd88829c427c2f99bcafdd40029d837d5ae1ba.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/e3c4acf0b6212b72f6549f94c193a596131f19500fffd47576eec76a55b10490.webp",
     "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/e97ad377cb616766028b88e1ca4d9d6b971651f6efb668799ef236cdad0fe178.webp",
     "assets/production/characters/chibi-pixel-20261123/UL18/animation.public-v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL18/web-atlas-v2/0cc62baff651fab0247e81a93a3380ef8766874af37803021de971efa2a5ae57.webp",
@@ -6998,11 +7035,13 @@
     "assets/production/characters/chibi-pixel-20261123/UL18/web-atlas-v2/d47e78bd75fb5a8d3fb6a103df6565bf0a419e465fee75e343511d339c016e5e.webp",
     "assets/production/characters/chibi-pixel-20261123/UL18/web-atlas-v2/f313eb6fc427788971ccaaef02e7f98d7b86811eb3803f8e07b234facdf3ca96.webp",
     "assets/production/characters/chibi-pixel-20261123/UL19/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL19/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/19b8e65b6e228426d0dd1bc111b1d20717f2d425e9c74da377daa59b8998ad36.webp",
     "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/226407c03577185f570d9bd86fd6e6c61185d73a11cb3c2994003e79e58c743a.webp",
     "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/3a6d24f08859ed50bfbe81f3fa510fbc5431abf6f28efa40b05880ef60088487.webp",
     "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/48b0961da8b61b94926be3ed950ee0b9ddd7000e3b4ef76e9b325dbf5fe8b91b.webp",
     "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/4d0b91a98ac40f681b502379408012a42f358a03d8d8dd1c60d275eaa4eaf038.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/562e10f3d778a8eb7a0131e6e0e15566da1f997dc02f50add34561a1468235ae.webp",
     "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/78afbfb01e80faa39030c59389971690e6df59f98d16de0232a40b7b1c1cf802.webp",
     "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/cf7426d553911efd1685995b987b69455d77f42764fae1a67329f0c053606a07.webp",
     "assets/production/characters/chibi-pixel-20261123/UL20/animation.public-v1.json",
@@ -7020,25 +7059,31 @@
     "assets/production/characters/chibi-pixel-20261123/UL21/web-atlas-v2/bb40f96e9ccfd60407f6c96b05d1701df7f40a423dc036fba2ae403dc782558d.webp",
     "assets/production/characters/chibi-pixel-20261123/UL21/web-atlas-v2/d5af415393f0a8f23eea529175d005e7e4b1836d0ba06c7243180f5ab2ac6007.webp",
     "assets/production/characters/chibi-pixel-20261123/UL22/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL22/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL22/web-atlas-v2/08bc7c9822a90f8e453bcede47623127a2764da5fbabe3deab873bd4c23616f2.webp",
     "assets/production/characters/chibi-pixel-20261123/UL22/web-atlas-v2/0be1bef4f46b523c26bba5d447d8b2407bb223da6a0b9147bae4dccc6ed44bbd.webp",
     "assets/production/characters/chibi-pixel-20261123/UL22/web-atlas-v2/36d99d731cd5f79407ed6155eed8afaeb9d17acbc151904b9cb79a7771e7f738.webp",
     "assets/production/characters/chibi-pixel-20261123/UL22/web-atlas-v2/50ec3c6070d5439979302c959a14d6e485e61855307551fccf08cb82d98a7683.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL22/web-atlas-v2/6fc07de07e73751dea348c6c21b09a32e8af238aa784e352a57862fff5917436.webp",
     "assets/production/characters/chibi-pixel-20261123/UL22/web-atlas-v2/7a58131b6e78bc35f8f7db713340c21499477ae3ebfcb9c5782359379b198da9.webp",
     "assets/production/characters/chibi-pixel-20261123/UL22/web-atlas-v2/dafdd23552f01ece703ea89812afd9904bb03f77e8fab106d7dd146d3941e90c.webp",
     "assets/production/characters/chibi-pixel-20261123/UL23/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL23/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL23/web-atlas-v2/27762f4054351ee85c0e393ef9734b01c89e6931d7883903ef606b472a585ae8.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL23/web-atlas-v2/30be2310300bf8523ced663ab001bf19a5a1037f9f1c2a596225e99fe38b876b.webp",
     "assets/production/characters/chibi-pixel-20261123/UL23/web-atlas-v2/3a7704acad562c0136e4a313538036123c6a92a73e864c2647732dc5a0680acd.webp",
     "assets/production/characters/chibi-pixel-20261123/UL23/web-atlas-v2/aa5329add0ca8647e565d739819c19ae8efe16521123f80e0c884ed4b0ffdd92.webp",
     "assets/production/characters/chibi-pixel-20261123/UL23/web-atlas-v2/ce6c560a73237c31fda2100e4f242307ca7aee4f8f752b6ff1425865afb4b205.webp",
     "assets/production/characters/chibi-pixel-20261123/UL23/web-atlas-v2/fcbda3b81b75fefff2bdb649239d1147f9070b47124e2b7597203efd31ea5c28.webp",
     "assets/production/characters/chibi-pixel-20261123/UL24/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL24/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL24/web-atlas-v2/105f92c2a9473def7bf2810534d7785b5bd13efef1618e381f30d7429e7cde5a.webp",
     "assets/production/characters/chibi-pixel-20261123/UL24/web-atlas-v2/2289ccba747ecfbf56d9b626d0a8b898213bed7815b1520db577c3692cc0a968.webp",
     "assets/production/characters/chibi-pixel-20261123/UL24/web-atlas-v2/402a0713fa6bc06514de18c469d33685c4c23453e57466d5bae4c966837fdc6f.webp",
     "assets/production/characters/chibi-pixel-20261123/UL24/web-atlas-v2/742436003dc99969c0348e4dd94ca67521d483bd1e42e5c76dd1e1d2a6a9ad50.webp",
     "assets/production/characters/chibi-pixel-20261123/UL24/web-atlas-v2/c2d5de10acb09fadd23d71b28972240c21c387b87986e98381b4a2e9492fba42.webp",
     "assets/production/characters/chibi-pixel-20261123/UL24/web-atlas-v2/f29e48e847a180ced5570f7652f1fd5df15309e0ca37776f89f12ab349c292c0.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL24/web-atlas-v2/f96caa2fa92e1c7eb0b1e2500342b33c806bc1e951443bc6b7e1424fc61a2ff9.webp",
     "assets/production/characters/chibi-pixel-20261123/UL25/animation.public-v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL25/web-atlas-v2/186796f3dc90d2537053558f50cbe00427aad779324082bb9a9e0b4b966051c5.webp",
     "assets/production/characters/chibi-pixel-20261123/UL25/web-atlas-v2/1a6b48724286e1c15699239e1f9b70051000ee517aec8b543d758b801c143662.webp",
@@ -7056,8 +7101,10 @@
     "assets/production/characters/chibi-pixel-20261123/UL26/web-atlas-v2/fb9370b0fcc32a1ff2709ffdcab672d3b882ac6c1532a11f99fbe8a1d521c6f0.webp",
     "assets/production/characters/chibi-pixel-20261123/UL26/web-atlas-v2/fe5cbef29e0ca526a24f22d4fa60654b6ded0c02aa7119f4f05455edb66d0583.webp",
     "assets/production/characters/chibi-pixel-20261123/UL27/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL27/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL27/web-atlas-v2/26cade6cceb2b4324d08e3166f636c5d1ef2d9f472d7933c7185ebc91d651c29.webp",
     "assets/production/characters/chibi-pixel-20261123/UL27/web-atlas-v2/386c38a4a1e5735d93b6829673b3ddbc5bc0905236066e1dde2f2605f24f1fc8.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL27/web-atlas-v2/4aa59959e0930497af7b8b2e818b027481e5e660c8f8e4e239cb0c1e69152d10.webp",
     "assets/production/characters/chibi-pixel-20261123/UL27/web-atlas-v2/8c54d9be21831a1e441af6fbede7e1750799e141bcaaf25e9297724672a64d9f.webp",
     "assets/production/characters/chibi-pixel-20261123/UL27/web-atlas-v2/dc62e0153428ea9fe2ab49ce7c6adcfe2dd1d596d697e4942212d5852f15f2c2.webp",
     "assets/production/characters/chibi-pixel-20261123/UL27/web-atlas-v2/e2a16acf17a6433e3d259be2bc8c393d93127e53ded0fccc086c0a902584ec58.webp",
@@ -7070,6 +7117,8 @@
     "assets/production/characters/chibi-pixel-20261123/UL28/web-atlas-v2/bd782c5611d4a408abefcc31ad0a05739556264007c1b0a28713e4611affafd3.webp",
     "assets/production/characters/chibi-pixel-20261123/UL28/web-atlas-v2/d1992053f024d00c0c59a204b578b80906eb965af7c08e8fe34ee7e250771a48.webp",
     "assets/production/characters/chibi-pixel-20261123/UL29/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL29/signature.v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL29/web-atlas-v2/1dad037603e78b26532a78e91bb90a0a2737c53982d79c5f365b5edcb39b2a33.webp",
     "assets/production/characters/chibi-pixel-20261123/UL29/web-atlas-v2/7e0cbb3d2e0fabda43b65945f6f0e638ebc9269a647158d2186c64c40248b91b.webp",
     "assets/production/characters/chibi-pixel-20261123/UL29/web-atlas-v2/afdfc6b84ef727670050d3d8d7002c5de7093c27307da35bee75a9d31e975507.webp",
     "assets/production/characters/chibi-pixel-20261123/UL29/web-atlas-v2/b656bd2970d0db93620e92f1d64bcf33ca799463f4e2e647c72c560ef857ba87.webp",
@@ -7084,7 +7133,9 @@
     "assets/production/characters/chibi-pixel-20261123/UL30/web-atlas-v2/db7a8ad6e33f932e307cd5e4a28bad8332a8ee11dd2c44dfcc4f00509d44198f.webp",
     "assets/production/characters/chibi-pixel-20261123/UL30/web-atlas-v2/dc8f08c04e6a825e25e18008b689f64f07d92caefda18bedbdb803b269c26963.webp",
     "assets/production/characters/chibi-pixel-20261123/UL31/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL31/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL31/web-atlas-v2/471a2a168d017448f930987a7a4e836a93d187ae71b1437120bf5e2da595d754.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL31/web-atlas-v2/59ada38280b6cab83987f11dd8f0416ec35db051d55441b2a9b7539bf90a9334.webp",
     "assets/production/characters/chibi-pixel-20261123/UL31/web-atlas-v2/5feb7e768afe803f1cce8290c93c629361d88bd3e95a81576a5e34d2a3cd83dd.webp",
     "assets/production/characters/chibi-pixel-20261123/UL31/web-atlas-v2/619e150b64fe77c555dea4bda2da0249e0cd6801fc9780c6b2e27ddcc723eda0.webp",
     "assets/production/characters/chibi-pixel-20261123/UL31/web-atlas-v2/8d6f1b5ecc0e3d40fca9302b118520d5df252c02c54cd00e2a7d5dcd5481b1f2.webp",
@@ -7100,26 +7151,32 @@
     "assets/production/characters/chibi-pixel-20261123/UL32/web-atlas-v2/f2df3e7d1e3f0e899e45a356f8382bbe88ba9d348695d4848b14ad63d2870619.webp",
     "assets/production/characters/chibi-pixel-20261123/UL32/web-atlas-v2/fb95bb053abc94deb4761f774ee619ba86de92f7bc348cf7218972b9893214f9.webp",
     "assets/production/characters/chibi-pixel-20261123/UL33/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL33/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL33/web-atlas-v2/097324f167a4343407b3fd2613e1899cbe0bc14a62a5a75b56d8738920fd621f.webp",
     "assets/production/characters/chibi-pixel-20261123/UL33/web-atlas-v2/46836621e511164b807c37eaa989ca91faecd6d0376c6cb88b174184ce4b595d.webp",
     "assets/production/characters/chibi-pixel-20261123/UL33/web-atlas-v2/492c712d940cabe44066191aa9219e48ff6c17ca404751ba4df36de85798b323.webp",
     "assets/production/characters/chibi-pixel-20261123/UL33/web-atlas-v2/b9db3b67d6461073b32322c30aafe13128f4800e27639454bf39864891645f5d.webp",
     "assets/production/characters/chibi-pixel-20261123/UL33/web-atlas-v2/d8c490b10803bcc1d859ccb342325a20eae6cb98e5e02ffb7d9471c219ee0938.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL33/web-atlas-v2/edd37117f9011a091aed8c07f2480f8cdfbc28145df63d7a84bf927606a94f09.webp",
     "assets/production/characters/chibi-pixel-20261123/UL33/web-atlas-v2/f3342ab71656d3842796dbc57675274736f2884be879255f770b0ba61fb4a158.webp",
     "assets/production/characters/chibi-pixel-20261123/UL34/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL34/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL34/web-atlas-v2/05fa8f8284aeb54baec8767f3c452f0da50a016ec6d57b688711b218abce7e1c.webp",
     "assets/production/characters/chibi-pixel-20261123/UL34/web-atlas-v2/0e2a2daf1b2345cf44942620698d3030f974c2307b1ab52f43bf224d35d56e09.webp",
     "assets/production/characters/chibi-pixel-20261123/UL34/web-atlas-v2/6b1e1e777d6639d81d8e817e039de97cc903870c42dbff6cce71737721ec599f.webp",
     "assets/production/characters/chibi-pixel-20261123/UL34/web-atlas-v2/99e00d9fc1dd5bb19160d8c78787c2fb6d35d6cdbcd0c331bdc15b7b5c17ff41.webp",
     "assets/production/characters/chibi-pixel-20261123/UL34/web-atlas-v2/cb6c67c127c47147431cd071cd650cef822e3a6c71fb90ba480bdc429f7ed612.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL34/web-atlas-v2/d8dc4b604b21ede82c5f659dcc39cbd29035e4104fd9b06b2bb323c8b38c9d69.webp",
     "assets/production/characters/chibi-pixel-20261123/UL34/web-atlas-v2/fd8f07c2d92d5a4277f131129ddf5e0c74563263f0fdd508ddb7f1a25405fc02.webp",
     "assets/production/characters/chibi-pixel-20261123/UL35/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL35/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL35/web-atlas-v2/1b50883e551c37a389c98815b643fdf17b461cf153141fa7731105e5f50a0091.webp",
     "assets/production/characters/chibi-pixel-20261123/UL35/web-atlas-v2/3306a1a263e1a9e04a4706bcd8700363e56b6d25a7d9d0d2a38d82646552e74a.webp",
     "assets/production/characters/chibi-pixel-20261123/UL35/web-atlas-v2/686806669d1ff0a4506d70bc31da53e06945b544c936bb0718737c717f928696.webp",
     "assets/production/characters/chibi-pixel-20261123/UL35/web-atlas-v2/86988c370a1975b3225d71999b97bb1552962a793304f50a2eca8423eb622361.webp",
     "assets/production/characters/chibi-pixel-20261123/UL35/web-atlas-v2/b5a0da697ad17def9c88fa981d3b295420aa27a4cbf8997b6b340a377bdecb50.webp",
     "assets/production/characters/chibi-pixel-20261123/UL35/web-atlas-v2/c0cd88829d980a1d078284cd92286b96f77d729520a3b29bfbc0ea8a0af2cdbe.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL35/web-atlas-v2/caafa516a7ff091695125cbb8276837a822d89d350cac723b7bc192aa44f1a8a.webp",
     "assets/production/characters/chibi-pixel-20261123/UL36/animation.public-v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL36/web-atlas-v2/117ba6b8882e7d33ff629c8531b0aeee864f622f27316ee8989aa7fdd4a24869.webp",
     "assets/production/characters/chibi-pixel-20261123/UL36/web-atlas-v2/64b4f763700f4b24ed60f0f1e490eb925c2205318e4f5badc15edc037a6437e4.webp",
@@ -7138,14 +7195,18 @@
     "assets/production/characters/chibi-pixel-20261123/UL37/web-atlas-v2/e8c99c7efa4b34042a6169692085452311642ba64f4d843657357e79420c7f9c.webp",
     "assets/production/characters/chibi-pixel-20261123/UL37/web-atlas-v2/f61c98281b75a8fa9a9bdceb9582c81d9dd00eaaed60f7a5a2b5d0405ef4130f.webp",
     "assets/production/characters/chibi-pixel-20261123/UL38/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL38/signature.v1.json",
     "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/1af8c92e1b30513f4a2bfaf75fd10a95091e23935732f0572f22b89cf8470468.webp",
     "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/35a14266d950a6adc259096554f22b8763ae4dd67838020734247042a0c06e4b.webp",
+    "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/6e83cca44239d80682e6477471a38edfba5699d7d90d199e8ec45553497f5159.webp",
     "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/80baf6562205a418c4195192017e822b7db5dff9a9541143c813d371ccd18ad0.webp",
     "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/85842f8d259e67c5f51497be4163ff3a974b1b8963b387b015fe09f6310da431.webp",
     "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/ba63fd8ebfd8b1762cad731d0b26626ead6ee127aeaffeb152dad2c06611b64b.webp",
     "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/edd8792ad5500725eda79ed6c6bcb7d62d6c17e6f3b9b5d03b8f78fbea94d271.webp",
     "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/fee36d184b2305db509115d232f540e91f6c928bec88fb7a44bb66afd2b1e909.webp",
     "assets/production/characters/chibi-pixel-20261123/UL39/animation.public-v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL39/signature.v1.json",
+    "assets/production/characters/chibi-pixel-20261123/UL39/web-atlas-v2/07f92bb5b3e5588fdc0e40c44ca3b37766bb6c37ffb5c62066965ff22f15eb3e.webp",
     "assets/production/characters/chibi-pixel-20261123/UL39/web-atlas-v2/16b9281ab47da322f36667a7c9d62ede0a2c7c0a001adac79594b63ede0ddf1e.webp",
     "assets/production/characters/chibi-pixel-20261123/UL39/web-atlas-v2/5122632fe0740680a4bbb5e03030c74666f5be31d280f724cfa9b20bf7f456cb.webp",
     "assets/production/characters/chibi-pixel-20261123/UL39/web-atlas-v2/62ce01b5a29b22c479957ed3861cc1e5b7971b8415bb04be31ace78ce618ca9f.webp",
@@ -8175,9 +8236,15 @@
     "assets/production/data-arena/pb-pixel-parts/fire-salvo.json",
     "assets/production/data-arena/pb-pixel-parts/fire-salvo.png",
     "assets/production/data-arena/pb-pixel-parts/fire-salvo.webp",
+    "assets/production/data-arena/pb-pixel-parts/fire-scythe.json",
+    "assets/production/data-arena/pb-pixel-parts/fire-scythe.png",
+    "assets/production/data-arena/pb-pixel-parts/fire-scythe.webp",
     "assets/production/data-arena/pb-pixel-parts/ice-salvo.json",
     "assets/production/data-arena/pb-pixel-parts/ice-salvo.png",
     "assets/production/data-arena/pb-pixel-parts/ice-salvo.webp",
+    "assets/production/data-arena/pb-pixel-parts/ice-wave.json",
+    "assets/production/data-arena/pb-pixel-parts/ice-wave.png",
+    "assets/production/data-arena/pb-pixel-parts/ice-wave.webp",
     "assets/production/data-arena/tournament-detail-r3/cargo-10-burnt-high.webp",
     "assets/production/data-arena/tournament-detail-r3/cargo-10-burnt-low.webp",
     "assets/production/data-arena/tournament-detail-r3/cargo-10-damaged-high.webp",
@@ -12162,9 +12229,30 @@
     "src/championship/presentation/signatureAnimations.js",
     "src/championship/presentation/signatureMoveClip.js",
     "src/championship/presentation/signatureShows/bambooGrove.js",
+    "src/championship/presentation/signatureShows/bloodMoon.js",
+    "src/championship/presentation/signatureShows/boneHoof.js",
+    "src/championship/presentation/signatureShows/brassGong.js",
+    "src/championship/presentation/signatureShows/crownHoard.js",
+    "src/championship/presentation/signatureShows/fireScythe.js",
+    "src/championship/presentation/signatureShows/iceWave.js",
     "src/championship/presentation/signatureShows/index.js",
+    "src/championship/presentation/signatureShows/lowSun.js",
+    "src/championship/presentation/signatureShows/mirrorBall.js",
+    "src/championship/presentation/signatureShows/moonWheel.js",
+    "src/championship/presentation/signatureShows/phoenixEgg.js",
+    "src/championship/presentation/signatureShows/puppetMallet.js",
+    "src/championship/presentation/signatureShows/railCannon.js",
+    "src/championship/presentation/signatureShows/roseThrone.js",
+    "src/championship/presentation/signatureShows/sandPyramid.js",
+    "src/championship/presentation/signatureShows/seaTemple.js",
+    "src/championship/presentation/signatureShows/skySpear.js",
+    "src/championship/presentation/signatureShows/stage.js",
+    "src/championship/presentation/signatureShows/starDial.js",
+    "src/championship/presentation/signatureShows/steelPendulum.js",
     "src/championship/presentation/signatureShows/sunFist.js",
     "src/championship/presentation/signatureShows/sunParts.js",
+    "src/championship/presentation/signatureShows/twinBlade.js",
+    "src/championship/presentation/signatureShows/wingCross.js",
     "src/championship/presentation/stageBodySize.js",
     "src/championship/presentation/starEmblemArt.js",
     "src/championship/presentation/story/HybridStoryDirector.js",
@@ -12977,12 +13065,21 @@
     "assets/production/data-arena/pb-pixel-parts/blades.json",
     "assets/production/data-arena/pb-pixel-parts/blades.png",
     "assets/production/data-arena/pb-pixel-parts/blades.webp",
+    "assets/production/data-arena/pb-pixel-parts/blood-moon.json",
+    "assets/production/data-arena/pb-pixel-parts/blood-moon.png",
+    "assets/production/data-arena/pb-pixel-parts/blood-moon.webp",
+    "assets/production/data-arena/pb-pixel-parts/bone-hoof.json",
+    "assets/production/data-arena/pb-pixel-parts/bone-hoof.png",
+    "assets/production/data-arena/pb-pixel-parts/bone-hoof.webp",
     "assets/production/data-arena/pb-pixel-parts/burrow.json",
     "assets/production/data-arena/pb-pixel-parts/burrow.png",
     "assets/production/data-arena/pb-pixel-parts/burrow.webp",
     "assets/production/data-arena/pb-pixel-parts/clear-hit.json",
     "assets/production/data-arena/pb-pixel-parts/clear-hit.png",
     "assets/production/data-arena/pb-pixel-parts/clear-hit.webp",
+    "assets/production/data-arena/pb-pixel-parts/crown-hoard.json",
+    "assets/production/data-arena/pb-pixel-parts/crown-hoard.png",
+    "assets/production/data-arena/pb-pixel-parts/crown-hoard.webp",
     "assets/production/data-arena/pb-pixel-parts/crown-wave.json",
     "assets/production/data-arena/pb-pixel-parts/crown-wave.png",
     "assets/production/data-arena/pb-pixel-parts/crown-wave.webp",
@@ -13058,9 +13155,18 @@
     "assets/production/data-arena/pb-pixel-parts/kit-vine.json",
     "assets/production/data-arena/pb-pixel-parts/kit-vine.png",
     "assets/production/data-arena/pb-pixel-parts/kit-vine.webp",
+    "assets/production/data-arena/pb-pixel-parts/low-sun.json",
+    "assets/production/data-arena/pb-pixel-parts/low-sun.png",
+    "assets/production/data-arena/pb-pixel-parts/low-sun.webp",
     "assets/production/data-arena/pb-pixel-parts/martial.json",
     "assets/production/data-arena/pb-pixel-parts/martial.png",
     "assets/production/data-arena/pb-pixel-parts/martial.webp",
+    "assets/production/data-arena/pb-pixel-parts/mirror-ball.json",
+    "assets/production/data-arena/pb-pixel-parts/mirror-ball.png",
+    "assets/production/data-arena/pb-pixel-parts/mirror-ball.webp",
+    "assets/production/data-arena/pb-pixel-parts/moon-wheel.json",
+    "assets/production/data-arena/pb-pixel-parts/moon-wheel.png",
+    "assets/production/data-arena/pb-pixel-parts/moon-wheel.webp",
     "assets/production/data-arena/pb-pixel-parts/nocturne.json",
     "assets/production/data-arena/pb-pixel-parts/nocturne.png",
     "assets/production/data-arena/pb-pixel-parts/nocturne.webp",
@@ -13070,12 +13176,27 @@
     "assets/production/data-arena/pb-pixel-parts/psion.json",
     "assets/production/data-arena/pb-pixel-parts/psion.png",
     "assets/production/data-arena/pb-pixel-parts/psion.webp",
+    "assets/production/data-arena/pb-pixel-parts/puppet-mallet.json",
+    "assets/production/data-arena/pb-pixel-parts/puppet-mallet.png",
+    "assets/production/data-arena/pb-pixel-parts/puppet-mallet.webp",
+    "assets/production/data-arena/pb-pixel-parts/rail-cannon.json",
+    "assets/production/data-arena/pb-pixel-parts/rail-cannon.png",
+    "assets/production/data-arena/pb-pixel-parts/rail-cannon.webp",
     "assets/production/data-arena/pb-pixel-parts/shared-ink.json",
     "assets/production/data-arena/pb-pixel-parts/shared-ink.png",
     "assets/production/data-arena/pb-pixel-parts/shared-ink.webp",
+    "assets/production/data-arena/pb-pixel-parts/sky-spear.json",
+    "assets/production/data-arena/pb-pixel-parts/sky-spear.png",
+    "assets/production/data-arena/pb-pixel-parts/sky-spear.webp",
     "assets/production/data-arena/pb-pixel-parts/stage-field.json",
     "assets/production/data-arena/pb-pixel-parts/stage-field.png",
     "assets/production/data-arena/pb-pixel-parts/stage-field.webp",
+    "assets/production/data-arena/pb-pixel-parts/star-dial.json",
+    "assets/production/data-arena/pb-pixel-parts/star-dial.png",
+    "assets/production/data-arena/pb-pixel-parts/star-dial.webp",
+    "assets/production/data-arena/pb-pixel-parts/steel-pendulum.json",
+    "assets/production/data-arena/pb-pixel-parts/steel-pendulum.png",
+    "assets/production/data-arena/pb-pixel-parts/steel-pendulum.webp",
     "assets/production/data-arena/pb-pixel-parts/sun-fist.json",
     "assets/production/data-arena/pb-pixel-parts/sun-fist.png",
     "assets/production/data-arena/pb-pixel-parts/sun-fist.webp",
@@ -13088,6 +13209,9 @@
     "assets/production/data-arena/pb-pixel-parts/tidal.json",
     "assets/production/data-arena/pb-pixel-parts/tidal.png",
     "assets/production/data-arena/pb-pixel-parts/tidal.webp",
+    "assets/production/data-arena/pb-pixel-parts/twin-blade.json",
+    "assets/production/data-arena/pb-pixel-parts/twin-blade.png",
+    "assets/production/data-arena/pb-pixel-parts/twin-blade.webp",
     "assets/production/data-arena/pb-pixel-parts/undergrowth.json",
     "assets/production/data-arena/pb-pixel-parts/undergrowth.png",
     "assets/production/data-arena/pb-pixel-parts/undergrowth.webp",
@@ -13106,9 +13230,21 @@
     "assets/production/data-arena/pb-pixel-parts/petals.json",
     "assets/production/data-arena/pb-pixel-parts/petals.png",
     "assets/production/data-arena/pb-pixel-parts/petals.webp",
+    "assets/production/data-arena/pb-pixel-parts/phoenix-egg.json",
+    "assets/production/data-arena/pb-pixel-parts/phoenix-egg.png",
+    "assets/production/data-arena/pb-pixel-parts/phoenix-egg.webp",
     "assets/production/data-arena/pb-pixel-parts/rocks.json",
     "assets/production/data-arena/pb-pixel-parts/rocks.png",
     "assets/production/data-arena/pb-pixel-parts/rocks.webp",
+    "assets/production/data-arena/pb-pixel-parts/rose-throne.json",
+    "assets/production/data-arena/pb-pixel-parts/rose-throne.png",
+    "assets/production/data-arena/pb-pixel-parts/rose-throne.webp",
+    "assets/production/data-arena/pb-pixel-parts/sand-pyramid.json",
+    "assets/production/data-arena/pb-pixel-parts/sand-pyramid.png",
+    "assets/production/data-arena/pb-pixel-parts/sand-pyramid.webp",
+    "assets/production/data-arena/pb-pixel-parts/sea-temple.json",
+    "assets/production/data-arena/pb-pixel-parts/sea-temple.png",
+    "assets/production/data-arena/pb-pixel-parts/sea-temple.webp",
     "assets/production/data-arena/pb-pixel-parts/seeds.json",
     "assets/production/data-arena/pb-pixel-parts/seeds.png",
     "assets/production/data-arena/pb-pixel-parts/seeds.webp",
@@ -13118,6 +13254,9 @@
     "assets/production/data-arena/pb-pixel-parts/wind.json",
     "assets/production/data-arena/pb-pixel-parts/wind.png",
     "assets/production/data-arena/pb-pixel-parts/wind.webp",
+    "assets/production/data-arena/pb-pixel-parts/wing-cross.json",
+    "assets/production/data-arena/pb-pixel-parts/wing-cross.png",
+    "assets/production/data-arena/pb-pixel-parts/wing-cross.webp",
     "src/championship/presentation/dataArena/arenaPixelParts.js",
     "src/championship/presentation/dataArena/dataArenaPbCombatInk.js",
     "src/championship/presentation/dataArena/dataArenaElectricPixelArt.js",
@@ -13938,6 +14077,9 @@
     "assets/production/data-arena/pb-pixel-parts/boss-tide.json",
     "assets/production/data-arena/pb-pixel-parts/boss-tide.png",
     "assets/production/data-arena/pb-pixel-parts/boss-tide.webp",
+    "assets/production/data-arena/pb-pixel-parts/brass-gong.json",
+    "assets/production/data-arena/pb-pixel-parts/brass-gong.png",
+    "assets/production/data-arena/pb-pixel-parts/brass-gong.webp",
     "assets/production/story/cast/abyss-148/calm.webp",
     "assets/production/story/cast/abyss-148/happy.webp",
     "assets/production/story/cast/abyss-148/serious.webp",
@@ -38744,6 +38886,10 @@
         "sha256": "d02863c569c0f260723c923ee46404edc7a8cf7dcf49d91cd0d85c7fc05a4d7b"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/AW04/signature.v1.json",
+        "sha256": "c99809fbd59a6a4406a9c6ca117cf7010199852873593fe24514fa3152109ada"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/AW04/web-atlas-v2/30057262466707a722ce6ba9383a98f24ea16f6dd1a908b1d23e26591075f319.webp",
         "sha256": "30057262466707a722ce6ba9383a98f24ea16f6dd1a908b1d23e26591075f319"
       },
@@ -38758,6 +38904,10 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/AW04/web-atlas-v2/731104eb4ea758bafd9caa5f4c332f9980c466dcec702bb5b09e3674c6b7c812.webp",
         "sha256": "731104eb4ea758bafd9caa5f4c332f9980c466dcec702bb5b09e3674c6b7c812"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/AW04/web-atlas-v2/e086d26960fdaf012bc2a7d32301b5ee9b3c3a1c5c742169c0350934f76aede8.webp",
+        "sha256": "e086d26960fdaf012bc2a7d32301b5ee9b3c3a1c5c742169c0350934f76aede8"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/AW04/web-atlas-v2/f9410d7b87bace20703953f9b30d455db4e9c95b36db26519dd3d50ca9942bff.webp",
@@ -39080,6 +39230,10 @@
         "sha256": "2606afbdce9e5f4c0cc954184a7f02a7eb33fa5c36f89554f81b72df2aee5b4f"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/AW18/signature.v1.json",
+        "sha256": "de6dab9e1226e3ea272207aab96ec6204e555485bc7100798f42124513d205f4"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/15eec514a60eb9556ba79b983f0848832bda62f994b79d2207d1c99d6ea5565c.webp",
         "sha256": "15eec514a60eb9556ba79b983f0848832bda62f994b79d2207d1c99d6ea5565c"
       },
@@ -39098,6 +39252,10 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/68a1bb50c32599b81889d2e4af32697511fac1824cb5fa74b201a5d1fdbf67c0.webp",
         "sha256": "68a1bb50c32599b81889d2e4af32697511fac1824cb5fa74b201a5d1fdbf67c0"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/bba4536a10b57675e2d43a8b898885a6106b32c7f9c60d8402dffef4d2d42415.webp",
+        "sha256": "bba4536a10b57675e2d43a8b898885a6106b32c7f9c60d8402dffef4d2d42415"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/AW18/web-atlas-v2/f8ba02d82a3fcdc2639a3a6b754822799c3b7b1ddd66917355e4712db9b90d2f.webp",
@@ -39924,6 +40082,10 @@
         "sha256": "42e2f22d9171b7e147b5d7472e17428b28b4f70ff786d20737c40c146bf2451e"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/AW50/signature.v1.json",
+        "sha256": "1877961f72b72d124b9817e448d7b143d935941a7620e777224fb9e08d4394ff"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/AW50/web-atlas-v2/23a57635f63cb9895772c74a5f6041542b0c7bdf7f7c57207c941966382c414c.webp",
         "sha256": "23a57635f63cb9895772c74a5f6041542b0c7bdf7f7c57207c941966382c414c"
       },
@@ -39938,6 +40100,10 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/AW50/web-atlas-v2/b63baafa8b2736d040140a24ee442f05abd4e2ff9750a0104cd24832f86ec0d7.webp",
         "sha256": "b63baafa8b2736d040140a24ee442f05abd4e2ff9750a0104cd24832f86ec0d7"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/AW50/web-atlas-v2/ce6512d3de290334722fe1da5e23e6163e065e6c4a5384af3e0b01fff89264b6.webp",
+        "sha256": "ce6512d3de290334722fe1da5e23e6163e065e6c4a5384af3e0b01fff89264b6"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/AW50/web-atlas-v2/f34f82e27d9206d7c6a6b2ec0f1338eafb5eb1504cce867ee0bf5c5edc1aa3db.webp",
@@ -41104,12 +41270,20 @@
         "sha256": "c1e1bfc9b99ef388aa47b58217f00e6c6e171d2131c66088f66c3f08ac0f5d42"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/MA22/signature.v1.json",
+        "sha256": "a4b34e0231e5154dc2eacfa214ca7c70164b44627b9097074116fb7c3228e587"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/MA22/web-atlas-v2/090e8e118fcf5ff7ff03c2b3c5c7d35d6394f98eb3f5f342f5ec18b28ea2a873.webp",
         "sha256": "090e8e118fcf5ff7ff03c2b3c5c7d35d6394f98eb3f5f342f5ec18b28ea2a873"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/MA22/web-atlas-v2/787d0328d23527a7e27fa683b8c4b7a47ae1dbbe8c752c7bd8142b3ad4502286.webp",
         "sha256": "787d0328d23527a7e27fa683b8c4b7a47ae1dbbe8c752c7bd8142b3ad4502286"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/MA22/web-atlas-v2/b2df0680e29d1458df8cc17a78cf6c6bc3b743b1ecc7d8f7cb15a055dd13f214.webp",
+        "sha256": "b2df0680e29d1458df8cc17a78cf6c6bc3b743b1ecc7d8f7cb15a055dd13f214"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/MA22/web-atlas-v2/efe412843e0e7c6c2f01f9b00cff345e0756d3ba4dc5c30daa404f119991cab1.webp",
@@ -42324,6 +42498,14 @@
         "sha256": "6878d6a4fe4bd5b09f4a290849d0b141926e93c36c50779e404b800acba21f6d"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL10/signature.v1.json",
+        "sha256": "2adef3d1a025fd13efed6eb178a5849ff5f35db723d349ca42a3f677f49ae78e"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL10/web-atlas-v2/037c9890532e9cc5dceef174b14c03b51728bd90d9daa70736c2c70e41b314ed.webp",
+        "sha256": "037c9890532e9cc5dceef174b14c03b51728bd90d9daa70736c2c70e41b314ed"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL10/web-atlas-v2/2822eb01015fdda8c94e157d0fa138caa8d2b0f573c9c38e1d9fc6a2e91377ad.webp",
         "sha256": "2822eb01015fdda8c94e157d0fa138caa8d2b0f573c9c38e1d9fc6a2e91377ad"
       },
@@ -42388,6 +42570,10 @@
         "sha256": "393ec64b25cc89990ab398175aa3f3fa236d3d06eb193113584982aa369ecad6"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL12/signature.v1.json",
+        "sha256": "874eca5b692ebebd0eb9f905e5a21b0294abda282ea3926634586c4de055b0bc"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/05e6055692a1cb107fb63fc9660fdb1e15ebe374abe065817b145293ce6a18b1.webp",
         "sha256": "05e6055692a1cb107fb63fc9660fdb1e15ebe374abe065817b145293ce6a18b1"
       },
@@ -42406,6 +42592,10 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/e5b65bc51f5f83a941597343e1ebf2e13a8ced618a064e74279f747e8043b4d7.webp",
         "sha256": "e5b65bc51f5f83a941597343e1ebf2e13a8ced618a064e74279f747e8043b4d7"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/ede09cfa02affd1972dab469d3a204735d9607bb73ac60bc4801d19acda71f78.webp",
+        "sha256": "ede09cfa02affd1972dab469d3a204735d9607bb73ac60bc4801d19acda71f78"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL12/web-atlas-v2/ef3c67f818557e97dee931e82c29fbd48dc061a3ed821dec34941a85c57d37fe.webp",
@@ -42454,6 +42644,14 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL14/animation.public-v1.json",
         "sha256": "e7f72e7aedb0dffe14c3da42eb7184c75ff3174924e456004c99ded5732c6c71"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL14/signature.v1.json",
+        "sha256": "02c191ffc0bb04efec0d9e828112d20b9db26ac11bf9e49ef04581d48381a34b"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL14/web-atlas-v2/5fc3a667e9e595ed56e6588e4264ec3f1918be0dda4aa3a2554f6077e3ed1490.webp",
+        "sha256": "5fc3a667e9e595ed56e6588e4264ec3f1918be0dda4aa3a2554f6077e3ed1490"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL14/web-atlas-v2/78367cf0ce37795af362e2125a63c662f903a9c9872e03ae69f268790330bc52.webp",
@@ -42540,6 +42738,10 @@
         "sha256": "57e9db0b61e5b932fe10b315cd7cd576028056b9bd01a9f4e8761e6f5f3ddecd"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL17/signature.v1.json",
+        "sha256": "c342929f559f254b4c2bb70130ce19560e5773f1c525da915334ec2eee803e2b"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/3099d16dec04c06be273463bbf29e8e240b3adc5f9d781845b279873a52a7de4.webp",
         "sha256": "3099d16dec04c06be273463bbf29e8e240b3adc5f9d781845b279873a52a7de4"
       },
@@ -42562,6 +42764,10 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/d79045ec0b7d4a1d18a5a48c80cd88829c427c2f99bcafdd40029d837d5ae1ba.webp",
         "sha256": "d79045ec0b7d4a1d18a5a48c80cd88829c427c2f99bcafdd40029d837d5ae1ba"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/e3c4acf0b6212b72f6549f94c193a596131f19500fffd47576eec76a55b10490.webp",
+        "sha256": "e3c4acf0b6212b72f6549f94c193a596131f19500fffd47576eec76a55b10490"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL17/web-atlas-v2/e97ad377cb616766028b88e1ca4d9d6b971651f6efb668799ef236cdad0fe178.webp",
@@ -42604,6 +42810,10 @@
         "sha256": "2ad6aa60a68f7ea06c921db4d4533c76aa4914f25420fa668c4db4585e50051e"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL19/signature.v1.json",
+        "sha256": "a4925180fbaf152ed97df3c4833109ef481effeb868c3ec438f8803e36af6237"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/19b8e65b6e228426d0dd1bc111b1d20717f2d425e9c74da377daa59b8998ad36.webp",
         "sha256": "19b8e65b6e228426d0dd1bc111b1d20717f2d425e9c74da377daa59b8998ad36"
       },
@@ -42622,6 +42832,10 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/4d0b91a98ac40f681b502379408012a42f358a03d8d8dd1c60d275eaa4eaf038.webp",
         "sha256": "4d0b91a98ac40f681b502379408012a42f358a03d8d8dd1c60d275eaa4eaf038"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/562e10f3d778a8eb7a0131e6e0e15566da1f997dc02f50add34561a1468235ae.webp",
+        "sha256": "562e10f3d778a8eb7a0131e6e0e15566da1f997dc02f50add34561a1468235ae"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL19/web-atlas-v2/78afbfb01e80faa39030c59389971690e6df59f98d16de0232a40b7b1c1cf802.webp",
@@ -42692,6 +42906,10 @@
         "sha256": "bfa0a5ebf5d9f067269444e44f612191f5a17fe158979856cc21c4f8593c3e6b"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL22/signature.v1.json",
+        "sha256": "d55964ee25815ce31c24070d52e1fa8ef8d720bc216e01a008f4576e1fb22b2e"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL22/web-atlas-v2/08bc7c9822a90f8e453bcede47623127a2764da5fbabe3deab873bd4c23616f2.webp",
         "sha256": "08bc7c9822a90f8e453bcede47623127a2764da5fbabe3deab873bd4c23616f2"
       },
@@ -42708,6 +42926,10 @@
         "sha256": "50ec3c6070d5439979302c959a14d6e485e61855307551fccf08cb82d98a7683"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL22/web-atlas-v2/6fc07de07e73751dea348c6c21b09a32e8af238aa784e352a57862fff5917436.webp",
+        "sha256": "6fc07de07e73751dea348c6c21b09a32e8af238aa784e352a57862fff5917436"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL22/web-atlas-v2/7a58131b6e78bc35f8f7db713340c21499477ae3ebfcb9c5782359379b198da9.webp",
         "sha256": "7a58131b6e78bc35f8f7db713340c21499477ae3ebfcb9c5782359379b198da9"
       },
@@ -42720,8 +42942,16 @@
         "sha256": "dd6529c82b8e3f8a0fb0ea1848ef13d134027776f01ee8816369257e61fab852"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL23/signature.v1.json",
+        "sha256": "c8a03ebd0c56727cab48b55a330e719bd9a73209c5812621c8891528ddec1c3b"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL23/web-atlas-v2/27762f4054351ee85c0e393ef9734b01c89e6931d7883903ef606b472a585ae8.webp",
         "sha256": "27762f4054351ee85c0e393ef9734b01c89e6931d7883903ef606b472a585ae8"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL23/web-atlas-v2/30be2310300bf8523ced663ab001bf19a5a1037f9f1c2a596225e99fe38b876b.webp",
+        "sha256": "30be2310300bf8523ced663ab001bf19a5a1037f9f1c2a596225e99fe38b876b"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL23/web-atlas-v2/3a7704acad562c0136e4a313538036123c6a92a73e864c2647732dc5a0680acd.webp",
@@ -42742,6 +42972,10 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL24/animation.public-v1.json",
         "sha256": "a98a6707c7d96bef93e6a0b34fc6084844853c1cb71fc87b2655f4cc0087c100"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL24/signature.v1.json",
+        "sha256": "8ee2e7509684d58b39138807983768340daed3a23480756d5e46cd9d174e8b2f"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL24/web-atlas-v2/105f92c2a9473def7bf2810534d7785b5bd13efef1618e381f30d7429e7cde5a.webp",
@@ -42766,6 +43000,10 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL24/web-atlas-v2/f29e48e847a180ced5570f7652f1fd5df15309e0ca37776f89f12ab349c292c0.webp",
         "sha256": "f29e48e847a180ced5570f7652f1fd5df15309e0ca37776f89f12ab349c292c0"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL24/web-atlas-v2/f96caa2fa92e1c7eb0b1e2500342b33c806bc1e951443bc6b7e1424fc61a2ff9.webp",
+        "sha256": "f96caa2fa92e1c7eb0b1e2500342b33c806bc1e951443bc6b7e1424fc61a2ff9"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL25/animation.public-v1.json",
@@ -42836,12 +43074,20 @@
         "sha256": "cb373b6500ba62ac494487dc269a6da22f2c24ae1ef2c7db2abc4d6832811321"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL27/signature.v1.json",
+        "sha256": "71eeb0d06e04600f85f31fba5787646cb0656dbfb58a4dad2adbce03529fd06d"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL27/web-atlas-v2/26cade6cceb2b4324d08e3166f636c5d1ef2d9f472d7933c7185ebc91d651c29.webp",
         "sha256": "26cade6cceb2b4324d08e3166f636c5d1ef2d9f472d7933c7185ebc91d651c29"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL27/web-atlas-v2/386c38a4a1e5735d93b6829673b3ddbc5bc0905236066e1dde2f2605f24f1fc8.webp",
         "sha256": "386c38a4a1e5735d93b6829673b3ddbc5bc0905236066e1dde2f2605f24f1fc8"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL27/web-atlas-v2/4aa59959e0930497af7b8b2e818b027481e5e660c8f8e4e239cb0c1e69152d10.webp",
+        "sha256": "4aa59959e0930497af7b8b2e818b027481e5e660c8f8e4e239cb0c1e69152d10"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL27/web-atlas-v2/8c54d9be21831a1e441af6fbede7e1750799e141bcaaf25e9297724672a64d9f.webp",
@@ -42890,6 +43136,14 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL29/animation.public-v1.json",
         "sha256": "77495c2f4ff15343c3f14e0811dbdfecf34c15134656664c2801583b2e0a01ef"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL29/signature.v1.json",
+        "sha256": "af9c89123528e449c98932d47a7d87c7bc87a3a06c61ac8e6476f16a158a95de"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL29/web-atlas-v2/1dad037603e78b26532a78e91bb90a0a2737c53982d79c5f365b5edcb39b2a33.webp",
+        "sha256": "1dad037603e78b26532a78e91bb90a0a2737c53982d79c5f365b5edcb39b2a33"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL29/web-atlas-v2/7e0cbb3d2e0fabda43b65945f6f0e638ebc9269a647158d2186c64c40248b91b.webp",
@@ -42948,8 +43202,16 @@
         "sha256": "f2812484c1b2199730ab3ac6f90fe021cd024404699bf5683613d900de21eca6"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL31/signature.v1.json",
+        "sha256": "97e26e432ae2c610888a70bfd01ef4ef383c12390bbc2aad1edb50b2d330658d"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL31/web-atlas-v2/471a2a168d017448f930987a7a4e836a93d187ae71b1437120bf5e2da595d754.webp",
         "sha256": "471a2a168d017448f930987a7a4e836a93d187ae71b1437120bf5e2da595d754"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL31/web-atlas-v2/59ada38280b6cab83987f11dd8f0416ec35db051d55441b2a9b7539bf90a9334.webp",
+        "sha256": "59ada38280b6cab83987f11dd8f0416ec35db051d55441b2a9b7539bf90a9334"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL31/web-atlas-v2/5feb7e768afe803f1cce8290c93c629361d88bd3e95a81576a5e34d2a3cd83dd.webp",
@@ -43012,6 +43274,10 @@
         "sha256": "b746c8636e41c2fa74124a569da97eaa62f2f751814eef92dc1f63739d54af07"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL33/signature.v1.json",
+        "sha256": "5ef73806a1d1b912d16b491f13afa2d07947e407e607c6132ac8543431567f64"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL33/web-atlas-v2/097324f167a4343407b3fd2613e1899cbe0bc14a62a5a75b56d8738920fd621f.webp",
         "sha256": "097324f167a4343407b3fd2613e1899cbe0bc14a62a5a75b56d8738920fd621f"
       },
@@ -43032,12 +43298,20 @@
         "sha256": "d8c490b10803bcc1d859ccb342325a20eae6cb98e5e02ffb7d9471c219ee0938"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL33/web-atlas-v2/edd37117f9011a091aed8c07f2480f8cdfbc28145df63d7a84bf927606a94f09.webp",
+        "sha256": "edd37117f9011a091aed8c07f2480f8cdfbc28145df63d7a84bf927606a94f09"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL33/web-atlas-v2/f3342ab71656d3842796dbc57675274736f2884be879255f770b0ba61fb4a158.webp",
         "sha256": "f3342ab71656d3842796dbc57675274736f2884be879255f770b0ba61fb4a158"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL34/animation.public-v1.json",
         "sha256": "988f843c7b6757ffc4129c2f242cbed2419ea0981b50919416402e722b566b96"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL34/signature.v1.json",
+        "sha256": "bf29401317fe208ae89cac6b62e9c6cac8523c1f240e195e0f2b0e5a4a277350"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL34/web-atlas-v2/05fa8f8284aeb54baec8767f3c452f0da50a016ec6d57b688711b218abce7e1c.webp",
@@ -43060,12 +43334,20 @@
         "sha256": "cb6c67c127c47147431cd071cd650cef822e3a6c71fb90ba480bdc429f7ed612"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL34/web-atlas-v2/d8dc4b604b21ede82c5f659dcc39cbd29035e4104fd9b06b2bb323c8b38c9d69.webp",
+        "sha256": "d8dc4b604b21ede82c5f659dcc39cbd29035e4104fd9b06b2bb323c8b38c9d69"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL34/web-atlas-v2/fd8f07c2d92d5a4277f131129ddf5e0c74563263f0fdd508ddb7f1a25405fc02.webp",
         "sha256": "fd8f07c2d92d5a4277f131129ddf5e0c74563263f0fdd508ddb7f1a25405fc02"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL35/animation.public-v1.json",
         "sha256": "6d9bb9c2541656b75fca1d6147badf434440e7c8d441c7dbbf89ca7e81625d82"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL35/signature.v1.json",
+        "sha256": "ea8a9f6383058e700ce2df393f20252308f76012465286b721b7848fda65e0c5"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL35/web-atlas-v2/1b50883e551c37a389c98815b643fdf17b461cf153141fa7731105e5f50a0091.webp",
@@ -43090,6 +43372,10 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL35/web-atlas-v2/c0cd88829d980a1d078284cd92286b96f77d729520a3b29bfbc0ea8a0af2cdbe.webp",
         "sha256": "c0cd88829d980a1d078284cd92286b96f77d729520a3b29bfbc0ea8a0af2cdbe"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL35/web-atlas-v2/caafa516a7ff091695125cbb8276837a822d89d350cac723b7bc192aa44f1a8a.webp",
+        "sha256": "caafa516a7ff091695125cbb8276837a822d89d350cac723b7bc192aa44f1a8a"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL36/animation.public-v1.json",
@@ -43164,12 +43450,20 @@
         "sha256": "0454e1302a8a0748ef6c1859c68f864d5f1a9bf6b7075086f5f4e190d21c57ac"
       },
       {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL38/signature.v1.json",
+        "sha256": "c2447fa06500f13bcce3a6ff29ea7ed024b010f0e051175ece301e0a6b46a9b6"
+      },
+      {
         "path": "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/1af8c92e1b30513f4a2bfaf75fd10a95091e23935732f0572f22b89cf8470468.webp",
         "sha256": "1af8c92e1b30513f4a2bfaf75fd10a95091e23935732f0572f22b89cf8470468"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/35a14266d950a6adc259096554f22b8763ae4dd67838020734247042a0c06e4b.webp",
         "sha256": "35a14266d950a6adc259096554f22b8763ae4dd67838020734247042a0c06e4b"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/6e83cca44239d80682e6477471a38edfba5699d7d90d199e8ec45553497f5159.webp",
+        "sha256": "6e83cca44239d80682e6477471a38edfba5699d7d90d199e8ec45553497f5159"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL38/web-atlas-v2/80baf6562205a418c4195192017e822b7db5dff9a9541143c813d371ccd18ad0.webp",
@@ -43194,6 +43488,14 @@
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL39/animation.public-v1.json",
         "sha256": "736e91e2a79ce799137100f57b755f0331a6ea5e048af87cb8f787df93837ea6"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL39/signature.v1.json",
+        "sha256": "f6406bc5bc467c12872f96f117ef28f3501761c3f64ae212abd1bfd02cf6b3c0"
+      },
+      {
+        "path": "assets/production/characters/chibi-pixel-20261123/UL39/web-atlas-v2/07f92bb5b3e5588fdc0e40c44ca3b37766bb6c37ffb5c62066965ff22f15eb3e.webp",
+        "sha256": "07f92bb5b3e5588fdc0e40c44ca3b37766bb6c37ffb5c62066965ff22f15eb3e"
       },
       {
         "path": "assets/production/characters/chibi-pixel-20261123/UL39/web-atlas-v2/16b9281ab47da322f36667a7c9d62ede0a2c7c0a001adac79594b63ede0ddf1e.webp",
@@ -47312,6 +47614,18 @@
         "sha256": "a5ae63a8fba1f992e3ba6d8558a40ac182ee122038344c12a16f6161fe772131"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/fire-scythe.json",
+        "sha256": "3335fd21c54cfb3bdb3b04fec73933b947e81cdf046e5deea9045b0b0f39281e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/fire-scythe.png",
+        "sha256": "f1612f6c10f30550d6b081d535c027e05babccd0f8a23cf155786c4def3704f2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/fire-scythe.webp",
+        "sha256": "87189e485b30f8bc56c503283b97f16f404aaa73d2291781ec52223834e5a15e"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/ice-salvo.json",
         "sha256": "dba8150f3bb2d8b4eb8e3dfd6304025a4ff1948a2bd57e6d6749d80e3797b9bf"
       },
@@ -47322,6 +47636,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/ice-salvo.webp",
         "sha256": "f74f859e17907de377ce86a9a1eb2794011629c4007436f668f2e666a577e45f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/ice-wave.json",
+        "sha256": "b851056d37e26f538caf63adf9f97f13715c5c1029a55aa1ba2154577ff68516"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/ice-wave.png",
+        "sha256": "2dcef57ac1b8c721e57e5d4c04f8ca4b60d59ae055b18524fd14d0a43d2a107c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/ice-wave.webp",
+        "sha256": "093c748eaccefbaf41f82b55a2fc437b7d03e69b566e72a07c31d79865291ae9"
       },
       {
         "path": "assets/production/data-arena/tournament-detail-r3/cargo-10-burnt-high.webp",
@@ -62585,7 +62911,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveAtlas.js",
-        "sha256": "c90f0398bcdf4a0592b78db1741942e9874ac6f753b50acb2299988e1f9b68fe"
+        "sha256": "7ac43ff72572f458ac0de1422665c8e49ce93898e4e347fce3ba6e1de4456c97"
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveBindings.js",
@@ -63252,16 +63578,100 @@
         "sha256": "2415231b6d390c8cdb452fc1f78ee91213946d83fb3d401d14184c5f5672207d"
       },
       {
+        "path": "src/championship/presentation/signatureShows/bloodMoon.js",
+        "sha256": "b4f01565616a8ddcac378baef91a6b0b20e6fa9dd148cb00d7e23e3f92ddebd2"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/boneHoof.js",
+        "sha256": "d50a851cda4f0ac105c17e273a48d618227a60ceccedaf63a812dd8e3b60ee16"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/brassGong.js",
+        "sha256": "6bbc6174a1789c4f4ebf8ea0bff0a97262e47a78260281cb42e8d429abdaddb9"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/crownHoard.js",
+        "sha256": "e85fd7e91903f1e54b0377b57b460df45d09303fe9a86e61e8fc4a6d6b0dff3f"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/fireScythe.js",
+        "sha256": "a83b9bb2cd6a53b6b65feb0cc0108339fe725d2e39355be040afe069dbc277f2"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/iceWave.js",
+        "sha256": "a8c051884eb204c852e9031bb74cf58c2fdacd03d659fb1afd60580524f2db19"
+      },
+      {
         "path": "src/championship/presentation/signatureShows/index.js",
-        "sha256": "e2789d4ac21a9c39770d041febb9816550e9133edfcd1fa468c0fd39089e43d7"
+        "sha256": "5865495742cb2406e9277095cf3f9266d819b3da6b53bc94397d2ca42c9c2646"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/lowSun.js",
+        "sha256": "f44d0a2c94dd8edc2a9607b8b110522fca7ce9bdfc0f19cb1f3e556f5c7bdd6b"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/mirrorBall.js",
+        "sha256": "e26d4f6e18ebfab9f5cb9554ee93a311138d98eac29a3abd4e8e9c041ffd20d8"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/moonWheel.js",
+        "sha256": "5aec4c0582f9a2b1be0b97c280ac0f676c9de4263eef9c4cc45b848981e81eea"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/phoenixEgg.js",
+        "sha256": "28e216b70a23cd6a9ac05ef805e566426372a133cc6172d8c8b1fa5bf87a7686"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/puppetMallet.js",
+        "sha256": "1efc532c6da3c68018a53cc2c4d3320481a9fcb72f615125a7f152d12c45f5df"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/railCannon.js",
+        "sha256": "6be7906db531cf2f5891f4ae4db9bde8a9002a08baf45c84d46a0567ef4616e2"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/roseThrone.js",
+        "sha256": "e04f9820c0cdd694425ff399e061669169cd832d11f64db30e6b887d173a4d7f"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/sandPyramid.js",
+        "sha256": "b34e8cf73cc944fd4911d502c27da7250bb19c25f9c4109cace59d3e906f6dd7"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/seaTemple.js",
+        "sha256": "178c320cbf09b841069270d50eb6eb1369769c5233ada8e7f4fca186817f95b5"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/skySpear.js",
+        "sha256": "584c0cf5831a6910e68dfa110db368dc61ae7cdbb7d4cf12bc471127c292a4c6"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/stage.js",
+        "sha256": "c67b3c5b9317874450afb87be78493878729fb5540f0d1684319305039501ab5"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/starDial.js",
+        "sha256": "c526222c3b8d176b7e9f10a54451b1923bc92835c4d4c997d0c45430ae2adaca"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/steelPendulum.js",
+        "sha256": "a5464b96b92a149474aa715f0993f0a57f629614397acf217984913682f13692"
       },
       {
         "path": "src/championship/presentation/signatureShows/sunFist.js",
-        "sha256": "fbdebe74f9ca3add40b192b67293056aab0fffb60997504bffeffcc079f2f3ef"
+        "sha256": "22c8f7f93770b53ba90a67cb36fef8459a8e9f773da31fcc7c6082ab92a3ca7d"
       },
       {
         "path": "src/championship/presentation/signatureShows/sunParts.js",
-        "sha256": "6de9503e7449a05bd83f328d82ade40b9e877564cc9411767da9c423ce6fe546"
+        "sha256": "736210ebe7e8f9de54f2e28c781454c49ff9a915d83cdd766cc9bae07cb9261d"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/twinBlade.js",
+        "sha256": "d7d09498be0402376d592f53e928ad65462c553418fdc3ef33a3601ca5c46630"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/wingCross.js",
+        "sha256": "d2e15b4affbcad5e4f0e6686a1d50a6ccdf93b7e3fad147b43d42a227e27027f"
       },
       {
         "path": "src/championship/presentation/stageBodySize.js",
@@ -64417,7 +64827,7 @@
       },
       {
         "path": "src/data/championship/signature-animations.v1.json",
-        "sha256": "b4e46146eb3eb902acfd086b3ee9ab660fc2a5201275c042cca660fac478afbf"
+        "sha256": "591e10dbbb3dca318538fbb6ad4a2d52dd2eabbc7dc82371b806f562a6d63e80"
       },
       {
         "path": "src/data/championship/species-taxonomy.v1.json",
@@ -66512,6 +66922,30 @@
         "sha256": "b4a6de7e4bde35d789fbaab7d6fc367958a2b7f54bd5f7d5640d7660eb07e04a"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/blood-moon.json",
+        "sha256": "79478438daad3e0f86f99fa60e76637208119b318e487249590654e56a9e493f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/blood-moon.png",
+        "sha256": "48ea3af32353a47d14e004a2c5032259b45a6a9efd2dd39def263f96e5c4b2d3"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/blood-moon.webp",
+        "sha256": "19f0a41e4eb7b3e2de81a96cf9e0440d26631181ee366a729a2919a01356419d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/bone-hoof.json",
+        "sha256": "f0034d55b287dc28763f10ed246bfc202215f3908ea268241e9f54bcca6fbd61"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/bone-hoof.png",
+        "sha256": "2a64a57937da2a992dc19b3f549335102df9caa586b4c86fdad9c22dc11d3162"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/bone-hoof.webp",
+        "sha256": "a977c0b80afc65d407fcdee32002f7fc982361bb048c66786ad514893783f46e"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/burrow.json",
         "sha256": "b970af68065434b8cb94dccfda87486208f38351d18160371ac4b7d76c968286"
       },
@@ -66534,6 +66968,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/clear-hit.webp",
         "sha256": "5531d4a0d58b9f28dc25877d30f8ef6f735484e49212dd29787c3b98e5b63fa2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crown-hoard.json",
+        "sha256": "52ac158a64619bb8fb73875c370f8b8f074f693840301d49f21f40cfe1bf3a0f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crown-hoard.png",
+        "sha256": "7ecb7c4e0401c67409597488381f92d805fc28afb87f01bde0c17e033167db71"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crown-hoard.webp",
+        "sha256": "3a045822f11c97fa752cae277911ef2c9d9bea9f206a1fd77a480c6b3bf5e4e2"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/crown-wave.json",
@@ -66836,6 +67282,18 @@
         "sha256": "f97341a8c598b473537ac388084a1404499d88d2314baf256e330fd3c4d3eaa6"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/low-sun.json",
+        "sha256": "ce3bae0462de237fb98042cd0f07162933cf7af78968e90285512432f6c43722"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/low-sun.png",
+        "sha256": "56a08f1c9da8daadae0bbbc9cdef727f0952acde247552d88a5e22d0de1d6bc8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/low-sun.webp",
+        "sha256": "70ea0401157b6f190195269d878bf8b5c961798c3febb060a5ae4cced810827f"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/martial.json",
         "sha256": "e6d3528e68c7dbe4b63ee54f6afe8d59ed27831df9d446eb441134ef08f1efc6"
       },
@@ -66846,6 +67304,30 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/martial.webp",
         "sha256": "a681c0a944b6aea211250e2e1b55b9dfc9be59f0525e550086cdf1ca5362e85d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/mirror-ball.json",
+        "sha256": "2d7d16aef33833dc5ba5b43ad060c2b4dc052ae1e641afbbffb810f6d1e32e58"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/mirror-ball.png",
+        "sha256": "37ad850ab834008f2737045c053b8cbe7625f9ae636f05ef7b43bdf391ce52c1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/mirror-ball.webp",
+        "sha256": "20eca986ac31eec9bd87ce33dc225130c501f37f00d524dfec916b95dbcc0998"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/moon-wheel.json",
+        "sha256": "134153b9633ce3ca4c4d14058264f74f4b28fcf4dd6b4dcccc143997069a3a69"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/moon-wheel.png",
+        "sha256": "6f86414ba4be1d113c3470aa22aebaa144b3c61d2dc4b6995dff1d1e526ff60f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/moon-wheel.webp",
+        "sha256": "542b63817934f32bcbb77f147b68bda2e34eae49d88afecbe01ba62790a198e4"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/nocturne.json",
@@ -66884,6 +67366,30 @@
         "sha256": "f9bc6919a2716fc21aa17a3c92777935d2c5734ede705929d1feed934530ed73"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/puppet-mallet.json",
+        "sha256": "16b37ad619d1f13c2af0e777addfeeb72e1d247de6d383d49f4d4efce3d36eb0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/puppet-mallet.png",
+        "sha256": "a41e8650380465785586d95facaded77fdc90c937d7df5d4930268edbc94e2d8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/puppet-mallet.webp",
+        "sha256": "a8c264b49a26b9a119e5df7dbd5cee938af2135fbfb7ca69c069c024be0694ed"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rail-cannon.json",
+        "sha256": "9f4f4f9fed0a98a19953aa91b87fbf4ecb650ef0de6a2264da43a176a192ece2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rail-cannon.png",
+        "sha256": "dead7a954b70d97a366f0589ed08cd332b6873c8ab26ba2b7f138f2acc859af4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rail-cannon.webp",
+        "sha256": "595702e58e807efde2bda79e7b3f77a2c64c2125a082046e8785ec2717dcffec"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/shared-ink.json",
         "sha256": "95f89276817605a27c9f205fae764f05f1ff243f8da681f182bb26ec395eba3b"
       },
@@ -66896,6 +67402,18 @@
         "sha256": "c9d6aa11b6e4558bbb49665821b7445105d402e7b7010fd45f5a955b2e3d9533"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/sky-spear.json",
+        "sha256": "6f24af95789c8d1c6326690d578f5cb48aa081a0c2dfe5991711a355bec74f58"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/sky-spear.png",
+        "sha256": "aea53d825527cf2be3d04ba463271299de546aecd21d863a1b9dbb64bcb6bdc9"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/sky-spear.webp",
+        "sha256": "a06c517bc34d8395ccdd4c50fe29b2b7a9ecb500cf59c8cc7e3dbd007280a80f"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/stage-field.json",
         "sha256": "997331601f2ab1bb969f695460771ed850b97c8eaa559d3b18a7a326c0990bb0"
       },
@@ -66906,6 +67424,30 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/stage-field.webp",
         "sha256": "9e20ae108678426e6fc06fd27195ac67fa51bbb0058e7c28b73b14397d13630b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/star-dial.json",
+        "sha256": "de5f7dec0b83d9252ed7309b4605052bb401991ed95faa3b4277034d7802e36f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/star-dial.png",
+        "sha256": "561731e4157a7b56887a73b11a1bcf9f4c9584f769a9488ed61a35359ee3d291"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/star-dial.webp",
+        "sha256": "92c839ebe4a398ced91b9e7211c0d0168fdd6d7ac5deb4d02d87d3cf658a533b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/steel-pendulum.json",
+        "sha256": "544af3cd35eee79830d08a30db794eaa119111f6066b44c7aca2f808375fb3f1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/steel-pendulum.png",
+        "sha256": "3a5ab441c1d9b7a83fb58114c033fd1e55b665b620c2c23c9be786a598aff2bb"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/steel-pendulum.webp",
+        "sha256": "1dfd8f59eaa6bb2caa367d7ddb20d2009d292c1d4defce99a1d34d8b299b0c16"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/sun-fist.json",
@@ -66954,6 +67496,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/tidal.webp",
         "sha256": "6b3ed5ae6949b18b652bd8016ba225d6d9426d32e2bb0ce62c94e9c6df3ba2ea"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/twin-blade.json",
+        "sha256": "c6e1589c0ea09d063fe3831ef17dc8c6d7029e2bf587767d2098cc3f4fa19f1f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/twin-blade.png",
+        "sha256": "13f809b7bb3c7c630f63815fb6d23f178d2b13dab58b5588544dd86a99bccdcf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/twin-blade.webp",
+        "sha256": "68b76d1cb34526a047cd1f895ac3c289f7dcbef8d9a577ba31d55a2cb8913246"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/undergrowth.json",
@@ -67028,6 +67582,18 @@
         "sha256": "449d182e4dda44a3a8b1ba3dbd1f5515daf90c60fdc55d087d5f792390f6565d"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/phoenix-egg.json",
+        "sha256": "95759e8358339ad7bb94fd25db4e2823a2aa16f885ec22703963dd5cbcb25e91"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/phoenix-egg.png",
+        "sha256": "49ff68d87de2789f0168761f877eb1aa31afb80e0642599237af3c39b76aa2fa"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/phoenix-egg.webp",
+        "sha256": "db77730edc08bfa70dcf8827f290c43b2f6e438cbac44b69b9623add70c1970a"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/rocks.json",
         "sha256": "04008157f8fad7499a17f730ffec23dbb09d0b651de0eb49bb6560d6176e7b68"
       },
@@ -67038,6 +67604,42 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/rocks.webp",
         "sha256": "4243d86766cf03c28397f54af46a15064dfb57898ed66daa145eeabe812a8a8f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rose-throne.json",
+        "sha256": "1f105a8eca53ef062cbbced75d4abd987d815c1a7d744dc06b1b811bbde72c03"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rose-throne.png",
+        "sha256": "b4ed4617626c43375b0dc86e9ddb2a9be3bdc43701e0dfcd8fc72e199d5dda93"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rose-throne.webp",
+        "sha256": "ce3be3c7d559b6f73c9212314d711c4f0021834c34808e2f1cb32afe14c50be2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/sand-pyramid.json",
+        "sha256": "7a455630ee83a4be093281563c79708e144f6d3da5795f162592b4af2b2785f1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/sand-pyramid.png",
+        "sha256": "06c12a1bd784290719b5952e28721666bab9638ee80c577ecfad64397c3fd51f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/sand-pyramid.webp",
+        "sha256": "d4b0c71c78716e023514aa10c59dbabcf91f8c0addee8f4f5643ad2ae299dc14"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/sea-temple.json",
+        "sha256": "d8f97569d78100d69607174b65f47765c67730ff215f76a57f870ed4e3327649"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/sea-temple.png",
+        "sha256": "994c37655e24c566512beaee5286fe9a55d6914f66b7934131fed6173af6ceb4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/sea-temple.webp",
+        "sha256": "55f7fc5476d73c442d035d49e22ed2488b8d9c04e95e80ff1adfd8b34d0dac46"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/seeds.json",
@@ -67074,6 +67676,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/wind.webp",
         "sha256": "efb54dd91523c984b0974049176fa1fa2e3042d98a534928b7af95e18a64158d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/wing-cross.json",
+        "sha256": "580e87d79c5caa0c2ecbd1c4a9f59b86464921d44e4867b0f592b05d6dbda692"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/wing-cross.png",
+        "sha256": "9702574e09407c2f3512ad8355da36a827b4549bcef9a134a2487787998a6480"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/wing-cross.webp",
+        "sha256": "3d071cee0318943bf0bf17f157e8e8f34753d4390d5b7e382a03c6b5968729a2"
       },
       {
         "path": "src/championship/presentation/dataArena/arenaPixelParts.js",
@@ -70354,6 +70968,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/boss-tide.webp",
         "sha256": "decbc2a77808ffab1d96ef754864eb9ed789b2ca795394b7ebe309923e8ce278"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/brass-gong.json",
+        "sha256": "54bdfaeead6c031d3585cb25371d2528b07fe6770f5e92697e775eb3d0164168"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/brass-gong.png",
+        "sha256": "ded0a1b7e36362e1e40fbf26c344b6131b822e619d8a1fdebd63ff949ee69b7b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/brass-gong.webp",
+        "sha256": "baaf5c3fae2044df8476f3427af6361d64e76110f69de611737c06abc74e46f7"
       },
       {
         "path": "assets/production/story/cast/abyss-148/calm.webp",

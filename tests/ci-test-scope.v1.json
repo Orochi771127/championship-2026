@@ -100,6 +100,7 @@
     "tests/championship-battle-fall-dust-cases.mjs",
     "tests/championship-battle-clear-hit-cases.mjs",
     "tests/championship-battle-signature-show-cases.mjs",
+    "tests/championship-battle-signature-shows-all-cases.mjs",
     "tests/championship-battle-economy-app-cases.mjs",
     "tests/championship-battle-economy-transaction-cases.mjs",
     "tests/championship-battle-economy-views-cases.mjs",

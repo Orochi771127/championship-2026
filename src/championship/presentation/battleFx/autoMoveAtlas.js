@@ -741,6 +741,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     for (const a of view.nativeLifecycle?.effectActors ?? []) {
       const o = a.origin;
       if (straightPart(o) === 1 && straightTips.has(castOf(o))) continue;
+      if (shows.owns(o)) continue; // the show carries this cast, its flying art too
       const family = autoMoveBindings.get(o?.moveId)?.family;
       if (family !== 'travel' && family !== 'beam') continue;
       if (!o.contactProbe && !(nativeFlightSelectors.has(o.moveId) && nativeFlightSelectors.get(o.moveId) === o.selector)) continue;
