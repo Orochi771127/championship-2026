@@ -14,6 +14,7 @@ export function drawHolyCross(parts, show) {
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
   const gun = {x: from.x + flip * from.width * 0.5, y: chest + from.height * 0.08}, middle = Math.min(heart - 22 * big, to.y - 112 * big);
 
+  if (reducedMotion) for (const age of again) if (age < 26) still('burst', 7, 3, to.x, heart, {layer: 'top', scale: big * 0.56, alpha: 1 - age / 26}); // less motion: one still picture for each further hit
   if (!reducedMotion) for (const age of again) if (age < 20) still('burst', 7, 2 + Math.floor(age / 4), to.x, heart, {layer: 'top', scale: big * 0.56}); // the hits that follow
   if (since >= HOLY_CROSS.after) return true;
 

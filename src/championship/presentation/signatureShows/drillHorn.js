@@ -13,10 +13,11 @@ export function drawDrillHorn(parts, show) {
   const draw = (clip, phase, x, y, look) => parts.draw(pack, clip, clamp(phase, 0, 0.999), x, y, {scale: big, flip: 1, ...look});
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
 
-  for (const age of again) { // it hits on while it turns: stones for each time
+  if (reducedMotion) for (const age of again) if (age < 26) still('burst', 7, 3, to.x, heart, {layer: 'top', scale: big * 0.62, alpha: 1 - age / 26}); // less motion: one still picture for each further hit
+  if (!reducedMotion) for (const age of again) { // it hits on while it turns: stones for each time
     const n = Math.round(since - age) % 97; // which hit it is, the same as long as it is seen
-    if (!reducedMotion && age < 20) still('burst', 7, 2 + Math.floor(age / 4), to.x, heart, {layer: 'top', scale: big * 0.62});
-    for (let i = 0; i < 9 && !reducedMotion; i++) { const t = (age - some(i, 7 + n) * 4) / 22; if (t > 0 && t < 1) still('rock', 4, Math.floor(age / 4 + i) % 4, to.x + (some(i, 8 + n) * 2 - 1) * 110 * t * big, to.y - (60 + 80 * some(i, 6)) * Math.sin(Math.PI * t) * big, {layer: i % 3 ? 'top' : 'under', scale: big * 0.8}); }
+    if (age < 20) still('burst', 7, 2 + Math.floor(age / 4), to.x, heart, {layer: 'top', scale: big * 0.62});
+    for (let i = 0; i < 9; i++) { const t = (age - some(i, 7 + n) * 4) / 22; if (t > 0 && t < 1) still('rock', 4, Math.floor(age / 4 + i) % 4, to.x + (some(i, 8 + n) * 2 - 1) * 110 * t * big, to.y - (60 + 80 * some(i, 6)) * Math.sin(Math.PI * t) * big, {layer: i % 3 ? 'top' : 'under', scale: big * 0.8}); }
   }
   if (since >= DRILL_HORN.after) return true;
 

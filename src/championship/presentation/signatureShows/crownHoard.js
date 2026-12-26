@@ -18,7 +18,7 @@ export function drawCrownHoard(parts, show) {
   for (const age of again) {
     if (reducedMotion) { if (age < 26) still('blast', 7, 4, to.x, heart, {layer: 'top', scale: big * 0.7, alpha: 1 - age / 26}); continue; }
     if (age < 20) still('blast', 7, 2 + Math.floor(age / 4), to.x, heart, {layer: 'top', scale: big * 0.7});
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 6; i++) {
       const t = (age - some(i, 7) * 6) / 32; if (t < 0 || t >= 1) continue;
       const way = (some(i, 8) * 2 - 1) * 110 * big * t, kind = i % 5 === 0 ? 'star' : 'coin', count = kind === 'star' ? 4 : 6;
       still(kind, count, Math.floor(age / 3 + i) % count, to.x + way, to.y + (some(i, 9) - 0.4) * 34 * big - (90 + 90 * some(i, 6)) * Math.sin(Math.PI * t) * big, {layer: i % 3 ? 'top' : 'under', alpha: t > 0.85 ? (1 - t) / 0.15 : 1});
@@ -53,6 +53,7 @@ export function drawCrownHoard(parts, show) {
   if (blown >= 0 && blown < 27) still('blast', 7, blown < 3 ? 0 : 1 + Math.floor((blown - 3) / 4.1), to.x, heart, {layer: 'top', scale: big * 1.1});
 
   for (let i = 0; i < 40; i++) { // and it rains coins once more
+    if (i % 3 === 2) continue; // no more than 48 pictures at once
     const age = blown - some(i, 1) * 4, life = 34 + 24 * some(i, 2); if (age < 0 || age >= life) continue;
     const t = age / life, way = (some(i, 3) * 2 - 1) * (40 + 130 * some(i, 4)) * big * (1 - (1 - t) ** 2), rise = (70 + 130 * some(i, 5)) * big, floor = to.y + (some(i, 6) - 0.4) * 46 * big;
     const y = t < 0.72 ? heart + (floor - heart) * (t / 0.72) ** 2 - rise * Math.sin(Math.PI * t / 0.72) : floor - 9 * big * Math.sin(Math.PI * (t - 0.72) / 0.28), kind = i % 5 === 0 ? 'star' : 'coin', count = kind === 'star' ? 4 : 6;

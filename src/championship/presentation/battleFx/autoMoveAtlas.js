@@ -6,7 +6,7 @@ import {BATTLE_FX_PALETTES} from './battleFxPalettes.js';
 import {autoMoveBindings} from './autoMoveBindings.js';
 import {CROWN_WAVE_MOVE, CROWN_WAVE_PACK, createCrownWaves} from './autoCrownWave.js';
 import {createSignatureShows} from './autoSignatureShow.js';
-import {loadSignatureShows, signatureShowMovesOf, signatureShowPacks} from '../signatureShows/index.js';
+import {loadSignatureShows, SIGNATURE_SHOW_MOVES, signatureShowMovesOf, signatureShowPacks} from '../signatureShows/index.js';
 import {CLEAR_HIT, createClearHits} from './clearHits.js';
 
 const BLOCKED = 0x12e; // the battle's own burst for a blow that does nothing: no mark and no number stand in for it
@@ -89,6 +89,7 @@ export const FALL_DUST = Object.freeze({pack: 'fall-dust', wide: 1.65, ms: 620, 
 
 // Use the same packed, nearest-sampled parts as the PB player. The native
 // prelude, contact receipts and individual bodies supply the timing and pose.
+const showPacks = new Set(SIGNATURE_SHOW_MOVES.flatMap(signatureShowPacks));
 function prepareShow(prepare, key) {
   for (const pack of signatureShowPacks(key)) prepare(pack);
   void loadSignatureShows(key);
@@ -516,10 +517,11 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     assetRoot:'assets/production/vfx/auto-moves/', labelPrefix:'auto-move'});
   const flights = new Map(), owned = new Set(), contactIds = new Set();
   const attachedContacts = new Map(), ownedTaunts = new Set();
-  const parts = createPbPartLibrary(PIXI, ground, front);
+  const parts = createPbPartLibrary(PIXI, ground, front, null, pack => showPacks.has(pack));
   const crowns = createCrownWaves({parts, reducedMotion}), shows = createSignatureShows({parts, reducedMotion});
   const hits = createClearHits({parts, reducedMotion, enabled: plainHits});
   const falls = [], fielded = new Set();
+  let settled = false;
   const strokes = new Map(), impacts = new Map(), loading = new Set(), contactClips = new Map();
   function prepare(pack) {
     const task = parts.preparePack(pack);
@@ -729,6 +731,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
       fielded.add(c.speciesId);
       for (const move of signatureShowMovesOf(c.speciesId)) prepareShow(prepare,move);
     }
+    if (!settled && fielded.size) { settled = true; parts.settle(); }
     for (const event of events) if (event.type === 'LAUNCH') {
       atlas.request(event.moveId);
       prepareParts(prepare,event.moveId);
@@ -974,8 +977,8 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     ownsSupport:r=>ownedSupport.has(r), ownsHeal:(slot,amount)=>heals.has(slot+"/"+amount),
     diagnostics:()=>({...atlas.diagnostics(),flightIds:[...owned],contactIds:[...contactIds],
       pb:{draws:parts.drawCount(),misses:parts.misses(),pending:loading.size,strokes:strokes.size,impacts:impacts.size}}),
-    dispose(){
-      parts.dispose(); crowns.clear(); shows.clear(); hits.clear(); falls.length = 0; loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
+    dispose(passOn = false){
+      parts.dispose(passOn); crowns.clear(); shows.clear(); hits.clear(); falls.length = 0; loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
       waitingRevives.clear(); attachedContacts.clear(); ownedTaunts.clear(); claimedContacts.clear();
       claimedSupport.clear(); cues.clear(); recipients.clear(); ownedSupport.clear(); heals.clear();
       flights.clear(); owned.clear(); contactIds.clear(); contactClips.clear(); atlas.dispose();

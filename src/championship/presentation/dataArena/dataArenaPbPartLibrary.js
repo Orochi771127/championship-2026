@@ -393,7 +393,18 @@ export function missingPbMoveParts(moveIds = []) {
   return [...new Set([...moveIds].flatMap(packNamesOf))].filter(pack => !packSources.has(pack));
 }
 
-export function createPbPartLibrary(PIXI, ground, front, weather = null) {
+// Lets go of one decoded pack; one still on its way is let go when it comes.
+function releasePackSource(pack) {
+  packSources.delete(pack);
+  packLoads.get(pack)?.then(() => packSources.delete(pack), () => {});
+}
+
+// Packs one wave of a battle leaves for the next.
+const passedOn = new Set();
+
+/** `ownsPack`: the packs that belong to this scene alone. Their decoded pictures go with it, so meeting partner after partner
+ *  does not fill a phone's memory; the rest stay for the next scene. */
+export function createPbPartLibrary(PIXI, ground, front, weather = null, ownsPack = null) {
   const packs = new Map(), pools = { under: [], top: [] }, used = { under: 0, top: 0 };
   const layers = { under: ground ?? front, top: front };
   if (weather) { layers.sky = weather; pools.sky = []; used.sky = 0; }
@@ -472,12 +483,22 @@ export function createPbPartLibrary(PIXI, ground, front, weather = null) {
     ownDrawCount: () => ownDraws, // without the parts every move shares
     misses: () => [...misses],
     packsOf: id => packNamesOf(id),
-    dispose() {
+    /** The scene knows who fights now: what the wave before left and nobody uses is let go. */
+    settle() {
+      for (const pack of passedOn) if (!packs.has(pack) && !pending.has(pack)) releasePackSource(pack);
+      passedOn.clear();
+    },
+    /** `passOn`: only a wave ends, and most of the partners fight on; their pictures wait for the next library. */
+    dispose(passOn = false) {
       disposed = true;
       for (const pool of Object.values(pools)) for (const sprite of pool) sprite.destroy();
       for (const pack of packs.values()) if (pack) {
         for (const cel of pack.textures) cel?.texture.destroy(false);
         pack.base.destroy(true);
+      }
+      if (ownsPack) {
+        for (const pack of [...packs.keys(), ...pending.keys()]) if (ownsPack(pack)) passedOn.add(pack);
+        if (!passOn) { for (const pack of passedOn) releasePackSource(pack); passedOn.clear(); }
       }
       packs.clear();
     }

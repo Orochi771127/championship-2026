@@ -14,6 +14,7 @@ export function drawTidePearl(parts, show) {
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
   const high = Math.min(to.y - 158 * big, to.y - to.height - 40 * big);
 
+  if (reducedMotion) for (const age of again) if (age < 26) still('burst', 7, 3, to.x, heart, {layer: 'top', scale: big * 0.66, alpha: 1 - age / 26}); // less motion: one still picture for each further hit
   if (!reducedMotion) for (const age of again) { // the tide comes back: a ring on the floor and a smaller splash for each further hit
     if (age < 24) still('wave', 7, Math.floor(age / 3.5), to.x, to.y, {layer: 'under', scale: big * 0.9});
     if (age < 20) still('burst', 7, 2 + Math.floor(age / 4), to.x, heart, {layer: 'top', scale: big * 0.62});

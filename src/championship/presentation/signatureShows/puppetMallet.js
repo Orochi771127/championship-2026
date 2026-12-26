@@ -19,6 +19,7 @@ export function drawPuppetMallet(parts, show) {
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
   const crown = to.y - to.height * 0.8; // the mallet lands on its head and shoulders
 
+  if (reducedMotion) for (const age of again) if (age < 26) still('star', 6, 2, to.x, crown, {layer: 'top', scale: big * 0.8, alpha: 1 - age / 26}); // less motion: one still picture for each further hit
   if (!reducedMotion) for (const age of again) { // it knocks on: a smaller mallet from the other side each time
     const side = Math.round((since - age) / 6) % 2 ? 1 : -1, x = to.x + side * 26 * big;
     if (age < 14) still('mallet', 12, age < 2 ? 5 : age < 8 ? 6 : 7 + Math.floor((age - 8) / 2), x, crown, {layer: age < 3 ? 'top' : 'under', flip: side, scale: big * 0.66});
