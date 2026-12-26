@@ -1484,6 +1484,13 @@ async function mountRaisingHome() {
     getRosterEntry: creatureId => projectRoster().find(entry => entry.instanceId === creatureId) ?? null,
     renderCreatureDetail: appendCreatureDetail,
     openRoster: (instanceId = null) => { rosterOpenOn = instanceId; runToolbarMenuEntry({ id: "partner", screen: CHAMPIONSHIP_SCREENS.PARTNER_LIST }); },
+    selectTool: (toolId) => {
+      if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME || !toolId) return false;
+      const btn = document.querySelector(`.cm-toolbar [data-tool-id="${toolId}"]`);
+      if (!btn) return false;
+      if (btn.getAttribute('aria-pressed') !== 'true') btn.click();
+      return true;
+    },
     getGlanceAction: () => app.getRanchGlanceAction?.() ?? null,
     // FIRST_HINTS_20261212 GROWTH: the row itself is the hint the first time a partner can grow.
     markGlanceFirst: () => { const first = app.markFirstHintShown?.('GROWTH') === true; if (first) autosave.request(); return first; },

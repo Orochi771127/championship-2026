@@ -6,7 +6,7 @@ import lifecycle from '../src/data/championship/catalogs/raising-lifecycle.r1.js
 import species from '../src/data/championship/catalogs/creature-species.r1.json' with {type:'json'};
 import {PRODUCT_GROWTH_RULES,PRODUCT_HATCH_POOL,growthBranchHistoryIndex,productGeneration} from '../src/championship/contracts/productGrowthRules.js';
 import {selectProductHatchSpecies,productLifeThreshold,evaluateProductEvolution,productRebirth,isFinalNaturalStage,
-  PRODUCT_NO_LIFE_LIMIT} from '../src/championship/raising/productGrowthPolicy.js';
+  PRODUCT_NO_LIFE_LIMIT,NEW_PLAYER_PROTECTION_MAX_RANK,isNewPlayerProtected,classifyCollapseState,evaluateProductRebirth} from '../src/championship/raising/productGrowthPolicy.js';
 import {selectNativeHatchSpecies} from '../src/championship/raising/nativeIndividualEvolution.js';
 import {createNativeRaisingStarter} from '../src/championship/raising/nativeRaisingStarter.js';
 import {restoreChannelRng} from '../src/championship/battle/battleRngChannel.js';
@@ -90,4 +90,48 @@ test('rebirth is the player choice for 成熟期 only: cycle +1 and the native e
   assert.equal(result.target, Math.min(7, before + 1));
   assert.ok(result.target >= 0 && result.target <= 7);
   assert.deepEqual(productRebirth(as(34)), {ok: false, reason: 'NOT_FINAL_STAGE'});
+});
+
+test('Batch 1: classifyCollapseState identifies all four collapse causes, rescue tool, pause state and countdown', () => {
+  assert.equal(classifyCollapseState(as(34)), null);
+  const sick = classifyCollapseState(as(34, {'13c': 1, '138': 1, '180': 1200, '188': 840}), {state: 18, ageRate: 0.1});
+  assert.equal(sick.cause, 'ILLNESS'); assert.equal(sick.rescueTool, 'medicine'); assert.equal(sick.remainingUnits, 600); assert.equal(sick.remainingSeconds, 6000); assert.equal(sick.paused, false);
+  const hurt = classifyCollapseState(as(34, {'13c': 1, '134': 1, '180': 1200, '188': 1380}), {state: 18, ageRate: 0.1});
+  assert.equal(hurt.cause, 'INJURY'); assert.equal(hurt.rescueTool, 'woundMedicine'); assert.equal(hurt.urgent, true);
+  const hungry = classifyCollapseState(as(34, {'13c': 1, '008': 2, '184': 1200, '188': 0}), {state: 18, ageRate: 0.8});
+  assert.equal(hungry.cause, 'HUNGER'); assert.equal(hungry.rescueTool, 'feed'); assert.equal(hungry.remainingSeconds, 1800);
+  const baseHp = as(34).fields['058'];
+  const lowHp = classifyCollapseState(as(34, {'13c': 1, '050': Math.floor(baseHp / 10), '188': 1000}), {state: 19, ageRate: 0.1});
+  assert.equal(lowHp.cause, 'LOW_HP'); assert.equal(lowHp.rescueTool, 'infirmary'); assert.equal(lowHp.paused, true); assert.equal(lowHp.urgent, false);
+});
+
+test('Batch 1: new-player protection converts disappearance to protected egg rebirth; safeLifetimeWait prevents rank/capacity kills', () => {
+  const rng = {next: () => 51};
+  assert.equal(NEW_PLAYER_PROTECTION_MAX_RANK, 1);
+  assert.equal(isNewPlayerProtected({tamerRank: 0, partnerCount: 3}), true);
+  assert.equal(isNewPlayerProtected({tamerRank: 1, partnerCount: 3}), true);
+  assert.equal(isNewPlayerProtected({tamerRank: 2, partnerCount: 3}), false);
+  assert.equal(isNewPlayerProtected({tamerRank: 5, partnerCount: 1}), true, 'last partner on ranch is always protected');
+
+  const young = as(34, {'024': 0});
+  const unprotected = evaluateProductRebirth(young, {force: false, newPlayerProtected: false});
+  assert.equal(unprotected.target, -1); assert.equal(unprotected.protectedRebirth, false);
+  const protectedEgg = evaluateProductRebirth(young, {force: false, newPlayerProtected: true});
+  assert.ok(protectedEgg.target >= 0 && protectedEgg.target <= 7);
+  assert.equal(protectedEgg.protectedRebirth, true);
+
+  // Rank 0 Rookie at lifetime with low affection (40) would vanish natively, but safeLifetimeWait extends safely.
+  const rank0Rookie = as(34, {'020': 40, '024': 0, '04c': 0, '18c': 11521});
+  const nativeBlocked = evaluateProductEvolution(rank0Rookie, {rank: 0, roster: [34], lifetime: true, syncLevel: 1}, rng);
+  assert.equal(nativeBlocked.code, 0, 'default mode preserves native behavior');
+  const safeRankWait = evaluateProductEvolution(rank0Rookie, {rank: 0, roster: [34], lifetime: true, syncLevel: 1, safeLifetimeWait: true}, rng);
+  assert.equal(safeRankWait.code, 2);
+  assert.equal(safeRankWait.rankBlocked, true);
+  assert.ok(safeRankWait.actor['428'] > 11521);
+
+  // Full ranch G capacity at Baby I lifetime extends safely instead of deleting a healthy partner.
+  const baby = as(8, {'020': 80, '024': 0, '18c': 1441});
+  const safeCapWait = evaluateProductEvolution(baby, {rank: 0, roster: [8, 34, 34, 34, 34], lifetime: true, syncLevel: 1, safeLifetimeWait: true}, rng);
+  assert.equal(safeCapWait.code, 2);
+  assert.equal(safeCapWait.capacityBlocked, true);
 });

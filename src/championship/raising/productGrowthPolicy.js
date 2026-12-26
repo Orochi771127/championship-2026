@@ -17,6 +17,84 @@ export {PRODUCT_FINAL_NATURAL_GENERATION,PRODUCT_GROWTH_RULES};
 export const PRODUCT_NO_LIFE_LIMIT = 0xffffffff;
 const ABSENT = 228;
 
+// OWNER_PROPOSED_ADAPTATION 2026-12-27 (Batch 1: 夥伴不再莫名消失):
+// During the new-player protection window (Tamer Rank 0–1, i.e. Lv.1–9 through Chapters 1–2,
+// or whenever the partner is the ranch's last remaining partner), a partner never permanently
+// disappears: collapse/lifetime expiry converts it to an egg while preserving Sync Level & Stars.
+export const NEW_PLAYER_PROTECTION_MAX_RANK = 1;
+export const COLLAPSE_TRIGGER_UNITS = 1200;
+export const COLLAPSE_LIMIT_UNITS = 1440;
+
+export function isNewPlayerProtected({ tamerRank = 0, partnerCount = 0 } = {}) {
+  const rank = Number.isSafeInteger(tamerRank) ? tamerRank : 0;
+  return rank <= NEW_PLAYER_PROTECTION_MAX_RANK || (Number.isSafeInteger(partnerCount) && partnerCount <= 1);
+}
+
+/**
+ * Classify a collapsed partner (`fields['13c'] === 1`) into its primary cause, rescue tool,
+ * remaining countdown before expiry, and pause status (stabilized in an infirmary/hot spring).
+ * Returns null when the partner is not collapsed.
+ */
+export function classifyCollapseState(profile, { state = 18, ageRate = null } = {}) {
+  const f = profile?.fields;
+  if (!f || (f['13c'] | 0) !== 1) return null;
+  const causes = [];
+  const sickOrHurtElapsed = f['180'] >>> 0;
+  const hungerElapsed = f['184'] >>> 0;
+  const lowHp = (f['050'] | 0) <= Math.trunc((f['058'] | 0) / 10);
+  if ((f['134'] | 0) === 1 && sickOrHurtElapsed >= COLLAPSE_TRIGGER_UNITS) causes.push('INJURY');
+  if ((f['138'] | 0) === 1 && sickOrHurtElapsed >= COLLAPSE_TRIGGER_UNITS) causes.push('ILLNESS');
+  if (hungerElapsed >= COLLAPSE_TRIGGER_UNITS) causes.push('HUNGER');
+  if (lowHp) causes.push('LOW_HP');
+  if (!causes.length) {
+    if ((f['134'] | 0) === 1) causes.push('INJURY');
+    else if ((f['138'] | 0) === 1) causes.push('ILLNESS');
+    else causes.push('LOW_HP');
+  }
+  const cause = causes[0];
+  const rescueTool = cause === 'INJURY' ? 'woundMedicine'
+    : cause === 'ILLNESS' ? 'medicine'
+    : cause === 'HUNGER' ? 'feed'
+    : 'infirmary';
+  const elapsed = f['188'] >>> 0;
+  const remainingUnits = Math.max(0, COLLAPSE_LIMIT_UNITS - elapsed);
+  const remainingSeconds = Number.isFinite(ageRate) && ageRate > 0 ? Math.ceil(remainingUnits / ageRate) : null;
+  const paused = state === 19;
+  const urgent = !paused && (remainingSeconds !== null ? remainingSeconds <= 600 : remainingUnits <= 360);
+  return Object.freeze({
+    cause,
+    causes: Object.freeze(causes),
+    rescueTool,
+    remainingUnits,
+    remainingSeconds,
+    paused,
+    urgent
+  });
+}
+
+/** Map a collapse cause to a structured departure/rebirth cause code. */
+export function collapseDepartureCause(profile) {
+  const info = classifyCollapseState(profile);
+  if (!info) return 'COLLAPSE_LOW_HP';
+  return `COLLAPSE_${info.cause}`;
+}
+
+/**
+ * Product rebirth wrapper around native `evaluateNativeRebirth`:
+ * preserves 100% native behavior by default; when `newPlayerProtected` is true,
+ * prevents permanent disappearance (`target < 0`) by converting to an egg and flagging
+ * `protectedRebirth: true` so the host retains Sync Level & Stars.
+ */
+export function evaluateProductRebirth(profile, { force = false, newPlayerProtected = false } = {}) {
+  const native = evaluateNativeRebirth(profile, force);
+  if (native.target >= 0) return { ...native, protectedRebirth: false };
+  if (newPlayerProtected === true) {
+    const saved = evaluateNativeRebirth(profile, true);
+    return { ...saved, protectedRebirth: true };
+  }
+  return { ...native, protectedRebirth: false };
+}
+
 export function isFinalNaturalStage(speciesIndex) {
   const generation = productGeneration(speciesIndex);
   return Number.isInteger(generation) && generation >= PRODUCT_FINAL_NATURAL_GENERATION;
@@ -62,7 +140,7 @@ function targetFitsRanch(table, rank, roster, currentSpecies, targetSpecies) {
   return totalG - currentG + targetRow.capacity <= rankRow.capacity;
 }
 
-export function evaluateProductEvolution(profile, {capacityBonusG = 0, syncLevel = null, openEvolution = null, ...context}, rng) {
+export function evaluateProductEvolution(profile, {capacityBonusG = 0, syncLevel = null, openEvolution = null, safeLifetimeWait = false, ...context}, rng) {
   const table = growthTableWithBonus(capacityBonusG);
   const result = evaluateNativeEvolution(profile, {...context, table}, rng);
   const waiting = normalizeNativeIndividualProfile(profile);
@@ -70,6 +148,8 @@ export function evaluateProductEvolution(profile, {capacityBonusG = 0, syncLevel
   const currentGen = productGeneration(currentSpecies);
   const lifetime = context.lifetime === true;
   const openEnabled = openEvolution?.enabled === true && Number.isInteger(currentGen) && currentGen >= 1 && currentGen < PRODUCT_FINAL_NATURAL_GENERATION;
+  const rankRow = table.ranks[Math.max(0, Math.min(table.ranks.length - 1, (context.rank ?? 0) | 0))];
+  const rankBlocked = Boolean(rankRow && Number.isInteger(currentGen) && currentGen >= 1 && currentGen < PRODUCT_FINAL_NATURAL_GENERATION && rankRow.generation <= currentGen);
 
   // Open Blind-Box Evolution v1 (2026-11-21): if the partner reached its natural age window
   // (lifetime) without matching a narrow native corridor, open evolution still grants a
@@ -99,7 +179,25 @@ export function evaluateProductEvolution(profile, {capacityBonusG = 0, syncLevel
     }
   }
 
-  if (syncLevel === null || effectiveResult.code !== 1) return effectiveResult;
+  // Batch 1 (2026-12-27): on the live realtime ranch (`safeLifetimeWait`), reaching natural
+  // lifetime while blocked by ranch G capacity or tamer rank waits for the player instead of
+  // deleting a healthy partner. Mirrors the existing `levelBlocked` extension behavior.
+  if (safeLifetimeWait && lifetime && effectiveResult.code !== 1 && effectiveResult.code !== 2 && (effectiveResult.capacityBlocked || rankBlocked)) {
+    return {
+      profile: waiting,
+      code: 2,
+      target: null,
+      capacityBlocked: Boolean(effectiveResult.capacityBlocked),
+      rankBlocked,
+      actor: {
+        ...effectiveResult.actor,
+        '1e8': 0, '1f0': 0, '1f4': 0,
+        '428': (waiting.fields['18c'] + EVOLUTION_LEVEL_RECHECK_MINUTES) >>> 0
+      }
+    };
+  }
+
+  if (syncLevel === null || effectiveResult.code !== 1) return rankBlocked ? { ...effectiveResult, rankBlocked } : effectiveResult;
   const short = evolutionLevelShort(currentGen, syncLevel);
   if (!short) return effectiveResult;
   return {profile: waiting, code: lifetime ? 2 : 0, target: null, levelBlocked: short,
