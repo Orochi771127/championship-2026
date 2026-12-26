@@ -15,7 +15,7 @@ export function drawRailCannon(parts, show) {
   if (!parts.ready(pack) || tick < 0 || since >= RAIL_CANNON.after) return false;
   const place = layout(show), {size, flip, heart} = place, blown = since ?? Math.min(tick - RAIL_CANNON.strike, -0.01), shot = blown + FLIGHT;
   // Along the floor from one to the other: the track, the wheels and the shell all keep to it.
-  const dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy) || 1, ux = dx / far, uy = dy / far, seen = Math.max(0.72, 1 / Math.hypot(ux, uy / 0.6));
+  const dx = to.x - from.x, dy = to.y - from.y, apart = Math.hypot(dx, dy), far = Math.max(apart, 1), ux = apart < 1 ? flip : dx / far, uy = apart < 1 ? 0 : dy / far, seen = Math.max(0.72, 1 / Math.hypot(ux, uy / 0.6));
   const angle = clamp(Math.round(Math.atan2(dy, Math.abs(dx)) * 180 / Math.PI / 15), -6, 6) * 15;
   const draw = (clip, phase, x, y, look) => parts.draw(pack, clip, clamp(phase, 0, 0.999), x, y, {scale: size, flip, ...look});
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);

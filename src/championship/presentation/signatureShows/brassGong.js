@@ -5,7 +5,7 @@
 // from the front, the sound for each 15 degrees (pack `brass-gong`, scripts/vfx/specials).
 import {clamp, layout, mix, some} from './stage.js';
 
-export const BRASS_GONG = Object.freeze({pack: 'brass-gong', strike: 86, latest: 112, ticks: 170, after: 68, leave: 132});
+export const BRASS_GONG = Object.freeze({pack: 'brass-gong', strike: 86, lands: [85, 73, 0.36], latest: 112, ticks: 170, after: 68, leave: 132});
 
 const FLIGHT = 10; // ticks from the gong to the foe
 const VIEWS = {U: 'front', D: 'front', UR: 'slant', DR: 'slant', R: 'side'};

@@ -5,7 +5,7 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `star-dial`, scripts/vfx/specials).
 import {clamp, layout, some} from './stage.js';
 
-export const STAR_DIAL = Object.freeze({pack: 'star-dial', strike: 86, latest: 88, ticks: 176, after: 86, leave: 132});
+export const STAR_DIAL = Object.freeze({pack: 'star-dial', strike: 86, latest: 88, ticks: 176, after: 86, settles: 68, leave: 132});
 
 // The battle throws the foe up at tick 88 and takes its health at 128: the first hour strikes with the throw, the last with the blow.
 const HOUR = 3.5; // ticks from one hour to the next
@@ -18,9 +18,9 @@ export function drawStarDial(parts, show) {
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
 
   if (reducedMotion) {
-    const alpha = Math.min(clamp((tick - 16) / 12), blown < 0 ? 1 : 1 - blown / 26); if (alpha <= 0) return true;
+    const last = blown - 11 * HOUR, alpha = Math.min(clamp((tick - 16) / 12), last < 0 ? 1 : 1 - last / 26); if (alpha <= 0) return true;
     still('dial', 24, blown < 0 ? 3 : 16, to.x, to.y, {layer: 'under', alpha});
-    if (blown >= 0) still('toll', 5, 1, to.x, to.y, {layer: 'under', alpha});
+    if (last >= 0) still('toll', 5, 1, to.x, to.y, {layer: 'under', alpha});
     return true;
   }
 

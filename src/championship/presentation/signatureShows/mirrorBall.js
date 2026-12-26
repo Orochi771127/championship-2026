@@ -5,7 +5,7 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `mirror-ball`, scripts/vfx/specials).
 import {clamp, layout, smooth, some} from './stage.js';
 
-export const MIRROR_BALL = Object.freeze({pack: 'mirror-ball', strike: 86, latest: 112, ticks: 168, after: 66, leave: 132});
+export const MIRROR_BALL = Object.freeze({pack: 'mirror-ball', strike: 86, lands: [85, 73, 0.36], latest: 112, ticks: 168, after: 66, leave: 132});
 
 const BEAT = 9;
 

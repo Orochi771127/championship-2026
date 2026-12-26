@@ -968,7 +968,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     atlas.endFrame(dt);
   }
   return {update, supports:key=>records.has(key), ownsActor:id=>owned.has(id), ownsContact:id=>contactIds.has(id),
-    impact, hasBeamFinisher:key=>beamFinishers.has(key), body:slot=>shows.body(slot) ?? crowns.body(slot), settle, takesHit:hits.takes, strike:hits.strike,
+    impact, hasBeamFinisher:key=>beamFinishers.has(key), body:slot=>shows.body(slot) ?? crowns.body(slot), specialTick:shows.clock, settle, takesHit:hits.takes, strike:hits.strike,
     ownsTaunt:id=>ownedTaunts.has(id),
     ownsNativeImpact:id=>claimedContacts.has(id),
     ownsSupport:r=>ownedSupport.has(r), ownsHeal:(slot,amount)=>heals.has(slot+"/"+amount),

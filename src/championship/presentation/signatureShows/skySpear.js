@@ -4,7 +4,7 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `sky-spear`, scripts/vfx/specials).
 import {clamp, layout, smooth, some} from './stage.js';
 
-export const SKY_SPEAR = Object.freeze({pack: 'sky-spear', strike: 86, latest: 112, ticks: 176, after: 74, leave: 132});
+export const SKY_SPEAR = Object.freeze({pack: 'sky-spear', strike: 86, lands: [123], latest: 112, ticks: 176, after: 74, leave: 132});
 
 const FALL = 9; // ticks from the edge of the sky to the floor
 

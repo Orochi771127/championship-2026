@@ -157286,7 +157286,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/autoMoveAtlas.js",
-      "sha256": "7ac43ff72572f458ac0de1422665c8e49ce93898e4e347fce3ba6e1de4456c97"
+      "sha256": "24c66b94d386b75c7bd5cb4babccea3abb3b0073c3775836caa9f7a316a40240"
     },
     {
       "path": "src/championship/presentation/battleFx/autoMoveBindings.js",
@@ -157294,7 +157294,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/autoSignatureShow.js",
-      "sha256": "f1abbc3bcdb4534c4e1af6a89123be60640d5d5700d8fb2ad6867271d2b8a0ac"
+      "sha256": "8c09d2224568c51489951fce0933b3e1d59af1e1c9daf2b5617845e9a350f137"
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxCamera.js",
@@ -157962,11 +157962,11 @@
     },
     {
       "path": "src/championship/presentation/signatureShows/brassGong.js",
-      "sha256": "6bbc6174a1789c4f4ebf8ea0bff0a97262e47a78260281cb42e8d429abdaddb9"
+      "sha256": "d7d96f6d78efc7a4e3df60af3bc30d23de80fa23e37d3e03d3091caaa5b84707"
     },
     {
       "path": "src/championship/presentation/signatureShows/crownHoard.js",
-      "sha256": "e85fd7e91903f1e54b0377b57b460df45d09303fe9a86e61e8fc4a6d6b0dff3f"
+      "sha256": "e35eea67790f4fbc98581eb3d83d54538939f9473437006697142dbbffe33235"
     },
     {
       "path": "src/championship/presentation/signatureShows/fireScythe.js",
@@ -157986,11 +157986,11 @@
     },
     {
       "path": "src/championship/presentation/signatureShows/mirrorBall.js",
-      "sha256": "e26d4f6e18ebfab9f5cb9554ee93a311138d98eac29a3abd4e8e9c041ffd20d8"
+      "sha256": "ba0198df92859e01ab1f1fd1af43b132b9fa39501d421bdad72bde146d068aee"
     },
     {
       "path": "src/championship/presentation/signatureShows/moonWheel.js",
-      "sha256": "5aec4c0582f9a2b1be0b97c280ac0f676c9de4263eef9c4cc45b848981e81eea"
+      "sha256": "c5057349734a7a91399b184677976b765e20c18071a7fcafb2b13cab855268d5"
     },
     {
       "path": "src/championship/presentation/signatureShows/phoenixEgg.js",
@@ -158002,15 +158002,15 @@
     },
     {
       "path": "src/championship/presentation/signatureShows/railCannon.js",
-      "sha256": "6be7906db531cf2f5891f4ae4db9bde8a9002a08baf45c84d46a0567ef4616e2"
+      "sha256": "4e9c9330af70062bb49de4c4d2b5a9528fc1c49950de07e864f8a995b83db220"
     },
     {
       "path": "src/championship/presentation/signatureShows/roseThrone.js",
-      "sha256": "e04f9820c0cdd694425ff399e061669169cd832d11f64db30e6b887d173a4d7f"
+      "sha256": "a5ddcf85787834fa956e33a2955a8ce7813ed5de1bff4cf296bcae039c00f390"
     },
     {
       "path": "src/championship/presentation/signatureShows/sandPyramid.js",
-      "sha256": "b34e8cf73cc944fd4911d502c27da7250bb19c25f9c4109cace59d3e906f6dd7"
+      "sha256": "8ae64d9586c9f3c7b174d13aea6164cb50d7ecfb3162b475fe508c54ea794f9e"
     },
     {
       "path": "src/championship/presentation/signatureShows/seaTemple.js",
@@ -158018,15 +158018,15 @@
     },
     {
       "path": "src/championship/presentation/signatureShows/skySpear.js",
-      "sha256": "584c0cf5831a6910e68dfa110db368dc61ae7cdbb7d4cf12bc471127c292a4c6"
+      "sha256": "fdce9915dca7c9c3082fd148dd2551fa59029dd4fa72ab74ce291c130c1160fc"
     },
     {
       "path": "src/championship/presentation/signatureShows/stage.js",
-      "sha256": "c67b3c5b9317874450afb87be78493878729fb5540f0d1684319305039501ab5"
+      "sha256": "d17864edec16523e2f3fbf4b20a880d0f5a92448de26ef93c522ac398942bf4b"
     },
     {
       "path": "src/championship/presentation/signatureShows/starDial.js",
-      "sha256": "c526222c3b8d176b7e9f10a54451b1923bc92835c4d4c997d0c45430ae2adaca"
+      "sha256": "c3a82d7af12416faa2ed2849f6af3ae61a64a7478ef59d69e679ec8d71b37773"
     },
     {
       "path": "src/championship/presentation/signatureShows/steelPendulum.js",
@@ -158426,7 +158426,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "cf72e5c7d51de4332e6903e98a693719c73512fa556c574d7e1479b091d14181"
+      "sha256": "dd057ea85b4a961575db78350fbde73f3e2f1a1275f4ad03e6473039f1223d8e"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",

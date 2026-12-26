@@ -4,16 +4,27 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `crown-hoard`, scripts/vfx/specials).
 import {clamp, layout, some} from './stage.js';
 
-export const CROWN_HOARD = Object.freeze({pack: 'crown-hoard', strike: 86, latest: 112, ticks: 170, after: 68, leave: 132});
+export const CROWN_HOARD = Object.freeze({pack: 'crown-hoard', strike: 86, lands: [137], latest: 112, ticks: 170, after: 68, echo: 40, leave: 132});
 
 export function drawCrownHoard(parts, show) {
-  const {to, tick, struck = null, since = struck == null ? null : tick - struck, reducedMotion = false} = show, {pack} = CROWN_HOARD;
-  if (!parts.ready(pack) || tick < 0 || since >= CROWN_HOARD.after) return false;
+  const {to, tick, struck = null, since = struck == null ? null : tick - struck, again = [], reducedMotion = false} = show, {pack} = CROWN_HOARD;
+  if (!parts.ready(pack) || tick < 0 || (since >= CROWN_HOARD.after && !again.length)) return false;
   const {size, heart, flip} = layout(show), blown = since ?? Math.min(tick - CROWN_HOARD.strike, -0.01), big = size * clamp(Math.max(to.height / 120, to.width / 100) / size, 0.8, 1.2);
   const draw = (clip, phase, x, y, look) => parts.draw(pack, clip, clamp(phase, 0, 0.999), x, y, {scale: big, flip: 1, ...look});
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
   const high = to.y - to.height * 1.05 - 84 * big, lip = {x: to.x, y: high + 46 * big}; // the coins run out over the foe
 
+  // He strikes up to ten times: each time a fountain of coins shoots up out of the floor.
+  for (const age of again) {
+    if (reducedMotion) { if (age < 26) still('blast', 7, 4, to.x, heart, {layer: 'top', scale: big * 0.7, alpha: 1 - age / 26}); continue; }
+    if (age < 20) still('blast', 7, 2 + Math.floor(age / 4), to.x, heart, {layer: 'top', scale: big * 0.7});
+    for (let i = 0; i < 14; i++) {
+      const t = (age - some(i, 7) * 6) / 32; if (t < 0 || t >= 1) continue;
+      const way = (some(i, 8) * 2 - 1) * 110 * big * t, kind = i % 5 === 0 ? 'star' : 'coin', count = kind === 'star' ? 4 : 6;
+      still(kind, count, Math.floor(age / 3 + i) % count, to.x + way, to.y + (some(i, 9) - 0.4) * 34 * big - (90 + 90 * some(i, 6)) * Math.sin(Math.PI * t) * big, {layer: i % 3 ? 'top' : 'under', alpha: t > 0.85 ? (1 - t) / 0.15 : 1});
+    }
+  }
+  if (since >= CROWN_HOARD.after) return true;
   if (reducedMotion) {
     const alpha = Math.min(clamp((tick - 16) / 12), blown < 0 ? 1 : 1 - blown / 26); if (alpha <= 0) return true;
     still('heap', 8, 4, to.x, to.y, {layer: 'under', alpha}); still('heap-front', 8, 3, to.x, to.y, {layer: 'top', alpha});

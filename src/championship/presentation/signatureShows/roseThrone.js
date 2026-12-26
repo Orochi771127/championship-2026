@@ -4,7 +4,7 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `rose-throne`, scripts/vfx/specials).
 import {clamp, layout, some} from './stage.js';
 
-export const ROSE_THRONE = Object.freeze({pack: 'rose-throne', strike: 86, latest: 112, ticks: 170, after: 68, leave: 132});
+export const ROSE_THRONE = Object.freeze({pack: 'rose-throne', strike: 86, lands: [127, 125, 0.32], latest: 112, ticks: 170, after: 68, leave: 132});
 
 export function drawRoseThrone(parts, show) {
   const {to, tick, struck = null, since = struck == null ? null : tick - struck, reducedMotion = false} = show, {pack} = ROSE_THRONE;

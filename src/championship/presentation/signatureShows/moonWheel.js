@@ -5,7 +5,7 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `moon-wheel`, scripts/vfx/specials).
 import {clamp, layout, mix, smooth, some} from './stage.js';
 
-export const MOON_WHEEL = Object.freeze({pack: 'moon-wheel', strike: 86, latest: 112, ticks: 172, after: 70, leave: 132});
+export const MOON_WHEEL = Object.freeze({pack: 'moon-wheel', strike: 86, lands: [146], latest: 112, ticks: 172, after: 70, leave: 132});
 
 const OFF = 58, GO = -12, BACK = 44; // it comes off the moon at this tick; it sets out, and is back, this many ticks from the hit
 
