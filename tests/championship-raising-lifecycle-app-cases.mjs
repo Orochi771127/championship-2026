@@ -180,13 +180,13 @@ test('Continue from the calendar save settles the same pending night exactly onc
 });
 
 test('Batch 1: hunger collapse (184>=1200) is rescued by placing fresh food in the same cage on REALTIME_V1',async()=>{
-  const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,partnerLife:true,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>'2026-12-27T04:00:00.000Z'});
+  const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,partnerLife:true,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
   await initial.newGame({trainerName:'Max',eggName:'小蛋'});await hatch(initial);initial.save();await initial.dispose();
   const [key,text]=[...h.data][0],save=JSON.parse(text),id=save.creature.creatureId;
   const p=structuredClone(constructNativeIndividualForm(save.creature.nativeProfile,34,{next:()=>51}));
   p.fields['008']=2;p.fields['184']=1200;p.fields['13c']=1;p.fields['188']=200;
   save.creature.nativeProfile=p;save.creature.speciesId='species-034';h.data.set(key,JSON.stringify(save));
-  const app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,partnerLife:true,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>'2026-12-27T04:00:00.000Z'});
+  const app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,partnerLife:true,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
   assert.ok(await app.continueGame());
   frames(app,2);
   const before=app.getPartnerReading(id);
@@ -202,7 +202,7 @@ test('Batch 1: hunger collapse (184>=1200) is rescued by placing fresh food in t
 });
 
 test('Batch 1: Infirmary cage 28 pauses collapse countdown (state=19) for a low-HP partner on REALTIME_V1',async()=>{
-  const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,partnerLife:true,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>'2026-12-27T04:00:00.000Z'});
+  const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,partnerLife:true,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
   await initial.newGame({trainerName:'Max',eggName:'小蛋'});await hatch(initial);initial.save();await initial.dispose();
   const [key,text]=[...h.data][0],save=JSON.parse(text),id=save.creature.creatureId;
   const p=structuredClone(constructNativeIndividualForm(save.creature.nativeProfile,34,{next:()=>51}));
@@ -215,7 +215,7 @@ test('Batch 1: Infirmary cage 28 pauses collapse countdown (state=19) for a low-
   save.cageEdit.placements.push({moduleId:cage28.moduleId,slotIndex:10});
   delete save.raising.nativeHome.cageAssignments[id];
   h.data.set(key,JSON.stringify(save));
-  const app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,partnerLife:true,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>'2026-12-27T04:00:00.000Z'});
+  const app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,partnerLife:true,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
   assert.ok(await app.continueGame());
   frames(app,3);
   const actor=app.getRaisingActorFrame(id);
@@ -228,7 +228,7 @@ test('Batch 1: Infirmary cage 28 pauses collapse countdown (state=19) for a low-
 });
 
 test('Batch 1: New-Player Protection converts collapse expiry into egg rebirth preserving Sync Level & Stars with cause',async()=>{
-  const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>'2026-12-27T04:00:00.000Z'});
+  const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
   await initial.newGame({trainerName:'Max',eggName:'小蛋'});await hatch(initial);initial.save();await initial.dispose();
   const [key,text]=[...h.data][0],save=JSON.parse(text),id=save.creature.creatureId;
   const p=structuredClone(constructNativeIndividualForm(save.creature.nativeProfile,34,{next:()=>51}));
@@ -236,7 +236,7 @@ test('Batch 1: New-Player Protection converts collapse expiry into egg rebirth p
   save.creature.nativeProfile=p;save.creature.speciesId='species-034';
   save.progression.syncLevels={version:1,crystals:0,partners:{[id]:{level:8,exp:20,rebirths:0,star:2,starPoints:0}}};
   h.data.set(key,JSON.stringify(save));
-  const app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>'2026-12-27T04:00:00.000Z'});
+  const app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
   assert.ok(await app.continueGame());
   for(let i=0;i<360&&app.getRaisingLifecycleFrame().message?.kind!=='REBORN';i++)frames(app,1);
   const msg=app.getRaisingLifecycleFrame().message;
@@ -258,7 +258,7 @@ test('Batch 1: outside New-Player Protection, each collapse cause (injury/hunger
     ['hunger',{'008':2,'184':1200,'13c':1,'188':1441,'024':0},'COLLAPSE_HUNGER'],
     ['lowHp',{'050':1,'13c':1,'188':1441,'024':0},'COLLAPSE_LOW_HP']
   ]){
-    const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>'2026-12-27T04:00:00.000Z'});
+    const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
     await initial.newGame({trainerName:'Vet',eggName:'阿火'});await hatch(initial);initial.save();await initial.dispose();
     const [key,text]=[...h.data][0],save=JSON.parse(text),id=save.creature.creatureId;
     const p=structuredClone(constructNativeIndividualForm(save.creature.nativeProfile,34,{next:()=>51}));
@@ -270,7 +270,7 @@ test('Batch 1: outside New-Player Protection, each collapse cause (injury/hunger
     save.raising.assignments['collection:buddy-1']=save.raising.assignments[id];
     save.progression.tamerTalents={version:1,level:15,exp:0,ranks:{},overdriveLevel:0,daily:{day:null,battle:0,hunt:0,care:0}};
     h.data.set(key,JSON.stringify(save));
-    const app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>'2026-12-27T04:00:00.000Z'});
+    const app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
     assert.ok(await app.continueGame());
     for(let i=0;i<360&&app.getRaisingLifecycleFrame().message?.kind!=='DISAPPEARED';i++)frames(app,1);
     const msg=app.getRaisingLifecycleFrame().message;
@@ -283,7 +283,7 @@ test('Batch 1: outside New-Player Protection, each collapse cause (injury/hunger
 });
 
 test('Batch 1: 3v3 grantArenaSync increments battle count (024) & wins (028) and manual rebirth reports PLAYER_REBIRTH',async()=>{
-  const h=setup(),app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>'2026-12-27T04:00:00.000Z'});
+  const h=setup(),app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
   await app.newGame({trainerName:'Max',eggName:'小蛋'});const id=await hatch(app);
   app.grantArenaSync({instanceIds:[id],won:true,attemptId:'arena-1'});
   app.grantArenaSync({instanceIds:[id],won:true,attemptId:'arena-1'}); // deduplicated
@@ -297,7 +297,7 @@ test('Batch 1: 3v3 grantArenaSync increments battle count (024) & wins (028) and
   const [key,raw]=[...h.data][0],save=JSON.parse(raw);
   save.creature.nativeProfile=mature;save.creature.speciesId='species-072';h.data.set(key,JSON.stringify(save));
   await app.dispose();
-  const app2=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>'2026-12-27T04:00:00.000Z'});
+  const app2=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
   assert.ok(await app2.continueGame());
   assert.equal(app2.rebirthRaisingPartner(id).ok,true);
   for(let i=0;i<360&&app2.getRaisingLifecycleFrame().message?.kind!=='REBORN';i++)frames(app2,1);
