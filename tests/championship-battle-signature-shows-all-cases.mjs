@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { SIGNATURE_SHOW_MOVES, signatureShow, signatureShowMovesOf, loadSignatureShows } from "../src/championship/presentation/signatureShows/index.js";
 import { landsAt, showTick } from "../src/championship/presentation/signatureShows/stage.js";
 import { createSignatureShows } from "../src/championship/presentation/battleFx/autoSignatureShow.js";
+import { listMoveRecordsForSpecies } from "../src/championship/battle/battleCatalogs.js";
 import animations from "../src/data/championship/signature-animations.v1.json" with { type: "json" };
 
 // What holds for the special of EVERY partner, whatever is on the stage. A new show only needs its row in the registry.
@@ -14,7 +15,7 @@ const clipsOf = Object.fromEntries([...new Set(shows.map(([, s]) => s.pack))].ma
 
 const from = { x: 300, y: 300, width: 80, height: 100 };
 const foes = [{ width: 40, height: 50 }, { width: 80, height: 100 }, { width: 170, height: 190 }];
-const PARTNERS = [88, 137, 149, 156, 179, 180, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 229, 230];
+const PARTNERS = [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 229, 230, 231, 232, 234, 235, 236, 237, 238, 239, 240];
 const at = (turn, foe, far = 190) => ({ ...foe, x: from.x + Math.cos(turn * Math.PI / 4) * far, y: from.y + Math.sin(turn * Math.PI / 4) * far * 0.6 });
 function played(name, show, tick, { turn = 0, foe = foes[1], far, ...more } = {}) {
   const to = at(turn, foe, far), calls = [], where = `${name} tick ${tick} direction ${turn}`;
@@ -31,11 +32,16 @@ function played(name, show, tick, { turn = 0, foe = foes[1], far, ...more } = {}
 test("there is a row for each, with its drawings and its times in order", () => {
   assert.deepEqual(shows.map(([, , id]) => Number(id.slice(8))), PARTNERS);
   for (const [name, show] of shows) assert.ok(show.strike > 40 && show.strike <= show.latest && show.latest < show.ticks && show.after > 20 && show.strike + show.after <= show.ticks + 4, name);
+  let drawn = 0;
   for (const [name, , id] of shows) {
-    const row = animations.characters.find((c) => c.speciesId === id); assert.ok(row, `${name}: no drawings`);
+    const row = animations.characters.find((c) => c.speciesId === id);
+    for (const move of signatureShowMovesOf(id)) assert.ok(listMoveRecordsForSpecies(Number(id.slice(8))).some((m) => m.recordIndex === move && m.kind === 1), `${name}: not a special of this partner`);
+    if (!row) continue; // it acts with its ordinary attack
+    drawn += 1;
     const own = JSON.parse(readFileSync(new URL(`../${row.path}`, import.meta.url), "utf8")); assert.equal(own.speciesId, id);
     assert.deepEqual(own.clips.map((c) => c.moveId), signatureShowMovesOf(id), name);
   }
+  assert.equal(drawn, animations.characters.length); // special drawings without a show would never be seen
 });
 
 test("in all eight directions, against small and huge foes, every picture exists and the crowd of parts stays small", () => {
@@ -81,11 +87,12 @@ test("caster and foe on the same spot: still a picture", () => {
   for (const [name, show] of shows) for (let tick = 0; tick <= show.ticks; tick += 3) for (const reducedMotion of [false, true]) { played(name, show, tick, { far: 0, reducedMotion }); if (show.body) assert.ok(Number.isFinite(show.body({ from, to: { ...foes[1], x: from.x, y: from.y }, side: 1, tick, reducedMotion })?.offsetX ?? 0), name); }
 });
 
-// The ticks at which the battle's own rules take the health, measured in whole battles (at the earliest, at the latest).
-const DAMAGE = { 180: [123, 123], 221: [146, 146], 205: [133, 139], 215: [127, 151], 211: [85, 132], 229: [85, 132], 202: [85, 105], 222: [73, 86], 230: [85, 99], 189: [91, 132], 190: [87, 151], 191: [131, 131], 192: [73, 73], 216: [85, 134], 197: [88, 144], 200: [115, 115], 204: [91, 131], 219: [94, 170], 207: [91, 136], 209: [109, 109], 213: [85, 140] };
+// The ticks at which the battle's own rules take the health, measured in whole battles (at the earliest, at the latest;
+// then how near and how far the foe stood in those two samples, where that was not about 10 and 165).
+const DAMAGE = { 180: [123, 123], 221: [146, 146], 205: [133, 139], 215: [127, 151], 211: [85, 132], 229: [85, 132], 202: [85, 105], 222: [73, 86], 230: [85, 99], 189: [91, 132], 190: [87, 151], 191: [131, 131], 192: [73, 73], 216: [85, 134], 197: [88, 144], 200: [115, 115], 204: [91, 131], 219: [94, 170], 207: [91, 136], 209: [109, 109], 213: [85, 140], 34: [86, 100], 36: [95, 130], 37: [88, 113], 38: [74, 74], 39: [90, 130], 43: [50, 84], 44: [85, 140], 45: [86, 135], 46: [87, 109], 47: [107, 149], 48: [89, 124], 49: [86, 124], 66: [87, 159], 67: [85, 104], 69: [178, 179], 50: [94, 133], 63: [85, 91], 51: [85, 165], 52: [85, 116], 53: [87, 107], 55: [87, 135], 56: [90, 144], 58: [96, 129], 59: [86, 109], 60: [161, 161], 61: [93, 117], 65: [90, 127], 62: [85, 120], 237: [128, 128], 239: [74, 74], 127: [85, 85], 133: [86, 113], 131: [85, 91], 72: [85, 85], 73: [116, 139], 74: [96, 96], 75: [85, 85], 76: [88, 106], 77: [85, 96], 78: [85, 114], 79: [85, 85], 80: [114, 131], 84: [86, 120], 81: [85, 85], 82: [107, 134], 83: [107, 130], 85: [86, 162], 86: [89, 104, 17, 91], 135: [85, 85], 128: [85, 85], 87: [85, 85], 89: [107, 107], 90: [85, 131], 91: [76, 76], 129: [87, 124], 92: [85, 95], 123: [85, 89], 124: [85, 90], 93: [85, 88], 94: [85, 133], 95: [107, 136], 97: [71, 71], 96: [85, 88], 98: [85, 115], 99: [118, 118], 132: [164, 165], 130: [118, 118], 101: [85, 90], 100: [85, 85], 102: [85, 96], 103: [85, 85], 104: [85, 85], 105: [85, 85], 107: [85, 104], 106: [85, 106], 108: [90, 128], 110: [85, 104], 109: [85, 140], 121: [85, 110], 134: [73, 73], 111: [85, 138], 112: [76, 76], 113: [85, 85], 114: [89, 129], 115: [85, 85], 116: [85, 85], 117: [85, 122], 118: [85, 133], 119: [88, 115], 120: [93, 117], 125: [85, 85], 126: [156, 155], 122: [90, 125], 232: [85, 85], 234: [85, 89], 235: [85, 117], 240: [91, 99], 236: [113, 113], 136: [107, 107], 138: [85, 85], 139: [87, 111, 20, 112], 140: [85, 117], 141: [91, 91], 143: [85, 125], 142: [106, 106], 181: [85, 85], 183: [90, 123, 28, 145], 144: [92, 121, 47, 132], 145: [92, 132, 51, 155], 146: [90, 132], 147: [85, 85], 184: [85, 85], 148: [76, 76, 24, 42], 150: [85, 96, 20, 40], 151: [96, 120, 46, 130], 152: [85, 85], 153: [85, 85], 154: [90, 128, 49, 164], 155: [87, 104], 157: [85, 147], 158: [85, 85], 159: [92, 122], 185: [92, 152], 186: [85, 113], 182: [76, 76], 160: [85, 126], 162: [164, 172], 161: [88, 104], 163: [76, 79], 164: [86, 85], 165: [85, 85], 166: [153, 153], 167: [85, 141], 168: [86, 112], 169: [86, 102, 28, 89], 170: [86, 109], 171: [85, 89], 172: [85, 85], 173: [85, 85], 174: [86, 121], 175: [86, 98], 176: [150, 159], 178: [85, 85], 177: [94, 154], 187: [88, 124], 212: [87, 97], 238: [89, 116] };
 test("the blow of the show and the damage of the battle fall together", () => {
   for (const [name, show, id] of shows) {
-    const [first, last] = DAMAGE[Number(id.slice(8))] ?? [85, 85], near = landsAt(show, 10), far = landsAt(show, 165);
+    const [first, last, close = 10, away = 165] = DAMAGE[Number(id.slice(8))] ?? [85, 85], near = landsAt(show, close), far = landsAt(show, away);
     assert.ok(Math.abs(near - first) <= 5 && Math.abs(far - last) <= show.latest - 84 && far >= near, `${name}: ${near}-${far}, the battle ${first}-${last}`);
     for (const lands of [near, far]) {
       const late = lands - 85; assert.equal(showTick(0, late), 0); assert.equal(showTick(lands + 1, late), show.strike, name);
@@ -138,5 +145,11 @@ test("each further hit of a long cast has its picture, also long after the first
     const log = battle(Number(species), move, { hits, active: 300 });
     for (const f of hits) assert.ok(log[f + 6].calls > 0, `${species}: hit ${f}`);
     assert.equal(log.at(-1).calls, 0, `${species}: the field is empty at the end`);
+  }
+});
+
+test("with less motion, too, each further hit has its picture", () => {
+  for (const [name, show] of shows) if (show.echo) for (const age of [2, 10]) {
+    assert.ok(played(name, show, show.strike + show.after + 20, { reducedMotion: true, again: [age] }).length > 0, `${name}: ${age} ticks after a further hit`);
   }
 });

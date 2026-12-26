@@ -1028,7 +1028,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       statusFx?.retireExcept(new Set());
       if(fxLayer){
         tracker=createBattleFxEventTracker();
-        autoMoveAtlas.dispose();
+        autoMoveAtlas.dispose(true); // the same partners fight on
         autoMoveAtlas=makeAutoMoveAtlas();
       }
       pendingFrames=0;

@@ -85,6 +85,62 @@ test("packs loaded ahead of the match are ready in the scene's library on the sa
   }
 });
 
+test("a battle's own special pictures go with it; the shared ones stay for the next battle", async () => {
+  const saved = { Image: globalThis.Image, document: globalThis.document, fetch: globalThis.fetch };
+  const asked = [];
+  globalThis.document = { baseURI: "http://arena.test/" };
+  globalThis.Image = class { decode() { asked.push(this.src.split("/").at(-1)); return Promise.resolve(); } };
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ clips: {}, frames: [] }) });
+  try {
+    const { createPbPartLibrary } = await import("../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js");
+    const PIXI = { Texture: { from: (image) => ({ image, source: {}, destroy() {} }) }, Rectangle: class {}, Sprite: class {} };
+    const battle = () => createPbPartLibrary(PIXI, null, null, null, (pack) => pack.startsWith("own-"));
+    const first = battle();
+    await Promise.all([first.preparePack("own-show"), first.preparePack("for-all")]);
+    first.dispose();
+    const second = battle();
+    second.preparePack("for-all");
+    assert.equal(second.ready("for-all"), true, "shared: still here");
+    const again = second.preparePack("own-show");
+    assert.equal(second.ready("own-show"), false, "own: let go with the first battle");
+    await again;
+    assert.equal(second.ready("own-show"), true, "and back when its partner fights again");
+    const late = second.preparePack("own-late");
+    second.dispose(); // the battle ends while a picture is still on its way
+    await late;
+    const third = battle(), later = third.preparePack("own-late");
+    assert.equal(third.ready("own-late"), false, "nothing is kept for a battle that is over");
+    await later;
+    assert.equal(asked.filter((name) => name === "own-show.webp").length, 2);
+    assert.equal(asked.filter((name) => name === "for-all.webp").length, 1);
+    // A wave ends and the next begins: who fights on is ready at once, who left is let go.
+    const wave = battle();
+    await Promise.all([wave.preparePack("own-stays"), wave.preparePack("own-leaves")]);
+    wave.dispose(true);
+    const next = battle();
+    next.preparePack("own-stays");
+    assert.equal(next.ready("own-stays"), true, "the same partner fights on");
+    next.settle();
+    next.dispose();
+    const after = battle(), gone = [after.preparePack("own-stays"), after.preparePack("own-leaves")];
+    assert.equal(after.ready("own-stays") || after.ready("own-leaves"), false, "the battle is over: both are gone");
+    await Promise.all(gone);
+    after.dispose(true);
+    const last = battle();
+    last.preparePack("own-stays"); last.settle();
+    assert.equal(last.ready("own-stays"), true);
+    const left = last.preparePack("own-leaves");
+    assert.equal(last.ready("own-leaves"), false, "the next wave has nobody who uses it");
+    await left; last.dispose();
+    assert.match(fs.readFileSync("src/championship/presentation/vs5/createBattleFieldPixiPresentation.js", "utf8"), /resetWaveState\(\)\{[\s\S]{0,900}autoMoveAtlas\.dispose\(true\)/, "a new wave passes them on");
+    const atlas = fs.readFileSync("src/championship/presentation/battleFx/autoMoveAtlas.js", "utf8");
+    assert.match(atlas, /if \(!settled && fielded\.size\) \{ settled = true; parts\.settle\(\); \}/);
+    assert.match(atlas, /createPbPartLibrary\(PIXI, ground, front, null, pack => showPacks\.has\(pack\)\)/, "the ordinary battle names its shows' packs");
+  } finally {
+    for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; }
+  }
+});
+
 test("the screen loads the match's move art with the field, and the scene adopts it before its first frame", () => {
   const screen = fs.readFileSync("src/championship/app/dataArenaScreen.js", "utf8");
   const body = screen.slice(screen.indexOf("async function startMatchBody(owner)"), screen.indexOf("// ------------------------------------------------------------------ overlays"));
