@@ -54,6 +54,7 @@
 // are part of the played picture, follow the camera, and are localized through
 // uiText by the caller.
 
+import {stepSignatureMove,signatureTint} from '../signatureMoveClip.js';
 import contract from "../../../../docs/contracts/championship/battle-field-presentation.v1.json" with { type: "json" };
 import { prefersReducedMotion, currentQualityTier, flashScale as currentFlashScale } from '../presentationPreferences.js';
 import {battleFocusViewport,drawBattleDigitalCurtain,BATTLE_PRELUDE_ZOOM_SHARE} from '../battleFocusViewport.js';
@@ -486,6 +487,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       if (evolution) { entry.heldFrames = (entry.heldFrames ?? 0) + Math.max(0, evolution.frame - (entry.heldAt ?? evolution.frame)); entry.heldAt = evolution.frame; }
       else entry.heldAt = null;
       const heldFrames = entry.heldFrames ?? 0, animationFrame = (view.animationFrame ?? view.clock.frames) + heldFrames;
+      const signature = stepSignatureMove(entry.signature ??= {}, {focus, frame:view.animationFrame ?? view.clock.frames, evolving:Boolean(evolution),
+        sequenceId:combatant.nativeAnimation?.sequenceId ?? combatant.animationRequest?.sequenceId});
       let motion = null;
       if (evolution && evolution.pose.pose === 'win' && entry.winPose !== false) {
         motion = entry.actor.battleAnimator?.apply({battleFrame:animationFrame, sequenceId:33, sequenceRequestId:'evolution', specialPrelude:true}) ?? null;
@@ -499,7 +502,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         sequenceInitialFrame:focus ? undefined : combatant.animationRequest?.sequenceInitialFrame,
         sequenceRequestId:focus ? null : combatant.animationRequest?.sequenceRequestId,
         nativeRequest:combatant.animationRequest?.nativeRequest===true,
-        specialPrelude:Boolean(focus)});
+        specialPrelude:Boolean(focus), signature:reducedMotion ? null : signature});
       if (motion?.geometry.blank) {
         sprite.visible=false;if(entry.flashSprite)entry.flashSprite.visible=false;if(entry.statusGlow)entry.statusGlow.visible=false;entry.gradeAura?.hide();if(entry.starLight)entry.starLight.visible=false;entry.starSparks?.sync(null);
         if(statusFx&&(statusQa[combatant.slot]||combatant.status?.code)){statusFx.hide(combatant.slot);statusShown.add(combatant.slot);}
@@ -540,11 +543,14 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         }
       }
       entry.spreadX = spread ? (entry.spreadX ?? 0) + ((spread.get(combatant.slot) ?? 0) - (entry.spreadX ?? 0)) * (layoutDtMs > 0 ? ease : 0) : 0;
-      const x = rect.x + combatant.stand.x * rect.width + entry.spreadX;
-      const y = rect.y + combatant.stand.y * rect.height;
+      const standX = rect.x + combatant.stand.x * rect.width + entry.spreadX;
+      const standY = rect.y + combatant.stand.y * rect.height;
       // Dynamic presentation only: a hit squash and knock about the ground
       // anchor. The stand position the simulation owns is unchanged.
       const hitDress = fxLayer?.actorFx(combatant.slot) ?? null, own = evolution?.own ?? 1;
+      // A special of its own may carry the drawing away from there (over a grove, down beside the foe) and back.
+      const carried = evolution ? null : hitDress?.carried ?? null;
+      const x = standX + (carried?.offsetX ?? 0), y = standY + (carried?.offsetY ?? 0);
       const dress = evolution && hitDress ? {...hitDress, flash:0, squashX:1 + ((hitDress.squashX ?? 1) - 1) * own, squashY:1 + ((hitDress.squashY ?? 1) - 1) * own,
         offsetX:(hitDress.offsetX ?? 0) * own} : hitDress;
       // A fighter standing still breathes about its feet; not in the air, down, frozen or moving.
@@ -560,7 +566,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       // projection changes no timing or physics and resets after its exit.
       sprite.rotation=Math.atan2(combatant.nativeMotion?.rotationSinQ12??0,
         combatant.nativeMotion?.rotationCosQ12??4096)*own;
-      const lift=(combatant.nativeMotion?.heightNativePx ?? 0)*nativeScale*own;
+      const lift=(combatant.nativeMotion?.heightNativePx ?? 0)*nativeScale*own + (carried?.lift ?? 0);
       // Opt-in arena hazards: a fall sinks the fighter into the opened water
       // before the simulation puts it ashore; ashore, it blinks while its grace
       // lasts. Read only from the published hazard snapshot.
@@ -620,7 +626,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       const chill = evolution ? 0 : fxLayer?.stasisFor?.(combatant.slot) ?? 0;
       const litBrightness=Math.round((focus || evolution ? 255 : 255*(view.specialPrelude?.brightnessQ12 ?? 4096)/4096)*fxBrightness);
       const brightness=chill>0 ? Math.round(litBrightness+(Math.max(litBrightness,164)-litBrightness)*chill) : litBrightness;
-      const nativeTint=combatant.nativeMotion?.tintRgb;
+      const ownDrawings=motion?.clipId?.startsWith?.('signature:')===true;
+      const rawTint=combatant.nativeMotion?.tintRgb, nativeTint=ownDrawings&&rawTint!==undefined ? signatureTint(rawTint) : rawTint;
       sprite.tint=nativeTint === undefined ? brightness*0x010101
         : ((Math.round((nativeTint>>16&255)*brightness/255)<<16)
           |(Math.round((nativeTint>>8&255)*brightness/255)<<8)|Math.round((nativeTint&255)*brightness/255));
@@ -657,8 +664,9 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         // Camera framing follows the actually drawn animation cell, including
         // wide wings, facing, squash and rotation; VFX keep native body geometry.
         const framingBounds=drawnBounds(sprite,texture,trim);
-        slotInfos.set(combatant.slot, {slot:combatant.slot, x, drawnX:x+(dress?.offsetX ?? 0), y:y-lift, groundY:y, liftNative:(combatant.nativeMotion?.heightNativePx ?? 0),
+        slotInfos.set(combatant.slot, {slot:combatant.slot, standX, standY, acting:Boolean(signature), evolving:Boolean(evolution), x, drawnX:x+(dress?.offsetX ?? 0), y:y-lift, groundY:y, liftNative:(combatant.nativeMotion?.heightNativePx ?? 0),
           top:y-lift-bodyHeight, height:bodyHeight, width:bodyWidth,
+          poseLift:ownDrawings ? Math.max(0,-(motion.offset?.[1]??0))*scale/resolution : 0,
           facing:combatant.stand.facing, team:combatant.team, down:combatant.down, engaged:combatant.engaged,framingBounds,
           left:x-bodyWidth/2, right:x+bodyWidth/2, bottom:y, spread:entry.spreadX});
         // Grade look (Owner 2026-12-01): an owned S partner's gold foil, a UR partner's prism foil, and a ring at its feet.
@@ -705,7 +713,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         // hit jitter): a landing when its height returns to the ground, run
         // dust while it moves fast on the ground, and an afterimage on a dash.
         const liftNative = combatant.nativeMotion?.heightNativePx ?? 0;
-        const stand = {x, y}, previous = entry.lastStand, previousSprite = entry.lastSprite;
+        const stand = {x:standX, y:standY}, previous = entry.lastStand, previousSprite = entry.lastSprite;
         entry.ghostMs = (entry.ghostMs ?? 0) + layoutDtMs;
         entry.stepMs = (entry.stepMs ?? 0) + layoutDtMs;
         if (previous && layoutDtMs > 0 && !combatant.down) {

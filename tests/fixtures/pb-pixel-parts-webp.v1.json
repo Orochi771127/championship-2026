@@ -14,6 +14,12 @@
       "webpSha256": "250e4a2846984210735483bdcebe5d232d70b5d9778ca4a77382172f94d23b34",
       "webpBytes": 5384
     },
+    "bamboo-grove": {
+      "pngSha256": "0dca4f75a3f30d8100728d7271bdff1eac221b9433718e4cd24e92dde1e8fc05",
+      "pngBytes": 147906,
+      "webpSha256": "299781fdd0c020cafd214d07f3d22c7a6c61bb5dfd2522d9dad0b6757d172613",
+      "webpBytes": 63666
+    },
     "blades": {
       "pngSha256": "e2715bea5560da64c93b251a0d9944d4954da87f991cf263af8ca862de9688bf",
       "pngBytes": 16125,
@@ -307,6 +313,12 @@
       "pngBytes": 428628,
       "webpSha256": "9e20ae108678426e6fc06fd27195ac67fa51bbb0058e7c28b73b14397d13630b",
       "webpBytes": 62282
+    },
+    "sun-fist": {
+      "pngSha256": "ebb50460dda014e4957d803103f16f2e2059c7ab164fbfbec85006e9629a7930",
+      "pngBytes": 365673,
+      "webpSha256": "f0baee06191b0522f76db4dcf2a032841aebf511fee986c28421a79235cc756c",
+      "webpBytes": 169960
     },
     "surf-breaker": {
       "pngSha256": "58e9ad4eaef99b27b8aaf7da89b5ce592ee135024766b1fa1333f6e672a10663",

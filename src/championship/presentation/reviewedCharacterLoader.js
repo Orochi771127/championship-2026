@@ -7,6 +7,8 @@ import {characterAssetUrl,characterRelativeAssetUrl} from './characterAssetDeliv
 import { fetchVerified } from './verifiedFetch.js';
 import { createArenaFlightArt, createFieldFlight } from './wingFlightArt.js';
 import { prefersReducedMotion } from './presentationPreferences.js';
+import { signatureMoveClip, signatureClipTicks } from './signatureMoveClip.js';
+import { signatureAnimationOf } from './signatureAnimations.js';
 
 export {reviewedCharacterSelection,reviewedCharacterSelections};
 // The original atlas pages of these species are retired; only timing/geometry remain.
@@ -50,6 +52,8 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
   if(requiredNumeric&&!reviewedNumericClip(document,requiredNumeric.side,requiredNumeric.id))return bundle;
   const scope=createPixiAssetScope(PIXI,baseUrl,{signal});
   const images=new Map(),imageLoadKeys=new Map(),blobUrls=new Set(),textures=new Map(),geometry=new Map();
+  // Special-move drawings have a file of their own, fetched once the partner fights (loadSignature below): no other screen pays for them.
+  const signatureRef=usage==='general'?signatureAnimationOf(entry.speciesId):null;
   const needed=new Set(usage==='all'?Object.keys(document.frames):document.clips.filter(c=>usage==='arena'?c.mode==='arena':c.mode!=='arena')
     .flatMap(c=>[...c.frames.map(f=>f.assetId),...(c.neutralReturn?[c.neutralReturn.assetId]:[])]));
   // A partial delivery (only one of the two sets) keeps the native body for the mode it lacks.
@@ -67,8 +71,8 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
     for(const blobUrl of blobUrls){try{URL.revokeObjectURL(blobUrl);}catch{/* ignore */}}
     blobUrls.clear();imageLoadKeys.clear();images.clear();await bundle.dispose();
   })();
-  try {
-    const assets=[...new Map(frameEntries.map(([,f])=>[f.image,f])).values()];
+  const loadPages=async entries=>{
+    const assets=[...new Map(entries.map(([,f])=>[f.image,f])).values()].filter(f=>!images.has(characterRelativeAssetUrl(f.image,ref.path,baseUrl)));
     const useBlobDecode=typeof globalThis.document!=='undefined'&&typeof Blob==='function'&&typeof URL?.createObjectURL==='function';
     let next=0;
     const workers=reviewedDecodeConcurrency(assets.length);
@@ -97,6 +101,9 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
       }
     }));
     const failed=results.find(result=>result.status==='rejected');if(failed)throw failed.reason;
+  };
+  try {
+    await loadPages(frameEntries);
     // Presenters mirror reviewed art on the native flipBits, so General art must face
     // the way the native cells do. A set drawn facing the other way is selected with
     // generalMirror: its General frames load mirrored about the pivot (texture UVs,
@@ -112,7 +119,7 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
     // larger or smaller in native units by changing its effective density only.
     const displayScale=usage==='general'?reviewedGeneralDisplayScale(entry):1;
     const saverQuality=globalThis.document?.documentElement?.dataset?.quality==='saver';
-    for(const [key,f] of frameEntries){
+    const addFrames=entries=>{for(const [key,f] of entries){
       const image=images.get(characterRelativeAssetUrl(f.image,ref.path,baseUrl)),size=f.sourceSize;
       if(!size?.every(v=>Number.isFinite(v)&&v>0)||!f.origin?.every(Number.isFinite)||!(f.density>0))throw Error('REVIEWED_FRAME_GEOMETRY');
       const density=f.density/displayScale;
@@ -132,7 +139,21 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
       geometry.set(key,{scale:density,origin,sourceSize:size,blank:false,mirrored:mirrorGeneral,
         nativeBounds:[(trim[0]-origin[0])/density,(trim[1]-origin[1])/density,
           (trim[0]+trim[2]-origin[0])/density,(trim[1]+trim[3]-origin[1])/density]});
-    }
+    }};
+    addFrames(frameEntries);
+    // The battle starts without waiting for this; until the page is there, or if it never comes, the usual motion plays.
+    let signatureLoad=null;
+    const loadSignature=()=>signatureLoad??=(async()=>{
+      const {response,body:own,hash}=await fetchVerified(options=>fetchImpl(characterAssetUrl(signatureRef.path,baseUrl),{signal,...options}),signatureRef.sha256,{signal});
+      if(!response.ok||hash!==signatureRef.sha256||disposed)return;
+      const {frames,clips}=JSON.parse(own),entries=frames.map(({id,...f})=>[id,f]);
+      await loadPages(entries);
+      if(!disposed){Object.assign(document.frames,Object.fromEntries(entries));addFrames(entries);document.clips.push(...clips);return;}
+      // The battle was left while the page was still on its way.
+      await Promise.allSettled([...imageLoadKeys.values()].map(key=>scope.Assets.unload(key)));
+      for(const blobUrl of blobUrls)URL.revokeObjectURL(blobUrl);
+      blobUrls.clear();imageLoadKeys.clear();images.clear();
+    })().catch(()=>{});
     // Data Arena sizes a body to its role height from one constant reference, as native
     // art is sized from its standing frame: the median height of the facing-down walk.
     if(usage==='arena'){
@@ -318,10 +339,17 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
       if(usage!=='arena')controller.update({deltaMS:0});
       const flightArt=usage==='arena'?createArenaFlightArt(document):null;
       const arenaPlayback=createReviewedArenaPlayback(document,{...options,flightArt,nativeFallback:bundle.getDiagnostics?.().nativePixels!==false});
+      if(actor.battleAnimator&&signatureRef)loadSignature();
       const battleAnimator=actor.battleAnimator?{...actor.battleAnimator,apply(request){
         restoreBaselineAnchor();
         const native=actor.battleAnimator.apply(request),binding=reviewedNumericClip(document,side,request.sequenceId);
         if(!native||!binding){current=null;return native;}
+        // The special move's own drawings, for as long as the battle says the show runs.
+        const special=request.signature&&!options.reducedMotion?signatureMoveClip(document,request.signature.moveId):null;
+        if(special&&request.signature.tick<signatureClipTicks(special)){
+          const shown=apply(sampleReviewedCharacterClip(document,side,request.sequenceId,special,request.signature.tick*1000/60));
+          if(shown)return {...native,...shown,baseBounds:geometry.get(reviewedNumericClip(document,side,0)?.clip?.frames?.[0]?.assetId)?.nativeBounds??native.baseBounds};
+        }
         const sequence=source.get(request.sequenceId)??source.get(0);if(!sequence?.frames?.length){current=null;return native;}
         const ticks=sequence.frames.slice(0,native.frameIndex).reduce((n,f)=>n+f.ticks,0)+(native.elapsedQ12??0)/4096;
         const sample=apply(sampleReviewedCharacterClip(document,side,request.sequenceId,binding.clip,ticks*1000/60,{holdFirst:options.reducedMotion,nativeActive:native.active,

@@ -66,6 +66,8 @@ test("each of the 326 moves has its art on disk: frames, the PNG master and a We
   used.add((await import("../src/championship/presentation/battleFx/autoMoveAtlas.js")).FALL_DUST.pack);
   // The one mark of an ordinary attack in the normal battle.
   used.add((await import("../src/championship/presentation/battleFx/clearHits.js")).CLEAR_HIT.pack);
+  // The partners' own specials, each with its own show.
+  { const shows = await import("../src/championship/presentation/signatureShows/index.js"); for (const move of shows.SIGNATURE_SHOW_MOVES) for (const pack of shows.signatureShowPacks(move)) used.add(pack); }
   assert.deepEqual([...used].sort(), onDisk, "every pack belongs to a move, gatekeeper, normal-battle ultimate or stage field and every used pack exists");
 
   const index = JSON.parse(fs.readFileSync("tests/fixtures/pb-pixel-parts-webp.v1.json", "utf8"));
