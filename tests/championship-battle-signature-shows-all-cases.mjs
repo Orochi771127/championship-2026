@@ -14,7 +14,7 @@ const clipsOf = Object.fromEntries([...new Set(shows.map(([, s]) => s.pack))].ma
 
 const from = { x: 300, y: 300, width: 80, height: 100 };
 const foes = [{ width: 40, height: 50 }, { width: 80, height: 100 }, { width: 170, height: 190 }];
-const PARTNERS = [88, 149, 156, 179, 180, 193, 195, 196, 198, 201, 202, 205, 206, 208, 210, 211, 214, 215, 217, 220, 221, 229];
+const PARTNERS = [88, 137, 149, 156, 179, 180, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 229, 230];
 const at = (turn, foe, far = 190) => ({ ...foe, x: from.x + Math.cos(turn * Math.PI / 4) * far, y: from.y + Math.sin(turn * Math.PI / 4) * far * 0.6 });
 function played(name, show, tick, { turn = 0, foe = foes[1], far, ...more } = {}) {
   const to = at(turn, foe, far), calls = [], where = `${name} tick ${tick} direction ${turn}`;
@@ -82,7 +82,7 @@ test("caster and foe on the same spot: still a picture", () => {
 });
 
 // The ticks at which the battle's own rules take the health, measured in whole battles (at the earliest, at the latest).
-const DAMAGE = { 180: [123, 123], 221: [146, 146], 205: [133, 139], 215: [127, 151], 211: [85, 132], 229: [85, 132], 202: [85, 105] };
+const DAMAGE = { 180: [123, 123], 221: [146, 146], 205: [133, 139], 215: [127, 151], 211: [85, 132], 229: [85, 132], 202: [85, 105], 222: [73, 86], 230: [85, 99], 189: [91, 132], 190: [87, 151], 191: [131, 131], 192: [73, 73], 216: [85, 134], 197: [88, 144], 200: [115, 115], 204: [91, 131], 219: [100, 100], 207: [91, 136], 209: [109, 109], 213: [85, 140] };
 test("the blow of the show and the damage of the battle fall together", () => {
   for (const [name, show, id] of shows) {
     const [first, last] = DAMAGE[Number(id.slice(8))] ?? [85, 85], near = landsAt(show, 10), far = landsAt(show, 165);

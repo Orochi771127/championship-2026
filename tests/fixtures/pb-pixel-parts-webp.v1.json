@@ -104,6 +104,12 @@
       "webpSha256": "5531d4a0d58b9f28dc25877d30f8ef6f735484e49212dd29787c3b98e5b63fa2",
       "webpBytes": 16418
     },
+    "cloak-fist": {
+      "pngSha256": "1be1f9fb20aff8e87b83572da357d30e46ffae7875db90ac1a26f456d0ee3b16",
+      "pngBytes": 140789,
+      "webpSha256": "c9ee3aa2d696b555ce3ada37bd1eec44dba0f1645f30f0a3607c85dd736fdac2",
+      "webpBytes": 64648
+    },
     "crown-hoard": {
       "pngSha256": "7ecb7c4e0401c67409597488381f92d805fc28afb87f01bde0c17e033167db71",
       "pngBytes": 142871,
@@ -116,11 +122,23 @@
       "webpSha256": "78425c1428140a239f11946c169c60f76b1fce5856abca0c439e442f1a460a43",
       "webpBytes": 66666
     },
+    "dark-glaive": {
+      "pngSha256": "44b7a6088fdcc0925dc319b861c0ff84b777282b446bc92d1fb8e7d59da9cd60",
+      "pngBytes": 70424,
+      "webpSha256": "7063f789e5cb707eaa2fbb80eec167c3a0348901daf04e6fbb4d588a2cec630b",
+      "webpBytes": 26356
+    },
     "dragon-sigil": {
       "pngSha256": "a48fdefd858d34c3342beb8e23be59c90530dff4c8144f8c90714f89f95e57ee",
       "pngBytes": 22971,
       "webpSha256": "ff31e66d84093bd51a4845b4bb2f6768188e39e5499f4c138f4b2f4a3ce7b7f8",
       "webpBytes": 9930
+    },
+    "drill-horn": {
+      "pngSha256": "75bf04f30d1433ce0650954c6886088827e9b32e985df1aae3249c03553169aa",
+      "pngBytes": 88458,
+      "webpSha256": "f640b3a6daf3d19d0c803b856abef7d9cf17298cb8bb2e57ea0950c821e5b924",
+      "webpBytes": 33522
     },
     "estuary": {
       "pngSha256": "2bd87a8f9cd2a962ce5c96e68af70ae87733699d76af40ace3bf9d23a20c9702",
@@ -145,6 +163,12 @@
       "pngBytes": 3965,
       "webpSha256": "a19560f6ed3c58367a35c9254190707c9d0261b5f46c34aa0d671cd716869c93",
       "webpBytes": 1976
+    },
+    "feather-blade": {
+      "pngSha256": "7b892cca464dacaf1b5cb009495a827c204f0e55938c6f9c9d4c9be62a332428",
+      "pngBytes": 95830,
+      "webpSha256": "0f9dd0925a571dd522b07518185fd44836e43cfb9cb2fdc1ff75d752b6f6110c",
+      "webpBytes": 39576
     },
     "fire-salvo": {
       "pngSha256": "b22ed312cf9830fc61cff24da16018f52087855ddd24a2d5d4b9b0e0e64a1ee6",
@@ -188,6 +212,12 @@
       "webpSha256": "e912ce2eeb19e69f053ed5905d8f340035dccfab1d633cb43ee7530692367d21",
       "webpBytes": 12474
     },
+    "golden-ram": {
+      "pngSha256": "133195b2428e91cbd5a606d0f719e9353cdd382f7f9534397aeb27208b7a5567",
+      "pngBytes": 93474,
+      "webpSha256": "bf7ef34f8efc6be1394f6647b549893bb5fc2503ac1ae85da3bf889b5e33be03",
+      "webpBytes": 39254
+    },
     "granite": {
       "pngSha256": "05a80abc5e6c25c7e8dd428af50ec97d18be5a99b446a95c52b9b04f69ece401",
       "pngBytes": 139048,
@@ -200,11 +230,23 @@
       "webpSha256": "d02cfe0f35423f8487ed42d7f231ac022fab73e8efb220729e99abc38d2ff975",
       "webpBytes": 169628
     },
+    "griffin-crest": {
+      "pngSha256": "322d4f98e229950ec5fc6c103d5432d0dc0c934edaa3fa3201882f8e2c124c5b",
+      "pngBytes": 125584,
+      "webpSha256": "0e119ec1a003e127356bb1e6f1b41e707a382f398150e3e4a2f9f57e8484b3b0",
+      "webpBytes": 50606
+    },
     "grove": {
       "pngSha256": "4d44fa52639af292c37e2d30e6fdc90286e8af06a527ba275b110e157be1c787",
       "pngBytes": 6929,
       "webpSha256": "2999947f1384219b9bff2d760e10139129f031073af4cc181fc658760b9e4f63",
       "webpBytes": 3466
+    },
+    "holy-cross": {
+      "pngSha256": "3d968b311d703db3ca835809649d078561be1855bcb3aae034036457510014e9",
+      "pngBytes": 80678,
+      "webpSha256": "db484408e24ad9b9884ad0b4f2e4ca033a25a68b2c72ef1f25d8a0d721ad6e8b",
+      "webpBytes": 32250
     },
     "ice-salvo": {
       "pngSha256": "a92e308ff9b317ab2207b49b97b10ad79f77d8120723d226b7d114600ad2e2e8",
@@ -218,11 +260,23 @@
       "webpSha256": "093c748eaccefbaf41f82b55a2fc437b7d03e69b566e72a07c31d79865291ae9",
       "webpBytes": 76156
     },
+    "ink-core": {
+      "pngSha256": "e3e077039398e2bdaa863cf13f44801191d1e2a555350b7fee2be1383126d2e2",
+      "pngBytes": 109090,
+      "webpSha256": "61f9c7b62570fa901b711a9ee37874b8fbd1a5509c511eaeb6002c16c7627d69",
+      "webpBytes": 45434
+    },
     "insect-wing": {
       "pngSha256": "a72e744249d7cfc882ea1c9cdc086d6694842d92895608a8fa032f24fe2ac2ff",
       "pngBytes": 18167,
       "webpSha256": "b5b84fe86d15c879e9c57ed79d7fe4dd8265f3f3037b529229f207fc11356bd9",
       "webpBytes": 7664
+    },
+    "jungle-maw": {
+      "pngSha256": "17bd5b05946452b152986898bda84e7e073bb9641ae4caa91936addb6393eb6f",
+      "pngBytes": 143033,
+      "webpSha256": "26bf86757f094ffb406b2ad81290748d79cb48b4dc389e823dc2160a30aab259",
+      "webpBytes": 66082
     },
     "kit-aura": {
       "pngSha256": "4d9735c9f8e76b81d06e860b11f439a1b50f9f1a63969d2df714d3fd7cd10aeb",
@@ -284,6 +338,18 @@
       "webpSha256": "f97341a8c598b473537ac388084a1404499d88d2314baf256e330fd3c4d3eaa6",
       "webpBytes": 63180
     },
+    "knife-wheel": {
+      "pngSha256": "2194e2079f18d173b17d9af0f00d25c707e594623985dd6f9ee777910e4f2e29",
+      "pngBytes": 120830,
+      "webpSha256": "218d5d628285debf43cbc78d2fd1b87c7c23f8ed7aa429ddae3685f640a21165",
+      "webpBytes": 52068
+    },
+    "lance-parade": {
+      "pngSha256": "a91a7ac36e754e8916b02d4bb9b09593e9fe07378a4205bc8167d027dc05f074",
+      "pngBytes": 57486,
+      "webpSha256": "94ca9c7d4c1f9097437d56c5314bd9d514471dca5839485f6f064d5be7193227",
+      "webpBytes": 22288
+    },
     "low-sun": {
       "pngSha256": "56a08f1c9da8daadae0bbbc9cdef727f0952acde247552d88a5e22d0de1d6bc8",
       "pngBytes": 124426,
@@ -344,6 +410,12 @@
       "webpSha256": "f9bc6919a2716fc21aa17a3c92777935d2c5734ede705929d1feed934530ed73",
       "webpBytes": 10302
     },
+    "puffer-balloon": {
+      "pngSha256": "eae91c539da81edc7b0000cb323d6828a3768b95455b9f28e535b51e5bc1676d",
+      "pngBytes": 90894,
+      "webpSha256": "a1a993c0c2a9a52cfc175200fc489f5f2e8460de4c38f0083784dafcd1842537",
+      "webpBytes": 39992
+    },
     "puppet-mallet": {
       "pngSha256": "a41e8650380465785586d95facaded77fdc90c937d7df5d4930268edbc94e2d8",
       "pngBytes": 70633,
@@ -392,11 +464,35 @@
       "webpSha256": "c9d6aa11b6e4558bbb49665821b7445105d402e7b7010fd45f5a955b2e3d9533",
       "webpBytes": 44258
     },
+    "silver-moon": {
+      "pngSha256": "8f480696cbd3b41859ed936958d5cbfef5b323c8d1fdc12363fd0a0239f8c5b4",
+      "pngBytes": 106473,
+      "webpSha256": "288efbeee3e8fc387de1351c4b5fae5cd6c9bb682a039fc3e1322cab511f65a4",
+      "webpBytes": 44622
+    },
+    "sky-gate": {
+      "pngSha256": "0fa90691501495f3444a0c7cd5fae7ae7ea63f2b9372503e55ed1bceb53f0a81",
+      "pngBytes": 116898,
+      "webpSha256": "938798187f298a554f4d02b9d6708d41017d66f7c6106f65c422cb3517157f2c",
+      "webpBytes": 44842
+    },
+    "sky-rift": {
+      "pngSha256": "fa1db5ddc6ccd0a06bdab9821d6a8cb6e0fc3374973e24de490cec69d600bc3e",
+      "pngBytes": 63917,
+      "webpSha256": "28027f6e40688a78509e11f400375a9a5831651d482a631f497aba748e44b7c3",
+      "webpBytes": 29108
+    },
     "sky-spear": {
       "pngSha256": "aea53d825527cf2be3d04ba463271299de546aecd21d863a1b9dbb64bcb6bdc9",
       "pngBytes": 45198,
       "webpSha256": "a06c517bc34d8395ccdd4c50fe29b2b7a9ecb500cf59c8cc7e3dbd007280a80f",
       "webpBytes": 19582
+    },
+    "split-wave": {
+      "pngSha256": "7e935e7bc0764036fec162ce65db9091cd669c5e12be1264e2aafb57301b8ca5",
+      "pngBytes": 140007,
+      "webpSha256": "4d2229f90c0999e302c3565fba813aee397b87e17c4f00be14c711974f22500f",
+      "webpBytes": 62768
     },
     "spores": {
       "pngSha256": "8a6117ae1974b729c9b3276bf040cf7934760aa5f5a209ba600cb6e7b31ccd50",
@@ -428,6 +524,12 @@
       "webpSha256": "f0baee06191b0522f76db4dcf2a032841aebf511fee986c28421a79235cc756c",
       "webpBytes": 169960
     },
+    "sun-grip": {
+      "pngSha256": "152e17e83a7a7618c645597a8b870fa059150efe8af6ccc956008037f726ff40",
+      "pngBytes": 148521,
+      "webpSha256": "51e9f52149edd413ce23d2f67ead478e3e747fd71dd9c9a6edfdf175d955f7e1",
+      "webpBytes": 65684
+    },
     "surf-breaker": {
       "pngSha256": "58e9ad4eaef99b27b8aaf7da89b5ce592ee135024766b1fa1333f6e672a10663",
       "pngBytes": 32326,
@@ -440,17 +542,35 @@
       "webpSha256": "58db7b0d05052add3810510ccb04c10034abf17bf6a1a930e50b30dd1f01ff42",
       "webpBytes": 4056
     },
+    "thunder-horn": {
+      "pngSha256": "905a6f9e2a58f934685d0160214661f2049e50a9960e74c6956ca56d58069211",
+      "pngBytes": 117311,
+      "webpSha256": "9ee4950299be1f15382c4785236b477b6a3b488ab3d426c711b520f05407347a",
+      "webpBytes": 50310
+    },
     "tidal": {
       "pngSha256": "193512abaac97bf6af269fba7d67efac56de8434cf94891b07f44dd341fb3ae2",
       "pngBytes": 54812,
       "webpSha256": "6b3ed5ae6949b18b652bd8016ba225d6d9426d32e2bb0ce62c94e9c6df3ba2ea",
       "webpBytes": 25778
     },
+    "tide-pearl": {
+      "pngSha256": "dc97b5cf67db167dd6bf4335f37d46dd0cce702e2ba483476aa3be986ca12d02",
+      "pngBytes": 162175,
+      "webpSha256": "aa82ebff61bfae58d2f33443be5f5e2ad6018d8a5f84dda7ce4f5ce0f60f086f",
+      "webpBytes": 65708
+    },
     "twin-blade": {
       "pngSha256": "13f809b7bb3c7c630f63815fb6d23f178d2b13dab58b5588544dd86a99bccdcf",
       "pngBytes": 212651,
       "webpSha256": "68b76d1cb34526a047cd1f895ac3c289f7dcbef8d9a577ba31d55a2cb8913246",
       "webpBytes": 88712
+    },
+    "twin-wings": {
+      "pngSha256": "21c71199bca6928c50c81de811f96d2466c9d4fd4a7956fe435d9caa89e05fa4",
+      "pngBytes": 81839,
+      "webpSha256": "07be0f74d38cd24eaabce8f0736a8ca666e0cd3ff0dbe606b63bb9a311ca1d3d",
+      "webpBytes": 35110
     },
     "undergrowth": {
       "pngSha256": "563cda9ff14e32b0beb6801a320b64e437fc8fd446c332d20082044d791a9808",
@@ -475,6 +595,12 @@
       "pngBytes": 63167,
       "webpSha256": "3d071cee0318943bf0bf17f157e8e8f34753d4390d5b7e382a03c6b5968729a2",
       "webpBytes": 27088
+    },
+    "wolf-shell": {
+      "pngSha256": "fa31115d0194da5d6465d94d2adcb0bc1b6eca1cd9738cf22837034fd0580b03",
+      "pngBytes": 100708,
+      "webpSha256": "2fc40f5a4ab62a001a3e11a8e94ee2571df8385f447549e6da106540f1efc78c",
+      "webpBytes": 40120
     },
     "wraith": {
       "pngSha256": "2fb85f314af776779c2b7b95b879437c88f615334a72f16cb9301b0fb41e3e0c",
