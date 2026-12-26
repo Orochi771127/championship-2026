@@ -5852,7 +5852,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // The effect owners bake their own textures (Texture.from(canvas) keeps each canvas and
       // its GPU texture in Pixi's global cache until destroyed): release them on every leave,
       // not only when construction rolls back, or each match leaves hundreds behind.
-      for (const release of [() => environmentView?.dispose?.(), () => field?.dispose(), () => atlas.dispose(), () => bossArt?.dispose(), () => elementFx?.dispose(), () => originalFx?.dispose(), () => statusFx?.dispose(), () => burstShell.dispose()]) {
+      for (const release of [() => environmentView?.dispose?.(), () => field?.dispose(), () => atlas.dispose(), () => bossArt?.dispose(), () => elementFx?.dispose(), () => originalFx?.dispose(), () => ownShows?.dispose(), () => statusFx?.dispose(), () => burstShell.dispose()]) {
         try { release(); } catch (error) { console.error("DATA_ARENA_SCENE_CLEANUP_FAILED", error); }
       }
       destroyGradeAuras();

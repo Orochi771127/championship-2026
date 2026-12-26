@@ -1,6 +1,7 @@
 // OWN_SPECIALS_20261226: in the 3v3 the power key casts the partner's own special of the normal battle, with the same
 // show, and shares one team meter with the burst evolution.
 import test from "node:test";
+import fs from "node:fs";
 import assert from "node:assert/strict";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { RELAY_ROSTER } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
@@ -172,6 +173,12 @@ test("only the fielded fighters' pictures are asked for, their burst forms with 
   const state = { player: { speciesId: "species-088" }, rivals: [{ speciesId: "species-061", burst: { form: 180 } }, { speciesId: "species-064", active: false }],
     relay: { active: 1, team: [{ burst: null }, { burst: { form: 156 } }] } };
   assert.deepEqual(fieldedSpecials(fieldedFighters(state)).map(([species]) => species), ["species-088", "species-156", "species-061", "species-180"]);
+});
+
+test("leaving a match gives the specials' pictures back, on the way out as on a failed start", () => {
+  const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
+  assert.match(scene, /rollback\.push\(\(\) => ownShows\.dispose\(\)\)/);
+  assert.match(scene.slice(scene.lastIndexOf("    dispose() {")), /\(\) => ownShows\?\.dispose\(\)/);
 });
 
 test("the camera stays on the caster, goes over to both and holds until the fight goes on", () => {
