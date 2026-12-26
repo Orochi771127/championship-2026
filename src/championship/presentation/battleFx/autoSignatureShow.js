@@ -5,10 +5,13 @@ import {SIGNATURE_SHOW_MOVES, signatureShow} from '../signatureShows/index.js';
 import {landsAt, showTick} from '../signatureShows/stage.js';
 
 const MOVES = new Set(SIGNATURE_SHOW_MOVES);
+export const SHOW_PICTURES = 48; // the most pictures of one special at once; every show keeps to it by itself, this is the rail
 
 export function createSignatureShows({parts, reducedMotion = false}) {
   const live = new Map(); // caster slot -> its show
   const shown = new Map(); // caster slot -> the move its last show was for: the battle's own sprites of it outlive the show
+  let left = 0;
+  const brush = {ready: pack => parts.ready(pack), draw: (...picture) => left-- > 0 && parts.draw(...picture)};
   const px = (at, rect, scale) => ({x: rect.x + at.x * scale, y: rect.y + at.y * scale, width: at.width * scale, height: at.height * scale});
   // Where the battle has it standing, not where a show has carried its drawing.
   const native = (body, rect, scale) => ({x: ((body.standX ?? body.x) - rect.x) / scale, y: ((body.standY ?? body.groundY) - rect.y) / scale, width: body.width / scale, height: body.height / scale});
@@ -53,7 +56,8 @@ export function createSignatureShows({parts, reducedMotion = false}) {
       if (tick <= 90) show.stand = now;
       else if (body && tick < show.leave && (body.down || body.acting === false || Math.hypot(now.x - show.stand.x, now.y - show.stand.y) > 24)) show.leave = tick;
       show.px = {from: px(show.from, rect, scale), at: px(now, rect, scale), to: px(show.to, rect, scale), side: show.side, tick, struck: show.struck, since: show.since, again: show.again, leave: show.leave, reducedMotion};
-      look.draw(parts, show.px);
+      left = SHOW_PICTURES;
+      look.draw(brush, show.px);
     }
   }
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SIGNATURE_SHOW_MOVES, signatureShow, signatureShowMovesOf, loadSignatureShows } from "../src/championship/presentation/signatureShows/index.js";
 import { landsAt, showTick } from "../src/championship/presentation/signatureShows/stage.js";
-import { createSignatureShows } from "../src/championship/presentation/battleFx/autoSignatureShow.js";
+import { createSignatureShows, SHOW_PICTURES } from "../src/championship/presentation/battleFx/autoSignatureShow.js";
 import { listMoveRecordsForSpecies } from "../src/championship/battle/battleCatalogs.js";
 import animations from "../src/data/championship/signature-animations.v1.json" with { type: "json" };
 
@@ -46,8 +46,15 @@ test("there is a row for each, with its drawings and its times in order", () => 
 
 test("in all eight directions, against small and huge foes, every picture exists and the crowd of parts stays small", () => {
   for (const [name, show] of shows) for (let turn = 0; turn < 8; turn++) for (const foe of foes) for (let tick = 0; tick <= show.ticks; tick += 3) {
-    const n = played(name, show, tick, { turn, foe }).length; assert.ok(n <= 90, `${name} tick ${tick}: ${n} parts at once`);
+    const n = played(name, show, tick, { turn, foe }).length; assert.ok(n <= SHOW_PICTURES, `${name} tick ${tick}: ${n} parts at once`);
   }
+});
+
+test("near, far, waiting for a late hit or hit many times: never more than the 48 pictures of one ultimate", () => {
+  for (const [name, show] of shows) for (const far of [20, 260]) for (const turn of [0, 1, 6]) for (let tick = show.strike; tick <= show.ticks; tick += 2) for (const more of [{ struck: null }, { again: [8, 16, 24].map((late) => tick - show.strike - late).filter((age) => age >= 0) }]) {
+    const n = played(name, show, tick, { turn, far, ...more }).length; assert.ok(n <= SHOW_PICTURES, `${name} tick ${tick}, ${far} px: ${n}`);
+  }
+  assert.equal(SHOW_PICTURES, 48);
 });
 
 test("there is a sign before the blow and a blow; then the field is empty", () => {

@@ -8,7 +8,7 @@ import {clamp, layout, mix, smooth, some} from './stage.js';
 
 export const TUSK_RAILS = Object.freeze({pack: 'tusk-rails', strike: 86, latest: 112, ticks: 164, after: 62, leave: 132});
 
-const PIECES = 11, THICK = i => 1.12 - 0.5 * i / (PIECES - 1), TOTAL = Array.from({length: PIECES}, (_, i) => THICK(i)).reduce((a, b) => a + b); // of one rail; it grows thinner
+const PIECES = 8, THICK = i => 1.12 - 0.5 * i / (PIECES - 1), TOTAL = Array.from({length: PIECES}, (_, i) => THICK(i)).reduce((a, b) => a + b); // of one rail; it grows thinner
 const SNOW = 0.86; // the size of the head
 
 export function drawTuskRails(parts, show) {
@@ -42,7 +42,7 @@ export function drawTuskRails(parts, show) {
     return true;
   }
 
-  if (tick >= 14 && blown < 32) rails((tick - 14) / 3.1, 1, blown - 14);
+  if (tick >= 14 && blown < 32) rails((tick - 14) / 4.3, 1, blown - 14);
   if (tick >= 14 && tick < 52) for (const side of [-1, 1]) { const at = spot(clamp((tick - 14) / 36), side); still('puff', 5, Math.floor(tick / 2) % 3, at.x, at.y, {layer: 'under', flip: side, scale: size * 0.9}); } // snow at the growing ends
 
   // The head: 0-1 slides, 2 tosses, 3-4 falls to snow.
@@ -56,6 +56,7 @@ export function drawTuskRails(parts, show) {
   if (blown >= 0 && blown < 28) still('burst', 7, blown < 4 ? Math.floor(blown / 2) : 2 + Math.floor((blown - 4) / 4.9), to.x, heart, {layer: blown < 9 ? 'under' : 'top', scale: big * 1.02});
 
   for (let i = 0; i < 40; i++) { // snow that the head throws aside; ice and snow of the blow; the heaps at the end
+    if (i % 5 === 4) continue; // no more than 48 pictures at once
     const kind = i < 14 ? 0 : i < 30 ? 1 : 2, age = kind === 0 ? tick - 52 - i * 2.3 : blown - (kind === 2 ? 27 : 0) - some(i, 1) * 6, life = [15, 26 + 10 * some(i, 2), 22][kind]; if (age < 0 || age >= life || kind === 0 && blown > 4) continue;
     const s = age / life, side = i % 2 ? 1 : -1, out = 1 - (1 - s) ** 1.7, clip = i % 3 && kind ? 'shard' : 'puff';
     let x = to.x + side * (34 + 124 * some(i, 3) * out) * big, y = to.y + ((some(i, 4) - 0.5) * 48 - (46 + 100 * some(i, 5)) * Math.sin(Math.PI * Math.min(1, 0.14 + 0.86 * s))) * big;

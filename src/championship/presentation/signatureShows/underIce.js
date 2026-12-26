@@ -65,6 +65,7 @@ export function drawUnderIce(parts, show) {
   }
 
   for (let i = 0; i < 40; i++) { // chips from the sheet before it gives way; then slabs and water, high up
+    if (i % 3 === 2) continue; // no more than 48 pictures at once
     const early = i < 10, age = early ? (tick - 72 - i * 1.6) % (waits ? 18 : 1e9) : blown - some(i, 1) * 7, life = early ? 14 : 30 + 26 * some(i, 2); if (age < 0 || age >= life || early && (blown > 0 || tick < 72 + i * 1.6)) continue;
     const t = age / life, side = i % 2 ? 1 : -1, clip = i % 3 ? 'floe' : 'drop', i4 = clip === 'drop' ? Math.min(3, Math.floor(t * 4)) : Math.floor(age / 4 + i) % 4;
     const x = to.x + side * (early ? 20 + 80 * some(i, 3) : 34 + 146 * some(i, 4) * (1 - (1 - t) ** 1.8)) * big, y = to.y + (early ? (some(i, 5) - 0.6) * 40 - 26 * Math.sin(Math.PI * t) : (some(i, 5) - 0.5) * 60 - (70 + 140 * some(i, 6)) * Math.sin(Math.PI * Math.min(1, 0.1 + 0.9 * t))) * big;

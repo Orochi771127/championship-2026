@@ -49,6 +49,7 @@ export function drawSilentLine(parts, show) {
   if (blown >= 0 && blown < 15) still('line', 5, blown < 1 ? 0 : blown < 5 ? 1 : blown < 8 ? 2 : 3 + Math.floor((blown - 8) / 3.5), to.x, wound, {layer: blown < 3 ? 'top' : 'under', scale: big * 1.12});
 
   for (let i = 0; i < 46; i++) { // sparks that fly off the crossed blades and stop in the air; at the cut they fall, and splinters fly
+    if (i % 7 === 6) continue; // no more than 48 pictures at once
     if (i < 16) {
       const born = 47 + (i % 8), age = Math.min(tick, STILL) - born, fall = Math.max(0, blown - 5), a = some(i, 1) * Math.PI * 2; if (age < 0 || fall > 20) continue;
       const out = (24 + 122 * some(i, 2)) * (1 - 0.86 ** age), at = to.y - (150 - Math.sin(a) * out * 0.8 + 6) * big + 0.34 * fall * fall * big; if (at > to.y + 20 * big) continue;

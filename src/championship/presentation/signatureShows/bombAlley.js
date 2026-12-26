@@ -24,7 +24,7 @@ export function drawBombAlley(parts, show) {
   const way = Math.abs(deg) < 22.5 ? 'R' : Math.abs(deg) < 67.5 ? 'DR' : 'D', away = deg < -22.5, face = away ? -flip : flip; // rolling away is rolling towards, backwards
   const lane = (j, i, drop, look) => {
     const at = spot(long - gap * j); still('board', 13, tile, at.x, at.y + drop, {layer: 'under', flip, scale: size, ...look});
-    if (i >= 0) for (const off of [-58, 58]) { const p = spot(long - gap * j, off * size); still('lamp', 3, i, p.x, p.y + drop, {layer: 'under', scale: size, ...look}); }
+    if (i >= 0 && j % 3 === 1) for (const off of [-58, 58]) { const p = spot(long - gap * j, off * size); still('lamp', 3, i, p.x, p.y + drop, {layer: 'under', scale: size, ...look}); }
   };
 
   if (reducedMotion) {
@@ -69,7 +69,8 @@ export function drawBombAlley(parts, show) {
   if (blown >= 0 && blown < 30) still('burst', 7, blown < 4 ? Math.floor(blown / 2) : 2 + Math.floor((blown - 4) / 5.3), to.x, heart, {layer: blown < 10 ? 'under' : 'top', scale: big * 1.12});
   later();
 
-  for (let i = 0; i < 40; i++) { // sparks off the fuse and dust where it lands; then its wall, sparks and smoke
+  for (let i = 0; i < 36; i++) { // sparks off the fuse and dust where it lands; then its wall, sparks and smoke
+    if (i % 3 === 2) continue; // no more than 48 pictures at once
     const early = i < 14, age = early ? tick - ROLL - i * 2.5 : blown - 1 - some(i, 1) * 6, life = early ? 13 : 24 + 18 * some(i, 2); if (age < 0 || age >= life || early && blown > 0) continue;
     const t = age / life, side = i % 2 ? 1 : -1, alpha = t > 0.86 ? (1 - t) / 0.14 : 1;
     if (early) { const past = mix(long - 24 * size, near, clamp((i * 2.5) / (BOMB_ALLEY.strike - ROLL)) ** 1.55), at = spot(past + 40 * size, side * 26 * some(i, 3) * size); still('spark', 4, Math.floor(t * 4), at.x + side * 14 * t * size, at.y - (20 + 70 * some(i, 4) + 26 * t) * size, {layer: 'under', scale: size}); continue; }

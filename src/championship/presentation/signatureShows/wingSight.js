@@ -54,7 +54,7 @@ export function drawWingSight(parts, show) {
   }
   if (long > 8 * size && !waits && shot >= 0 && blown < 20) {
     const head = Math.min(1, shot / FLIGHT), tail = smooth((blown - 11) / 9), part = Math.max(0, head - tail), count = Math.round(clamp(long * part / (13 * size), 1, 12)), fat = 1.08 * (blown < 3 ? 1.1 : 1 - 0.4 * tail);
-    if (part > 0) for (const layer of [0, 1, 2, 3]) for (let i = 0; i <= count; i++) {
+    if (part > 0) for (const layer of [0, 1, 2, 3]) for (let i = 0; i <= count; i += layer < 3 ? 2 : 1) { // the wide discs need fewer than the thin core
       const k = tail + part * i / count, p = at(k), swell = fat * (0.93 + 0.07 * Math.sin(k * long / (30 * size) - tick * 1.1)) * (layer === 3 ? 0.94 + 0.12 * (tick % 2) : 1);
       still('beam', 4, layer, p.x, p.y, {layer: near, scale: size * swell});
     }
@@ -65,8 +65,9 @@ export function drawWingSight(parts, show) {
   }
   if (blown >= 0 && blown < 30) still('burst', 7, blown < 4 ? Math.floor(blown / 2) : 2 + Math.floor((blown - 4) / 5.3), to.x, heart, {layer: blown < 4 ? 'under' : 'top', scale: big * (blown < 4 ? 1.5 : 1.04)});
 
-  for (let i = 0; i < 30; i++) { // sparks and splinters of steel
-    const age = blown - some(i, 1) * 12, life = 26 + 22 * some(i, 2); if (age < 0 || age >= life || blown < 3 && i > 14) continue;
+  for (let i = 0; i < 24; i++) { // sparks and splinters of steel
+    if (i % 3 === 2) continue; // no more than 48 pictures at once
+    const age = blown - some(i, 1) * 12 - (i > 8 ? 11 : 0), life = 26 + 22 * some(i, 2); if (age < 0 || age >= life || blown < 3 && i > 5) continue;
     const t = age / life, side = i % 2 ? 1 : -1, steel = i % 3 === 0, spread = i * 0.382 % 1;
     const x = to.x + side * (26 + 46 * some(i, 7) + 100 * spread * (1 - (1 - t) ** 1.7)) * big, y = to.y + ((some(i, 4) - 0.45) * 50 - (76 + 116 * some(i, 5)) * Math.sin(Math.PI * Math.min(1, 0.22 + 0.8 * t))) * big;
     still(steel ? 'plate' : 'spark', 4, steel ? Math.floor(age / 3 + i) % 4 : Math.min(3, Math.floor(t * 4)), x, y, {layer: i % 3 ? 'top' : 'under', flip: side, scale: big * 1.15});

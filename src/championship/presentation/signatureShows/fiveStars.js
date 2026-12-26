@@ -23,10 +23,10 @@ export function drawFiveStars(parts, show) {
   if (reducedMotion) for (const age of again) if (age < 26) still('nova', 7, 3, to.x, heart, {layer: 'top', scale: big * 0.6, alpha: 1 - age / 26}); // less motion: one still picture for each further hit
   if (!reducedMotion) for (const age of again) { // out of the floor, through the foe and away over the other side
     const n = TURN[Math.max(0, Math.round((since - age) / NEXT) - 1) % 5], [px, py] = PLACES[n], far = Math.hypot(px, py), ux = -px / far, uy = -py / far; gone.add(n);
-    const slant = Math.round(Math.atan2(uy, ux) * 12 / Math.PI), at = 26 + 200 * (1 - (1 - age / 22) ** 1.7);
+    const slant = Math.round(Math.atan2(uy, ux) * 12 / Math.PI), at = 26 + 200 * (1 - Math.max(0, 1 - age / 22) ** 1.7);
     if (age < 9) still('streak', 12, (slant + 24) % 12, to.x + ux * (age * 9 - 20) * big, heart + uy * (age * 9 - 20) * big, {layer: age < 4 ? 'under' : 'top', scale: big * (1.15 - age * 0.08)});
     if (age < 18) still('nova', 7, Math.min(6, 2 + Math.floor(age / 3.6)), to.x, heart, {layer: 'top', scale: big * 0.6});
-    for (let i = 0; i < 6; i++) { const k = age - i * 1.5; if (k > 0) still('star', 5, n, to.x + ux * (26 + 200 * (1 - (1 - k / 22) ** 1.7) - 14) * big + (some(i, 1) - 0.5) * 26 * big, heart + uy * (26 + 200 * (1 - (1 - k / 22) ** 1.7) - 14) * big + (some(i, 2) - 0.5) * 26 * big, {layer: 'top', scale: big * (1 - i * 0.12)}); }
+    for (let i = 0; i < 6; i++) { const k = age - i * 1.5; if (k > 0) still('star', 5, n, to.x + ux * (26 + 200 * (1 - Math.max(0, 1 - k / 22) ** 1.7) - 14) * big + (some(i, 1) - 0.5) * 26 * big, heart + uy * (26 + 200 * (1 - Math.max(0, 1 - k / 22) ** 1.7) - 14) * big + (some(i, 2) - 0.5) * 26 * big, {layer: 'top', scale: big * (1 - i * 0.12)}); }
     if (age < 22) still(`fly-${n}`, 3, Math.floor(age / 1.5) % 3, to.x + ux * at * big, heart + uy * at * big, {layer: uy > 0 ? 'top' : 'under', scale: big * (1.1 - 0.3 * age / 22), alpha: age > 17 ? (22 - age) / 5 : 1});
   }
   if (since >= FIVE_STARS.after) return true;
@@ -58,6 +58,7 @@ export function drawFiveStars(parts, show) {
   if (blown >= 0 && blown < 30) still('nova', 7, blown < 4 ? Math.floor(blown / 2) : 2 + Math.floor((blown - 4) / 5.3), to.x, heart, {layer: blown < 9 ? 'under' : 'top', scale: big * (blown < 4 ? 1.5 : 1.05)});
 
   for (let i = 0; i < 38; i++) { // sparks that rise from the lines; then stars in all five colours
+    if (i % 7 === 6) continue; // no more than 48 pictures at once
     const early = i < 14, age = early ? (tick - 54 - i * 2.3) % 24 : blown - some(i, 1) * 6, life = early ? 20 : 28 + 24 * some(i, 2); if (tick < 54 + (early ? i * 2.3 : 0) || age < 0 || age >= life || early && blown > 0) continue;
     const t = age / life, side = i % 2 ? 1 : -1, a = some(i, 3) * Math.PI * 2, out = 1 - (1 - t) ** 1.9, edge = early ? 40 + 70 * some(i, 4) : 30 + 130 * some(i, 4) * out;
     const x = to.x + Math.cos(a) * edge * big, y = early ? to.y + (Math.sin(a) * edge * 0.6 - 60 * t) * big : heart + (Math.sin(a) * edge * 0.8 - 26 * Math.sin(Math.PI * t) + 70 * t * t) * big;

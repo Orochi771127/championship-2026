@@ -51,6 +51,7 @@ export function drawInkDrums(parts, show) {
   if (blown >= 0 && blown < 30) still('burst', 7, blown < 4 ? Math.floor(blown / 2) : 2 + Math.floor((blown - 4) / 5.3), to.x, heart, {layer: blown < 4 ? 'under' : 'top', scale: big * (blown < 4 ? 1.5 : 1.02)});
 
   for (let i = 0; i < 40; i++) { // lights of the deep that rise from the ink; then ink and lights thrown out
+    if (i % 3 === 2) continue; // no more than 48 pictures at once
     const early = i < 14, age = early ? tick - 24 - i * 4 : blown - some(i, 1) * 9, life = early ? 26 : 26 + 22 * some(i, 2); if (age < 0 || age >= life || early && blown > 0) continue;
     const t = age / life, side = i % 2 ? 1 : -1, blot = !early && i % 3 > 0, spread = i * 0.382 % 1;
     const x = to.x + side * (early ? 30 + 110 * spread + 5 * Math.sin(age / 4) : 26 + 46 * some(i, 7) + 96 * spread * (1 - (1 - t) ** 1.7)) * big;

@@ -63,6 +63,7 @@ export function drawBladeCrown(parts, show) {
   if (blown >= 0 && blown < 5) still('burst', 7, Math.min(1, Math.floor(blown / 2)), to.x, heart - 8 * big, {layer: 'under', scale: big * 1.45});
   if (blown >= 6 && blown < 30) still('burst', 7, 2 + Math.floor((blown - 4) / 5.3), to.x, heart, {layer: 'top', scale: big * 1.14});
   if (blown >= 0) for (let i = 0; i < 32; i++) { // what flies from the blow
+    if (i % 7 === 6) continue; // no more than 48 pictures at once
     const age = blown - some(i, 1) * 5, life = 24 + 24 * some(i, 2); if (age < 0 || age >= life) continue;
     const t = age / life, side = i % 2 ? 1 : -1, clip = ['chip', 'flame', 'chip', 'smoke'][i % 4], count = clip === 'smoke' ? 5 : 4;
     const x = to.x + side * (40 + 134 * some(i, 3) * (1 - (1 - t) ** 2)) * big, y = to.y + ((some(i, 4) - 0.5) * 40 - (clip === 'smoke' ? 20 + 60 * t : (50 + 120 * some(i, 5)) * Math.sin(Math.PI * Math.min(1, 0.1 + 0.9 * t)))) * big;

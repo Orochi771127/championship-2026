@@ -51,6 +51,7 @@ export function drawStarBear(parts, show) {
     still('heart', 4, t < 0.12 ? 0 : t < 0.75 ? i % 2 : 2 + (i % 2), to.x + side * (34 + 12 * i * 0.6 + 26 * t + 6 * Math.sin(age / 4 + i)) * big, heart - (40 + 118 * t) * big, {layer: 'top', scale: big * 1.35, alpha: t > 0.8 ? (1 - t) / 0.2 : 1});
   }
   if (blown >= 0) for (let i = 0; i < 48; i++) { // stars from the clap, and those that the bear was made of
+    if (i % 3 === 2) continue; // no more than 48 pictures at once
     const late = i >= 18, age = blown - (late ? 13 : 0) - some(i, 1) * (late ? 10 : 4), life = 24 + 18 * some(i, 2); if (age < 0 || age >= life) continue;
     const t = age / life, side = i % 2 ? 1 : -1, a = some(i, 3) * Math.PI * 2, out = 1 - (1 - t) ** 2, [px, py] = SPOTS[i % 16];
     const x = to.x + (late ? px * (0.7 + 0.5 * out) + 14 * (some(i, 4) - 0.5) : Math.cos(a) * (40 + 116 * out)) * big, y = late ? floor + (py * (0.95 - 0.12 * out) + 74 * t * t) * big : heart + (Math.sin(a) * (34 + 86 * out) + 40 * t * t) * big;

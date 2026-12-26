@@ -35,7 +35,7 @@ export function drawSnowGlobe(parts, show) {
   }
   // The snow in it: it falls, is whirled about, and drives; never outside the glass.
   if (tick >= 38 && (blown < -5 || waits)) {
-    const wild = waits ? 1 : clamp((tick - 46) / 26), count = 16 + Math.round(30 * wild);
+    const wild = waits ? 1 : clamp((tick - 46) / 26), count = 16 + Math.round(21 * wild);
     for (let i = 0; i < count; i++) {
       const pace = 0.6 + 0.5 * some(i, 1), k = (tick * pace * (1 + 0.4 * wild) + 240 * some(i, 2)) % 200 - 100, turn = tick * 0.11 * pace + i * 2.4, calm = (some(i, 3) - 0.5) * 200 + 7 * Math.sin(tick / 9 + i), r = R * (0.35 + 0.6 * some(i, 4));
       const px = (1 - wild) * calm + wild * r * Math.cos(turn), py = (1 - wild) * k + wild * (r * 0.8 * Math.sin(turn) - 8); if (Math.hypot(px, py) > R - 8 || py > 84) continue;

@@ -57,6 +57,7 @@ export function drawConchHorn(parts, show) {
   if (blown >= 0 && blown < 27) still('burst', 6, blown < 4 ? Math.floor(blown / 2) : 2 + Math.floor((blown - 4) / 5.8), to.x, heart, {layer: blown < 4 ? 'under' : 'top', scale: bloom * 1.08});
 
   for (let i = 0; i < 40; i++) { // water that runs off the conch; then spray from the foe
+    if (i % 5 === 4) continue; // no more than 48 pictures at once
     const early = i < 12, age = early ? tick - 16 - i * 2.6 : blown - some(i, 1) * 16, life = early ? 22 : 24 + 18 * some(i, 2); if (age < 0 || age >= life || early && shot > 0) continue;
     const t = age / life, side = i % 2 ? 1 : -1;
     const px = early ? x + side * (20 + 60 * some(i, 3)) * big : to.x + side * (26 + 140 * some(i, 3) * (1 - (1 - t) ** 1.7)) * bloom, py = early ? y + (34 + 74 * t * t) * big : to.y + ((some(i, 4) - 0.5) * 40 - (60 + 120 * some(i, 5)) * Math.sin(Math.PI * Math.min(1, 0.16 + 0.84 * t))) * bloom;

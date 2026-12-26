@@ -57,6 +57,7 @@ export function drawRocketFist(parts, show) {
   if (blown >= 6 && blown < 32) still('burst', 7, 2 + Math.floor((blown - 6) / 5.3), to.x, mix(heart, palm.y, 0.4), {layer: 'top', scale: big * 1.24});
 
   for (let i = 0; i < 40; i++) { // sparks and plates out of the blow
+    if (i % 7 === 6) continue; // no more than 48 pictures at once
     const age = blown - 1 - some(i, 1) * 7, life = 26 + 24 * some(i, 2); if (age < 0 || age >= life) continue;
     const k = age / life, side = i % 2 ? 1 : -1, iron = i % 5 === 0, out = 1 - (1 - k) ** 1.9;
     still(iron ? 'part' : i % 10 === 1 ? 'puff' : 'spark', iron ? 8 : 4, iron ? 2 + i % 4 : Math.min(3, Math.floor(k * 4)), to.x + side * (38 + 36 * some(i, 6) + 110 * some(i, 3) * out) * big, to.y + ((some(i, 4) - 0.6) * 46 - (40 + 130 * some(i, 5)) * Math.sin(Math.PI * Math.min(1, 0.14 + 0.86 * k))) * big, {layer: i % 3 ? 'top' : 'under', flip: side, scale: big * (iron ? 0.8 - 0.3 * k : 1.3), alpha: k > 0.86 ? (1 - k) / 0.14 : 1});

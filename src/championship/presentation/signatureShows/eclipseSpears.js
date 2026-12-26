@@ -54,6 +54,7 @@ export function drawEclipseSpears(parts, show) {
     still('spark', 4, Math.min(3, Math.floor(t * 4)), to.x + Math.cos(a) * r * big, mid + Math.sin(a) * r * big, {layer: 'under', scale: big * 0.9});
   }
   if (blown >= 0) for (let i = 0; i < 40; i++) { // sparks, and black feathers that sail down
+    if (i % 5 === 4) continue; // no more than 48 pictures at once
     const down = i % 5 < 2, age = blown - (down ? 5 : 0) - some(i, 1) * 5, life = down ? 38 + 14 * some(i, 2) : 22 + 16 * some(i, 2); if (age < 0 || age >= life) continue;
     const t = age / life, side = i % 2 ? 1 : -1, a = some(i, 3) * Math.PI * 2, out = 1 - (1 - t) ** 2.2, r = 44 + (60 + 70 * some(i, 4)) * out;
     const x = to.x + (Math.cos(a) * r + (down ? 12 * Math.sin(age / 5 + i) : 0)) * big, y = heart + (Math.sin(a) * r * 0.86 + (down ? 88 * t * t - 24 : 20 * t * t)) * big;

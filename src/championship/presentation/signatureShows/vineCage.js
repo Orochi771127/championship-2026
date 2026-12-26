@@ -40,8 +40,8 @@ export function drawVineCage(parts, show) {
     const puff = blown < -9 || blown > 9 ? 0 : blown < -1 ? -5 * smooth((blown + 9) / 8) : 6 * Math.exp(-(blown + 1) / 3), way = clip === 'side' ? -flip : 0; // draws back, then gives it all
     still(clip, 8, i, x0 + (x * (1 - 0.15 * draws) + way * puff) * big, mid + (y * (1 - 0.05 * draws) + Math.sin(tick / 9 + n * 2) * (blown < 0 ? 1.4 : 0)) * big, {layer, flip, scale: big * more});
   });
-  // Pollen out of every mouth, a stream of three clouds each, to the foe.
-  for (let i = 0; i < 30; i++) {
+  // Pollen out of every mouth, a stream of two clouds each, to the foe.
+  for (let i = 0; i < 20; i++) {
     const [x, y, , , , layer] = FLOWERS[i % 10], late = Math.floor(i / 10), age = blown + 3 - late * 3 - some(i, 7) * 2, life = 20 + 8 * some(i, 1); if (age < 0 || age >= life) continue;
     const t = age / life, go = 1 - (1 - t) ** 2.4, a = Math.atan2(y - 40, x), goal = 46 + 14 * late;
     still('pollen', 6, t < 0.5 ? Math.floor(t * 6) : Math.min(5, 3 + Math.floor((t - 0.5) * 6)), to.x + mix(x * 0.8, Math.cos(a) * goal, go) * big, mid + mix(y, 40 + Math.sin(a) * goal, go) * big - 16 * t * t * big, {layer: late === 0 && t > 0.2 ? 'under' : layer, flip: i % 2 ? 1 : -1, scale: big * (0.8 + 0.4 * some(i, 2))});
@@ -49,6 +49,7 @@ export function drawVineCage(parts, show) {
   if (blown >= 0 && blown < 30) still('burst', 7, blown < 4 ? Math.min(1, Math.floor(blown)) : 2 + Math.floor((blown - 4) / 5.3), to.x, heart, {layer: blown < 4 ? 'under' : 'top', scale: big * 1.12});
 
   for (let i = 0; i < 34; i++) { // leaves torn up by the vines; then leaves and petals come down
+    if (i % 5 === 4) continue; // no more than 48 pictures at once
     const early = i < 10, age = early ? tick - 14 - i * 3.6 : blown - 8 - some(i, 1) * 16, life = early ? 20 : 26 + 12 * some(i, 2); if (age < 0 || age >= life || early && blown > 0) continue;
     const t = age / life, side = i % 2 ? 1 : -1, clip = early || i % 3 === 0 ? 'leaf' : 'petal', wave = Math.sin(age / 5 + i) * 7;
     const x = to.x + (side * (early ? 170 - 60 * t - 30 * some(i, 3) : 20 + 110 * some(i, 3) + 26 * t) + wave) * big, y = to.y + (early ? 10 - 34 * Math.sin(Math.PI * t) : (some(i, 4) - 0.5) * 40 - (60 + 150 * some(i, 5)) * (1 - t ** 1.5)) * big;

@@ -51,6 +51,7 @@ export function drawCrystalHammer(parts, show) {
   if (blown >= 0 && blown < 25) still('burst', 7, blown < 4 ? Math.floor(blown / 2) : 2 + Math.floor((blown - 4) / 4.3), to.x, heart + 10 * big, {layer: blown < 4 ? 'under' : 'top', scale: big * (blown < 4 ? 1.5 : 1.32)});
 
   for (let i = 0; i < 44; i++) { // crystals drawn into the club as it grows; chips off the circle; then stones and crystals
+    if (i % 5 === 4) continue; // no more than 48 pictures at once
     const kind = i < 8 ? 0 : i < 14 ? 1 : 2, age = kind === 0 ? tick - 8 - i * 2 : kind === 1 ? tick - 36 - (i - 8) * 6 : blown - some(i, 1) * 6, life = [12, 18, 28 + 26 * some(i, 2)][kind]; if (age < 0 || age >= life || kind < 2 && blown > 0) continue;
     const t = age / life, side = i % 2 ? 1 : -1, a = some(i, 3) * TURN, ice = i % 3 > 0, count = ice ? 4 : 3, clip = ice ? 'shard' : 'stone', turn = Math.floor(age / 3 + i) % count;
     if (kind === 0) still('shard', 4, i % 4, tail.x + Math.cos(a) * 74 * (1 - t) * size, tail.y + Math.sin(a) * 60 * (1 - t) * size, {layer: 'top', flip: side, scale: size * 0.8});

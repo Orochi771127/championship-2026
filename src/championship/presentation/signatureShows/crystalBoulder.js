@@ -52,6 +52,7 @@ export function drawCrystalBoulder(parts, show) {
     still(kind, 4, Math.floor(age / 3 + i) % 4, goal.x + (wide * (1 - uy * uy) - uy * wide + ux * 24 * size) * (1 - k), goal.y + (some(i, 2) - 0.3) * 26 * size * (1 - k) - (62 * Math.sin(Math.PI * Math.min(1, t * 0.8)) + 30 * k) * size, {layer: i % 4 ? 'top' : 'under', flip: side, scale: size * 1.05});
   }
   for (let i = 0; i < 46; i++) { // dust behind it; then the pieces
+    if (i % 7 === 6) continue; // no more than 48 pictures at once
     const early = i < 12, hit = i < 26, age = early ? tick - 36 - i * 4 : blown - (hit ? 0 : OVER) - some(i, 1) * 5, life = early ? 20 : 26 + 16 * some(i, 2); if (age < 0 || age >= life || early && blown > 4) continue;
     const t = age / life, side = i % 2 ? 1 : -1, home = early ? spot(mix(begin, meet, clamp((i * 4 + 2) / 52) ** 1.9)) : hit ? to : far, kind = early || i % 6 === 5 ? 'dust' : i % 3 === 1 ? 'crystal' : 'stone';
     const x = home.x + side * (early ? 20 + 16 * t : 20 + 128 * some(i, 3) * (1 - (1 - t) ** 1.7)) * big, y = home.y + (early ? -6 - 16 * t : (some(i, 4) - 0.4) * 44 - (kind === 'dust' ? 20 : 50 + 116 * some(i, 5)) * Math.sin(Math.PI * Math.min(1, 0.18 + 0.82 * t))) * big;

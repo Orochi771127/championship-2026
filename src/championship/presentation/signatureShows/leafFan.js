@@ -59,6 +59,7 @@ export function drawLeafFan(parts, show) {
     still('blade', 6, Math.floor(age / 2 + i) % 6, mouth.x + ux * at - uy * off, mouth.y + uy * at + ux * off, {layer: i % 3 === 1 && at > far * 0.5 ? 'top' : 'under', flip: i % 2 ? 1 : -1, scale: size * 1.05});
   }
   for (let i = 0; i < 34; i++) { // then all of it whirls up and away
+    if (i % 5 === 4) continue; // no more than 48 pictures at once
     const age = blown - 1 - some(i, 1) * 12, life = 24 + 22 * some(i, 2); if (age < 0 || age >= life) continue;
     const t = age / life, a = i * 2.39996 + t * 1.5, out = 1 - (1 - t) ** 2, r = (58 + (36 + 70 * some(i, 3)) * out) * blow, leaf = i % 3;
     still(leaf ? 'blade' : 'ember', leaf ? 6 : 4, leaf ? Math.floor(age / 3 + i) % 6 : Math.min(3, Math.floor(t * 4)), to.x + Math.cos(a) * r, heart + (Math.sin(a) * r * 0.8) - 34 * t * blow, {layer: i % 4 ? 'top' : 'under', flip: i % 2 ? 1 : -1, scale: blow * (leaf ? 1.1 - 0.5 * t : 1.2), alpha: t > 0.86 ? (1 - t) / 0.14 : 1});
