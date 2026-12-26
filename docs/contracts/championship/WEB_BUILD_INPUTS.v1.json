@@ -63998,7 +63998,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/puppetMallet.js",
-        "sha256": "1efc532c6da3c68018a53cc2c4d3320481a9fcb72f615125a7f152d12c45f5df"
+        "sha256": "74e84e2be1659a2445cd79d99176284667a5db8f2027021c459f06158df6ee60"
       },
       {
         "path": "src/championship/presentation/signatureShows/railCannon.js",
@@ -64010,7 +64010,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/sandPyramid.js",
-        "sha256": "7e7a7c990ed6e457aa30eb7309d7b6c1afc12c55487b0b7c97014e4cefb32a16"
+        "sha256": "b00193128ebb22466bf2269d0e12ae03cb69e405d3e1602b9a40a2fd2b3f0f24"
       },
       {
         "path": "src/championship/presentation/signatureShows/seaTemple.js",

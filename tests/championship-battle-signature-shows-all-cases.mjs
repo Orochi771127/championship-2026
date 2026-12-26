@@ -133,7 +133,7 @@ test("the sky spear comes down on its spot wherever the battle has moved its cas
   assert.ok(Math.abs(at(0) - at(36)) < 1 && Math.abs(at(0) - at(-36)) < 1, `${at(0)} ${at(36)} ${at(-36)}`);
 });
 test("each further hit of a long cast has its picture, also long after the first", () => {
-  const cases = { 190: [488, [87, 103, 175]], 213: [559, [89, 97, 217, 241]], 208: [542, [101, 111, 124, 137, 153, 168]], 197: [509, [98, 122, 134, 160]], 219: [579, [124, 149, 173]] };
+  const cases = { 201: [521, [85, 96, 106, 118]], 202: [524, [90, 111, 180]], 190: [488, [87, 103, 175]], 213: [559, [89, 97, 217, 241]], 208: [542, [101, 111, 124, 137, 153, 168]], 197: [509, [98, 122, 134, 160]], 219: [579, [124, 149, 173]] };
   for (const [species, [move, hits]] of Object.entries(cases)) {
     const log = battle(Number(species), move, { hits, active: 300 });
     for (const f of hits) assert.ok(log[f + 6].calls > 0, `${species}: hit ${f}`);

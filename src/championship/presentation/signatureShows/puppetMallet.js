@@ -5,19 +5,26 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `puppet-mallet`, scripts/vfx/specials).
 import {clamp, layout, some} from './stage.js';
 
-export const PUPPET_MALLET = Object.freeze({pack: 'puppet-mallet', strike: 86, latest: 112, ticks: 164, after: 62, leave: 132});
+export const PUPPET_MALLET = Object.freeze({pack: 'puppet-mallet', strike: 86, latest: 112, ticks: 164, after: 62, echo: 22, leave: 132});
 
 // [until this tick, picture]: down, hold, left, right, left, right, straight; then the strings snap.
 const TUGS = [[22, 0], [26, 1], [30, 2], [40, 3], [43, 4], [49, 5], [52, 3], [55, 6], [61, 7], [64, 3], [67, 4], [71, 5]];
 const PIECES = ['gear', 'spring', 'key'];
 
 export function drawPuppetMallet(parts, show) {
-  const {to, tick, struck = null, since = struck == null ? null : tick - struck, reducedMotion = false} = show, {pack} = PUPPET_MALLET;
-  if (!parts.ready(pack) || tick < 0 || since >= PUPPET_MALLET.after) return false;
+  const {to, tick, struck = null, since = struck == null ? null : tick - struck, again = [], reducedMotion = false} = show, {pack} = PUPPET_MALLET;
+  if (!parts.ready(pack) || tick < 0 || since >= PUPPET_MALLET.after && !again.length) return false;
   const {size, heart, flip} = layout(show), blown = since ?? Math.min(tick - PUPPET_MALLET.strike, -0.01), big = size * clamp(to.height / (120 * size), 0.85, 1.35);
   const draw = (clip, phase, x, y, look) => parts.draw(pack, clip, clamp(phase, 0, 0.999), x, y, {scale: big, flip: 1, ...look});
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
   const crown = to.y - to.height * 0.8; // the mallet lands on its head and shoulders
+
+  if (!reducedMotion) for (const age of again) { // it knocks on: a smaller mallet from the other side each time
+    const side = Math.round((since - age) / 6) % 2 ? 1 : -1, x = to.x + side * 26 * big;
+    if (age < 14) still('mallet', 12, age < 2 ? 5 : age < 8 ? 6 : 7 + Math.floor((age - 8) / 2), x, crown, {layer: age < 3 ? 'top' : 'under', flip: side, scale: big * 0.66});
+    if (age < 16) still('star', 6, 1 + Math.floor(age / 3.4), x, crown, {layer: 'top', scale: big * 0.66});
+  }
+  if (since >= PUPPET_MALLET.after) return true;
 
   if (reducedMotion) {
     const alpha = Math.min(clamp((tick - 16) / 10), blown < 0 ? 1 : 1 - blown / 26); if (alpha <= 0) return true;
