@@ -63246,7 +63246,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/autoSignatureShow.js",
-        "sha256": "6bf3ac4adfcd1d73f27b8a892026acbafe6656c391aa116d4b8f63e519156c70"
+        "sha256": "fec9c3bdcca55c37897f778e295e02099b803cca62a3d0a753d97ae6dd4a90ea"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxCamera.js",
@@ -63926,11 +63926,11 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/darkGlaive.js",
-        "sha256": "51ebd8f9ce2de81498f8051803045f8a28f87151e569532eb6f1d35007f26e0d"
+        "sha256": "ee2ed879b7ee486ca5e1204d6b2b0a4c11c2aabe074a23857a0a3c10af2462bd"
       },
       {
         "path": "src/championship/presentation/signatureShows/drillHorn.js",
-        "sha256": "9d9171286d5c0b1c072bb007ce638cf4ee7288c53ce781b51ac7da0b740fc297"
+        "sha256": "74a1208fa0aed0e970bc65c14b7d53a9545675342f2584fe1d520ca65a9eb65c"
       },
       {
         "path": "src/championship/presentation/signatureShows/featherBlade.js",
@@ -63946,7 +63946,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/griffinCrest.js",
-        "sha256": "09edfea7a0bb2a716608d78b88ff9bf16a9c3bd49d2122cce1fbb62c016938a6"
+        "sha256": "90f4cbfe754830bcc1dd48b8f3d7ed15b1de60feefe58dfd4b18a52fe3ebe667"
       },
       {
         "path": "src/championship/presentation/signatureShows/holyCross.js",
@@ -64066,7 +64066,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/tidePearl.js",
-        "sha256": "02a51bd68dbe7c94f9902bfd943ffd7f56659ff9fa2bc470215225bef8d619fe"
+        "sha256": "4a92705f5d4dcad3fdf873d67ef67188527ae77dcfee77d5e8558a6cfd88ce5b"
       },
       {
         "path": "src/championship/presentation/signatureShows/twinBlade.js",

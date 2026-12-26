@@ -4,15 +4,21 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `tide-pearl`, scripts/vfx/specials).
 import {clamp, layout, mix, smooth, some} from './stage.js';
 
-export const TIDE_PEARL = Object.freeze({pack: 'tide-pearl', strike: 86, lands: [87, 80, 0.43], latest: 112, ticks: 168, after: 66, leave: 132});
+export const TIDE_PEARL = Object.freeze({pack: 'tide-pearl', strike: 86, lands: [87, 80, 0.43], latest: 112, ticks: 168, after: 66, echo: 24, leave: 132});
 
 export function drawTidePearl(parts, show) {
-  const {to, tick, struck = null, since = struck == null ? null : tick - struck, reducedMotion = false} = show, {pack} = TIDE_PEARL;
-  if (!parts.ready(pack) || tick < 0 || since >= TIDE_PEARL.after) return false;
+  const {to, tick, struck = null, since = struck == null ? null : tick - struck, again = [], reducedMotion = false} = show, {pack} = TIDE_PEARL;
+  if (!parts.ready(pack) || tick < 0 || since >= TIDE_PEARL.after && !again.length) return false;
   const {size, heart} = layout(show), blown = since ?? Math.min(tick - TIDE_PEARL.strike, -0.01), big = size * clamp(Math.max(to.height / 108, to.width / 104) / size, 0.8, 1.3);
   const draw = (clip, phase, x, y, look) => parts.draw(pack, clip, clamp(phase, 0, 0.999), x, y, {scale: big, flip: 1, ...look});
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
   const high = Math.min(to.y - 158 * big, to.y - to.height - 40 * big);
+
+  if (!reducedMotion) for (const age of again) { // the tide comes back: a ring on the floor and a smaller splash for each further hit
+    if (age < 24) still('wave', 7, Math.floor(age / 3.5), to.x, to.y, {layer: 'under', scale: big * 0.9});
+    if (age < 20) still('burst', 7, 2 + Math.floor(age / 4), to.x, heart, {layer: 'top', scale: big * 0.62});
+  }
+  if (since >= TIDE_PEARL.after) return true;
 
   if (reducedMotion) {
     const alpha = Math.min(clamp((tick - 16) / 12), blown < 0 ? 1 : 1 - blown / 26); if (alpha <= 0) return true;

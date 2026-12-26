@@ -29,7 +29,7 @@ export function drawGriffinCrest(parts, show) {
     still('crest', 12, i, to.x, foot + 14 * (1 - smooth((tick - 16) / 24)) * big, {layer: 'under', flip: -flip});
   }
   for (const [k, b] of BLADES.entries()) {
-    const age = blown - b[2], p = stand(b), layer = b[1] > 0 ? 'top' : 'under'; if (age < -14 || age >= 34 - k * 2) continue;
+    const age = blown - b[2], p = stand(b), layer = b[1] > 0 ? 'top' : 'under'; if (age < -14 || age >= 34) continue;
     const down = clamp((age + 6) / 6) ** 2, wait = smooth((age + 14) / 6), i = age < 0 ? 0 : age < 8 ? 2 + Math.floor(age / 2) % 2 : age < 18 ? 1 : 4 + Math.floor((age - 18) / 4);
     if (i < 8) still('blade', 8, i, p.x, p.y - (1 - down) * 210 * big, {layer, alpha: wait, scale: big * (0.86 - b[1] * -0.1)});
     if (age >= 0 && age < 15) still('cut', 5, Math.floor(age / 3), p.x, p.y - 4 * big, {layer, flip: k % 2 ? 1 : -1, scale: big * 0.8});

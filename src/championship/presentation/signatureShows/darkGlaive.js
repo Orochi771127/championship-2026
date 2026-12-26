@@ -13,7 +13,7 @@ export function drawDarkGlaive(parts, show) {
   const draw = (clip, phase, x, y, look) => parts.draw(pack, clip, clamp(phase, 0, 0.999), x, y, {scale: big, flip: 1, ...look});
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
 
-  if (!reducedMotion) for (const [n, age] of again.entries()) if (age < 22) still('slash', 6, Math.floor(age / 3.7), to.x, heart - 10 * big, {layer: 'top', flip: n % 2 ? 1 : -1, scale: big * 0.74}); // each of the others: a cut
+  if (!reducedMotion) for (const age of again) if (age < 22) still('slash', 6, Math.floor(age / 3.7), to.x, heart - 10 * big, {layer: 'top', flip: Math.round(since - age) % 2 ? 1 : -1, scale: big * 0.74}); // each of the others: a cut
   if (since >= DARK_GLAIVE.after) return true;
 
   if (reducedMotion) {

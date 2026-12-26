@@ -4,7 +4,7 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `drill-horn`, scripts/vfx/specials).
 import {clamp, layout, mix, smooth, some} from './stage.js';
 
-export const DRILL_HORN = Object.freeze({pack: 'drill-horn', strike: 86, lands: [100], latest: 112, ticks: 186, after: 86, echo: 26, leave: 132});
+export const DRILL_HORN = Object.freeze({pack: 'drill-horn', strike: 86, lands: [94], latest: 164, ticks: 186, after: 86, echo: 26, leave: 132});
 
 export function drawDrillHorn(parts, show) {
   const {from, to, tick, struck = null, since = struck == null ? null : tick - struck, again = [], reducedMotion = false} = show, {pack} = DRILL_HORN;
@@ -13,7 +13,8 @@ export function drawDrillHorn(parts, show) {
   const draw = (clip, phase, x, y, look) => parts.draw(pack, clip, clamp(phase, 0, 0.999), x, y, {scale: big, flip: 1, ...look});
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
 
-  for (const [n, age] of again.entries()) { // it hits on while it turns: stones for each time
+  for (const age of again) { // it hits on while it turns: stones for each time
+    const n = Math.round(since - age) % 97; // which hit it is, the same as long as it is seen
     if (!reducedMotion && age < 20) still('burst', 7, 2 + Math.floor(age / 4), to.x, heart, {layer: 'top', scale: big * 0.62});
     for (let i = 0; i < 9 && !reducedMotion; i++) { const t = (age - some(i, 7 + n) * 4) / 22; if (t > 0 && t < 1) still('rock', 4, Math.floor(age / 4 + i) % 4, to.x + (some(i, 8 + n) * 2 - 1) * 110 * t * big, to.y - (60 + 80 * some(i, 6)) * Math.sin(Math.PI * t) * big, {layer: i % 3 ? 'top' : 'under', scale: big * 0.8}); }
   }
@@ -25,16 +26,16 @@ export function drawDrillHorn(parts, show) {
     return true;
   }
 
-  // The way of the mound: straight to the foe, then once round it.
+  // The way of the mound: straight to the foe, then round it until it strikes (the battle takes its time here: tick 94 to 170).
   const way = t => { if (t < 0.6) { const k = t / 0.6; return {x: mix(from.x + flip * 20 * size, to.x - flip * 78 * big, k), y: mix(from.y, to.y, k) + 5 * Math.sin(k * 9) * big}; } const a = Math.PI * (1 - (t - 0.6) / 0.4 * 1.5); return {x: to.x + flip * Math.cos(a) * 78 * big, y: to.y + Math.sin(a) * 26 * big}; };
-  const run = clamp((tick - 14) / 60);
-  if (tick >= 14 && tick < 80) for (let k = 5; k >= 0; k--) { // the head and what it leaves behind
+  const run = Math.max(0, (tick - 14) / 60), gone = clamp(1 - blown / 8);
+  if (tick >= 14 && blown < 8) for (let k = 5; k >= 0; k--) { // the head and what it leaves behind
     const t = run - k * 0.045; if (t < 0) continue;
-    const p = way(t); still('mound', 4, Math.floor(tick / 4 + k) % 4, p.x, p.y, {layer: p.y > to.y + 2 ? 'top' : 'under', scale: big * (0.86 - k * 0.11) * clamp((80 - tick) / 8), flip: k % 2 ? 1 : -1});
+    const p = way(t); still('mound', 4, Math.floor(tick / 4 + k) % 4, p.x, p.y, {layer: p.y > to.y + 2 ? 'top' : 'under', scale: big * (0.86 - k * 0.11) * gone, flip: k % 2 ? 1 : -1});
   }
   if (tick >= 60 && blown < 78) still('crack', 4, tick < 72 ? Math.floor((tick - 60) / 6) : 2 + Math.floor(tick / 5) % 2, to.x, to.y + 2 * big, {layer: 'under', scale: big * 1.12, alpha: clamp((78 - blown) / 14)});
   // 0-2 comes up, 3-6 turns, 7-11 to pieces.
-  if (blown >= -3 && blown < 74) { const age = blown + 3; still('drill', 12, age < 6 ? Math.floor(age / 2) : blown < 54 ? 3 + Math.floor(tick / 2.5) % 4 : 7 + Math.floor((blown - 54) / 4), to.x + (blown > 0 && blown < 54 ? (tick % 4 < 2 ? 1 : -1) * big : 0), to.y - 8 * big, {layer: 'under', scale: big * 1.02}); }
+  if (blown >= 0 && blown < 74) { still('drill', 12, blown < 4 ? Math.floor(blown / 1.34) : blown < 54 ? 3 + Math.floor(tick / 2.5) % 4 : 7 + Math.floor((blown - 54) / 4), to.x + (blown > 0 && blown < 54 ? (tick % 4 < 2 ? 1 : -1) * big : 0), to.y - 8 * big, {layer: 'under', scale: big * 1.02}); }
   if (blown >= 0 && blown < 30) still('burst', 7, blown < 4 ? Math.floor(blown / 2) : 2 + Math.floor((blown - 4) / 5.3), to.x, heart, {layer: blown < 4 ? 'under' : 'top', scale: big * 1.04});
 
   for (let i = 0; i < 40; i++) { // earth off the mound; stones and embers after the blow, and once more when the horn breaks
