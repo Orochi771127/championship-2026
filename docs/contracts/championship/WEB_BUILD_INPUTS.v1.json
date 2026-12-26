@@ -561,19 +561,32 @@
     "src/championship/presentation/shopGoodsUiArt.js",
     "src/championship/presentation/signatureAnimations.js",
     "src/championship/presentation/signatureMoveClip.js",
+    "src/championship/presentation/signatureShows/azureGlove.js",
     "src/championship/presentation/signatureShows/bambooGrove.js",
+    "src/championship/presentation/signatureShows/blackPlume.js",
     "src/championship/presentation/signatureShows/bloodMoon.js",
     "src/championship/presentation/signatureShows/boneHoof.js",
     "src/championship/presentation/signatureShows/brassGong.js",
+    "src/championship/presentation/signatureShows/bubbleJukebox.js",
+    "src/championship/presentation/signatureShows/candleCircle.js",
+    "src/championship/presentation/signatureShows/charcoalKiln.js",
     "src/championship/presentation/signatureShows/cloakFist.js",
+    "src/championship/presentation/signatureShows/cloudTwister.js",
+    "src/championship/presentation/signatureShows/coronaWheel.js",
     "src/championship/presentation/signatureShows/crownHoard.js",
+    "src/championship/presentation/signatureShows/crystalBloom.js",
+    "src/championship/presentation/signatureShows/crystalBoulder.js",
     "src/championship/presentation/signatureShows/darkGlaive.js",
     "src/championship/presentation/signatureShows/drillHorn.js",
     "src/championship/presentation/signatureShows/featherBlade.js",
     "src/championship/presentation/signatureShows/fireScythe.js",
+    "src/championship/presentation/signatureShows/flameTalon.js",
+    "src/championship/presentation/signatureShows/frostfireCross.js",
     "src/championship/presentation/signatureShows/goldenRam.js",
     "src/championship/presentation/signatureShows/griffinCrest.js",
+    "src/championship/presentation/signatureShows/groundEye.js",
     "src/championship/presentation/signatureShows/holyCross.js",
+    "src/championship/presentation/signatureShows/hornRod.js",
     "src/championship/presentation/signatureShows/iceWave.js",
     "src/championship/presentation/signatureShows/index.js",
     "src/championship/presentation/signatureShows/inkCore.js",
@@ -583,13 +596,19 @@
     "src/championship/presentation/signatureShows/lowSun.js",
     "src/championship/presentation/signatureShows/mirrorBall.js",
     "src/championship/presentation/signatureShows/moonWheel.js",
+    "src/championship/presentation/signatureShows/peaPod.js",
     "src/championship/presentation/signatureShows/phoenixEgg.js",
+    "src/championship/presentation/signatureShows/plateFurnace.js",
+    "src/championship/presentation/signatureShows/prankBox.js",
     "src/championship/presentation/signatureShows/pufferBalloon.js",
     "src/championship/presentation/signatureShows/puppetMallet.js",
     "src/championship/presentation/signatureShows/railCannon.js",
+    "src/championship/presentation/signatureShows/roseBud.js",
     "src/championship/presentation/signatureShows/roseThrone.js",
+    "src/championship/presentation/signatureShows/runeSeal.js",
     "src/championship/presentation/signatureShows/sandPyramid.js",
     "src/championship/presentation/signatureShows/seaTemple.js",
+    "src/championship/presentation/signatureShows/shellWhirlpool.js",
     "src/championship/presentation/signatureShows/silverMoon.js",
     "src/championship/presentation/signatureShows/skyGate.js",
     "src/championship/presentation/signatureShows/skyRift.js",
@@ -597,14 +616,17 @@
     "src/championship/presentation/signatureShows/splitWave.js",
     "src/championship/presentation/signatureShows/stage.js",
     "src/championship/presentation/signatureShows/starDial.js",
+    "src/championship/presentation/signatureShows/staticFluff.js",
     "src/championship/presentation/signatureShows/steelPendulum.js",
     "src/championship/presentation/signatureShows/sunFist.js",
     "src/championship/presentation/signatureShows/sunGrip.js",
     "src/championship/presentation/signatureShows/sunParts.js",
+    "src/championship/presentation/signatureShows/swampTail.js",
     "src/championship/presentation/signatureShows/thunderHorn.js",
     "src/championship/presentation/signatureShows/tidePearl.js",
     "src/championship/presentation/signatureShows/twinBlade.js",
     "src/championship/presentation/signatureShows/twinWings.js",
+    "src/championship/presentation/signatureShows/waterBall.js",
     "src/championship/presentation/signatureShows/wingCross.js",
     "src/championship/presentation/signatureShows/wolfShell.js",
     "src/championship/presentation/stageBodySize.js",
@@ -12294,19 +12316,32 @@
     "src/championship/presentation/shopGoodsUiArt.js",
     "src/championship/presentation/signatureAnimations.js",
     "src/championship/presentation/signatureMoveClip.js",
+    "src/championship/presentation/signatureShows/azureGlove.js",
     "src/championship/presentation/signatureShows/bambooGrove.js",
+    "src/championship/presentation/signatureShows/blackPlume.js",
     "src/championship/presentation/signatureShows/bloodMoon.js",
     "src/championship/presentation/signatureShows/boneHoof.js",
     "src/championship/presentation/signatureShows/brassGong.js",
+    "src/championship/presentation/signatureShows/bubbleJukebox.js",
+    "src/championship/presentation/signatureShows/candleCircle.js",
+    "src/championship/presentation/signatureShows/charcoalKiln.js",
     "src/championship/presentation/signatureShows/cloakFist.js",
+    "src/championship/presentation/signatureShows/cloudTwister.js",
+    "src/championship/presentation/signatureShows/coronaWheel.js",
     "src/championship/presentation/signatureShows/crownHoard.js",
+    "src/championship/presentation/signatureShows/crystalBloom.js",
+    "src/championship/presentation/signatureShows/crystalBoulder.js",
     "src/championship/presentation/signatureShows/darkGlaive.js",
     "src/championship/presentation/signatureShows/drillHorn.js",
     "src/championship/presentation/signatureShows/featherBlade.js",
     "src/championship/presentation/signatureShows/fireScythe.js",
+    "src/championship/presentation/signatureShows/flameTalon.js",
+    "src/championship/presentation/signatureShows/frostfireCross.js",
     "src/championship/presentation/signatureShows/goldenRam.js",
     "src/championship/presentation/signatureShows/griffinCrest.js",
+    "src/championship/presentation/signatureShows/groundEye.js",
     "src/championship/presentation/signatureShows/holyCross.js",
+    "src/championship/presentation/signatureShows/hornRod.js",
     "src/championship/presentation/signatureShows/iceWave.js",
     "src/championship/presentation/signatureShows/index.js",
     "src/championship/presentation/signatureShows/inkCore.js",
@@ -12316,13 +12351,19 @@
     "src/championship/presentation/signatureShows/lowSun.js",
     "src/championship/presentation/signatureShows/mirrorBall.js",
     "src/championship/presentation/signatureShows/moonWheel.js",
+    "src/championship/presentation/signatureShows/peaPod.js",
     "src/championship/presentation/signatureShows/phoenixEgg.js",
+    "src/championship/presentation/signatureShows/plateFurnace.js",
+    "src/championship/presentation/signatureShows/prankBox.js",
     "src/championship/presentation/signatureShows/pufferBalloon.js",
     "src/championship/presentation/signatureShows/puppetMallet.js",
     "src/championship/presentation/signatureShows/railCannon.js",
+    "src/championship/presentation/signatureShows/roseBud.js",
     "src/championship/presentation/signatureShows/roseThrone.js",
+    "src/championship/presentation/signatureShows/runeSeal.js",
     "src/championship/presentation/signatureShows/sandPyramid.js",
     "src/championship/presentation/signatureShows/seaTemple.js",
+    "src/championship/presentation/signatureShows/shellWhirlpool.js",
     "src/championship/presentation/signatureShows/silverMoon.js",
     "src/championship/presentation/signatureShows/skyGate.js",
     "src/championship/presentation/signatureShows/skyRift.js",
@@ -12330,14 +12371,17 @@
     "src/championship/presentation/signatureShows/splitWave.js",
     "src/championship/presentation/signatureShows/stage.js",
     "src/championship/presentation/signatureShows/starDial.js",
+    "src/championship/presentation/signatureShows/staticFluff.js",
     "src/championship/presentation/signatureShows/steelPendulum.js",
     "src/championship/presentation/signatureShows/sunFist.js",
     "src/championship/presentation/signatureShows/sunGrip.js",
     "src/championship/presentation/signatureShows/sunParts.js",
+    "src/championship/presentation/signatureShows/swampTail.js",
     "src/championship/presentation/signatureShows/thunderHorn.js",
     "src/championship/presentation/signatureShows/tidePearl.js",
     "src/championship/presentation/signatureShows/twinBlade.js",
     "src/championship/presentation/signatureShows/twinWings.js",
+    "src/championship/presentation/signatureShows/waterBall.js",
     "src/championship/presentation/signatureShows/wingCross.js",
     "src/championship/presentation/signatureShows/wolfShell.js",
     "src/championship/presentation/stageBodySize.js",
@@ -13146,9 +13190,15 @@
     "assets/production/data-arena/pb-pixel-parts/arc-contact.json",
     "assets/production/data-arena/pb-pixel-parts/arc-contact.png",
     "assets/production/data-arena/pb-pixel-parts/arc-contact.webp",
+    "assets/production/data-arena/pb-pixel-parts/azure-glove.json",
+    "assets/production/data-arena/pb-pixel-parts/azure-glove.png",
+    "assets/production/data-arena/pb-pixel-parts/azure-glove.webp",
     "assets/production/data-arena/pb-pixel-parts/bamboo-grove.json",
     "assets/production/data-arena/pb-pixel-parts/bamboo-grove.png",
     "assets/production/data-arena/pb-pixel-parts/bamboo-grove.webp",
+    "assets/production/data-arena/pb-pixel-parts/black-plume.json",
+    "assets/production/data-arena/pb-pixel-parts/black-plume.png",
+    "assets/production/data-arena/pb-pixel-parts/black-plume.webp",
     "assets/production/data-arena/pb-pixel-parts/blades.json",
     "assets/production/data-arena/pb-pixel-parts/blades.png",
     "assets/production/data-arena/pb-pixel-parts/blades.webp",
@@ -13161,18 +13211,36 @@
     "assets/production/data-arena/pb-pixel-parts/burrow.json",
     "assets/production/data-arena/pb-pixel-parts/burrow.png",
     "assets/production/data-arena/pb-pixel-parts/burrow.webp",
+    "assets/production/data-arena/pb-pixel-parts/candle-circle.json",
+    "assets/production/data-arena/pb-pixel-parts/candle-circle.png",
+    "assets/production/data-arena/pb-pixel-parts/candle-circle.webp",
+    "assets/production/data-arena/pb-pixel-parts/charcoal-kiln.json",
+    "assets/production/data-arena/pb-pixel-parts/charcoal-kiln.png",
+    "assets/production/data-arena/pb-pixel-parts/charcoal-kiln.webp",
     "assets/production/data-arena/pb-pixel-parts/clear-hit.json",
     "assets/production/data-arena/pb-pixel-parts/clear-hit.png",
     "assets/production/data-arena/pb-pixel-parts/clear-hit.webp",
     "assets/production/data-arena/pb-pixel-parts/cloak-fist.json",
     "assets/production/data-arena/pb-pixel-parts/cloak-fist.png",
     "assets/production/data-arena/pb-pixel-parts/cloak-fist.webp",
+    "assets/production/data-arena/pb-pixel-parts/cloud-twister.json",
+    "assets/production/data-arena/pb-pixel-parts/cloud-twister.png",
+    "assets/production/data-arena/pb-pixel-parts/cloud-twister.webp",
+    "assets/production/data-arena/pb-pixel-parts/corona-wheel.json",
+    "assets/production/data-arena/pb-pixel-parts/corona-wheel.png",
+    "assets/production/data-arena/pb-pixel-parts/corona-wheel.webp",
     "assets/production/data-arena/pb-pixel-parts/crown-hoard.json",
     "assets/production/data-arena/pb-pixel-parts/crown-hoard.png",
     "assets/production/data-arena/pb-pixel-parts/crown-hoard.webp",
     "assets/production/data-arena/pb-pixel-parts/crown-wave.json",
     "assets/production/data-arena/pb-pixel-parts/crown-wave.png",
     "assets/production/data-arena/pb-pixel-parts/crown-wave.webp",
+    "assets/production/data-arena/pb-pixel-parts/crystal-bloom.json",
+    "assets/production/data-arena/pb-pixel-parts/crystal-bloom.png",
+    "assets/production/data-arena/pb-pixel-parts/crystal-bloom.webp",
+    "assets/production/data-arena/pb-pixel-parts/crystal-boulder.json",
+    "assets/production/data-arena/pb-pixel-parts/crystal-boulder.png",
+    "assets/production/data-arena/pb-pixel-parts/crystal-boulder.webp",
     "assets/production/data-arena/pb-pixel-parts/dark-glaive.json",
     "assets/production/data-arena/pb-pixel-parts/dark-glaive.png",
     "assets/production/data-arena/pb-pixel-parts/dark-glaive.webp",
@@ -13185,12 +13253,18 @@
     "assets/production/data-arena/pb-pixel-parts/firebird.json",
     "assets/production/data-arena/pb-pixel-parts/firebird.png",
     "assets/production/data-arena/pb-pixel-parts/firebird.webp",
+    "assets/production/data-arena/pb-pixel-parts/flame-talon.json",
+    "assets/production/data-arena/pb-pixel-parts/flame-talon.png",
+    "assets/production/data-arena/pb-pixel-parts/flame-talon.webp",
     "assets/production/data-arena/pb-pixel-parts/flight.json",
     "assets/production/data-arena/pb-pixel-parts/forge.json",
     "assets/production/data-arena/pb-pixel-parts/flight.png",
     "assets/production/data-arena/pb-pixel-parts/flight.webp",
     "assets/production/data-arena/pb-pixel-parts/forge.png",
     "assets/production/data-arena/pb-pixel-parts/forge.webp",
+    "assets/production/data-arena/pb-pixel-parts/frostfire-cross.json",
+    "assets/production/data-arena/pb-pixel-parts/frostfire-cross.png",
+    "assets/production/data-arena/pb-pixel-parts/frostfire-cross.webp",
     "assets/production/data-arena/pb-pixel-parts/alloy-mill.json",
     "assets/production/data-arena/pb-pixel-parts/alloy-mill.png",
     "assets/production/data-arena/pb-pixel-parts/alloy-mill.webp",
@@ -13224,12 +13298,18 @@
     "assets/production/data-arena/pb-pixel-parts/griffin-crest.json",
     "assets/production/data-arena/pb-pixel-parts/griffin-crest.png",
     "assets/production/data-arena/pb-pixel-parts/griffin-crest.webp",
+    "assets/production/data-arena/pb-pixel-parts/ground-eye.json",
+    "assets/production/data-arena/pb-pixel-parts/ground-eye.png",
+    "assets/production/data-arena/pb-pixel-parts/ground-eye.webp",
     "assets/production/data-arena/pb-pixel-parts/grove.json",
     "assets/production/data-arena/pb-pixel-parts/grove.png",
     "assets/production/data-arena/pb-pixel-parts/grove.webp",
     "assets/production/data-arena/pb-pixel-parts/holy-cross.json",
     "assets/production/data-arena/pb-pixel-parts/holy-cross.png",
     "assets/production/data-arena/pb-pixel-parts/holy-cross.webp",
+    "assets/production/data-arena/pb-pixel-parts/horn-rod.json",
+    "assets/production/data-arena/pb-pixel-parts/horn-rod.png",
+    "assets/production/data-arena/pb-pixel-parts/horn-rod.webp",
     "assets/production/data-arena/pb-pixel-parts/insect-wing.json",
     "assets/production/data-arena/pb-pixel-parts/insect-wing.png",
     "assets/production/data-arena/pb-pixel-parts/insect-wing.webp",
@@ -13290,6 +13370,9 @@
     "assets/production/data-arena/pb-pixel-parts/normal-ink.json",
     "assets/production/data-arena/pb-pixel-parts/normal-ink.png",
     "assets/production/data-arena/pb-pixel-parts/normal-ink.webp",
+    "assets/production/data-arena/pb-pixel-parts/pea-pod.json",
+    "assets/production/data-arena/pb-pixel-parts/pea-pod.png",
+    "assets/production/data-arena/pb-pixel-parts/pea-pod.webp",
     "assets/production/data-arena/pb-pixel-parts/psion.json",
     "assets/production/data-arena/pb-pixel-parts/psion.png",
     "assets/production/data-arena/pb-pixel-parts/psion.webp",
@@ -13305,6 +13388,9 @@
     "assets/production/data-arena/pb-pixel-parts/shared-ink.json",
     "assets/production/data-arena/pb-pixel-parts/shared-ink.png",
     "assets/production/data-arena/pb-pixel-parts/shared-ink.webp",
+    "assets/production/data-arena/pb-pixel-parts/shell-whirlpool.json",
+    "assets/production/data-arena/pb-pixel-parts/shell-whirlpool.png",
+    "assets/production/data-arena/pb-pixel-parts/shell-whirlpool.webp",
     "assets/production/data-arena/pb-pixel-parts/silver-moon.json",
     "assets/production/data-arena/pb-pixel-parts/silver-moon.png",
     "assets/production/data-arena/pb-pixel-parts/silver-moon.webp",
@@ -13326,6 +13412,9 @@
     "assets/production/data-arena/pb-pixel-parts/star-dial.json",
     "assets/production/data-arena/pb-pixel-parts/star-dial.png",
     "assets/production/data-arena/pb-pixel-parts/star-dial.webp",
+    "assets/production/data-arena/pb-pixel-parts/static-fluff.json",
+    "assets/production/data-arena/pb-pixel-parts/static-fluff.png",
+    "assets/production/data-arena/pb-pixel-parts/static-fluff.webp",
     "assets/production/data-arena/pb-pixel-parts/steel-pendulum.json",
     "assets/production/data-arena/pb-pixel-parts/steel-pendulum.png",
     "assets/production/data-arena/pb-pixel-parts/steel-pendulum.webp",
@@ -13338,6 +13427,9 @@
     "assets/production/data-arena/pb-pixel-parts/surf-breaker.json",
     "assets/production/data-arena/pb-pixel-parts/surf-breaker.png",
     "assets/production/data-arena/pb-pixel-parts/surf-breaker.webp",
+    "assets/production/data-arena/pb-pixel-parts/swamp-tail.json",
+    "assets/production/data-arena/pb-pixel-parts/swamp-tail.png",
+    "assets/production/data-arena/pb-pixel-parts/swamp-tail.webp",
     "assets/production/data-arena/pb-pixel-parts/terrain.json",
     "assets/production/data-arena/pb-pixel-parts/terrain.png",
     "assets/production/data-arena/pb-pixel-parts/terrain.webp",
@@ -13362,6 +13454,9 @@
     "assets/production/data-arena/pb-pixel-parts/venom-mire.json",
     "assets/production/data-arena/pb-pixel-parts/venom-mire.png",
     "assets/production/data-arena/pb-pixel-parts/venom-mire.webp",
+    "assets/production/data-arena/pb-pixel-parts/water-ball.json",
+    "assets/production/data-arena/pb-pixel-parts/water-ball.png",
+    "assets/production/data-arena/pb-pixel-parts/water-ball.webp",
     "assets/production/data-arena/pb-pixel-parts/wraith.json",
     "assets/production/data-arena/pb-pixel-parts/wraith.png",
     "assets/production/data-arena/pb-pixel-parts/wraith.webp",
@@ -13377,12 +13472,24 @@
     "assets/production/data-arena/pb-pixel-parts/phoenix-egg.json",
     "assets/production/data-arena/pb-pixel-parts/phoenix-egg.png",
     "assets/production/data-arena/pb-pixel-parts/phoenix-egg.webp",
+    "assets/production/data-arena/pb-pixel-parts/plate-furnace.json",
+    "assets/production/data-arena/pb-pixel-parts/plate-furnace.png",
+    "assets/production/data-arena/pb-pixel-parts/plate-furnace.webp",
+    "assets/production/data-arena/pb-pixel-parts/prank-box.json",
+    "assets/production/data-arena/pb-pixel-parts/prank-box.png",
+    "assets/production/data-arena/pb-pixel-parts/prank-box.webp",
     "assets/production/data-arena/pb-pixel-parts/rocks.json",
     "assets/production/data-arena/pb-pixel-parts/rocks.png",
     "assets/production/data-arena/pb-pixel-parts/rocks.webp",
+    "assets/production/data-arena/pb-pixel-parts/rose-bud.json",
+    "assets/production/data-arena/pb-pixel-parts/rose-bud.png",
+    "assets/production/data-arena/pb-pixel-parts/rose-bud.webp",
     "assets/production/data-arena/pb-pixel-parts/rose-throne.json",
     "assets/production/data-arena/pb-pixel-parts/rose-throne.png",
     "assets/production/data-arena/pb-pixel-parts/rose-throne.webp",
+    "assets/production/data-arena/pb-pixel-parts/rune-seal.json",
+    "assets/production/data-arena/pb-pixel-parts/rune-seal.png",
+    "assets/production/data-arena/pb-pixel-parts/rune-seal.webp",
     "assets/production/data-arena/pb-pixel-parts/sand-pyramid.json",
     "assets/production/data-arena/pb-pixel-parts/sand-pyramid.png",
     "assets/production/data-arena/pb-pixel-parts/sand-pyramid.webp",
@@ -14227,6 +14334,9 @@
     "assets/production/data-arena/pb-pixel-parts/brass-gong.json",
     "assets/production/data-arena/pb-pixel-parts/brass-gong.png",
     "assets/production/data-arena/pb-pixel-parts/brass-gong.webp",
+    "assets/production/data-arena/pb-pixel-parts/bubble-jukebox.json",
+    "assets/production/data-arena/pb-pixel-parts/bubble-jukebox.png",
+    "assets/production/data-arena/pb-pixel-parts/bubble-jukebox.webp",
     "assets/production/story/cast/abyss-148/calm.webp",
     "assets/production/story/cast/abyss-148/happy.webp",
     "assets/production/story/cast/abyss-148/serious.webp",
@@ -63901,8 +64011,16 @@
         "sha256": "be5e40eb1f402b85151b637016038aa8925fbc52905f1d9ecf83927e8516e4dd"
       },
       {
+        "path": "src/championship/presentation/signatureShows/azureGlove.js",
+        "sha256": "595051a2900ac50b7d8e8cfe429da7b661448ff8fb46707db8cffab3432c1fd5"
+      },
+      {
         "path": "src/championship/presentation/signatureShows/bambooGrove.js",
         "sha256": "2415231b6d390c8cdb452fc1f78ee91213946d83fb3d401d14184c5f5672207d"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/blackPlume.js",
+        "sha256": "167c22cd52759464ab74e166ace0428d6de1052d76f31882cb49b518e0d053e6"
       },
       {
         "path": "src/championship/presentation/signatureShows/bloodMoon.js",
@@ -63917,12 +64035,40 @@
         "sha256": "d7d96f6d78efc7a4e3df60af3bc30d23de80fa23e37d3e03d3091caaa5b84707"
       },
       {
+        "path": "src/championship/presentation/signatureShows/bubbleJukebox.js",
+        "sha256": "d03081994dbe92fcbe64dbc77fcbcfac9b02b4d5b71001a9bf447e52786eaa63"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/candleCircle.js",
+        "sha256": "32ad2caf490958cddd2ee916ee4753bf76313166012c77607b62a4f14e3c7c18"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/charcoalKiln.js",
+        "sha256": "0d5979f945ac7e25328cdee36cb88c4ebebeeaf678e29a74b073adc27dae1642"
+      },
+      {
         "path": "src/championship/presentation/signatureShows/cloakFist.js",
         "sha256": "b3550eea889b690354c529e3c0739d996bbc4118ed30cef034c47c07f229db53"
       },
       {
+        "path": "src/championship/presentation/signatureShows/cloudTwister.js",
+        "sha256": "2624fa11407b8bf3343762ea901aa9686e10fae9073a5a954f1546198f56ec1b"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/coronaWheel.js",
+        "sha256": "65ec6f40233537734e09184300b4738ac6df89a94d198f6c911046a0c2ad4d9b"
+      },
+      {
         "path": "src/championship/presentation/signatureShows/crownHoard.js",
         "sha256": "e35eea67790f4fbc98581eb3d83d54538939f9473437006697142dbbffe33235"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/crystalBloom.js",
+        "sha256": "aa1768529f318984f9a7359332b95a767750998f319e97f7d29d108ee338d2c0"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/crystalBoulder.js",
+        "sha256": "9b898f6dffb1bb226e626da1c25d0b102ec84cda743b56dc516abebb2389c617"
       },
       {
         "path": "src/championship/presentation/signatureShows/darkGlaive.js",
@@ -63941,6 +64087,14 @@
         "sha256": "a83b9bb2cd6a53b6b65feb0cc0108339fe725d2e39355be040afe069dbc277f2"
       },
       {
+        "path": "src/championship/presentation/signatureShows/flameTalon.js",
+        "sha256": "42575ff67719ec133b6e4699f99b79735a50c795068f98cfd62473783bac76b2"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/frostfireCross.js",
+        "sha256": "d806484140180b113804d08093e20d5941c31d94a1bd39c4e32acd236da5bd99"
+      },
+      {
         "path": "src/championship/presentation/signatureShows/goldenRam.js",
         "sha256": "ae531080c1d40d7e0e14e89d94f46e1786d744669b9304982e549760cf5b88a7"
       },
@@ -63949,8 +64103,16 @@
         "sha256": "90f4cbfe754830bcc1dd48b8f3d7ed15b1de60feefe58dfd4b18a52fe3ebe667"
       },
       {
+        "path": "src/championship/presentation/signatureShows/groundEye.js",
+        "sha256": "99016a1866a21628482adc0a7d652e80f11da31e8c8c154b244ac460aa7f342e"
+      },
+      {
         "path": "src/championship/presentation/signatureShows/holyCross.js",
         "sha256": "07b70078b75f0efc192efd6c46f31fc91f75461bed3935db9ba5aca28c372133"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/hornRod.js",
+        "sha256": "d70ff0f00cd7eeffeb6f57b20f9db4c37b7059d9f5343d419e4475e151777575"
       },
       {
         "path": "src/championship/presentation/signatureShows/iceWave.js",
@@ -63958,7 +64120,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/index.js",
-        "sha256": "ac02d61503271e5fa5c347f166e6c42438ebc0b861171711727d4f851f3127d3"
+        "sha256": "2e050bace6cd7c8c40266e6eefd01838128cc4d747e7be7815df868e1f657e2d"
       },
       {
         "path": "src/championship/presentation/signatureShows/inkCore.js",
@@ -63989,8 +64151,20 @@
         "sha256": "c5057349734a7a91399b184677976b765e20c18071a7fcafb2b13cab855268d5"
       },
       {
+        "path": "src/championship/presentation/signatureShows/peaPod.js",
+        "sha256": "1a30e8df7e7c7fc0d92b5a0fb177b826fecde89cb48b9dc88c6aad5e5bc1f60d"
+      },
+      {
         "path": "src/championship/presentation/signatureShows/phoenixEgg.js",
         "sha256": "f79dd110bd92f4f33e26f524ac11f3378310ba5b6c5acb4136004f6dee0436c4"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/plateFurnace.js",
+        "sha256": "0e140028b0879100f5bc37ea132efe4f63dfdffd58b48d0273ee8dd4aa5c5fa1"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/prankBox.js",
+        "sha256": "4ce3f1d875a58e02bfe17bc1755bdd69271fc5ff3a8c65db92e41b133f01d127"
       },
       {
         "path": "src/championship/presentation/signatureShows/pufferBalloon.js",
@@ -64005,8 +64179,16 @@
         "sha256": "4e9c9330af70062bb49de4c4d2b5a9528fc1c49950de07e864f8a995b83db220"
       },
       {
+        "path": "src/championship/presentation/signatureShows/roseBud.js",
+        "sha256": "274b4e887d9fb323b0f48393d097c5fdbc8fa50babeca5f5aa1a154c5f6b3075"
+      },
+      {
         "path": "src/championship/presentation/signatureShows/roseThrone.js",
         "sha256": "a5ddcf85787834fa956e33a2955a8ce7813ed5de1bff4cf296bcae039c00f390"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/runeSeal.js",
+        "sha256": "d28c3265cf55858cbe04587e20c07d2d0037912c08edecf428655a87ef45b90d"
       },
       {
         "path": "src/championship/presentation/signatureShows/sandPyramid.js",
@@ -64015,6 +64197,10 @@
       {
         "path": "src/championship/presentation/signatureShows/seaTemple.js",
         "sha256": "178c320cbf09b841069270d50eb6eb1369769c5233ada8e7f4fca186817f95b5"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/shellWhirlpool.js",
+        "sha256": "6d442d9333a2f46fbd3464f9fd5a81c784cad9a884d5efcf3fa7ad67bd90c25f"
       },
       {
         "path": "src/championship/presentation/signatureShows/silverMoon.js",
@@ -64045,6 +64231,10 @@
         "sha256": "c3a82d7af12416faa2ed2849f6af3ae61a64a7478ef59d69e679ec8d71b37773"
       },
       {
+        "path": "src/championship/presentation/signatureShows/staticFluff.js",
+        "sha256": "12594bcb3788685e48fa498e4ee23e8679974a67d57477750c6a7870d67d1038"
+      },
+      {
         "path": "src/championship/presentation/signatureShows/steelPendulum.js",
         "sha256": "a5464b96b92a149474aa715f0993f0a57f629614397acf217984913682f13692"
       },
@@ -64061,6 +64251,10 @@
         "sha256": "736210ebe7e8f9de54f2e28c781454c49ff9a915d83cdd766cc9bae07cb9261d"
       },
       {
+        "path": "src/championship/presentation/signatureShows/swampTail.js",
+        "sha256": "8000ca4b908f306323f96ee78a3017ea74c8dc5ca5c68dcbb50cdebe584d94df"
+      },
+      {
         "path": "src/championship/presentation/signatureShows/thunderHorn.js",
         "sha256": "6ac068dd296130a703599f75cc3fbaa7475a03894c3e7ae19ba0113079179108"
       },
@@ -64075,6 +64269,10 @@
       {
         "path": "src/championship/presentation/signatureShows/twinWings.js",
         "sha256": "93a4c52a31f762d930b33e83bcdcbe3da1a53428618089564ad01b1675da977a"
+      },
+      {
+        "path": "src/championship/presentation/signatureShows/waterBall.js",
+        "sha256": "5d140637239f27e6326da54ce048d052e445348c5d6da5755096bf6d35fa8d8f"
       },
       {
         "path": "src/championship/presentation/signatureShows/wingCross.js",
@@ -67309,6 +67507,18 @@
         "sha256": "250e4a2846984210735483bdcebe5d232d70b5d9778ca4a77382172f94d23b34"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/azure-glove.json",
+        "sha256": "c4cb620bf6d3a12502107ee0f0913492696d2a0c219c874847a67993e35b621e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/azure-glove.png",
+        "sha256": "a28ce7cdee6e740d9f7b1681136f81dbf5afbe7941b832c0eb45dc9e2ebfa06d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/azure-glove.webp",
+        "sha256": "f1df7f0c8f5dd78001fbd6c0829c4e3881afdd6e3a005b96c7d94b993542686f"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/bamboo-grove.json",
         "sha256": "e8ff606b21dd1c0a8cbb04f2b77d97128856b7c9bd5c9c0dd7f69e23b29c8cc5"
       },
@@ -67319,6 +67529,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/bamboo-grove.webp",
         "sha256": "299781fdd0c020cafd214d07f3d22c7a6c61bb5dfd2522d9dad0b6757d172613"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/black-plume.json",
+        "sha256": "7d9f3a3f40591e9c5ab0d9dcb043241a4f1d93e5323331d47f72fef5da2ae1e8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/black-plume.png",
+        "sha256": "9a9a1d571c45bda4dc995a5df7c093844ad328aea42ca188b080e278190b7db2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/black-plume.webp",
+        "sha256": "d760cad37dab9dcbd27a388a11ec71e083209bc8ff0c7475e71d381cf4f3fa9b"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/blades.json",
@@ -67369,6 +67591,30 @@
         "sha256": "70616e8182f8fb43c0f9300e7d42642de668964f2b6f16c755bc1fe0eb6e602c"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/candle-circle.json",
+        "sha256": "58954a03f8edfc8191a5c6e0eff3010f28d1275465a38f45c016a77c4e89cb88"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/candle-circle.png",
+        "sha256": "291b2c54f9f5d99b8d156323eaefb5b13984618e462b6ccefae2539f6e166eb0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/candle-circle.webp",
+        "sha256": "01050d20b0b8d22cc42bc2af4aa0d3af5004a4febdbf8cd330614698cc46d2b7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/charcoal-kiln.json",
+        "sha256": "6cd4af16a645b1a92978fe978af2fdff068278dc4566c77e174c04c46e23c9af"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/charcoal-kiln.png",
+        "sha256": "aeb506d0defde38da55dbd4d2d9c82ecacdf6912ae940dd3fb27a33fe275cc13"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/charcoal-kiln.webp",
+        "sha256": "606bca2e2f856baf7a96fa07b049d68306c104185ce94239024ca2d9b621b7ad"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/clear-hit.json",
         "sha256": "08066de0a146fbea4d18a018878249db2a61509deee90b925d159c42845880aa"
       },
@@ -67393,6 +67639,30 @@
         "sha256": "c9ee3aa2d696b555ce3ada37bd1eec44dba0f1645f30f0a3607c85dd736fdac2"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/cloud-twister.json",
+        "sha256": "28433539b11d2f780ffbedc65aa3c00f221bd9f404bdd746d35d80dc6971ddf7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/cloud-twister.png",
+        "sha256": "fb7e17533a85d81d378f97446e610c61367a75d937fd731fb2008002db9f077f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/cloud-twister.webp",
+        "sha256": "18a75a0e630a71af02ee80b2b85d74259b01700883ce3a83eea9b170bdea3312"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/corona-wheel.json",
+        "sha256": "3395e9b7abc3662b12cac9b11a1f239ce80dc9e00185e6330b666395b148cc41"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/corona-wheel.png",
+        "sha256": "5ea33dc0dd2e53eff3539858baddd693749871afd282a8778d60a99752835d3c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/corona-wheel.webp",
+        "sha256": "355d5f6c9c05d115fef5423d8e09237f5babee134f63d4d178c1672fdff42b67"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/crown-hoard.json",
         "sha256": "52ac158a64619bb8fb73875c370f8b8f074f693840301d49f21f40cfe1bf3a0f"
       },
@@ -67415,6 +67685,30 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/crown-wave.webp",
         "sha256": "78425c1428140a239f11946c169c60f76b1fce5856abca0c439e442f1a460a43"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crystal-bloom.json",
+        "sha256": "18b0a6a7c3fc795a7dd30710670a3fbc2f982d58d49a433a506658a5ee608691"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crystal-bloom.png",
+        "sha256": "f58e0c0fe466255e29cf5fdf90c9aa159377016b9f9a73714b0fed32758fe655"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crystal-bloom.webp",
+        "sha256": "d58275fb11f50846e89c6813ca05a3531ec05942718a050ec90a1b756efd98df"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crystal-boulder.json",
+        "sha256": "a3dc21d890099334b525802e8eb526e93c00904ccbdb73662c0388bce86de2cf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crystal-boulder.png",
+        "sha256": "b4351fcc2a4cda41b0281d6f09416551378438dbc53439e9c02850f88477a033"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/crystal-boulder.webp",
+        "sha256": "b2f5889ced1c1a4061851ccf6930e7ec4010ed380cb7d55fe26c2c221b3eea52"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/dark-glaive.json",
@@ -67465,6 +67759,18 @@
         "sha256": "5e2ee1111a441bf58d8391040b4f952ca629c3a6280fecce9982ee55b9e76e2e"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/flame-talon.json",
+        "sha256": "6372a0f2cc5a31354445313cc9b54b6db62b4f4240990c97eab84e61948a4daf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/flame-talon.png",
+        "sha256": "756f4a15b0efd00eea2ab9b288e4aed6175b816cc64d754d5d390a49be433212"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/flame-talon.webp",
+        "sha256": "3a0c00c00bf831c89eb23302aa72395cbc29695a1c4c0994a14be49d7950eee7"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/flight.json",
         "sha256": "f2f999a19cd177f7b203c89a7420b336164d5864604193845e3c385a4f5ddf9c"
       },
@@ -67487,6 +67793,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/forge.webp",
         "sha256": "ddec957c4c12b0a85397b7027f389ad05f43a3416bd5215c385edf38eb848baf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/frostfire-cross.json",
+        "sha256": "7291b0aaf181fa421c15d1e1c9eda47dd970bf628a74c3c2a65555778f41113c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/frostfire-cross.png",
+        "sha256": "e192a95307badcb79748a3a691f6ca14c4abb2827e1fd4d4ea82c21c373236ae"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/frostfire-cross.webp",
+        "sha256": "7f9639b3b2dd4889cec8f8f58fa2c92ef4d72d8893698c26f57b29209d3c1466"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/alloy-mill.json",
@@ -67621,6 +67939,18 @@
         "sha256": "0e119ec1a003e127356bb1e6f1b41e707a382f398150e3e4a2f9f57e8484b3b0"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/ground-eye.json",
+        "sha256": "e3fbe2089cf5ec7f8ac7b10c3499572842ffd7af0070adbca0ee97a5bb34498b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/ground-eye.png",
+        "sha256": "42d0f1156b6a47cd73794b7d5d4332a86a35b755239fd2c8b6a85800fe0d32d5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/ground-eye.webp",
+        "sha256": "76c0bebb0258711cfae22f11a6fdcd01ab7a906125a0493d48c5044f53e2f876"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/grove.json",
         "sha256": "ff58f7a4e41a128b817931b2a2809a38bf5206e07abe43293858c0e21741f279"
       },
@@ -67643,6 +67973,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/holy-cross.webp",
         "sha256": "db484408e24ad9b9884ad0b4f2e4ca033a25a68b2c72ef1f25d8a0d721ad6e8b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/horn-rod.json",
+        "sha256": "07ad64fd438dcec3c6b179e968a70c16f360388b56f1cea8535deb6708fde4e6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/horn-rod.png",
+        "sha256": "dc538d4963d2fa34d9a3bc4fa20390367ea968980252c7a5683932cb323123ad"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/horn-rod.webp",
+        "sha256": "5848588a7c0914db26dccd19a1ec1d119763470dcf41477f2739b6ad74a9f793"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/insect-wing.json",
@@ -67885,6 +68227,18 @@
         "sha256": "6b3a19894d2d70f39f99cf4d1105c9b427345720da4aa3adbd78943e82732762"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/pea-pod.json",
+        "sha256": "c8ba6cda52ea7adc86e6c9b79eb760ae758d0f81d3920902d8ee7a98479ce798"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/pea-pod.png",
+        "sha256": "b84d610d0c0f70a2d935fb93dd280507e4f9a74a870d6664bf7d03b4d483ad16"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/pea-pod.webp",
+        "sha256": "22d0db5f34abcf0aefc7db29dd71c3fcc849dc1e84a0a84eee8494d2ac9cb630"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/psion.json",
         "sha256": "daad6ce29a4a2a8a131ec9c9d2f2fc3d138ad79548255dc413f40dbcb578073c"
       },
@@ -67943,6 +68297,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/shared-ink.webp",
         "sha256": "c9d6aa11b6e4558bbb49665821b7445105d402e7b7010fd45f5a955b2e3d9533"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/shell-whirlpool.json",
+        "sha256": "c7b2311681bbb81584bdbd6393439bdf26d5c3683162b0409534494beb2e4859"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/shell-whirlpool.png",
+        "sha256": "c075517df8b02b817f21617112810e433641323d3b07eab5d4fb56d10984f2fc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/shell-whirlpool.webp",
+        "sha256": "71c479a6c40d089cdd98587f3cd41b5beb7e7201e819a78c3a366db0c8b17a09"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/silver-moon.json",
@@ -68029,6 +68395,18 @@
         "sha256": "92c839ebe4a398ced91b9e7211c0d0168fdd6d7ac5deb4d02d87d3cf658a533b"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/static-fluff.json",
+        "sha256": "eb304badc8b37d4cfddf525dbef9711b747ac2d52c171ba5dad1503c47242f8e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/static-fluff.png",
+        "sha256": "86cc25965ea0f1ac2ecd92c13b4a76337cd11c591bb3fd8bf5f713e9f3a22d8e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/static-fluff.webp",
+        "sha256": "58322f5f17337d88abea0663ef30f0a4e2ebfc24a983fe43529152052c573a3f"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/steel-pendulum.json",
         "sha256": "544af3cd35eee79830d08a30db794eaa119111f6066b44c7aca2f808375fb3f1"
       },
@@ -68075,6 +68453,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/surf-breaker.webp",
         "sha256": "a10755d63930ee567d8d68285d3ead8c442011a14ca283224ffed713c37bcc5c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/swamp-tail.json",
+        "sha256": "80a6e993eb3b6814a146c5558b2c43a9449819d334fd2447f7851e795c3e116b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/swamp-tail.png",
+        "sha256": "52c19aaf2c6ab67629b1d03763c152d61387211be3c7bc182403cb41d5661cd6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/swamp-tail.webp",
+        "sha256": "373476d07d15a306acbcc9fbd7ff7fb7cab33578f1f6966df0f80e00b68df207"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/terrain.json",
@@ -68173,6 +68563,18 @@
         "sha256": "09bcdb0d89b6554cf08e88366d73260e9460ebe5a5e82fef788a031fe9c6106b"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/water-ball.json",
+        "sha256": "6c112d1744f66e60af37da665a8c62ea0c8905aac87a04e889f931b997411d6f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/water-ball.png",
+        "sha256": "889e25137c91b3a5faf41bc5041100976736e190df38efb4dbd60367953b23ca"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/water-ball.webp",
+        "sha256": "235ef2c7119a0731b524dfdab67ce5767fe4b1eb5ed970c3ade46c074697d9d3"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/wraith.json",
         "sha256": "0e77e78b2610207ce0085b76346722ae353d530800787405687f25753026da21"
       },
@@ -68233,6 +68635,30 @@
         "sha256": "db77730edc08bfa70dcf8827f290c43b2f6e438cbac44b69b9623add70c1970a"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/plate-furnace.json",
+        "sha256": "e10ebeb30fcaf8f5d24549d26e4ec6ccd63812a8042220dc5ad7083039842f4d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/plate-furnace.png",
+        "sha256": "5fa756da8f33fb17aa0ead433e4b9124b263a23091b85ec8c9e9f049230e90e0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/plate-furnace.webp",
+        "sha256": "13c5613db2b7d0cfbe99421f8fcacdafee333c0bc4d75187ecca4c6b83569fc8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/prank-box.json",
+        "sha256": "718f521a27f9ad44b4755013b288789f7c534708163c9b5e79c56cd4aceb60cc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/prank-box.png",
+        "sha256": "6175a278583fb615a22b210d537a2414bbe59f597662a1b9958f84abec49beff"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/prank-box.webp",
+        "sha256": "f4674539efcbe7dbe58baff6939d68d47b83034135f575ebce369fdbeeb59052"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/rocks.json",
         "sha256": "04008157f8fad7499a17f730ffec23dbb09d0b651de0eb49bb6560d6176e7b68"
       },
@@ -68245,6 +68671,18 @@
         "sha256": "4243d86766cf03c28397f54af46a15064dfb57898ed66daa145eeabe812a8a8f"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/rose-bud.json",
+        "sha256": "cff8636cd1fea15e603d9cafdb8c6cd025a57aa87b3112757844b8f67cd1e0f8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rose-bud.png",
+        "sha256": "b1066463b245e263de8ccbe829b2692ac9bc7af0782082c314a258937d96949f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rose-bud.webp",
+        "sha256": "23259900abf40d50e7a70e1f2401363b4310223ada770c72d33364663fe94506"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/rose-throne.json",
         "sha256": "1f105a8eca53ef062cbbced75d4abd987d815c1a7d744dc06b1b811bbde72c03"
       },
@@ -68255,6 +68693,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/rose-throne.webp",
         "sha256": "ce3be3c7d559b6f73c9212314d711c4f0021834c34808e2f1cb32afe14c50be2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rune-seal.json",
+        "sha256": "e6d971ff492527854d56ceaafa6b68a985b306487126811eaf8515707ae604e1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rune-seal.png",
+        "sha256": "19d008885247990d80942f6e95064b5808a220ae62a7b05f8487039a0b5a387f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rune-seal.webp",
+        "sha256": "d62e5f4b74c874e6682f4880e0c2511d6ab57fd68b6e2940822e1c9f45d50bd0"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/sand-pyramid.json",
@@ -71631,6 +72081,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/brass-gong.webp",
         "sha256": "baaf5c3fae2044df8476f3427af6361d64e76110f69de611737c06abc74e46f7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/bubble-jukebox.json",
+        "sha256": "5c1a6c34044141ec3e9298384d8ebcd57da7a6cc3ff4187931b90763ac39833b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/bubble-jukebox.png",
+        "sha256": "37b063dd89ba8567dc13a0bdcc3eebb88725f742f5f475714ace30fe03d34c1e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/bubble-jukebox.webp",
+        "sha256": "fa426335a5883301496ae63cd4c498832a23aabd63e105b28cfc59a4b1f8928a"
       },
       {
         "path": "assets/production/story/cast/abyss-148/calm.webp",

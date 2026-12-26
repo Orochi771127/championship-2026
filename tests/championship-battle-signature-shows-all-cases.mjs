@@ -14,7 +14,7 @@ const clipsOf = Object.fromEntries([...new Set(shows.map(([, s]) => s.pack))].ma
 
 const from = { x: 300, y: 300, width: 80, height: 100 };
 const foes = [{ width: 40, height: 50 }, { width: 80, height: 100 }, { width: 170, height: 190 }];
-const PARTNERS = [88, 137, 149, 156, 179, 180, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 229, 230];
+const PARTNERS = [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 64, 66, 67, 68, 69, 71, 88, 137, 149, 156, 179, 180, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 229, 230];
 const at = (turn, foe, far = 190) => ({ ...foe, x: from.x + Math.cos(turn * Math.PI / 4) * far, y: from.y + Math.sin(turn * Math.PI / 4) * far * 0.6 });
 function played(name, show, tick, { turn = 0, foe = foes[1], far, ...more } = {}) {
   const to = at(turn, foe, far), calls = [], where = `${name} tick ${tick} direction ${turn}`;
@@ -31,11 +31,14 @@ function played(name, show, tick, { turn = 0, foe = foes[1], far, ...more } = {}
 test("there is a row for each, with its drawings and its times in order", () => {
   assert.deepEqual(shows.map(([, , id]) => Number(id.slice(8))), PARTNERS);
   for (const [name, show] of shows) assert.ok(show.strike > 40 && show.strike <= show.latest && show.latest < show.ticks && show.after > 20 && show.strike + show.after <= show.ticks + 4, name);
+  let drawn = 0;
   for (const [name, , id] of shows) {
-    const row = animations.characters.find((c) => c.speciesId === id); assert.ok(row, `${name}: no drawings`);
+    const row = animations.characters.find((c) => c.speciesId === id); if (!row) continue; // it acts with its own attack
+    drawn += 1;
     const own = JSON.parse(readFileSync(new URL(`../${row.path}`, import.meta.url), "utf8")); assert.equal(own.speciesId, id);
     assert.deepEqual(own.clips.map((c) => c.moveId), signatureShowMovesOf(id), name);
   }
+  assert.equal(drawn, animations.characters.length); // special drawings without a show would never be seen
 });
 
 test("in all eight directions, against small and huge foes, every picture exists and the crowd of parts stays small", () => {
@@ -82,7 +85,7 @@ test("caster and foe on the same spot: still a picture", () => {
 });
 
 // The ticks at which the battle's own rules take the health, measured in whole battles (at the earliest, at the latest).
-const DAMAGE = { 180: [123, 123], 221: [146, 146], 205: [133, 139], 215: [127, 151], 211: [85, 132], 229: [85, 132], 202: [85, 105], 222: [73, 86], 230: [85, 99], 189: [91, 132], 190: [87, 151], 191: [131, 131], 192: [73, 73], 216: [85, 134], 197: [88, 144], 200: [115, 115], 204: [91, 131], 219: [94, 170], 207: [91, 136], 209: [109, 109], 213: [85, 140] };
+const DAMAGE = { 180: [123, 123], 221: [146, 146], 205: [133, 139], 215: [127, 151], 211: [85, 132], 229: [85, 132], 202: [85, 105], 222: [73, 86], 230: [85, 99], 189: [91, 132], 190: [87, 151], 191: [131, 131], 192: [73, 73], 216: [85, 134], 197: [88, 144], 200: [115, 115], 204: [91, 131], 219: [94, 170], 207: [91, 136], 209: [109, 109], 213: [85, 140], 34: [86, 100], 36: [95, 130], 37: [88, 113], 38: [74, 74], 39: [90, 130], 43: [50, 84], 44: [85, 140], 45: [86, 135], 46: [87, 109], 47: [107, 149], 48: [89, 124], 49: [86, 124], 66: [87, 159], 67: [85, 104], 69: [178, 179] };
 test("the blow of the show and the damage of the battle fall together", () => {
   for (const [name, show, id] of shows) {
     const [first, last] = DAMAGE[Number(id.slice(8))] ?? [85, 85], near = landsAt(show, 10), far = landsAt(show, 165);
