@@ -62919,7 +62919,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/autoSignatureShow.js",
-        "sha256": "8c09d2224568c51489951fce0933b3e1d59af1e1c9daf2b5617845e9a350f137"
+        "sha256": "6bf3ac4adfcd1d73f27b8a892026acbafe6656c391aa116d4b8f63e519156c70"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxCamera.js",
@@ -63619,7 +63619,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/phoenixEgg.js",
-        "sha256": "28e216b70a23cd6a9ac05ef805e566426372a133cc6172d8c8b1fa5bf87a7686"
+        "sha256": "f79dd110bd92f4f33e26f524ac11f3378310ba5b6c5acb4136004f6dee0436c4"
       },
       {
         "path": "src/championship/presentation/signatureShows/puppetMallet.js",
@@ -63635,7 +63635,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/sandPyramid.js",
-        "sha256": "8ae64d9586c9f3c7b174d13aea6164cb50d7ecfb3162b475fe508c54ea794f9e"
+        "sha256": "7e7a7c990ed6e457aa30eb7309d7b6c1afc12c55487b0b7c97014e4cefb32a16"
       },
       {
         "path": "src/championship/presentation/signatureShows/seaTemple.js",
@@ -63643,7 +63643,7 @@
       },
       {
         "path": "src/championship/presentation/signatureShows/skySpear.js",
-        "sha256": "fdce9915dca7c9c3082fd148dd2551fa59029dd4fa72ab74ce291c130c1160fc"
+        "sha256": "652cc306cb943be799b6d90ea7bd9f57d54d760aac41d1faf1fe9fad164cd752"
       },
       {
         "path": "src/championship/presentation/signatureShows/stage.js",

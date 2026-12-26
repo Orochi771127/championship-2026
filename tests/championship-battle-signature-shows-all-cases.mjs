@@ -106,3 +106,29 @@ test("a cast of many hits: each of the others has its own small blow, and the fi
   }
   assert.equal(cast.clock(0, 5), 5); for (const f of hits) assert.ok(drawn[f + 6] > 6, `hit ${f}: ${drawn[f + 6]}`); assert.equal(drawn[330], 0); assert.equal(cast.size(), 0);
 });
+
+/** A driver with one caster of `species`, `far` px from its foe. `shift(f)`: px the battle itself has moved the caster. */
+function battle(species, move, { ready = () => true, hits = [], held = () => 0, shift = () => 0, frames = 420, far = 80 } = {}) {
+  let calls = 0, f = 0; const cast = createSignatureShows({ parts: { ready: () => ready(f), draw() { calls++; return true; } } }), log = [];
+  const body = (slot, x) => [slot, { slot, team: slot, x, standX: x, groundY: 200, standY: 200, width: 60, height: 90, facing: 1, acting: true }];
+  for (; f < frames; f++) {
+    calls = 0; if (hits.includes(f)) cast.contact({ slot: 0, moveId: move });
+    for (let n = 0; n <= held(f); n++) cast.update({ animationFrame: f, specialPrelude: f < 84 ? { slot: 0, moveId: move, startFrame: 0 } : null, combatants: [{ speciesId: `species-${species}` }], nativeLifecycle: { active: f < 84 ? [{ ownerSlot: 0, moveId: move, targetSlot: 1, phase: "PRELUDE" }] : [] } }, new Map([body(0, 100 + shift(f)), body(1, 100 + far)]), 1000 / 60, { x: 0, y: 0 }, 1);
+    log.push({ calls, clock: cast.clock(0, f), body: cast.body(0) });
+  }
+  return log;
+}
+test("parts that come late never turn the drawings back", () => {
+  for (const [species, move] of [[221, 587], [180, 455], [205, 534], [215, 565], [88, 197]]) for (const from of [0, 20, 50, 80]) {
+    const log = battle(species, move, { ready: (f) => f >= from, hits: [150], frames: 240 }).map((r) => r.clock);
+    log.forEach((c, i) => assert.ok(!i || c >= log[i - 1], `${species} from ${from}: tick ${i} ${log[i - 1]} -> ${c}`));
+  }
+});
+test("the later blows of a long cast are shown even when the battle was held in between", () => {
+  const hits = [137, 164, 191, 218, 245, 272], log = battle(205, 534, { hits, held: (f) => f === 200 ? 60 : 0 });
+  for (const f of hits) assert.ok(log[f + 6].calls > 6, `hit ${f}`);
+});
+test("the sky spear comes down on its spot wherever the battle has moved its caster", () => {
+  const at = (shift) => 100 + shift + battle(180, 455, { hits: [123], shift: (f) => f < 100 ? 0 : Math.min(shift, (f - 100) * 3), frames: 126 }).at(-1).body.offsetX;
+  assert.ok(Math.abs(at(0) - at(36)) < 1 && Math.abs(at(0) - at(-36)) < 1, `${at(0)} ${at(36)} ${at(-36)}`);
+});

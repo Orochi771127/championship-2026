@@ -4,7 +4,7 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `sand-pyramid`, scripts/vfx/specials).
 import {clamp, layout, some} from './stage.js';
 
-export const SAND_PYRAMID = Object.freeze({pack: 'sand-pyramid', strike: 86, lands: [85, 84, 0.16], latest: 112, ticks: 168, after: 66, leave: 132});
+export const SAND_PYRAMID = Object.freeze({pack: 'sand-pyramid', strike: 86, lands: [85, 80, 0.13], latest: 112, ticks: 168, after: 66, leave: 132});
 
 export function drawSandPyramid(parts, show) {
   const {to, tick, struck = null, since = struck == null ? null : tick - struck, reducedMotion = false} = show, {pack} = SAND_PYRAMID;

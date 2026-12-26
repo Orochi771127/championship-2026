@@ -44,12 +44,12 @@ export function drawSkySpear(parts, show) {
 
 /** Before the fall he is off the field, up in the sky, and he comes down with his spear. */
 export function skySpearBody(show) {
-  const {from, to, side, tick, reducedMotion = false, leave = SKY_SPEAR.leave} = show;
+  const {from, at = from, to, side, tick, reducedMotion = false, leave = SKY_SPEAR.leave} = show; // `at`: where the battle has him now
   if (reducedMotion || tick < 34) return null;
   const back = clamp((tick - leave) / (leave < SKY_SPEAR.leave ? 12 : 22)); if (back >= 1) return null;
   const up = smooth((tick - 34) / 16), down = clamp((tick - 77) / 9) ** 1.5, gone = smooth((tick - 52) / 14), k = gone * (1 - smooth(back));
   const land = {x: to.x - side * (to.width * 0.35 + from.width * 0.55), y: to.y + 1};
-  return {offsetX: (land.x - from.x) * k, offsetY: (land.y - from.y) * k, lift: from.height * (4.2 * up * (1 - down) + Math.sin(Math.PI * back) * 0.2), squashX: 1, squashY: 1};
+  return {offsetX: (land.x - at.x) * k, offsetY: (land.y - at.y) * k, lift: from.height * (4.2 * up * (1 - down) + Math.sin(Math.PI * back) * 0.2), squashX: 1, squashY: 1};
 }
 
 export const show = Object.freeze({...SKY_SPEAR, draw: drawSkySpear, body: skySpearBody});

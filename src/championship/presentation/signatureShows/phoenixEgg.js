@@ -4,18 +4,21 @@
 // One show for every mode: who, whom and which tick (1/60 s), nothing of a battle (pack `phoenix-egg`, scripts/vfx/specials).
 import {clamp, layout, mix, smooth, some} from './stage.js';
 
-export const PHOENIX_EGG = Object.freeze({pack: 'phoenix-egg', strike: 86, latest: 112, ticks: 168, after: 66, leave: 132});
+export const PHOENIX_EGG = Object.freeze({pack: 'phoenix-egg', strike: 86, latest: 112, ticks: 168, after: 66, echo: 24, leave: 132});
 
 const UP = 14, BACK = 60; // it is away between these ticks
 
 export function drawPhoenixEgg(parts, show) {
-  const {from, to, tick, struck = null, since = struck == null ? null : tick - struck, reducedMotion = false} = show, {pack} = PHOENIX_EGG;
-  if (!parts.ready(pack) || tick < 0 || since >= PHOENIX_EGG.after) return false;
+  const {from, to, tick, struck = null, since = struck == null ? null : tick - struck, again = [], reducedMotion = false} = show, {pack} = PHOENIX_EGG;
+  if (!parts.ready(pack) || tick < 0 || since >= PHOENIX_EGG.after && !again.length) return false;
   const {size, chest, heart} = layout(show), blown = since ?? Math.min(tick - PHOENIX_EGG.strike, -0.01), wide = size * clamp(Math.max(to.height / 120, to.width / 100) / size, 0.8, 1.25);
   const draw = (clip, phase, x, y, look) => parts.draw(pack, clip, clamp(phase, 0, 0.999), x, y, {scale: size, flip: 1, ...look});
   const still = (clip, count, i, x, y, look) => draw(clip, (i + 0.5) / count, x, y, look);
   const back = {x: from.x, y: chest + 6 * size};
 
+  // It strikes up to six times: a thinner ray each time.
+  if (!reducedMotion) for (const age of again) if (age < 22) { still('ray', 6, 1 + Math.floor(age / 4.4), to.x, to.y + 4 * wide, {layer: 'top', scale: wide * 0.8}); if (age < 18) still('halo', 6, Math.floor(age / 3), to.x, heart, {layer: 'top', scale: wide * 0.74}); }
+  if (since >= PHOENIX_EGG.after) return true;
   if (reducedMotion) {
     const alpha = Math.min(clamp((tick - 16) / 12), blown < 0 ? 1 : 1 - blown / 26); if (alpha <= 0) return true;
     still('wings', 11, 5, back.x, back.y, {layer: 'under', alpha}); if (blown < 0) still('halo', 6, 1, to.x, heart, {layer: 'under', scale: wide, alpha}); else still('ray', 6, 2, to.x, to.y, {layer: 'top', scale: wide, alpha});

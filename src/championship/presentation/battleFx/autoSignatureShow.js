@@ -13,7 +13,7 @@ export function createSignatureShows({parts, reducedMotion = false}) {
   // Where the battle has it standing, not where a show has carried its drawing.
   const native = (body, rect, scale) => ({x: ((body.standX ?? body.x) - rect.x) / scale, y: ((body.standY ?? body.groundY) - rect.y) / scale, width: body.width / scale, height: body.height / scale});
 
-  function begin(launch, cue, species, bodies, rect, scale) {
+  function begin(launch, cue, view, species, bodies, rect, scale) {
     const body = bodies?.get(launch.ownerSlot), look = signatureShow(launch.moveId, species);
     shown.delete(launch.ownerSlot);
     if (!look || !(body?.width > 0) || body.down || !parts.ready(look.pack)) return;
@@ -27,7 +27,7 @@ export function createSignatureShows({parts, reducedMotion = false}) {
     if (!foe) return;
     shown.set(launch.ownerSlot, launch.moveId);
     const from = native(body, rect, scale), to = native(foe, rect, scale);
-    live.set(launch.ownerSlot, {look, moveId: launch.moveId, object: launch.object, start: cue.startFrame, tick: 0, struck: null, since: null, hit: false, again: [], leave: look.leave,
+    live.set(launch.ownerSlot, {look, moveId: launch.moveId, object: launch.object, start: cue.startFrame, begun: (view.animationFrame ?? view.clock?.frames ?? 0) - cue.startFrame, frame: 0, hitAt: 0, stand: from, tick: 0, struck: null, since: null, hit: false, again: [], leave: look.leave,
       late: landsAt(look, Math.hypot(to.x - from.x, to.y - from.y)) - 85, side: Math.sign(foe.x - body.x) || Math.sign(body.facing) || 1, from, to});
   }
 
@@ -36,22 +36,22 @@ export function createSignatureShows({parts, reducedMotion = false}) {
     const cue = view.specialPrelude, frame = view.animationFrame ?? view.clock?.frames ?? 0;
     for (const launch of view.nativeLifecycle?.active ?? []) {
       if (!MOVES.has(launch.moveId) || launch.phase !== 'PRELUDE' || cue?.slot !== launch.ownerSlot || cue.moveId !== launch.moveId) continue;
-      if (live.get(launch.ownerSlot)?.start !== cue.startFrame) begin(launch, cue, view.combatants?.[launch.ownerSlot]?.speciesId, bodies, rect, scale);
+      if (live.get(launch.ownerSlot)?.start !== cue.startFrame) begin(launch, cue, view, view.combatants?.[launch.ownerSlot]?.speciesId, bodies, rect, scale);
     }
     for (const [slot, show] of live) {
       const {look} = show, body = bodies?.get(slot), tick = showTick(frame - show.start, show.late, look.strike);
       if (show.struck !== null) { show.since += dt * 0.06; show.again = show.again.map(age => age + dt * 0.06).filter(age => age < look.echo); }
-      if (tick < 0 || (tick >= look.ticks && show.since >= look.after && !show.again.length)) { live.delete(slot); continue; }
+      show.frame = frame; // of many hits the next may be on its way, also while the battle stands still
+      if (tick < 0 || (tick >= look.ticks && show.since >= look.after && !(look.echo && frame - show.hitAt < look.echo))) { live.delete(slot); continue; }
       show.tick = tick;
       if (show.struck === null && (show.hit || tick >= look.latest)) { show.struck = tick; show.since = 0; }
       // It evolves: the new form stands where the battle has it. It is hit, thrown or walks off (its drawings end by the same
       // rule, stepSignatureMove): it goes back at once. A move shifts its caster a few pixels by itself, that is not it.
       if (body?.evolving) show.gone = true;
-      if (body && tick > 90 && tick < show.leave) {
-        const now = native(body, rect, scale);
-        if (body.down || body.acting === false || Math.hypot(now.x - show.from.x, now.y - show.from.y) > 24) show.leave = tick;
-      }
-      show.px = {from: px(show.from, rect, scale), to: px(show.to, rect, scale), side: show.side, tick, struck: show.struck, since: show.since, again: show.again, leave: show.leave, reducedMotion};
+      const now = body ? native(body, rect, scale) : show.stand;
+      if (tick <= 90) show.stand = now;
+      else if (body && tick < show.leave && (body.down || body.acting === false || Math.hypot(now.x - show.stand.x, now.y - show.stand.y) > 24)) show.leave = tick;
+      show.px = {from: px(show.from, rect, scale), at: px(now, rect, scale), to: px(show.to, rect, scale), side: show.side, tick, struck: show.struck, since: show.since, again: show.again, leave: show.leave, reducedMotion};
       look.draw(parts, show.px);
     }
   }
@@ -64,13 +64,13 @@ export function createSignatureShows({parts, reducedMotion = false}) {
       if (!show || show.moveId !== c.moveId) return false;
       // A move that hits many times: a show with an `echo` (how long one is seen) has a smaller blow for each of the others.
       if (show.struck !== null && show.look.echo && show.since > 8 && !(show.again.at(-1) < 8)) show.again.push(0);
-      show.hit = true;
+      show.hit = true; show.hitAt = show.frame;
       return true;
     },
     /** True for the battle's plain effect sprites of a cast that has its show. */
     owns: origin => origin != null && shown.has(origin.slot) && shown.get(origin.slot) === origin.moveId,
-    /** The tick of a caster's special drawings: its show's own. */
-    clock(slot, tick) { const show = live.get(slot); return show ? showTick(tick, show.late, show.look.strike) : tick; },
+    /** The tick of a caster's special drawings: its show's own. A show that began late (its parts came late) never turns them back. */
+    clock(slot, tick) { const show = live.get(slot); return show ? Math.max(Math.min(tick, show.begun), showTick(tick, show.late, show.look.strike)) : tick; },
     /** Where the caster's drawing is, next to where the battle has it standing. */
     body(slot) { const show = live.get(slot); return show?.px && !show.gone ? show.look.body?.(show.px) ?? null : null; },
     size: () => live.size,
