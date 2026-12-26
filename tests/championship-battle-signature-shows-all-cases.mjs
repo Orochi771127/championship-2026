@@ -14,7 +14,7 @@ const clipsOf = Object.fromEntries([...new Set(shows.map(([, s]) => s.pack))].ma
 
 const from = { x: 300, y: 300, width: 80, height: 100 };
 const foes = [{ width: 40, height: 50 }, { width: 80, height: 100 }, { width: 170, height: 190 }];
-const PARTNERS = [88, 149, 156, 179, 180, 193, 195, 196, 198, 201, 202, 205, 206, 208, 210, 211, 214, 215, 217, 220, 221, 229];
+const PARTNERS = [88, 137, 149, 156, 179, 180, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 229, 230];
 const at = (turn, foe, far = 190) => ({ ...foe, x: from.x + Math.cos(turn * Math.PI / 4) * far, y: from.y + Math.sin(turn * Math.PI / 4) * far * 0.6 });
 function played(name, show, tick, { turn = 0, foe = foes[1], far, ...more } = {}) {
   const to = at(turn, foe, far), calls = [], where = `${name} tick ${tick} direction ${turn}`;
@@ -82,11 +82,11 @@ test("caster and foe on the same spot: still a picture", () => {
 });
 
 // The ticks at which the battle's own rules take the health, measured in whole battles (at the earliest, at the latest).
-const DAMAGE = { 180: [123, 123], 221: [146, 146], 205: [133, 139], 215: [127, 151], 211: [85, 132], 229: [85, 132], 202: [85, 105] };
+const DAMAGE = { 180: [123, 123], 221: [146, 146], 205: [133, 139], 215: [127, 151], 211: [85, 132], 229: [85, 132], 202: [85, 105], 222: [73, 86], 230: [85, 99], 189: [91, 132], 190: [87, 151], 191: [131, 131], 192: [73, 73], 216: [85, 134], 197: [88, 144], 200: [115, 115], 204: [91, 131], 219: [94, 170], 207: [91, 136], 209: [109, 109], 213: [85, 140] };
 test("the blow of the show and the damage of the battle fall together", () => {
   for (const [name, show, id] of shows) {
     const [first, last] = DAMAGE[Number(id.slice(8))] ?? [85, 85], near = landsAt(show, 10), far = landsAt(show, 165);
-    assert.ok(Math.abs(near - first) <= 5 && Math.abs(far - last) <= 28 && far >= near, `${name}: ${near}-${far}, the battle ${first}-${last}`);
+    assert.ok(Math.abs(near - first) <= 5 && Math.abs(far - last) <= show.latest - 84 && far >= near, `${name}: ${near}-${far}, the battle ${first}-${last}`);
     for (const lands of [near, far]) {
       const late = lands - 85; assert.equal(showTick(0, late), 0); assert.equal(showTick(lands + 1, late), show.strike, name);
       for (let t = 1; t < 240; t++) { const step = showTick(t, late) - showTick(t - 1, late); assert.ok(step >= 0 && step <= 2, `${name} ${t}`); }
@@ -108,12 +108,12 @@ test("a cast of many hits: each of the others has its own small blow, and the fi
 });
 
 /** A driver with one caster of `species`, `far` px from its foe. `shift(f)`: px the battle itself has moved the caster. */
-function battle(species, move, { ready = () => true, hits = [], held = () => 0, shift = () => 0, frames = 420, far = 80 } = {}) {
+function battle(species, move, { ready = () => true, hits = [], held = () => 0, shift = () => 0, frames = 420, far = 80, active = 0 } = {}) {
   let calls = 0, f = 0; const cast = createSignatureShows({ parts: { ready: () => ready(f), draw() { calls++; return true; } } }), log = [];
   const body = (slot, x) => [slot, { slot, team: slot, x, standX: x, groundY: 200, standY: 200, width: 60, height: 90, facing: 1, acting: true }];
   for (; f < frames; f++) {
     calls = 0; if (hits.includes(f)) cast.contact({ slot: 0, moveId: move });
-    for (let n = 0; n <= held(f); n++) cast.update({ animationFrame: f, specialPrelude: f < 84 ? { slot: 0, moveId: move, startFrame: 0 } : null, combatants: [{ speciesId: `species-${species}` }], nativeLifecycle: { active: f < 84 ? [{ ownerSlot: 0, moveId: move, targetSlot: 1, phase: "PRELUDE" }] : [] } }, new Map([body(0, 100 + shift(f)), body(1, 100 + far)]), 1000 / 60, { x: 0, y: 0 }, 1);
+    for (let n = 0; n <= held(f); n++) cast.update({ animationFrame: f, specialPrelude: f < 84 ? { slot: 0, moveId: move, startFrame: 0 } : null, combatants: [{ speciesId: `species-${species}` }], nativeLifecycle: { active: f < Math.max(84, active) ? [{ ownerSlot: 0, moveId: move, targetSlot: 1, phase: f < 84 ? "PRELUDE" : "MAIN" }] : [] } }, new Map([body(0, 100 + shift(f)), body(1, 100 + far)]), 1000 / 60, { x: 0, y: 0 }, 1);
     log.push({ calls, clock: cast.clock(0, f), body: cast.body(0) });
   }
   return log;
@@ -131,4 +131,12 @@ test("the later blows of a long cast are shown even when the battle was held in 
 test("the sky spear comes down on its spot wherever the battle has moved its caster", () => {
   const at = (shift) => 100 + shift + battle(180, 455, { hits: [123], shift: (f) => f < 100 ? 0 : Math.min(shift, (f - 100) * 3), frames: 126 }).at(-1).body.offsetX;
   assert.ok(Math.abs(at(0) - at(36)) < 1 && Math.abs(at(0) - at(-36)) < 1, `${at(0)} ${at(36)} ${at(-36)}`);
+});
+test("each further hit of a long cast has its picture, also long after the first", () => {
+  const cases = { 190: [488, [87, 103, 175]], 213: [559, [89, 97, 217, 241]], 208: [542, [101, 111, 124, 137, 153, 168]], 197: [509, [98, 122, 134, 160]], 219: [579, [124, 149, 173]] };
+  for (const [species, [move, hits]] of Object.entries(cases)) {
+    const log = battle(Number(species), move, { hits, active: 300 });
+    for (const f of hits) assert.ok(log[f + 6].calls > 0, `${species}: hit ${f}`);
+    assert.equal(log.at(-1).calls, 0, `${species}: the field is empty at the end`);
+  }
 });

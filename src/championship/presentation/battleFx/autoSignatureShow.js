@@ -42,7 +42,8 @@ export function createSignatureShows({parts, reducedMotion = false}) {
       const {look} = show, body = bodies?.get(slot), tick = showTick(frame - show.start, show.late, look.strike);
       if (show.struck !== null) { show.since += dt * 0.06; show.again = show.again.map(age => age + dt * 0.06).filter(age => age < look.echo); }
       show.frame = frame; // of many hits the next may be on its way, also while the battle stands still
-      if (tick < 0 || (tick >= look.ticks && show.since >= look.after && !(look.echo && frame - show.hitAt < look.echo))) { live.delete(slot); continue; }
+      const more = look.echo && (frame - show.hitAt < look.echo || (view.nativeLifecycle?.active ?? []).some(a => a.ownerSlot === slot && a.moveId === show.moveId));
+      if (tick < 0 || (tick >= look.ticks && show.since >= look.after && !more)) { live.delete(slot); continue; }
       show.tick = tick;
       if (show.struck === null && (show.hit || tick >= look.latest)) { show.struck = tick; show.since = 0; }
       // It evolves: the new form stands where the battle has it. It is hit, thrown or walks off (its drawings end by the same
