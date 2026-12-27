@@ -569,6 +569,7 @@ export const UI_COPY_EN = Object.freeze({
   // GOAL_CHAIN_20261211: the eight goals after the first battle, the claim key, the padlocks and the unlock card.
   "FIRST_STEPS_JOURNEY_1_3": "Clear Journey 1-3",
   "FIRST_STEPS_TRAIN_THREE": "Train partners",
+  "FIRST_STEPS_FUSE_ONE": "Fuse a partner",
   "FIRST_STEPS_ZONE_ONE": "Journey Zone 1",
   "FIRST_STEPS_STORY_ONE": "Read story chapter 1",
   "FIRST_STEPS_STORY_TWO": "Read story chapter 2",
@@ -587,6 +588,7 @@ export const UI_COPY_EN = Object.freeze({
   "FIRST_STEPS_NEED_CATCH_TWO": "Catch 2 partners",
   "FIRST_STEPS_NEED_JOURNEY_1_3": "Clear Journey 1-3",
   "FIRST_STEPS_NEED_TRAIN_THREE": "Train 3 times",
+  "FIRST_STEPS_NEED_FUSE_ONE": "Fuse a partner once",
   "FIRST_STEPS_NEED_ZONE_ONE": "Clear Journey Zone 1",
   "FIRST_STEPS_NEED_STORY_ONE": "Read story chapter 1",
   "FIRST_STEPS_NEED_STORY_TWO": "Read story chapter 2",

@@ -1094,9 +1094,9 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 :where([data-first-step-lock]) { position: relative; }
 [data-first-step-lock] > :not(.cm-goal-lock) { opacity: 0.5; }
 [data-first-step-lock] > .cm-goal-lock { position: absolute; top: -5px; right: -3px; z-index: 2; width: 22px; height: 22px; opacity: 1; pointer-events: none; }
-/* A dock key is all icon: the padlock sits on its middle, and the gachapon's ticket count waits with it. */
-.cm-toolbar__quick-entry[data-first-step-lock] > :not(.cm-goal-lock) { opacity: 0.38; }
-.cm-toolbar__quick-entry[data-first-step-lock] > .cm-goal-lock { top: 50%; left: 50%; right: auto; width: 30px; height: 30px; transform: translate(-50%, -54%); }
+/* Dock keys carry icon + short label: the padlock rides over the left icon so the label stays readable inside overflow:hidden. */
+.cm-toolbar__quick-entry[data-first-step-lock] > :not(.cm-goal-lock) { opacity: 0.45; }
+.cm-toolbar__quick-entry[data-first-step-lock] > .cm-goal-lock { top: 50%; left: 21px; right: auto; width: 22px; height: 22px; transform: translate(-50%, -50%); }
 :is(.cm-toolbar__quick-entry, .cm-toolbar__entry, .cm-vs2-shop__tab)[data-first-step-lock] > .cm-gacha-dock-badge { display: none; }
 /* A menu row and a mode key keep their line readable: it now says which goal opens them. */
 .cm-toolbar__entry[data-first-step-lock] > .cm-goal-lock { top: 50%; right: 10px; width: 26px; height: 26px; transform: translateY(-50%); }

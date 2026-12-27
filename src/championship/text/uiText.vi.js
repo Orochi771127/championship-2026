@@ -557,6 +557,7 @@ export const UI_COPY_VI = Object.freeze({
   // GOAL_CHAIN_20261211: the eight goals after the first battle, the claim key, the padlocks and the unlock card.
   "FIRST_STEPS_JOURNEY_1_3": "Qua Hành trình 1-3",
   "FIRST_STEPS_TRAIN_THREE": "Huấn luyện bạn đồng hành",
+  "FIRST_STEPS_FUSE_ONE": "Dung hợp bạn đồng hành",
   "FIRST_STEPS_ZONE_ONE": "Hành trình khu 1",
   "FIRST_STEPS_STORY_ONE": "Đọc cốt truyện chương 1",
   "FIRST_STEPS_STORY_TWO": "Đọc cốt truyện chương 2",
@@ -575,6 +576,7 @@ export const UI_COPY_VI = Object.freeze({
   "FIRST_STEPS_NEED_CATCH_TWO": "Bắt 2 bạn đồng hành",
   "FIRST_STEPS_NEED_JOURNEY_1_3": "Qua Hành trình 1-3",
   "FIRST_STEPS_NEED_TRAIN_THREE": "Huấn luyện 3 lần",
+  "FIRST_STEPS_NEED_FUSE_ONE": "Dung hợp 1 lần",
   "FIRST_STEPS_NEED_ZONE_ONE": "Qua hết Hành trình khu 1",
   "FIRST_STEPS_NEED_STORY_ONE": "Đọc cốt truyện chương 1",
   "FIRST_STEPS_NEED_STORY_TWO": "Đọc cốt truyện chương 2",

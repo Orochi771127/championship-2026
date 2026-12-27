@@ -2557,6 +2557,7 @@ function openFirstStep(goal) {
     void openStoryMap({ source: 'goal', chapterId: goal.chapterId ?? STORY_FIRST_CHAPTER_ID });
   }
   else if (goal?.go === 'TITLE') app.openBattle();
+  else if (goal?.go === 'FUSE') app.openPartnerList?.();
   else if (goal?.go === 'TRAIN') requestArcadeFx(document.body, 'notice', uiText('FIRST_STEPS_TRAIN_HOW'));
 }
 // GOAL_CHAIN_20261211: what a new player's goal still holds. The application decides (`getFirstStepLock`);

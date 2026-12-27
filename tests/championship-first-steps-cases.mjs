@@ -18,7 +18,7 @@ function fixture(t,storage=null){
 }
 const saved=storage=>JSON.parse(storage.getItem(KEY));
 
-const ZERO={catch:0,train:0,story:0,title:0};
+const ZERO={catch:0,train:0,fuse:0,story:0,title:0};
 const TOTAL=FIRST_STEP_GOALS.length;
 const frameOf=(index,extra)=>({index,total:TOTAL,id:FIRST_STEP_GOALS[index].id,go:FIRST_STEP_GOALS[index].go,count:0,target:FIRST_STEP_GOALS[index].target,
   met:false,bits:FIRST_STEP_GOALS[index].bits,unlocks:FIRST_STEP_GOALS[index].unlocks,...extra});
@@ -43,33 +43,35 @@ test('counts run whichever goal is showing, so nothing done early is asked for t
   let state=createFirstSteps();
   state=recordFirstStep(state,'catch',1);
   assert.equal(firstStepFrame(state,null).id,'STORY_ONE','still on story chapter 1');
-  state=recordFirstStep(recordFirstStep(state,'catch',3),'train',5);
+  state=recordFirstStep(recordFirstStep(recordFirstStep(state,'catch',3),'train',5),'fuse',2);
   const won={chapter1Seen:true,campaignStars:zone(1,3)};
   state=claimFirstStep(state,won).state;                       // STORY_ONE
   state=claimFirstStep(state,won).state;                       // FIRST_BATTLE (1-1)
   assert.deepEqual(firstStepFrame(state,won),frameOf(2,{count:2,met:true}),'the earlier catches are already counted, up to the target');
   state=claimFirstStep(state,won).state;                       // CATCH_TWO
+  assert.deepEqual(firstStepFrame(state,won),frameOf(3,{count:3,met:true}),'and so is the training before 1-3');
+  state=claimFirstStep(state,won).state;                       // TRAIN_THREE
   state=claimFirstStep(state,won).state;                       // JOURNEY_1_3 was already cleared
-  assert.deepEqual(firstStepFrame(state,won),frameOf(4,{count:3,met:true}),'and so is the training');
+  assert.deepEqual(firstStepFrame(state,won),frameOf(5,{count:1,met:true}),'and so is partner fusion before 1-6');
 });
 
 test('the whole chain: each claim pays once and opens exactly what its goal holds',()=>{
-  assert.deepEqual(FIRST_STEP_GOALS.map(goal=>goal.id),['STORY_ONE','FIRST_BATTLE','CATCH_TWO','JOURNEY_1_3','TRAIN_THREE','ZONE_ONE','STORY_TWO','TAMER_FIVE','ZONE_TWO','TITLE_ENTRY']);
-  // Every lockable mode has exactly one goal, and every goal after Story Chapter 1 opens something. STORY is open from start.
+  assert.deepEqual(FIRST_STEP_GOALS.map(goal=>goal.id),['STORY_ONE','FIRST_BATTLE','CATCH_TWO','TRAIN_THREE','JOURNEY_1_3','FUSE_ONE','ZONE_ONE','STORY_TWO','TAMER_FIVE','ZONE_TWO','TITLE_ENTRY']);
+  // Every lockable mode has exactly one goal, and every goal pays positive Bits. STORY is open from start.
   assert.deepEqual([...FIRST_STEP_GOALS.flatMap(goal=>goal.unlocks)].sort(),[...FIRST_STEP_FEATURES].sort());
-  assert.ok(FIRST_STEP_GOALS.slice(1).every(goal=>goal.unlocks.length>0));
   assert.ok(FIRST_STEP_GOALS.every(goal=>Number.isSafeInteger(goal.bits)&&goal.bits>0));
   let state=createFirstSteps();
   assert.deepEqual(firstStepLocks(state).map(lock=>lock.feature),FIRST_STEP_FEATURES,'a new game starts with every one of them shut');
-  assert.deepEqual(firstStepLock(state,'SHOP'),{feature:'SHOP',id:'FIRST_BATTLE',index:1});
+  assert.deepEqual(firstStepLock(state,'SHOP'),{feature:'SHOP',id:'STORY_ONE',index:0});
   assert.equal(firstStepLock(state,'JOURNEY'),null,'a mode no goal holds is open');
   assert.equal(firstStepLock(state,'STORY'),null,'story & star map are open from the start');
   const steps=[
-    [{chapter1Seen:true},null,[]],
-    [{campaignStars:{'1-1':1}},null,['SHOP']],
+    [{chapter1Seen:true},null,['SHOP']],
+    [{campaignStars:{'1-1':1}},null,[]],
     [null,s=>recordFirstStep(s,'catch',2),['GACHA']],
-    [{campaignStars:zone(1,3)},null,['CAGE_LAYOUT']],
     [null,s=>recordFirstStep(s,'train',3),['LAND']],
+    [{campaignStars:zone(1,3)},null,['CAGE_LAYOUT']],
+    [null,s=>recordFirstStep(s,'fuse',1),[]],
     [{campaignStars:zone(1)},null,['ARENA']],
     [{chapter2Seen:true},null,['TALENTS']],
     [{tamerLevel:5},null,['SKILL_CARDS','HUNT_MAP_2']],
@@ -99,12 +101,12 @@ test('the story goals read chapters ended in this game or sealed before; a zone 
   assert.equal(firstStepFrame(at(0),null).met,false);
   assert.equal(firstStepFrame(at(0),{storyRead:true}).met,true);
   assert.equal(firstStepFrame(recordFirstStep(at(0),'story',1),null).met,true);
-  assert.equal(firstStepFrame(at(6),null).met,false);
-  assert.equal(firstStepFrame(at(6),{chapter2Seen:true}).met,true);
-  assert.equal(firstStepFrame(recordFirstStep(at(6),'story',2),null).met,true);
-  assert.deepEqual([firstStepFrame(at(5),{campaignStars:zone(1,5)}).count,firstStepFrame(at(5),{campaignStars:zone(1,5)}).met],[5,false]);
-  assert.equal(firstStepFrame(at(5),{campaignStars:{...zone(1,5),'1-6':0,'2-1':3}}).count,5,'a lost boss and another zone add nothing');
-  assert.deepEqual([firstStepFrame(at(7),{tamerLevel:3}).count,firstStepFrame(at(7),{tamerLevel:9}).count],[3,5]);
+  assert.equal(firstStepFrame(at(7),null).met,false);
+  assert.equal(firstStepFrame(at(7),{chapter2Seen:true}).met,true);
+  assert.equal(firstStepFrame(recordFirstStep(at(7),'story',2),null).met,true);
+  assert.deepEqual([firstStepFrame(at(6),{campaignStars:zone(1,5)}).count,firstStepFrame(at(6),{campaignStars:zone(1,5)}).met],[5,false]);
+  assert.equal(firstStepFrame(at(6),{campaignStars:{...zone(1,5),'1-6':0,'2-1':3}}).count,5,'a lost boss and another zone add nothing');
+  assert.deepEqual([firstStepFrame(at(8),{tamerLevel:3}).count,firstStepFrame(at(8),{tamerLevel:9}).count],[3,5]);
 });
 
 test('an absent slice is an older game: nothing is shown, counted, locked or invented',()=>{

@@ -6498,11 +6498,15 @@ export function createChampionshipStandaloneApp({
       const candidateBook=retainOwnedBookSpecies(registeredSpeciesValue,creature,candidateRaising.collection);
       const tamerPaid=withTamerExp(talentState(),plan.ids.length*TAMER_EXP.FUSION);
       const candidateSync=extracted?withoutSyncRecords(syncState(),plan.ids):plan.fused.state;
+      const candidateFirstSteps=!extracted?recordFirstStep(firstSteps,'fuse',1):firstSteps;
       const status=savePort.save({...liveSaveRequest(revision+1),snapshot:candidateSnapshot,raising:candidateRaising,
-        syncLevels:candidateSync,tamerTalents:tamerPaid.state,registeredSpecies:candidateBook,...(extracted?{tamerSupplies:extracted.state}:{})});
+        syncLevels:candidateSync,tamerTalents:tamerPaid.state,registeredSpecies:candidateBook,
+        ...(!extracted?{firstSteps:candidateFirstSteps}:{}),
+        ...(extracted?{tamerSupplies:extracted.state}:{})});
       if(status.phase!=='SAVED'){savePort.discardPendingWrite();creature=beforeInherit.creature;raising=beforeInherit.raising;registeredSpeciesValue=beforeInherit.registered;
         return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
       raising=candidateRaising;syncLevels=candidateSync;registeredSpeciesValue=candidateBook;revision+=1;
+      if(!extracted)firstSteps=candidateFirstSteps;
       if(extracted)tamerSupplies=extracted.state;
       for(const waiting of raisingActors.values())waiting.evolutionChecked=false; // R2: the fused level may open an evolution
       tamerTalents=tamerPaid.state;lastTamerGain=tamerPaid.gain;
@@ -7831,8 +7835,10 @@ export function createChampionshipStandaloneApp({
           else candidateRaising = Object.freeze({ ...candidateRaising, collection: Object.freeze(candidateRaising.collection.map((entry) => entry.instanceId === fusion.baseId
             ? Object.freeze({ ...entry, nativeProfile: inherited.profile }) : entry)) });
         }
-        // FIRST_STEPS_20261211: every partner brought home counts toward the new player's catch goal.
-        const candidateFirstSteps = recordFirstStep(firstSteps, 'catch', entries.length);
+        // FIRST_STEPS_20261211 + ONBOARDING_FLOW_20261227: every partner brought home counts toward catch,
+        // and every hunt-result fusion counts toward fuse in this same atomic save.
+        let candidateFirstSteps = recordFirstStep(firstSteps, 'catch', entries.length);
+        if (stagedFusions.length > 0) candidateFirstSteps = recordFirstStep(candidateFirstSteps, 'fuse', stagedFusions.length);
         huntCommitActive = true;
         let status;
         try {
