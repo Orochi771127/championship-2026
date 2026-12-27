@@ -653,6 +653,14 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
         break;
       case "world-strike": sound.play("hit"); break;
       case "world-danger": sound.play("danger"); break;
+      case "collapse-alert": {
+        const now = clock();
+        if (now - (lastField.get("collapse-alert") ?? -Infinity) >= 1800) {
+          lastField.set("collapse-alert", now);
+          sound.play("danger");
+        }
+        break;
+      }
       case "world-burst": sound.play("burst"); break;
       case "world-hurt": sound.play("damage"); break;
       case "world-curse": sound.play("curse"); break;

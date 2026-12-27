@@ -1000,7 +1000,7 @@ export async function mountRaisingFieldPixiPresentation({
       entry.loadToken += 1;
       actorLayer.removeChild(entry.root);
       entry.root.destroy({ children: true });
-      entry.emote?.destroy({ children: true });entry.sleepZ?.destroy({ children: true });
+      entry.emote?.destroy({ children: true });entry.sleepZ?.destroy({ children: true });entry.collapseBeacon?.destroy({ children: true });
       actors.delete(creatureId);
       reportResidentAssets();
     }
@@ -1028,7 +1028,7 @@ export async function mountRaisingFieldPixiPresentation({
         actorLayer.removeChild(previous.root);previous.root.destroy({children:true});
         // Owner 2026-11-03: the Zs and bubble live on the emote layer, so a hatch or evolution left the old
         // form's Zs behind, frozen on screen while the field scrolled.
-        previous.emote?.destroy({children:true});previous.sleepZ?.destroy({children:true});
+        previous.emote?.destroy({children:true});previous.sleepZ?.destroy({children:true});previous.collapseBeacon?.destroy({children:true});
         actors.delete(resident.creatureId);
       }
       const entry = actors.get(resident.creatureId) ?? createActor(resident, heldPose);
@@ -1422,6 +1422,9 @@ export async function mountRaisingFieldPixiPresentation({
         const sleeping = native.state === 4 && native.speciesIndex >= 8;
         if (!covered && sleeping && entry.sleeping === false) fieldSound('sleep');
         entry.sleeping = sleeping;
+        const collapsed = (native.state === 18 || native.state === 19) && native.speciesIndex >= 8;
+        if (!covered && collapsed && entry.collapsed !== true) fieldSound('collapse-alert');
+        entry.collapsed = collapsed;
         const working = native.training?.phase === 0 && native.training.lanes.some(lane =>
           lane.stage >= 2 && lane.command && lane.command.outcome !== 'BLOCKED');
         if (!covered && working && entry.working === false) fieldSound('training');
@@ -1507,6 +1510,7 @@ export async function mountRaisingFieldPixiPresentation({
       const riding=autoCare?.cleaners?.some(bot=>bot.rider===creatureId);
       drawPartnerEmote(entry,covered,riding?passengerLift(entry.nativeScale):0);
       drawSleepZzz(entry,native,covered);
+      drawCollapseBeacon(entry,native,covered,ticker.deltaMS);
     }
     const cageBadges=[],automationEvents=[];
     if(!covered&&fieldArt?.field){
@@ -1850,7 +1854,7 @@ export async function mountRaisingFieldPixiPresentation({
   function layoutPartnerIndicators(training,badges){
     let any=training||badges.length>0;
     for(const e of actors.values()){
-      if(e.emote||e.sleepZ?.visible||e.treatmentGlyph?.visible||e.statusFeedbackSprite?.visible||(e.feedbackSprite?.visible&&e.feedbackSprite.overhead)){any=true;break;}
+      if(e.emote||e.sleepZ?.visible||e.collapseBeacon?.visible||e.treatmentGlyph?.visible||e.statusFeedbackSprite?.visible||(e.feedbackSprite?.visible&&e.feedbackSprite.overhead)){any=true;break;}
     }
     if(!any)return;
     const {width,height}=app.screen;
@@ -1910,6 +1914,7 @@ export async function mountRaisingFieldPixiPresentation({
       }
       // The little Zs already animate relative to the sleeper's face.
       if(onScreen&&e.sleepZ?.visible)occupied.push(e.sleepZ.getBounds());
+      if(onScreen&&e.collapseBeacon?.visible)occupied.push(e.collapseBeacon.getBounds());
     }
     return {area:indicatorArea,bodies,occupied};
   }
@@ -1965,6 +1970,55 @@ export async function mountRaisingFieldPixiPresentation({
       z.alpha=still?1:Math.min(1,phase*4)*Math.min(1,(1-phase)*3);
       z.scale.set(.75+ease*.4);
     });
+  }
+  // Batch 1 (2026-12-27): collapsed partner (native state 18 or stabilized state 19) shows a pulsing
+  // SOS beacon badge on emoteLayer and a subtle distress tremor (disabled under reduced motion).
+  function drawCollapseBeacon(entry, native, covered, deltaMS) {
+    const collapsed = (native?.state === 18 || native?.state === 19) && native.speciesIndex >= 8 && !covered && entry.root.visible && !native?.evolution;
+    if (!collapsed) {
+      if (entry.collapseBeacon) entry.collapseBeacon.visible = false;
+      entry.collapsePhase = 0;
+      return;
+    }
+    const paused = native.state === 19;
+    if (!entry.collapseBeacon || entry.collapseBeacon.destroyed) {
+      const box = new PIXI.Container({ label: 'partner collapse beacon' });
+      box.eventMode = 'none';
+      const ring = new PIXI.Graphics();
+      const badge = new PIXI.Graphics();
+      box.addChild(ring, badge);
+      box._ring = ring;
+      box._badge = badge;
+      box._paused = null;
+      emoteLayer.addChild(box);
+      entry.collapseBeacon = box;
+      entry.collapsePhase = 0;
+    }
+    const box = entry.collapseBeacon;
+    box.visible = true;
+    const still = reducedMotion || prefersReducedMotion();
+    const dt = Math.min(100, Math.max(0, Number(deltaMS) || 16.67));
+    entry.collapsePhase = still ? 0.5 : ((entry.collapsePhase ?? 0) + dt / 900) % 1;
+    const pulse = still ? 0.5 : 0.5 - 0.5 * Math.cos(entry.collapsePhase * Math.PI * 2);
+    if (box._paused !== paused) {
+      box._paused = paused;
+      const fill = paused ? 0x1fc7a8 : 0xff3b52;
+      const rim = paused ? 0x0b4c42 : 0x261224;
+      box._badge.clear()
+        .circle(0, 0, 11).fill(fill).stroke({ color: rim, width: 2.5 })
+        .roundRect(-2, -6.5, 4, 7.5, 1.5).fill(0xffffff)
+        .circle(0, 4.5, 2).fill(0xffffff);
+    }
+    const ringColor = paused ? 0x45f0cf : 0xff4c61;
+    box._ring.clear().circle(0, 0, 12 + pulse * 9).stroke({ color: ringColor, width: 2.5, alpha: still ? 0.55 : (1 - pulse) * 0.85 });
+    const visible = entry.visibleGeometry;
+    const head = entry.root.toGlobal({ x: visible ? visible.x + visible.width * 0.5 : 0, y: visible ? visible.y - 14 : -48 });
+    const local = emoteLayer.toLocal(head);
+    const bob = still ? 0 : Math.sin(entry.collapsePhase * Math.PI * 2) * 3;
+    box.position.set(local.x, local.y + bob);
+    if (!still && !paused && entry.sprite && !entry.sprite.destroyed) {
+      entry.sprite.x += Math.sin(entry.collapsePhase * Math.PI * 10) * 1.1;
+    }
   }
   function drawPassageVisit(entry,visiting,covered) {
     if (!entry.visitGlyph) {

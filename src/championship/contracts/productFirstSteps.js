@@ -71,6 +71,7 @@ export const FIRST_STEP_GOALS = Object.freeze([
  * the key that is lit: a care tool, a hunt tool, or a toolbar menu and its entry; the night has none.
  */
 export const FIRST_HINTS = Object.freeze([
+  { id: "COLLAPSED", where: "RANCH", light: { tool: "medicine" } },
   { id: "ILLNESS", where: "RANCH", light: { tool: "medicine" } },
   { id: "INJURY", where: "RANCH", light: { tool: "woundMedicine" } },
   { id: "WASTE", where: "RANCH", light: { tool: "clean" } },
