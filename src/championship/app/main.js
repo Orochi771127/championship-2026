@@ -1,5 +1,5 @@
 import { medalTitle, openTitles, bossPrizeNodes } from "./tamerTitlesPage.js";
-import { campaignMechanic } from "../contracts/productCampaign.js";
+import { campaignMechanic, campaignRivalRules } from "../contracts/productCampaign.js";
 import { uiIconSrc, withUiIcon } from "../presentation/uiIconArt.js";
 import { lookAura } from "../contracts/championshipContracts.js";
 import {svgElement} from "../presentation/taxonomyBadgeArt.js";
@@ -2693,7 +2693,7 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
   // The goal reward remains claimable at home. Stage results always return to the route.
   return enterDataArena(arenaButton, {
     // STAGE_MECHANICS_20261215: the stage's one special rule rides along with its name and one-line rule.
-    campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, title, mechanic: begun.mechanic ?? null,
+    campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, rivalRules: campaignRivalRules(zone, stage), title, mechanic: begun.mechanic ?? null,
       mechanicLabel: begun.mechanic ? Object.freeze({ name: journeyText(`mechanic.${begun.mechanic.id}.name`), rule: journeyText(`mechanic.${begun.mechanic.id}.rule`) }) : null,
       rivalBoost: () => app.getOverclockPercent?.('ZONE') ?? 0 }),
     afterReturn: run.leave,

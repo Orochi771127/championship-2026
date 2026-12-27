@@ -47,9 +47,17 @@ const CANNON_BEAM_IDS = new Set([
 // via frontGesture instead of freezing on `idle` (e.g., #212 冰砲狼 firing 冰全彈發射).
 export const UNLOCKED_STATIONARY_MOVES = new Set(["pb-325", "pb-326"]);
 
+// Blows and throws whose power comes out of the ground, the air or a shadow, so the body stays where it is. They still
+// are blows: the body winds up and strikes in its own drawing (Owner 2026-12-28), where it used to stand there idle.
+// null: the release drawing the cue names; otherwise the one to show in its place.
+export const ACTED_STANDING_MOVES = Object.freeze({
+  "pb-046": null, "pb-064": null, "pb-123": null, "pb-133": "melee", "pb-191": "melee", "pb-202": null,
+  "pb-209": null, "pb-238": null, "pb-246": null, "pb-247": null, "pb-289": null, "pb-291": null
+});
+
 const SHOT_TYPES = new Set(["BOLT", "SPREAD", "LANCE", "WAVE"]);
-/** Does this standing move keep the body idle? A shot that names its own pose does not: every partner has it drawn. */
-export const holdsIdle = (moveId, cue) => Boolean(cue?.stationaryPose) && !UNLOCKED_STATIONARY_MOVES.has(moveId)
+/** Does this standing move keep the body idle? A blow, a throw and a shot that names its own pose do not: every partner has them drawn. */
+export const holdsIdle = (moveId, cue) => Boolean(cue?.stationaryPose) && !UNLOCKED_STATIONARY_MOVES.has(moveId) && !Object.hasOwn(ACTED_STANDING_MOVES, moveId)
   && !(cue.pose && SHOT_TYPES.has(pb324Move(moveId)?.type));
 
 /** Extract numeric speciesIndex from either number or "species-NNN" / "relay-species-NNN". */
@@ -161,7 +169,7 @@ export function samplePbMoveChoreography({
   const authoredPose = stagedCue?.pose ?? null;
 
   // Determine release clip ('melee' | 'ranged' | 'special') respecting stagedCue.pose first, then archetype.
-  let releasePose = authoredPose?.release;
+  let releasePose = ACTED_STANDING_MOVES[action.moveId] ?? authoredPose?.release;
   if (!["melee", "ranged", "special"].includes(releasePose)) {
     if (archetype === "CANNON_SALVO" || archetype === "RANGED_VOLLEY") releasePose = "ranged";
     else if (archetype === "RUSH_STRIKE" || archetype === "COMBO_FLURRY" || archetype === "HEAVY_SLAM") releasePose = "melee";

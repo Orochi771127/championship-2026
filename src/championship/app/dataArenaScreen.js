@@ -2784,7 +2784,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
       relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
       relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {},
-      relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null}:{}),
+      relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null,
+      // A main-line stage plays by its own rules, not by the player's rank (Owner 2026-12-28).
+      ...(campaign?.rivalRules ?? {})}:{}),
       // The other player's three stand as the rivals; both devices play the same rules, field and ends.
       ...(netMatch ? { moveSystem: "v2", relayRules: "pb", portrait: false, relayPlayerSide: netMatch.seat ? "right" : "left", relayRivalDraftResult: null, relayRivalRaising: null,
         relayRemote: { team: netMatch.team, host: netMatch.seat === 0 } } : {}) });

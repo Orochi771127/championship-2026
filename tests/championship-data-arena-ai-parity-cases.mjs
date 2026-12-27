@@ -23,6 +23,7 @@ function mirror(ids, cfg = {}) {
   });
   return createDataArenaSimulation({ mode: "RELAY", relayRules: "pb", moveSystem: "v2", partnerId: ids[0], relayReserveId: ids[1], relayThirdId: ids[2],
     controlMode: "AUTO", relayRivals, relayRivalDraft: false, relayRivalRaising: 0, relayAiSkill: 1, aiDifficulty: "hard",
+    relayRivalEase: "none", // the same rules for both; what a rival leaves out for a person is dataArenaRivalEase.js
     relayManualBurst: true, relayFieldControls: true, seed: 5, ...cfg });
 }
 const TEAM = ["ember-lizard", "corona-cub", "frost-drake"];

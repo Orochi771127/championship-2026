@@ -2145,7 +2145,7 @@ test("RELAY AI can select a ready lunge ultimate within its actual travel distan
 // The third rival of a Journey stage whose lead carries a lunge ultimate (until 2026-12-21 this was 1-1 with PB-308,
 // a thunder move its wood rival should never have had; main-line rivals now fight with their own element's moves).
 test("the third rival of a Journey stage can launch and release its own special in normal auto play", async () => {
-  const { campaignRivals, campaignMechanic, CAMPAIGN_ZONES } = await import("../src/championship/contracts/productCampaign.js");
+  const { campaignRivals, campaignRivalRules, campaignMechanic, CAMPAIGN_ZONES } = await import("../src/championship/contracts/productCampaign.js");
   const { relaySpeciesKit } = await import("../src/championship/modes/dataArena/dataArenaRelayKits.js");
   const { ownSpecialOf } = await import("../src/championship/modes/dataArena/dataArenaSignature.js");
   let stage = null;
@@ -2160,7 +2160,8 @@ test("the third rival of a Journey stage can launch and release its own special 
     partnerId: "ember-lizard", relayReserveId: "relay-species-079", relayThirdId: "relay-species-087",
     portrait: true, relayPlayerSide: "right", relayFilms: true, relayManualBurst: true,
     relayArenaId: stage.zone.field, relayRivals: campaignRivals(stage.zone.zone, stage.s),
-    relayMechanic: campaignMechanic(stage.zone.zone, stage.s), relayBuffPicks: true
+    relayMechanic: campaignMechanic(stage.zone.zone, stage.s), relayBuffPicks: true,
+    ...campaignRivalRules(stage.zone.zone, stage.s) // a stage plays by its own rules (Owner 2026-12-28)
   });
   let launch;
   for (let tick = 0; tick < 6000 && sim.getState().mode !== "ENDED"; tick++) {
