@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import { CAMPAIGN_ZONES, CAMPAIGN_STAGES, campaignMechanic, campaignRivals, campaignRivalRules } from '../src/championship/contracts/productCampaign.js';
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 import { RIVAL_EASE, rivalEase } from '../src/championship/modes/dataArena/dataArenaRivalEase.js';
+import { arenaRivalCompletion } from '../src/championship/contracts/productArenaProfile.js';
+import { TRAINING_BUDGET } from '../src/championship/contracts/productPartnerStats.js';
 import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
 import { playByHand } from './support/handPlayer.mjs';
 
@@ -38,7 +40,29 @@ test('the first round of the main line is the easy one from 1-1 to 6-5, whatever
   for (const { zone } of CAMPAIGN_ZONES) assert.equal(campaignRivalRules(zone,CAMPAIGN_STAGES),null,'a gatekeeper keeps its own rules');
   assert.match(read('src/championship/app/main.js'),/rivals: begun\.rivals, rivalRules: campaignRivalRules\(zone, stage\),/);
   const screen = read('src/championship/app/dataArenaScreen.js');
-  assert.ok(screen.indexOf('...(campaign?.rivalRules ?? {})')>screen.indexOf('relayAiSkill: typeof relayTrial'),'the stage has the last word over the rank');
+  assert.ok(screen.indexOf('{ ...campaign.rivalRules, relayAutoDifficulty: aiDifficultyPref }')>screen.indexOf('relayAiSkill: typeof relayTrial'),'the stage has the last word over the rank');
+});
+
+test('a stake on stronger rivals and a gatekeeper still meet the full rival; an open match meets one a player can reach',()=>{
+  const trainedToTheEnd = TRAINING_BUDGET.total/(TRAINING_BUDGET.perStat*6);
+  let last = 0;
+  for (let rank=0; rank<=20; rank++) {
+    const open = arenaRivalCompletion(rank), full = arenaRivalCompletion(rank,true);
+    assert.equal(full,Math.round(Math.min(.5,.1+.045*rank)*10000)/10000,'the full curve is the one of 2026-12-01');
+    assert.ok(open<full && open>=last && open<=trainedToTheEnd*.55,`rank ${rank}: ${open}`); last = open;
+  }
+  const screen = read('src/championship/app/dataArenaScreen.js');
+  assert.match(screen,/rivalRaisingOf\(rivalBoostPercent > 0 \|\| Boolean\(campaign && !campaign\.rivalRules\)\)/);
+  assert.match(screen,/\.\.\.\(rivalBoostPercent > 0 \? \{ relayRivalEase: "none" \}\s+: campaign\?\.rivalRules && /);
+  assert.match(read('src/championship/app/main.js'),/rivalRaisingOf: \(full = false\) => arenaRivalCompletion\(app\.getTamerRank\?\.\(\) \?\? 0, full\)/);
+});
+
+test("the easy rival of a stage does not slow the player's own auto fighter",()=>{
+  const casts = (relayAutoDifficulty) => { const sim = match({ controlMode:'AUTO', ...stage(2,2), relayAutoDifficulty }), out = [];
+    for (let i=0; i<60*40 && sim.getState().mode!=='ENDED'; i++) { if (sim.getState().offer) sim.choose(sim.getState().offer[0]); sim.step({}); for (const e of sim.drainEvents()) if (e.type==='CAST' && e.team!=='rival') out.push(+e.t.toFixed(3)); }
+    return out; };
+  assert.deepEqual(casts(null),casts('easy'),'left out, it is the difficulty of the match');
+  assert.notDeepEqual(casts('hard'),casts('easy'));
 });
 
 test('raising the team pays on the main line; an open match still finds an equal',()=>{
@@ -48,7 +72,7 @@ test('raising the team pays on the main line; an open match still finds an equal
   assert.ok(hp({ partnerPower:power(1.5) })[0]>hp({ partnerPower:power(1) })[0]*1.4);
 });
 
-test('the rival sends in another partner before the first has fallen at most once, and never on the main line',()=>{
+test('the rival calls a standing partner back at most once in a match, and never on the main line',()=>{
   const swaps = (config) => { const sim = match({ controlMode:'AUTO', ...config }); let n = 0;
     for (let i=0; i<60*200 && sim.getState().mode!=='ENDED'; i++) { if (sim.getState().mode==='LEVEL_UP') sim.choose(sim.getState().offer[0]); sim.step({}); for (const e of sim.drainEvents()) if (e.type==='RELAY_TAG_BURST' && e.side==='rival') n++; }
     return n; };

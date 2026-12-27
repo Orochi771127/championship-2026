@@ -1,8 +1,9 @@
 // Owner 2026-12-28: blows and throws that strike from where the body stands are acted out with the new drawings.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { PB324_MOVES } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
-import { ACTED_STANDING_MOVES, holdsIdle, samplePbMoveChoreography } from '../src/championship/presentation/dataArena/dataArenaMoveChoreography.js';
+import { ACTED_STANDING_MOVES, holdsIdle, samplePbMoveChoreography, standingRelease } from '../src/championship/presentation/dataArena/dataArenaMoveChoreography.js';
 import { pbActorBody } from '../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js';
 import { arenaMoveBlow } from '../src/championship/presentation/dataArena/dataArenaMoveBlows.js';
 
@@ -30,4 +31,13 @@ test('auras, buffs and vortices still stand calmly',()=>{
   const calm = PB324_MOVES.filter((m) => holdsIdle(m.id,pbActorBody(m.id))).map((m) => m.id);
   assert.ok(calm.length>=35,String(calm.length));
   assert.ok(calm.every((id) => !(id in ACTED_STANDING_MOVES)));
+});
+
+test('after the action the body stays in the drawing it struck with, not the one the cue names',()=>{
+  assert.equal(standingRelease('pb-191','ranged'),'melee');
+  assert.equal(standingRelease('pb-133','special'),'melee');
+  assert.equal(standingRelease('pb-064','ranged'),'ranged');
+  assert.equal(standingRelease('pb-001','ranged'),'ranged');
+  const scene = fs.readFileSync(new URL('../src/championship/presentation/dataArena/dataArenaPixiScene.js',import.meta.url),'utf8');
+  assert.match(scene,/reviewedArena\.observe\(plan\?\{\.\.\.event,pose:standingRelease\(event\.moveId,plan\.release\),/);
 });

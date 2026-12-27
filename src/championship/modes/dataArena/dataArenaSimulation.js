@@ -100,7 +100,7 @@ export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", 
 /** A power move stops the whole 3v3 this long, whoever casts it: its banner first, then the wide field to plan on (Owner 2026-12-25). */
 export const RELAY_POWER_HOLD_SECONDS = 2;
 
-export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, relayFilms = false, relayFieldCover = RELAY_FIELD_COVER, relayPlayerSide = null, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayRivalEase = null, relayRivalStrength = null, relayPersonalities = {}, relayAiSkill = null, relayRivalPassiveSkillII = {}, relayMechanic = null, relayRemote = null } = {}) {
+export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, relayFilms = false, relayFieldCover = RELAY_FIELD_COVER, relayPlayerSide = null, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayRivalEase = null, relayRivalStrength = null, relayAutoDifficulty = null, relayPersonalities = {}, relayAiSkill = null, relayRivalPassiveSkillII = {}, relayMechanic = null, relayRemote = null } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
   const initialAiDifficulty = normalizeAiDifficulty(aiDifficulty);
@@ -1949,9 +1949,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const TRIAL_WAIT_BY_DIFFICULTY = Object.freeze({ easy: 1.35, normal: 1, hard: 0.75 });
   // Owner 2026-12-01 (「他們的出招比較慢」): our fighters still cast about 30 times a minute; the wait is stretched 1.4x.
   const TRIAL_WAIT_PACE = 1.4;
-  function trialAttackWait() {
+  function trialAttackWait(difficulty = state.aiDifficulty) {
     const early = (state.tournament?.roundTime ?? 99) < 6 ? 1.45 : 1;
-    const ticks = Math.max(14, (22 + random() * 48) * 0.8 * early) * (TRIAL_WAIT_BY_DIFFICULTY[state.aiDifficulty] ?? 1);
+    const ticks = Math.max(14, (22 + random() * 48) * 0.8 * early) * (TRIAL_WAIT_BY_DIFFICULTY[difficulty] ?? 1);
     return ticks / 60 * TRIAL_WAIT_PACE;
   }
   // Trial move chains (連段, dataArenaChain.js). The attacker holds `chain` {count, tag, actionId, until, targetId,
@@ -6646,7 +6646,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             if (slotIdx >= 0) out.cast = slotIdx;
           }
           const pace = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
-          ai.attackDelay = bossFight ? 2.9 : pbRules ? trialAttackWait() * personaOf(player).wait : 0.24 + random() * 0.28;
+          ai.attackDelay = bossFight ? 2.9 : pbRules ? trialAttackWait(relayAutoDifficulty ?? state.aiDifficulty) * personaOf(player).wait : 0.24 + random() * 0.28;
         }
       }
     }

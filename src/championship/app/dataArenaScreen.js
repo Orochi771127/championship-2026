@@ -2782,11 +2782,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relayFilms: typeof relayTrial !== "undefined" && relayTrial,
       relayPlayerSide: (typeof relaySidePin !== "undefined" && relaySidePin) || (((matchSeed >>> 5) & 1) ? "left" : "right"), relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign), relayMechanic: campaign?.mechanic ?? null,
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
-      relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
+      // A gatekeeper and a fight with a stake on stronger rivals keep the full rival (Owner 2026-12-28 and 2026-11-10).
+      relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf(rivalBoostPercent > 0 || Boolean(campaign && !campaign.rivalRules)) : null,
       relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {},
       relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null,
-      // A main-line stage plays by its own rules, not by the player's rank (Owner 2026-12-28).
-      ...(campaign?.rivalRules ?? {})}:{}),
+      // A main-line stage plays by its own rules, not by the player's rank (Owner 2026-12-28); the player's own auto
+      // fighter keeps the pace of the rank. An overclocked stage pays crystals for a hard fight, so it stays one.
+      ...(rivalBoostPercent > 0 ? { relayRivalEase: "none" }
+        : campaign?.rivalRules && typeof relayTrial !== "undefined" && relayTrial ? { ...campaign.rivalRules, relayAutoDifficulty: aiDifficultyPref } : {})}:{}),
       // The other player's three stand as the rivals; both devices play the same rules, field and ends.
       ...(netMatch ? { moveSystem: "v2", relayRules: "pb", portrait: false, relayPlayerSide: netMatch.seat ? "right" : "left", relayRivalDraftResult: null, relayRivalRaising: null,
         relayRemote: { team: netMatch.team, host: netMatch.seat === 0 } } : {}) });

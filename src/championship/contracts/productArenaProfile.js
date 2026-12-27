@@ -52,8 +52,14 @@ export const ARENA_PROFILE_STATS = deepFreeze([
   { id: "WIS", value: "068", bound: 4, job: "ranged", gain: 0.25 },
   { id: "SPD", value: "06c", bound: 5, job: "speed", gain: 0.15 }
 ]);
-/** The AI rival's raising share by tamer rank: base + perRank x rank, at most max. */
-export const ARENA_RIVAL_RAISING = deepFreeze({ base: 0.1, perRank: 0.045, max: 0.5 });
+/**
+ * The AI rival's raising share by tamer rank: base + perRank x rank, at most max. A partner's whole training budget
+ * (100 points, 50 a stat) fills a third of its six stats, so a share of 0.33 is a partner trained to the end. The rival
+ * of an open match stays near half of that (Owner 2026-12-28: 「AI太強」; it stood at 0.33 at rank 5 and 0.5 at the top,
+ * more than any player can reach). `full` is the old curve, for the fights that were not to get easier: gatekeepers
+ * (Owner, the same day: 「但王關不會難」) and fights with a stake on stronger rivals (「no easy money」, 2026-11-10).
+ */
+export const ARENA_RIVAL_RAISING = deepFreeze({ base: 0.05, perRank: 0.012, max: 0.17, full: { base: 0.1, perRank: 0.045, max: 0.5 } });
 /** Resistance words in native order (070 heat, 074 cold, 078 light, 07c dark, 080 thunder). */
 export const ARENA_RESIST_AXES = Object.freeze(["HEAT", "COLD", "LIGHT", "DARK", "THUNDER"]);
 /** The most a fully raised resistance takes off a hit of its elements. */
@@ -118,10 +124,10 @@ export function arenaPartnerProfile({ fields = null, generation = 3, grade = nul
   });
 }
 
-/** The AI rival's raising share (0..ARENA_RIVAL_RAISING.max) at a tamer rank; an unknown rank reads as rank 0. */
-export function arenaRivalCompletion(rank) {
-  const r = Number.isSafeInteger(rank) && rank > 0 ? rank : 0;
-  return round4(Math.min(ARENA_RIVAL_RAISING.max, ARENA_RIVAL_RAISING.base + ARENA_RIVAL_RAISING.perRank * r));
+/** The AI rival's raising share at a tamer rank, on the open curve or the `full` one; an unknown rank reads as rank 0. */
+export function arenaRivalCompletion(rank, full = false) {
+  const r = Number.isSafeInteger(rank) && rank > 0 ? rank : 0, curve = full ? ARENA_RIVAL_RAISING.full : ARENA_RIVAL_RAISING;
+  return round4(Math.min(curve.max, curve.base + curve.perRank * r));
 }
 
 /** A profile with the same completion in every stat (the AI rival's), without the stage: the caller adds its own. */

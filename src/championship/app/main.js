@@ -5924,7 +5924,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       // ...and its whole 3v3 profile (life, energy, melee, guard, ranged, speed; stage included).
       arenaProfileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
       // ARENA_SPEED_RIVAL_20261201: the AI rival's own raising share, from the tamer rank (it no longer copies the player's).
-      rivalRaisingOf: () => arenaRivalCompletion(app.getTamerRank?.() ?? 0),
+      rivalRaisingOf: (full = false) => arenaRivalCompletion(app.getTamerRank?.() ?? 0, full),
       // ARENA_PERSONALITY_20261201: personalities for auto play; the AI follows the tamer rank (?arenaAi= pins a band for QA, on this computer only).
       personalityOf: (instanceId) => app.getPartnerPersonality?.(instanceId) ?? null,
       tamerRankOf: () => app.getTamerRank?.() ?? 0,

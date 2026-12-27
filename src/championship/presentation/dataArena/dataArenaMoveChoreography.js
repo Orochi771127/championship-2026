@@ -56,6 +56,9 @@ export const ACTED_STANDING_MOVES = Object.freeze({
 });
 
 const SHOT_TYPES = new Set(["BOLT", "SPREAD", "LANCE", "WAVE"]);
+/** The release drawing a move shows: the cue's own, or the one its standing blow is acted with. */
+export const standingRelease = (moveId, release) => ACTED_STANDING_MOVES[moveId] ?? release;
+
 /** Does this standing move keep the body idle? A blow, a throw and a shot that names its own pose do not: every partner has them drawn. */
 export const holdsIdle = (moveId, cue) => Boolean(cue?.stationaryPose) && !UNLOCKED_STATIONARY_MOVES.has(moveId) && !Object.hasOwn(ACTED_STANDING_MOVES, moveId)
   && !(cue.pose && SHOT_TYPES.has(pb324Move(moveId)?.type));
@@ -169,7 +172,7 @@ export function samplePbMoveChoreography({
   const authoredPose = stagedCue?.pose ?? null;
 
   // Determine release clip ('melee' | 'ranged' | 'special') respecting stagedCue.pose first, then archetype.
-  let releasePose = ACTED_STANDING_MOVES[action.moveId] ?? authoredPose?.release;
+  let releasePose = standingRelease(action.moveId, authoredPose?.release);
   if (!["melee", "ranged", "special"].includes(releasePose)) {
     if (archetype === "CANNON_SALVO" || archetype === "RANGED_VOLLEY") releasePose = "ranged";
     else if (archetype === "RUSH_STRIKE" || archetype === "COMBO_FLURRY" || archetype === "HEAVY_SLAM") releasePose = "melee";

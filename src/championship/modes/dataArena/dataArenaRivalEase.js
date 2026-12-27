@@ -10,7 +10,7 @@
 //   counter  the shortest pause of a counter-puncher once the player is committed to a move
 //   noise    added to how loosely it picks its moves
 //   sense    how much of the element match-up it sees when it picks a move (1 all, 0 none)
-//   swaps    how often in one match it may send in another partner before the first has fallen
+//   swaps    how often in one match it may call a standing partner back for another one (a fallen one is always replaced)
 //   hold     seconds it sits on a full team meter before it spends it
 //   aim      its aim in place of the difficulty's own (error in field units, share of the lead)
 
@@ -20,8 +20,8 @@ const NONE = { wait: 1, reflex: 0.015, counter: 0.12, noise: 0, sense: 1, swaps:
 export const RIVAL_EASE = deepFreeze({
   none: NONE,
   easy: { ...NONE, reflex: 0.16, counter: 0.5, hold: 2 },
-  normal: { wait: 1.3, reflex: 0.12, counter: 0.4, noise: 0.2, sense: 0.5, swaps: 1, hold: 2.5, aim: { aimError: 40, lead: 0.42 } },
-  hard: { wait: 1.25, reflex: 0.08, counter: 0.3, noise: 0.12, sense: 0.7, swaps: 1, hold: 2, aim: { aimError: 28, lead: 0.5 } },
+  normal: { wait: 1.5, reflex: 0.16, counter: 0.5, noise: 0.3, sense: 0.35, swaps: 1, hold: 3, aim: { aimError: 46, lead: 0.38 } },
+  hard: { wait: 1.35, reflex: 0.12, counter: 0.4, noise: 0.18, sense: 0.55, swaps: 1, hold: 2.3, aim: { aimError: 36, lead: 0.44 } },
   // The main line's first round: the game teaches here, the challenge comes with the harder tiers after 6-6.
   story: { ...NONE, wait: 1.25, reflex: 0.2, counter: 0.6, noise: 0.3, sense: 0.3, swaps: 0, hold: 4 }
 });
