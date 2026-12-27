@@ -1511,7 +1511,9 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 :root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__delta {
   display: flex;
   flex-direction: column;
+  flex-wrap: nowrap;
   align-items: flex-start;
+  justify-content: flex-start;
   gap: 2px;
   min-width: 0;
   padding: 6px 8px;
@@ -1520,6 +1522,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   background: color-mix(in srgb, var(--ax-yellow) 22%, var(--ax-paper-2));
 }
 :root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__delta-label {
+  flex: 0 0 auto;
   font-size: calc(10.5px * var(--text-scale, 1));
   font-weight: 800;
   color: var(--ax-ink-2);
