@@ -2,10 +2,11 @@
 // ending is told faster, the next key of a combo is lit, and every partner can be given a kit whose moves follow on.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { DATA_ARENA_RELAY, RELAY_LOADOUTS, RELAY_TRIAL_KIT_SIZE, relayKit } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 import { chainLinkTag, chainStarterTag, kitCombo, suggestedKit } from "../src/championship/modes/dataArena/dataArenaChain.js";
-import { PB324_MOVES, PB_TAIL_PACE, pb324ToRelayMove, relayHeldBeam, pbMovePlayOut, pbMovePlayRate, pbMoveScriptTail } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
+import { PB324_MOVES, PB_TAIL_PACE, pb324ToRelayMove, relayHeldBeam, pbMoveMatchTime, pbMovePlayOut, pbMoveScriptTail, pbMoveScriptTime } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 import { campaignMechanic, campaignRivals } from "../src/championship/contracts/productCampaign.js";
 import { MOVE_SHOWS } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
 
@@ -26,20 +27,51 @@ const casts = (sim, P) => sim.drainEvents().filter((e) => e.type === "CAST" && e
 const aimAt = (R, cast) => ({ cast, aimX: R.x, aimY: R.y });
 
 test("a long ending is told faster, never cut and never slower; moves with shows of their own keep their length", () => {
-  let faster = 0;
+  let faster = 0; const asWritten = [];
   for (const { id } of PB324_MOVES) {
-    const script = pbMoveScriptTail(id), held = pbMovePlayOut(id), rate = pbMovePlayRate(id);
-    assert.ok(held <= script + 1e-9 && rate >= 1, `${id}: ${script} -> ${held}`);
+    const script = pbMoveScriptTail(id), held = pbMovePlayOut(id);
+    assert.ok(held <= script + 1e-9, `${id}: ${script} -> ${held}`);
     const row = pb324ToRelayMove(id);
     if (MOVE_SHOWS[id]) { assert.equal(held, script, `${id} has shows of its own`); continue; }
     if (row.burstShots || relayHeldBeam(row)) { assert.equal(held, script, `${id} goes on firing after the release`); continue; }
     if (script <= PB_TAIL_PACE.free) { assert.equal(held, script, id); continue; }
     if ((row.recovery ?? 0) >= script) { assert.equal(held, script, `${id}: its own recovery holds the feet that long`); continue; }
+    if (held === script) { asWritten.push(id); continue; }
     assert.ok(held < script && held >= PB_TAIL_PACE.free && held <= Math.max(PB_TAIL_PACE.most, row.recovery ?? 0), `${id}: ${script} -> ${held}`);
-    assert.ok(Math.abs(held * rate - script) < 1e-9, `${id}: the script runs out as the feet are freed`);
+    assert.ok(Math.abs(pbMoveScriptTime(id, held) - script) < 1e-9, `${id}: the script runs out as the feet are freed`);
+    assert.ok([0, 0.1, PB_TAIL_PACE.free].every((t) => pbMoveScriptTime(id, t) === t), `${id}: a blow in the first moments is drawn as it lands`);
+    assert.ok([0.2, 0.5, script].every((s) => Math.abs(pbMoveScriptTime(id, pbMoveMatchTime(id, s)) - s) < 1e-9), `${id}: both ways agree`);
     faster++;
   }
-  assert.ok(faster > 150, `${faster} endings are faster`);
+  assert.ok(faster > 140, `${faster} endings are faster`);
+  assert.ok(asWritten.length <= 24, `only the moves with a late blow stay as written: ${asWritten}`);
+});
+
+test("no faster move lets go of the feet before its own last blow or slam", () => {
+  const early = [];
+  for (const { id } of PB324_MOVES) {
+    const script = pbMoveScriptTail(id), held = pbMovePlayOut(id);
+    if (held === script) continue;
+    for (const gap of [45, 150, 320]) {
+      const { sim, P, R } = duel([id, "pb-029", "pb-003", "pb-018"], gap);
+      sim.step(aimAt(R, 0));
+      let released = null, hp = R.hp;
+      for (let f = 1; f < 200 && (released == null || f - released <= script * 60 + 1); f++) {
+        sim.step({}); sim.drainEvents();
+        if (released == null && P.playOut > 0 && !P.lunge) released = f;
+        const t = released == null ? 0 : (f - released) / 60;
+        if (t > held + 0.02 && (R.hp < hp - 0.5 || P.metalBrace || P.flurry || P.backstab || P.grabSlam || P.tkSlam || P.leapSlam || P.burrow)) { early.push(`${id} at ${gap}: ${t.toFixed(2)} s, free at ${held.toFixed(2)} s`); break; }
+        hp = R.hp;
+      }
+    }
+  }
+  assert.deepEqual(early, []);
+});
+
+test("the 3v3 picture counts every ending on the same clock as the rules", () => {
+  const scene = readFileSync(new URL("../src/championship/presentation/dataArena/dataArenaPixiScene.js", import.meta.url), "utf8");
+  assert.equal(scene.split("state.time - stage.endAt").length - 1, 0, "no ending is counted in match seconds");
+  assert.ok(scene.split("sinceBlow(stage, state.time)").length - 1 >= 6); assert.match(scene, /pacedMove: tailPaced\(state\) \? sa\.moveId : null/); assert.match(scene, /tailPaced: tailPaced\(state\),/);
 });
 
 test("a move tapped right at the start of another one follows it; one tapped while staggered is forgotten", () => {
@@ -56,6 +88,38 @@ test("a move tapped right at the start of another one follows it; one tapped whi
   hurt.sim.step(aimAt(hurt.R, 0));
   for (let f = 0; f < 120; f++) hurt.sim.step({});
   assert.deepEqual(casts(hurt.sim, hurt.P), [], "a tap made while being struck does not fire late");
+});
+
+test("an ordinary blow, shorter than a quarter of a second, ends the remembering", () => {
+  const { sim, P, R } = duel(["pb-029", "pb-003", "pb-018", "pb-050"]);
+  P.recovery = 0.9;
+  sim.step(aimAt(R, 1)); P.hitstun = 0.12;
+  for (let f = 0; f < 90; f++) sim.step({});
+  assert.deepEqual(casts(sim, P), [], "the tap does not come out long after the blow");
+});
+
+test("a tap during a held beam waits for the beam, it is not refused", () => {
+  const beam = PB324_MOVES.map((m) => m.id).find((id) => relayHeldBeam(pb324ToRelayMove(id)));
+  const { sim, P, R } = duel([beam, "pb-003", "pb-018", "pb-050"]);
+  sim.step(aimAt(R, 0));
+  let tapped = false, refused = 0, went = false;
+  for (let f = 0; f < 300 && !went; f++) {
+    const tap = !tapped && P.beam && !(P.recovery > 0);
+    tapped ||= tap; P.energy = 100;
+    sim.step(tap ? aimAt(R, 1) : {});
+    for (const e of sim.drainEvents()) { if (e.type === "CAST_REFUSED") refused++; if (e.type === "CAST" && e.casterId === P.id && e.moveId === "pb-003") went = true; }
+  }
+  assert.ok(tapped && went, `tapped ${tapped}, went ${went}`); assert.equal(refused, 0);
+});
+
+test("a tap on a move that is still cooling is refused at once and leaves the good tap alone", () => {
+  const { sim, P, R } = duel(["pb-029", "pb-003", "pb-018", "pb-050"]);
+  P.recovery = 0.6; P.cooldowns = { "pb-018": 5 };
+  sim.step(aimAt(R, 1)); sim.drainEvents();
+  sim.step(aimAt(R, 2));
+  assert.deepEqual(sim.drainEvents().filter((e) => e.type === "CAST_REFUSED").map((e) => [e.reason, e.slot]), [["COOLDOWN", 2]]);
+  for (let f = 0; f < 60; f++) sim.step({});
+  assert.deepEqual(casts(sim, P), ["pb-003"]);
 });
 
 test("a remembered tap has an end, and a newer tap replaces it", () => {
@@ -103,7 +167,7 @@ test("one key at most is lit, only while a combo is open, and pressing it carrie
 });
 
 test("a gatekeeper fight keeps the pace it was tuned at: whole endings, and an early tap is not remembered", () => {
-  const long = PB324_MOVES.map((m) => m.id).find((id) => !MOVE_SHOWS[id] && pbMoveScriptTail(id) > 0.9 && ["ZONE", "NOVA"].includes(pb324ToRelayMove(id).type) && pbMovePlayRate(id) > 1.3);
+  const long = PB324_MOVES.map((m) => m.id).find((id) => !MOVE_SHOWS[id] && pbMoveScriptTail(id) > 0.9 && ["ZONE", "NOVA"].includes(pb324ToRelayMove(id).type) && pbMoveScriptTail(id) - pbMovePlayOut(id) > 0.2);
   const team = ["ember-lizard", "frost-drake", "corona-cub"];
   const held = (boss) => {
     const sim = createDataArenaSimulation({ seed: 19, mode: "RELAY", relayRules: "pb", moveSystem: "v2", relayFieldControls: true, partnerId: team[0], relayReserveId: team[1], relayThirdId: team[2], relayPlayerSide: "left",

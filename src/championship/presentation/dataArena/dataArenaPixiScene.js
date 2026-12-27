@@ -21,7 +21,7 @@ import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 
 import { firebirdPose, usesFirebird } from './dataArenaFirebird.js';
 import { pb324MoveName } from '../../modes/dataArena/dataArenaPb324Catalog.js';
-import { PB324_BODY_NEEDS, PB_GROUND_MOVE_IDS, pbMovePlayRate } from '../../modes/dataArena/dataArenaPb324Catalog.js';
+import { PB324_BODY_NEEDS, PB_GROUND_MOVE_IDS, pbMoveScriptTime } from '../../modes/dataArena/dataArenaPb324Catalog.js';
 import { createArenaFlightView } from '../../modes/dataArena/dataArenaFlight.js';
 import { wingedPartner } from '../../contracts/wingedPartners.js';
 import { getLocale } from '../../text/locale.js';
@@ -86,9 +86,9 @@ function revealedBurstSpecies(burst, now) {
 
 const T = DATA_ARENA_TERRAIN;
 const TAU = Math.PI * 2;
-// Script seconds since a move's blow: a long ending is told faster (`pbMovePlayRate`), so it is over as the feet are freed.
-const playRate = (state, moveId) => (state.relayRules === 'pb' && !state.relay?.boss ? pbMovePlayRate(moveId) : 1); // not against a gatekeeper
-const sinceBlow = (stage, time) => (time - stage.endAt) * (stage.rate ?? 1);
+// Script seconds since a move's blow: a long ending is told faster (`pbMoveScriptTime`), so it is over as the feet are freed.
+const tailPaced = (state) => state.relayRules === 'pb' && !state.relay?.boss; // not against a gatekeeper
+const sinceBlow = (stage, time) => (stage.pacedMove ? pbMoveScriptTime(stage.pacedMove, time - stage.endAt) : time - stage.endAt);
 
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -1124,7 +1124,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               && body.hp > 0 && seq !== DATA_ARENA_SEQUENCES.HIT && seq !== DATA_ARENA_SEQUENCES.DOWN && seq !== DATA_ARENA_SEQUENCES.WIN
               && (showAction = actionToFinish(body, showAction, { speed: Math.hypot(vx, vy) }))) {
             pbChoreo = samplePbMoveChoreography({
-              playRate: playRate(state, showAction.moveId),
+              tailPaced: tailPaced(state),
               action: showAction,
               body,
               time: state.time,
@@ -1370,7 +1370,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const restY = sprite.y, restHop = actionHop;
         {
           const sa = interrupted ? null : body.action, cueNow = sa?.moveId ? pbActorBody(sa.moveId) : null;
-          if (cueNow && stage.id !== sa.id) stage = { id: sa.id, cue: cueNow, acted: reducedMotion ? null : showsOwnBody(sa.moveId), angle: sa.angle ?? (facing > 0 ? 0 : Math.PI), startLeft: 0, dashTotal: 1, endAt: null, ax: body.x, ay: body.y, lift: 0, liftStart: 0, liftEnd: 0, offX: 0, alpha: 1, rate: playRate(state, sa.moveId) };
+          if (cueNow && stage.id !== sa.id) stage = { id: sa.id, cue: cueNow, acted: reducedMotion ? null : showsOwnBody(sa.moveId), angle: sa.angle ?? (facing > 0 ? 0 : Math.PI), startLeft: 0, dashTotal: 1, endAt: null, ax: body.x, ay: body.y, lift: 0, liftStart: 0, liftEnd: 0, offX: 0, alpha: 1, pacedMove: tailPaced(state) ? sa.moveId : null };
           // A move with shows of its own plays its body itself: the older cue stays out, or lets go when the cast closes.
           const cue = stage.acted === 'own' || (stage.acted && !sa) ? null : stage.cue;
           if (cue && !reducedMotion && state.gameMode === 'RELAY') {

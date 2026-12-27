@@ -1504,14 +1504,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const effCode = mu?.effectiveness ?? 'NEUTRAL';
       const inRange = mu ? mu.inRange : true;
       const hudState = snap.relay?.moveStates?.[slot] ?? "";
-      // 3v3: while a combo is open, the one key that carries it on is lit (never two at once).
-      const link = gameMode === 'RELAY' && snap.relay?.comboSlot === slot;
+      // 3v3: while a combo is open, the one key that carries it on is lit (never two at once, and none once a move waits to go).
+      const link = gameMode === 'RELAY' && snap.relay?.comboSlot === slot && !snap.relay.moveStates?.includes("QUEUED");
       const value = `${cool}|${move.ready ? 1 : 0}|${kit.energy >= move.energy ? 1 : 0}|${kit.casting === move.id ? 1 : 0}|${effCode}|${inRange ? 1 : 0}|${link && hudState !== "QUEUED" ? "LINK" : hudState}`;
       const apply = (node, v) => {
         const [c, ready, energy, casting, eff, rng, hs] = v.split("|");
         // Trial: a called move shows it is waiting to go; a target behind cover reads as blocked, not out of range.
         node.classList.toggle("is-queued", hs === "QUEUED");
         node.classList.toggle("is-link", hs === "LINK");
+        if (hs === "LINK") node.setAttribute("aria-current", "true"); else node.removeAttribute("aria-current");
         node.classList.toggle("is-blocked", hs === "SIGHT" || hs === "SPENT");
         setCool(node, c);
         node.classList.toggle("is-cooling", Number(c) > 0);
@@ -3581,18 +3582,21 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       return line;
     }
     const bestKits = new Map(); // working one out takes a few milliseconds
-    /** The combo these moves play, as the keys to press in order, and one tap to set up the best one. */
+    const ownKits = new Map(); // what the player had before the suggested one, to go back to
+    /** The combo these moves play, as their pictures in the order to press, and one tap to set up the best one (or to go back). */
     function comboLine(id, moves) {
       const line = el("div", "da-combo"), order = kitCombo(moves);
       if (!bestKits.has(id)) bestKits.set(id, relayKit(id, suggestedKit(RELAY_LOADOUTS[id], { size: kitSizeUi(), element: relayPartner(id)?.element10 ?? null }), kitSizeUi()).moves);
       const best = bestKits.get(id);
       const route = el("span", "da-combo__route");
       route.append(el("span", "da-combo__label", t(order.length ? "relay.combo" : "relay.combo.none")));
-      order.forEach((slot, i) => { if (i) route.append(el("span", "da-combo__then", "▸")); route.append(el("b", "da-combo__key", String(slot + 1))); });
-      if (order.length) route.setAttribute("aria-label", `${t("relay.combo")} ${order.map((slot) => moveName(moves[slot])).join(" → ")}`);
+      order.forEach((slot, i) => { if (i) route.append(el("span", "da-combo__then", "▸")); const icon = arenaMoveIcon(moves[slot]), key = el("span", "da-combo__key", icon.length ? "" : moveName(moves[slot])); key.append(...icon); route.append(key); });
+      if (order.length) route.setAttribute("role", "img"), route.setAttribute("aria-label", `${t("relay.combo")} ${order.map((slot) => moveName(moves[slot])).join(" → ")}`);
       line.append(route);
-      if (best.some((moveId, slot) => moves[slot] !== moveId)) line.append(button("da-btn da-combo__set", t("relay.combo.set"), () => {
-        relayLoadouts[id] = [...best]; records.setRelayLoadout(id, relayLoadouts[id]); openChips = null; tick(); refresh();
+      const isBest = best.every((moveId, slot) => moves[slot] === moveId), back = isBest ? ownKits.get(id) : null;
+      if (!isBest || back) line.append(button("da-btn da-combo__set", t(back ? "relay.combo.undo" : "relay.combo.set"), () => {
+        if (back) ownKits.delete(id); else ownKits.set(id, [...moves]);
+        relayLoadouts[id] = [...(back ?? best)]; records.setRelayLoadout(id, relayLoadouts[id]); openChips = null; tick(); refresh();
       }, signal));
       return line;
     }

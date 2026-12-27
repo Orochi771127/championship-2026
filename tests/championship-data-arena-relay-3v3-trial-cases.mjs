@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 import { computeMoveReach } from "../src/championship/modes/dataArena/dataArenaUnifiedAI.js";
-import { PB324_MOVES, pb324ToRelayMove, pbMovePlayOut, pbMovePlayRate } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
+import { PB324_MOVES, pb324ToRelayMove, pbMovePlayOut, pbMoveMatchTime, pbMoveScriptTime } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 import { pbActorBody } from "../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { relaySpeciesStats, relayHitRatio, RELAY_STAT_MEDIANS } from "../src/championship/modes/dataArena/dataArenaSpeciesStats.js";
@@ -1278,9 +1278,9 @@ test("a move plays to its end before its caster acts: no walk, dash or guard mid
 const drawnAfter = (id) => { const cue = pbActorBody(id); return (cue?.strike?.hold ?? 0) + (cue?.after?.time ?? 0); };
 
 test("every PB move: the rules hold the caster exactly as long as its body is drawn acting (Owner 2026-12-20)", () => {
-  // Since 2026-12-28 the picture tells a long ending faster (`pbMovePlayRate`), so the script runs out as the feet are freed.
-  for (const { id } of PB324_MOVES) { const held = pbMovePlayOut(id), rate = pbMovePlayRate(id);
-    assert.ok(Math.abs(held * rate - drawnAfter(id)) < 0.006, `${id}: held ${held} s at ${rate}, drawn ${drawnAfter(id)} s`); }
+  // Since 2026-12-28 the picture tells a long ending faster (`pbMoveScriptTime`): the script runs out as the feet are freed.
+  for (const { id } of PB324_MOVES) { const told = pbMoveScriptTime(id, pbMovePlayOut(id));
+    assert.ok(Math.abs(told - drawnAfter(id)) < 0.006, `${id}: held ${pbMovePlayOut(id)} s, by then ${told} s of ${drawnAfter(id)} s are told`); }
   assert.equal(pbMovePlayOut("no-such-move"), 0);
 });
 
@@ -1323,7 +1323,7 @@ test("every PB move: a pushed stick does not walk the caster before its move is 
       spots.push([P.x, P.y]);
       hurt ||= P.hitstun > 0 || P.hp <= 0;
       // The drawing's own clock: the pose starts when the move has left the body and its rush is over.
-      if (drawnTo == null && P.action?.moveId === moveId && P.action.releasedAt != null && !P.lunge) drawnTo = f + Math.floor(drawnAfter(moveId) / pbMovePlayRate(moveId) * 60);
+      if (drawnTo == null && P.action?.moveId === moveId && P.action.releasedAt != null && !P.lunge) drawnTo = f + Math.floor(pbMoveMatchTime(moveId, drawnAfter(moveId)) * 60);
       // Some moves hold on for longer by their own rule: a volley, a beam, roots, a burrow, the run home, its own sleep.
       if (free == null && drawnTo != null && f >= drawnTo && !P.burstShots && !P.beam && !(P.root > 0) && !P.regen && !(P.sleep > 0) && !P.burrow && !P.homeRun) free = f;
     }

@@ -4548,20 +4548,27 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       && powerCharged(player) && player.energy >= (moveFor(id, true)?.energy ?? Infinity) && canCast(player, id);
   }
   function playerKitInput(input) {
+    // 3v3 (2026-12-28): a tap made while the fighter is busy with its own move is kept until that one is over. AUTO has its
+    // own called move, and a gatekeeper fight keeps the rule it was tuned with.
+    const keepsTaps = pbRules && !bossFight && state.controlMode !== "AUTO";
+    const acting = keepsTaps && Boolean((player.beam && !player.beam.dead) || moveInPlay(player) || player.homeRun); // no move goes out now
+    const usableFor = (slot) => (player.state === "NORMAL" || player.state === "RIDING") && !player.cast && !player.lunge && !acting && (!relayMode || player.recovery <= 0 || linkPress(slot));
     if (input.ult || Number.isInteger(input.cast)) {
-      const usableNow = (player.state === "NORMAL" || player.state === "RIDING") && !player.cast && !player.lunge && (!relayMode || player.recovery <= 0 || linkPress(input.cast));
-      if (usableNow || state.aiSettings.inputBuffer !== false) {
+      const usableNow = usableFor(input.cast);
+      const cooling = keepsTaps && !usableNow && !input.ult && remainingCooldown(player, kitMoveIds(player)[input.cast]) > DATA_ARENA_RELAY.tapMemory;
+      // A move that will still be cooling is refused at once: it neither waits nor takes the place of a good tap.
+      if (cooling) emit({ type: "CAST_REFUSED", reason: "COOLDOWN", slot: input.cast });
+      else if (usableNow || state.aiSettings.inputBuffer !== false) {
         // A pointed press keeps its aim relative to the caster, so a buffered cast still goes where it was pointed.
         const pointed = !input.autoAim && input.aimX !== null ? { dx: input.aimX - player.x, dy: input.aimY - player.y } : null;
         kitBuffer = { ult: input.ult, cast: Number.isInteger(input.cast) ? input.cast : null, autoAim: input.autoAim, pointed, left: DATA_ARENA_ENERGY.inputBuffer, kept: 0 };
       }
     }
     if (!kitBuffer) return;
-    const usable = (player.state === "NORMAL" || player.state === "RIDING") && !player.cast && !player.lunge && (!relayMode || player.recovery <= 0 || linkPress(kitBuffer.cast));
-    if (!usable) {
-      // 3v3: a move tapped while the fighter is still busy with its own last one is remembered until that one is over
-      // (2026-12-28: a tap early in a long move was forgotten, so combos broke). Being struck is not being busy.
-      const busy = pbRules && !bossFight && !((player.hitstun ?? 0) > 0) && (moveLocked(player) || player.lunge || moveInPlay(player) || player.recovery > 0 || player.state === "DASH");
+    // Being struck is not being busy: only the usual quarter second is left of a tap made before the blow.
+    if (keepsTaps && (player.hitstun ?? 0) > 0) kitBuffer.kept = DATA_ARENA_RELAY.tapMemory;
+    if (!usableFor(kitBuffer.cast)) {
+      const busy = keepsTaps && (acting || moveLocked(player) || player.lunge || player.recovery > 0 || player.state === "DASH");
       if (busy && kitBuffer.kept < DATA_ARENA_RELAY.tapMemory) kitBuffer.kept += DT;
       else kitBuffer.left -= DT;
       if (kitBuffer.left <= 0) kitBuffer = null;
