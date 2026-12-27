@@ -3229,10 +3229,17 @@ async function mountHuntResult() {
     root,
     source: expeditionSource,
     hudArt,
-    onAfterConfirm(target) {
+    onAfterConfirm(target, meta = null) {
       if (app.getScreen?.() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) return;
       if (target === "roster") app.openPartnerList?.();
       else if (target === "battle") app.openBattle?.();
+      else if (target === "hunt") {
+        expeditionSource?.intents.openGate();
+        if (meta?.gateId && app.getGateAdmission?.(meta.gateId)?.canConfigure) {
+          expeditionSource?.intents.selectGate(meta.gateId);
+          expeditionSource?.intents.confirmGate();
+        }
+      }
     }
   });
 }

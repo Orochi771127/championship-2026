@@ -4629,13 +4629,58 @@ export function createChampionshipStandaloneApp({
         if(!Number.isInteger(index)||!nativeHuntSpeciesByIndex(index)?.generation)return null;
         return projectNativeIndividualStats(profile);
       }
+      const gradeRank = (value) => ({ UR: 5, S: 4, A: 3, B: 2, C: 1 })[value] ?? 0;
+      const bestBaseFor = (species, gradeObj) => {
+        const candidates = basesFor(species);
+        if (!candidates.length) return null;
+        let best = null;
+        for (const home of candidates) {
+          const line = fusionLineOf(home.instanceId, species);
+          const preview = fuseSyncPartners(staged.state, home.instanceId, [{ instanceId: null, grade: gradeObj, line }], { bonusPercent: talent('fusionExpPercent') });
+          if (!preview?.summary) continue;
+          const level = syncOf(staged.state, home.instanceId).level;
+          const hGrade = gradeRank(partnerGradeOf(syncLevels, home.instanceId)?.grade);
+          const score = (line >= 1 ? 100000 : 0) + level * 100 + hGrade * 10;
+          if (!best || score > best.score) {
+            best = {
+              score,
+              instanceId: home.instanceId,
+              displayName: home.displayName ?? speciesDisplayName(home.speciesId),
+              line,
+              expGain: preview.summary.amount,
+              levelBefore: preview.summary.before.level,
+              levelAfter: preview.summary.after.level,
+              starBefore: preview.summary.stars?.before?.star ?? 0,
+              starAfter: preview.summary.stars?.after?.star ?? 0
+            };
+          }
+        }
+        return best ? Object.freeze({
+          instanceId: best.instanceId, displayName: best.displayName, line: best.line, expGain: best.expGain,
+          levelBefore: best.levelBefore, levelAfter: best.levelAfter, starBefore: best.starBefore, starAfter: best.starAfter
+        }) : null;
+      };
+      const cardEntries = huntRuntime?.getOnCardEntries() ?? [];
+      const registeredSet = new Set(registeredSpeciesValue ?? []);
       const rows = [
-        ...(huntRuntime?.getOnCardEntries() ?? []).map((entry) => Object.freeze({
-          key: `card:${entry.wildId}`, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,
-          displayName: entry.displayName ?? speciesDisplayName(entry.speciesId), canRelease: true,
-          canFuse: basesFor(entry.nativeProfile?.fields?.['000']).length > 0,
-          instinct: huntInstincts.get(entry.wildId) ?? 'NORMAL', grade: huntGrades.get(entry.wildId)?.grade ?? null,
-          selected: entry.wildId === huntResult.wildId })),
+        ...cardEntries.map((entry) => {
+          const speciesIdx = entry.nativeProfile?.fields?.['000'];
+          const gradeObj = huntGrades.get(entry.wildId) ?? null;
+          const grade = gradeObj?.grade ?? null;
+          const instinct = huntInstincts.get(entry.wildId) ?? 'NORMAL';
+          const isNewSpecies = Boolean(entry.speciesId) && !registeredSet.has(entry.speciesId);
+          const quickFuseBase = bestBaseFor(speciesIdx, gradeObj);
+          const canFuse = basesFor(speciesIdx).length > 0;
+          const safeAutoFuse = Boolean(quickFuseBase && !isNewSpecies && grade !== "S" && grade !== "UR" && instinct === "NORMAL");
+          return Object.freeze({
+            key: `card:${entry.wildId}`, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,
+            displayName: entry.displayName ?? speciesDisplayName(entry.speciesId), canRelease: true,
+            canFuse, quickFuseBase, safeAutoFuse, isNewSpecies,
+            comboBits: Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0,
+            instinct, grade,
+            selected: entry.wildId === huntResult.wildId
+          });
+        }),
         ...homes.map((entry) => Object.freeze({
           key: `home:${entry.instanceId}`, kind: "HOME", stats:resultStats(raisingNativeProfile(entry.instanceId)), weightG:partnerGOf(entry.speciesId), id: entry.instanceId, speciesId: entry.speciesId,
           displayName: entry.displayName ?? speciesDisplayName(entry.speciesId),
@@ -4646,10 +4691,17 @@ export function createChampionshipStandaloneApp({
             && basesFor(fusionSpeciesOf(entry.instanceId), entry.instanceId).length > 0,
           canRelease: !stagedBases.has(entry.instanceId) }))
       ];
+      const stagedFusionsList = huntResult.fusions ?? [];
+      const comboBits = cardEntries.reduce((sum, entry) => sum + (Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0), 0)
+        + stagedFusionsList.reduce((sum, fusion) => sum + (Number.isSafeInteger(fusion.comboBits) ? fusion.comboBits : 0), 0);
+      const huntDayPreview = tamerDailyExp(talentState(), journeyLocalDay(), 'HUNT');
+      const projectedTamerExp = cardEntries.reduce((sum, entry) => sum + tamerCaptureExp(huntGrades.get(entry.wildId)?.grade), 0)
+        + stagedFusionsList.length * TAMER_EXP.FUSION + huntDayPreview.amount;
+      const originGate = getChampionshipGate(huntResult.originGateId ?? confirmedGateId);
       const fusionRow = rows.find((row) => row.key === huntResult.pendingFusionKey) ?? null;
       let pendingFusion = null;
       if (fusionRow) {
-        const card = fusionRow.kind === "CARD" ? (huntRuntime?.getOnCardEntries() ?? []).find((entry) => entry.wildId === fusionRow.id) : null;
+        const card = fusionRow.kind === "CARD" ? cardEntries.find((entry) => entry.wildId === fusionRow.id) : null;
         const species = card ? card.nativeProfile?.fields?.['000'] : fusionSpeciesOf(fusionRow.id);
         const grade = card ? huntGrades.get(fusionRow.id) ?? null : partnerGradeOf(syncLevels, fusionRow.id);
         pendingFusion = Object.freeze({ row: fusionRow,
@@ -4663,7 +4715,10 @@ export function createChampionshipStandaloneApp({
               displayName: home.displayName ?? speciesDisplayName(home.speciesId), preview: preview?.summary ? Object.freeze({ ...preview.summary, inherit }) : null });
           })) });
       }
-      return Object.freeze({ ...huntResult, rows: Object.freeze(rows), pendingFusion, ranchCapacity:{used:ranchUsedG(homes),max:ranchCapacityG()},
+      return Object.freeze({ ...huntResult, rows: Object.freeze(rows), pendingFusion,
+        gateName: originGate?.displayName ?? null,
+        comboBits, projectedTamerExp, stagedFusionCount: stagedFusionsList.length,
+        ranchCapacity:{used:ranchUsedG(homes),max:ranchCapacityG()},
         pendingRelease: rows.find((row) => row.key === huntResult.pendingReleaseKey) ?? null });
     },
 
@@ -7814,8 +7869,10 @@ export function createChampionshipStandaloneApp({
         }
         const candidateBook = retainOwnedBookSpecies(registeredSpeciesValue, creature, candidateRaising.collection);
         // OWNER_APPROVED_ADAPTATION 2026-10-28: a lure -> disable -> rope chain
-        // (and a Clone Rope imprint) pays bonus bits in this same Home save.
-        const comboBits = entries.reduce((sum, entry) => sum + (Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0), 0);
+        // (and a Clone Rope imprint) pays bonus bits in this same Home save,
+        // including combo catches staged for direct fusion on the Hunt Result screen.
+        const comboBits = entries.reduce((sum, entry) => sum + (Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0), 0)
+          + stagedFusions.reduce((sum, fusion) => sum + (Number.isSafeInteger(fusion.comboBits) ? fusion.comboBits : 0), 0);
         const bonusShop = comboBits > 0 && shop ? createShopRuntime({ snapshot: shop.toSave(), allowRepeatedCages: playtestPolicy?.enabled === true,
           allItemsVisible: playtestPolicy?.shopOpen === true, progression: progressionContext() }) : null;
         bonusShop?.creditBits(comboBits, { evidence: 'OWNER_APPROVED_ADAPTATION' }); // capped at the wallet limit
@@ -7932,6 +7989,8 @@ export function createChampionshipStandaloneApp({
       const pending = this.getHuntResult()?.pendingFusion, base = pending?.bases.find((entry) => entry.instanceId === baseId);
       if (!pending?.row.canFuse || !base?.preview) return false;
       const row = pending.row;
+      const cardEntry = row.kind === "CARD" ? (huntRuntime?.getOnCardEntries() ?? []).find((entry) => entry.wildId === row.id) : null;
+      const comboBits = Number.isSafeInteger(cardEntry?.combo?.bits) ? cardEntry.combo.bits : 0;
       const grade = row.kind === "CARD" ? huntGrades.get(row.id) ?? null : partnerGradeOf(syncLevels, row.id);
       let releasedHomeIds = huntResult.releasedHomeIds ?? [];
       if (row.kind === "CARD") {
@@ -7943,8 +8002,42 @@ export function createChampionshipStandaloneApp({
         displayName: selected ? selected.displayName ?? speciesDisplayName(selected.speciesId) : null,
         releasedHomeIds: Object.freeze(releasedHomeIds), pendingFusionKey: null, commitError: null,
         fusions: Object.freeze([...(huntResult.fusions ?? []), Object.freeze({ kind: row.kind, id: row.id, baseId,
-          line: base.line, grade, displayName: row.displayName })]) });
+          line: base.line, grade, displayName: row.displayName, comboBits })]) });
       publishScreens(); return true;
+    },
+
+    /**
+     * HUNT_RESULT_UX_20261227: safely direct-fuse all eligible non-S, registered,
+     * normal-instinct catches into their best same-line home partner in one tap.
+     */
+    autoFuseSafeHuntCatches() {
+      if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive || huntResult?.pendingReleaseKey || huntResult?.pendingFusionKey) {
+        return Object.freeze({ ok: false, fusedCount: 0, totalExp: 0 });
+      }
+      let fusedCount = 0, totalExp = 0;
+      const stagedAdditions = [];
+      const current = this.getHuntResult();
+      for (const row of (current?.rows ?? [])) {
+        if (row.kind !== "CARD" || !row.safeAutoFuse || !row.quickFuseBase?.instanceId) continue;
+        const cardEntry = (huntRuntime?.getOnCardEntries() ?? []).find((entry) => entry.wildId === row.id);
+        if (!cardEntry) continue;
+        const grade = huntGrades.get(row.id) ?? null;
+        const comboBits = Number.isSafeInteger(cardEntry.combo?.bits) ? cardEntry.combo.bits : 0;
+        if (!huntRuntime.releaseOnCardEntry(row.id)) continue;
+        stagedAdditions.push(Object.freeze({ kind: "CARD", id: row.id, baseId: row.quickFuseBase.instanceId,
+          line: row.quickFuseBase.line, grade, displayName: row.displayName, comboBits }));
+        fusedCount += 1;
+        totalExp += row.quickFuseBase.expGain ?? 0;
+      }
+      if (fusedCount === 0) return Object.freeze({ ok: false, fusedCount: 0, totalExp: 0 });
+      const selected = huntRuntime.getOnCardEntries()[0] ?? null;
+      huntResult = Object.freeze({ ...huntResult, wildId: selected?.wildId ?? null,
+        speciesId: selected?.speciesId ?? null, speciesLabel: selected ? speciesDisplayName(selected.speciesId) : null,
+        displayName: selected ? selected.displayName ?? speciesDisplayName(selected.speciesId) : null,
+        pendingFusionKey: null, commitError: null,
+        fusions: Object.freeze([...(huntResult.fusions ?? []), ...stagedAdditions]) });
+      publishScreens();
+      return Object.freeze({ ok: true, fusedCount, totalExp });
     },
 
     /**

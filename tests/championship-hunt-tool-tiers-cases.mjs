@@ -62,7 +62,7 @@ test("an old save keeps what it held: ropes become 15 of the best tier, ammo mov
   assert.equal(family(shop, "wire-magnet").tier, 0);
   assert.equal(family(shop, "wire-magnet").owned, 6);
   assert.deepEqual([50, 51, 52].map(i => save.quantities[i]), [0, 0, 1]);
-  assert.equal(shop.memoryCardCapacityG(), 96);
+  assert.equal(shop.memoryCardCapacityG(), 140);
   assert.deepEqual(save.toolTiers["memory-card"], 2);
   // A migrated save is never migrated twice.
   const again = createShopRuntime({ snapshot: save, allItemsVisible: true });
@@ -133,9 +133,16 @@ test("locked tiers stay locked until their own unlock", () => {
   assert.equal(shop.upgradeHuntFamily("rope-swift").ok, true);
 });
 
-test("the memory card: 32 -> 64 -> 96 G for bits, then 128 / 160 / 200 / 256 G for bits or test diamonds", () => {
+test("the memory card: 60 -> 100 -> 140 G for bits (100 G at Rank 1 for 2,400 Bits), then 180 / 220 / 260 / 320 G for bits or test diamonds", () => {
+  const rankCheck = createShopRuntime({ bits: 10_000 });
+  assert.equal(rankCheck.memoryCardCapacityG(), 60);
+  assert.equal(family(rankCheck, "memory-card").next.unlocked, false, "100 G requires Tamer Rank 1");
+  assert.equal(family(rankCheck, "memory-card").next.unlock?.parameter, 1);
+  rankCheck.setProgression({ tamerRank: 1 });
+  assert.equal(family(rankCheck, "memory-card").next.unlocked, true, "100 G unlocks at Tamer Rank 1");
+  assert.equal(family(rankCheck, "memory-card").next.bits, 2400);
   const shop = createShopRuntime({ bits: 9_999_999, allItemsVisible: true });
-  assert.equal(shop.memoryCardCapacityG(), 32);
+  assert.equal(shop.memoryCardCapacityG(), 60);
   const sizes = [], prices = [];
   while (family(shop, "memory-card").next) {
     const next = family(shop, "memory-card").next;
@@ -146,8 +153,8 @@ test("the memory card: 32 -> 64 -> 96 G for bits, then 128 / 160 / 200 / 256 G f
     assert.equal(shop.getBits(), currency === "DIAMONDS" ? bits : bits - next.bits, "diamond sizes charge no bits here");
     sizes.push(shop.memoryCardCapacityG());
   }
-  assert.deepEqual(sizes, [64, 96, 128, 160, 200, 256]);
-  assert.deepEqual(prices, [[4850, null], [9850, null], [150000, 300], [350000, 500], [800000, 800], [1800000, 1200]]);
+  assert.deepEqual(sizes, [100, 140, 180, 220, 260, 320]);
+  assert.deepEqual(prices, [[2400, null], [9850, null], [150000, 300], [350000, 500], [800000, 800], [1800000, 1200]]);
   assert.deepEqual([50, 51, 52].map(i => shop.toSave().quantities[i]), [0, 0, 1], "one card");
   assert.equal(shop.upgradeHuntFamily("memory-card").reason, "MAX_TIER");
   // The 64 G row cannot be bought on its own any more.
@@ -171,7 +178,7 @@ test("the bag lists each family once, badged by tier, and the memory card by siz
   const shop = legacy({ 4: 1, 5: 1, 16: 19, 17: 3, 50: 1, 51: 1, 52: 1 });
   shop.upgradeHuntFamily("memory-card");
   const hunt = backpackSections(shop.getFrame()).find(s => s.category === "HUNT_ITEMS").items;
-  assert.deepEqual(hunt.map(i => i.name), ["捕捉繩 β", "手槍 β", "心核記憶卡 128 G"]);
+  assert.deepEqual(hunt.map(i => i.name), ["捕捉繩 β", "手槍 β", "心核記憶卡 180 G"]);
   assert.deepEqual(hunt.map(i => i.tierBadge), [undefined, undefined, "Lv.4"], "the tier is in the name; the card wears its level");
 });
 
