@@ -40,6 +40,19 @@ test('every winged partner has a take-off, a wing beat and a landing among its o
   assert.equal(createArenaFlightArt(documentOf('MA21')), null, 'no wings, no flight');
 });
 
+test('a redrawn partner flies on its own flight clips, never on its new attack drawings', () => {
+  const document = documentOf('UL31'), old = readJson('assets/production/characters/chibi-pixel-20261123/UL31/animation.public-v1.json');
+  assert.ok(document.clips.some((c) => c.action === 'fly'), 'the redrawn set must be the selected one');
+  const own = createArenaFlightArt(document), was = createArenaFlightArt(old);
+  for (const heading of HEADINGS) {
+    const clip = document.clips.find((c) => c.mode === 'arena' && c.action === 'fly' && c.direction === heading);
+    assert.deepEqual(own.setOf(heading).fly.map((f) => f.assetId), clip.frames.map((f) => f.assetId), heading);
+    const blows = new Set(document.clips.filter((c) => c.mode === 'arena' && c.action === 'melee').flatMap((c) => c.frames.map((f) => f.assetId)));
+    assert.ok(own.setOf(heading).fly.every((f) => !blows.has(f.assetId)), heading);
+    assert.ok(was.setOf(heading), 'the earlier set still flies by the table');
+  }
+});
+
 test('a flight gathers, climbs, stays up, tires, and settles without a jump in height', () => {
   const flight = createArenaFlight('species-154'), phases = [];
   let last = 0;

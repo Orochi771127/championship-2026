@@ -7,6 +7,9 @@ import { isOwnSpecial, ownSpecialOf, ownSpecialRecord } from '../../modes/dataAr
 
 export const SHOW_PICTURES = 48; // the most pictures of one special at once, as in the normal battle
 const TICKS = 60, BLOW_DELAY = 0.05; // ticks a second; from the release to the blow (ZONE delay of the special's rule)
+/** How the body acts its own special: it gathers through the wind-up, then lets go in its big casting pose (without a plan it would only aim, as for a shot). */
+const BODY_PLAN = Object.freeze({ windup: 'charge', release: 'special' });
+export const ownSpecialPlan = (moveId) => isOwnSpecial(moveId) ? BODY_PLAN : null;
 const BEAT = 10, BEATS = 3;          // a show made for many hits plays this many smaller blows after the one that counts
 
 /** The tick of a cast's show: every show strikes at its own `strike`, so it is counted back from the blow. */

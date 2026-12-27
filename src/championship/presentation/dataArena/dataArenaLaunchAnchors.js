@@ -23,6 +23,21 @@ const CANNON_LASER_MISSILE_MOVES = new Set([
 const MOUTH_BREATH_PATTERN = /牙|咬|息|噴|吹|聲|音|吼|哈欠|吐|泥|毒泥|水槍|熱水|寒風|大聲波|歌/;
 const WEAPON_CAST_PATTERN = /劍|斬|刃|錘|棒|星光|炫光|光輝|暗波|月光|念|魔法/;
 
+const SHOT_TYPES = new Set(["BOLT", "SPREAD", "LANCE", "WAVE"]);
+
+/**
+ * Where the drawing itself lets a shot go: the point (hand, weapon, barrel, mouth) the shooting clip of that heading
+ * declares, in source pixels from the pivot. Twin barrels take turns (`burstIndex`). Null for moves that are not shots
+ * and for partners whose clips declare no point: those keep the per-species anchors below.
+ */
+export function drawnShotSocket(playback, angle, event = null) {
+  const type = pb324Move(event?.moveId)?.type ?? event?.moveType ?? "BOLT";
+  if (!playback?.castAttachment || !(SHOT_TYPES.has(type) || type === "PBOLT")) return null;
+  const socket = playback.castAttachment({ type: "CAST", angle, moveType: "BOLT" }), points = socket?.release?.points;
+  const point = points?.length ? points[Math.abs(Math.trunc(event?.burstIndex || 0)) % points.length] : socket?.release?.point;
+  return socket?.geometry && Array.isArray(point) ? { ...socket, release: { ...socket.release, point } } : null;
+}
+
 /** Normalize speciesId or speciesIndex into canonical "species-NNN" key. */
 export function normalizeAnchorSpeciesId(speciesIdOrIndex) {
   if (speciesIdOrIndex == null) return null;

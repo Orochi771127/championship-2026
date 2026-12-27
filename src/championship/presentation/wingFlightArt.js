@@ -76,6 +76,12 @@ function arenaFrames(document, direction, cell) {
   }
   return frames.length ? frames : null;
 }
+/** Redrawn sets (2026-12-24) carry their own flight as three 3v3 clips, because the cells above name drawings of the old attacks. */
+const OWN_FLIGHT = Object.freeze(['fly-up', 'fly', 'fly-down']);
+function ownArenaFlight(document, direction) {
+  const clips = OWN_FLIGHT.map((action) => document.clips.find((c) => c.mode === 'arena' && c.action === action && c.direction === direction));
+  return clips.every((clip) => clip?.frames.length) ? clips.map((clip) => clip.frames) : null;
+}
 function fieldFrames(document, cell) {
   const frames = [];
   for (const part of cell.split(' ').filter(Boolean)) {
@@ -153,7 +159,7 @@ export function createArenaFlightArt(document) {
   if (!row || winged.code !== document.displayCode) return null;
   const cells = row.split('|'), sets = new Map();
   const setOf = (direction) => {
-    if (!sets.has(direction)) sets.set(direction, build(document, arenaFrames(document, direction, 'mv*'), cells.slice(0, 3).map((cell) => arenaFrames(document, direction, cell))));
+    if (!sets.has(direction)) sets.set(direction, build(document, arenaFrames(document, direction, 'mv*'), ownArenaFlight(document, direction) ?? cells.slice(0, 3).map((cell) => arenaFrames(document, direction, cell))));
     return sets.get(direction);
   };
   let beatMs = 0, last = null;

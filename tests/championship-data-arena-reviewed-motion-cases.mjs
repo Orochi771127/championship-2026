@@ -61,7 +61,7 @@ test('the arena scene wires reviewed motion into sampling, release effects and s
   // Source CAST metadata can be read before the new pose is sampled; per-species
   // muzzle/launch anchors fill in when explicit release.point metadata is absent.
   assert.match(scene,/releasePoint\(angle,event=null\)\{\s*if\(reviewedArena\)\{/);
-  assert.match(scene,/const source=reviewedArena\.castAttachment\?\.\(event\);/);
+  assert.match(scene,/const shoots=state\.relayRules!=='pb'\|\|showsShooting\(event,[\s\S]{0,240}const source=shoots\?drawnShotSocket\(reviewedArena,angle,event\)\?\?reviewedArena\.castAttachment\?\.\(event\):null;/);
   assert.match(scene,/if\(!\(partial&&!onReviewed\) && Array\.isArray\(motion\?\.release\?\.point\)\)/);
   assert.match(scene,/projectSpeciesLaunchPoint\(member\?\.speciesId/);
   assert.match(scene,/releasePoint\(event\.angle,event\)/);

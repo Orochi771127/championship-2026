@@ -240,7 +240,8 @@ test('a guard pressed during a windup waits: the move plays out and releases onc
 });
 
 test('committed attack recovers after a real hit and visits its terminal key before returning to neutral', () => {
-  const doc = JSON.parse(readFileSync(new URL('../assets/production/characters/chibi-pixel-20261123/MA42/animation.public-v1.json', import.meta.url)));
+  const chosen = JSON.parse(readFileSync(new URL('../src/data/championship/reviewed-animation-selection.v1.json', import.meta.url))).characters.find(e => e.displayCode === 'MA42');
+  const doc = JSON.parse(readFileSync(new URL('../' + chosen.path, import.meta.url)));
   const actor = createReviewedArenaPlayback(doc), clip = reviewedArenaClip(doc, 'ranged', 'R');
   const cast = { actionId: 1, angle: 0, moveType: 'BOLT' };
   actor.observe({ ...cast, type: 'CAST', t: 0 });

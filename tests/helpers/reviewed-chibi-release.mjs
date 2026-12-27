@@ -17,7 +17,7 @@ export function assertChibiRelease(entry){
  assert.equal(sha(entry.path),entry.sha256,code+' selected manifest');
  const images=new Map();
  for(const f of frames.values()){
-  assert.ok(f.id.startsWith(code.toLowerCase()+'-cp-'),code+' owns its drawing');
+  assert.ok(new RegExp(`^${code.toLowerCase()}-(cp|rd)-`).test(f.id),code+' owns its drawing'); // rd: redrawn 3v3 action (2026-12)
   assert.ok(f.density>0&&f.sourceSize.every(v=>v>0)&&f.origin.every(Number.isFinite),f.id);
   images.set(f.image,f.sha256);
  }

@@ -1,7 +1,7 @@
 import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
 import { drawHoneycombGuardDome } from './dataArenaPbVfxPrimitives.js';
-import { projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
-import { actionToFinish, samplePbMoveChoreography, UNLOCKED_STATIONARY_MOVES } from './dataArenaMoveChoreography.js';
+import { drawnShotSocket, projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
+import { actionToFinish, holdsIdle, samplePbMoveChoreography, showsShooting } from './dataArenaMoveChoreography.js';
 import { openMoveShows, resetMoveShows, showsOwnBody } from './dataArenaMoveVariants.js';
 import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
@@ -47,7 +47,7 @@ import { createArenaMoveAtlas } from './dataArenaMoveAtlas.js';
 import { createDataArenaElementFx } from './dataArenaElementFx.js';
 import { createDataArenaPixelFxV2 } from './dataArenaPixelFxV2.js';
 import { createPbPartLibrary } from './dataArenaPbPartLibrary.js';
-import { createArenaSignatureShows, fieldedFighters } from './dataArenaSignatureShow.js';
+import { createArenaSignatureShows, fieldedFighters, ownSpecialPlan } from './dataArenaSignatureShow.js';
 import { isOwnSpecial } from '../../modes/dataArena/dataArenaSignature.js';
 import { createStageFieldArt, drawStagePatches, drawStageThorns, stageGroundKey } from './dataArenaStagePatchArt.js';
 import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js';
@@ -906,10 +906,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // Where this body's move is drawn leaving it: explicit authored release.point first, then per-species muzzle/weapon/mouth anchor, then generic reviewed chest fallback.
       releasePoint(angle,event=null){
         if(reviewedArena){
-          const source=reviewedArena.castAttachment?.(event);
+          const shoots=state.relayRules!=='pb'||showsShooting(event,{body,time:state.time,speciesId:member?.speciesId,stagedCue:event?.moveId?pbActorBody(event.moveId):null,reducedMotion,shown:reviewedSample?.action});
+          const source=shoots?drawnShotSocket(reviewedArena,angle,event)??reviewedArena.castAttachment?.(event):null;
           if(source?.geometry && Array.isArray(source.release?.point)){
             const g=source.geometry,scale=reviewedArenaGeometryScale(g,roleHeight,{partial,nativeScale});
-            return reviewedReleasePoint({x:container.position.x,y:container.position.y,angle,roleHeight:roleHeight,
+            return reviewedReleasePoint({x:container.position.x,y:container.position.y-flightZ-flightBob,angle,roleHeight:roleHeight,
               release:source.release,scaleX:scale*(source.mirrorX?-1:1),scaleY:scale,groundShift:g.groundShift??0,density:g.scale});
           }
           if(!(partial&&!onReviewed) && Array.isArray(motion?.release?.point)){
@@ -1010,10 +1011,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             // The fighter acts the move out with its own clips (Owner 2026-11-30: character animation plays together with move VFX):
             // staged moves take the reference-frame plan and may override clips via `pose: { windup, release, holdKey }`.
             const stagedCue=event.moveId?pbActorBody(event.moveId):null;
-            const refPlan=event.moveId&&(stagedCue||state.relayRules==='pb')?relayAnimPlan(event.moveId,event.type==='ULT_CAST'||event.ultimate===true):null;
+            const refPlan=event.moveId&&(stagedCue||state.relayRules==='pb')?ownSpecialPlan(event.moveId)??relayAnimPlan(event.moveId,event.type==='ULT_CAST'||event.ultimate===true):null;
             const plan=refPlan&&stagedCue?.pose?{...refPlan,...stagedCue.pose}:refPlan;
             // A charge loop only reads when the windup is long enough to see it (>= 0.2 s); shorter windups keep the clip's own lead-in.
-            if (stagedCue?.stationaryPose && !UNLOCKED_STATIONARY_MOVES.has(event.moveId) && event.type !== 'CAST_INTERRUPTED') {
+            if (holdsIdle(event.moveId, stagedCue) && event.type !== 'CAST_INTERRUPTED') {
               reviewedArena.observe({type:'CAST_INTERRUPTED',actionId:event.actionId});
             } else reviewedArena.observe(plan?{...event,pose:plan.release,windupPose:(event.windup??0)>=0.2?plan.windup:null}:event);
           }
