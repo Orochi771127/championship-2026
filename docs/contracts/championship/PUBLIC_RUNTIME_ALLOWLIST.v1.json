@@ -157151,7 +157151,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "a8feed05621b088a0c8fe4038bf031805daa5b61620a3a3c997fdb896e25cd31"
+      "sha256": "00ffb130c2729008143b75a91ef55adf186225344cbc8a052e0139b9bc2f0921"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -157423,7 +157423,7 @@
     },
     {
       "path": "src/championship/app/raisingHomeP1RView.js",
-      "sha256": "8a2715d36c12a2977fb3fbb54b1b3b852298272f81c1888d4adb944991704a2f"
+      "sha256": "3265475ed08b8ae7c6fab5dc390eead8abfd5f6a2c7f532059020f07980861f5"
     },
     {
       "path": "src/championship/app/raisingPresentationSource.js",
@@ -160703,7 +160703,7 @@
     },
     {
       "path": "src/championship/raising/productGrowthPolicy.js",
-      "sha256": "3e0bf2d42a52977a8a4b4031f39239a0a5fc98e90475d89e682174defc0cbf2d"
+      "sha256": "12090a3160ad0b377c99ba5d80b8545572f86fc49d4ce23dfdca3761dab00fc9"
     },
     {
       "path": "src/championship/raising/productOpenEvolution.js",
@@ -160727,7 +160727,7 @@
     },
     {
       "path": "src/championship/raising/raisingHomePersistenceR2.js",
-      "sha256": "6f9a00879bce924f0c3471e8bbda1bbad7b6b5950485f503590ed4864da71bc5"
+      "sha256": "9f4b46c808ab3e98aa3d01b628f2f7240d7972d23531479158115e1dbfba9186"
     },
     {
       "path": "src/championship/raising/raisingInstanceIdentity.js",
@@ -160999,23 +160999,23 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "3c7c083000023e4d426e7678ee79e7abf71e5099ea09ee5b5c463440253ce261"
+      "sha256": "b1a60c825a9a773e10d63a615bb32e61ddcaa241113b5c06cc4259f8e11f5878"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "9a8305cbaa86d1632f6bd29cdc6e9e79868f453e5d0cdc1fb8a304e3209a8468"
+      "sha256": "6d8d0e4f35e56254431996cec5b43cbb0de87a8032838bb11a2f593fc350bf7d"
     },
     {
       "path": "src/championship/text/uiText.js",
-      "sha256": "bd1dca1e1f02436adb0e43eaa4194bbb606124ad66f97fad39532b06a5092383"
+      "sha256": "57757bdf0a46d35beb10ef86a22d7499a64adb32c7ea78eecb47cc5f9b0ac86f"
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "3ba1f7abcd7475d93e21c6d6e369504d24c5f97470864d1ebedb43f3ed93118d"
+      "sha256": "3a7a1c4e70205e5a06e08cf4ced85cb3a3f0219348ae3a865d514f1e22b402a8"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "b9cab3c4cf94e282d9a3689937379b11424221aa323bddf0a800b82a415f8377"
+      "sha256": "b49d133af898f44884e480f657d94e52478c71b2f1280277048d591cee2cccb3"
     },
     {
       "path": "src/championship/text/waveRunText.js",

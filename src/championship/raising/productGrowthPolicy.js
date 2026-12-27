@@ -9,6 +9,7 @@ import {ranchActorChannel,validRanchActorSlot} from './ranchActorSlots.js';
 import {PRODUCT_FINAL_NATURAL_GENERATION,PRODUCT_GROWTH_RULES,PRODUCT_HATCH_POOL,productGeneration} from '../contracts/productGrowthRules.js';
 import {normalizeNativeIndividualProfile} from './nativeIndividualProfile.js';
 import {selectNativeHatchSpecies} from './nativeIndividualEvolution.js';
+import {nativeHuntSpeciesByIndex} from '../hunt/capture/nativeHuntSources.js';
 import {evaluateNativeEvolution,evaluateNativeRebirth} from './nativeRaisingLifecycle.js';
 import {evolutionLevelShort,EVOLUTION_LEVEL_RECHECK_MINUTES} from '../contracts/productSyncLevel.js';
 import {selectOpenEvolutionTarget} from './productOpenEvolution.js';
@@ -93,6 +94,15 @@ export function evaluateProductRebirth(profile, { force = false, newPlayerProtec
     return { ...saved, protectedRebirth: true };
   }
   return { ...native, protectedRebirth: false };
+}
+
+/** A partner that comes back to the ranch comes back healthy: no illness, injury, hunger or collapse, HP and TP full. */
+export function recoveredPartnerProfile(profile) {
+  const next = structuredClone(normalizeNativeIndividualProfile(profile)), f = next.fields;
+  for (const key of ['134', '138', '13c', '170', '174', '180', '184', '188']) f[key] = 0;
+  f['008'] = nativeHuntSpeciesByIndex(f['000'])?.field1c ?? f['008'];
+  f['050'] = f['058']; f['054'] = f['05c'];
+  return normalizeNativeIndividualProfile(next);
 }
 
 export function isFinalNaturalStage(speciesIndex) {
