@@ -1105,16 +1105,16 @@ body[data-desktop-raising] .int-rh2-companion__name { white-space: normal; overf
   max-width: 460px;
   margin-inline: auto;
   padding: 10px 12px;
+  border: 2px solid var(--ax-ink, #1b1626);
   border-radius: var(--r-card, 16px);
   background: linear-gradient(180deg, #fff5f6, #ffe3e7);
   color: var(--ax-ink, #1b1626);
-  box-shadow: 0 6px 20px rgb(160 22 44 / 24%);
+  box-shadow: var(--ax-hl, inset 0 2px 0 rgb(255 255 255 / 55%)), 0 4px 0 var(--ax-ink, #1b1626);
 }
 .int-rh2-collapse-alert[hidden],
 .int-rh2-root[data-selection="selected"] .int-rh2-collapse-alert { display: none; }
 .int-rh2-collapse-alert[data-paused="true"] {
   background: linear-gradient(180deg, #effcf8, #d8f5ec);
-  box-shadow: 0 6px 18px rgb(15 110 92 / 18%);
 }
 .int-rh2-shell:has(.int-rh2-collapse-alert:not([hidden])) .int-rh2-goal {
   top: calc(var(--cm-status-bar-height, var(--hud-height)) + var(--cm-match-notice-offset, 0px) + 84px);
@@ -1215,10 +1215,11 @@ body[data-desktop-raising] .int-rh2-companion__name { white-space: normal; overf
   display: grid;
   gap: 10px;
   padding: 20px 18px 18px;
+  border: var(--ax-border, 3px solid var(--ax-ink, #1b1626));
   border-radius: var(--r-sheet, 22px);
   background: linear-gradient(180deg, var(--ax-paper, #fffdf7), var(--ax-paper-2, #f4efe3));
   color: var(--ax-ink, #1b1626);
-  box-shadow: 0 14px 36px rgb(0 0 0 / 38%);
+  box-shadow: var(--ax-hl, inset 0 3px 0 rgb(255 255 255 / 45%)), 0 6px 0 var(--ax-ink, #1b1626);
   text-align: center;
 }
 .int-rh2-departure-card[hidden] { display: none; }
