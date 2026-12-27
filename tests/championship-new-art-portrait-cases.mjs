@@ -66,7 +66,8 @@ test('the Dex keeps the illustration; HUD art and the Data Arena select no longe
 
 test('lazy Relay face crops have dimensions before the image is decoded', () => {
   const arena = source('src/championship/app/dataArenaScreen.js');
-  assert.match(arena, /"da-head__img"\), \{[^}]*width: hero\.width, height: hero\.height,[^}]*loading: "lazy"/);
+  // The size of the picture the tile loads: the small head cut (2026-12-27), else the whole illustration.
+  assert.match(arena, /"da-head__img"\), \{[^}]*width: small\?\.size \?\? hero\.width, height: small\?\.size \?\? hero\.height,[^}]*loading: "lazy"/);
   for (const {speciesIndex} of RELAY_ROSTER) {
     const hero = databaseHeroPortrait(speciesIndex);
     if (!hero || !databaseHeroFace(hero)) continue;
