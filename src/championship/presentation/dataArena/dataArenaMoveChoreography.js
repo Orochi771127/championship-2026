@@ -157,6 +157,7 @@ export function samplePbMoveChoreography({
   traits = null,
   stagedCue = null,
   comboBeat = null,
+  playRate = 1,
   reducedMotion = false
 } = {}) {
   if (!action?.moveId || !Number.isFinite(time)) return null;
@@ -237,7 +238,7 @@ export function samplePbMoveChoreography({
     const activeBeam = Boolean(body?.beam);
     const activeLunge = Boolean(body?.lunge);
     const salvoHold = UNLOCKED_STATIONARY_MOVES.has(action.moveId) ? 1.15 : 0;
-    const holdDur = Math.max(recoveryDur, authoredPose?.holdKey ?? 0, salvoHold);
+    const holdDur = Math.max(recoveryDur, (authoredPose?.holdKey ?? 0) / playRate, salvoHold);
     const p = clamp(relAge / Math.max(0.18, holdDur), 0, 1);
     const snap = Math.exp(-relAge * 13);
 

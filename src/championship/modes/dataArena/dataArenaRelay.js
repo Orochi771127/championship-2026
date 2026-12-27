@@ -27,6 +27,7 @@ export const DATA_ARENA_RELAY = Object.freeze({
   ultimateTp: 80, ultimateCooldown: 12,
   tagShockwaveRadius: 145, tagShockwaveDamage: 30, tagShieldSeconds: 1.2,
   perfectSwitchTp: 30, perfectSwitchWindow: 0.45,
+  tapMemory: 1.2, // seconds a tapped move waits for the fighter's own last one to end (3v3 only)
   triLinkDamage: 92, triLinkTpGain: 30, triLinkTimes: Object.freeze([60, 120]),
   playerHpScale: 1.8, rivalHpScale: 0.55
 });

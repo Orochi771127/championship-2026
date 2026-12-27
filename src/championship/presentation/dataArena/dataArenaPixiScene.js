@@ -21,7 +21,7 @@ import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 
 import { firebirdPose, usesFirebird } from './dataArenaFirebird.js';
 import { pb324MoveName } from '../../modes/dataArena/dataArenaPb324Catalog.js';
-import { PB324_BODY_NEEDS, PB_GROUND_MOVE_IDS } from '../../modes/dataArena/dataArenaPb324Catalog.js';
+import { PB324_BODY_NEEDS, PB_GROUND_MOVE_IDS, pbMovePlayRate } from '../../modes/dataArena/dataArenaPb324Catalog.js';
 import { createArenaFlightView } from '../../modes/dataArena/dataArenaFlight.js';
 import { wingedPartner } from '../../contracts/wingedPartners.js';
 import { getLocale } from '../../text/locale.js';
@@ -86,6 +86,9 @@ function revealedBurstSpecies(burst, now) {
 
 const T = DATA_ARENA_TERRAIN;
 const TAU = Math.PI * 2;
+// Script seconds since a move's blow: a long ending is told faster (`pbMovePlayRate`), so it is over as the feet are freed.
+const playRate = (state, moveId) => (state.relayRules === 'pb' && !state.relay?.boss ? pbMovePlayRate(moveId) : 1); // not against a gatekeeper
+const sinceBlow = (stage, time) => (time - stage.endAt) * (stage.rate ?? 1);
 
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -1062,7 +1065,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const beckon = stage.cue?.beckon;
           if (beckon && stage.endAt != null && !interrupted && !reducedMotion &&
               (!gestureAction || gestureAction.id === stage.id) && Math.hypot(vx, vy) < 1) {
-            const age = state.time - stage.endAt;
+            const age = sinceBlow(stage, state.time);
             const callsEnd = beckon.pointTime + beckon.cycle * beckon.calls;
             if (age >= 0 && age < callsEnd + beckon.settle) {
               const calling = age >= beckon.pointTime && age < callsEnd;
@@ -1079,7 +1082,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const aimGesture = stage.cue?.aimGesture;
           if (aimGesture && stage.endAt != null && !interrupted && !reducedMotion &&
               (!gestureAction || gestureAction.id === stage.id) && Math.hypot(vx, vy) < 1) {
-            const age = state.time - stage.endAt;
+            const age = sinceBlow(stage, state.time);
             if (age >= 0 && age < aimGesture.end) {
               const phase = age < aimGesture.holdUntil ? Math.min(age / aimGesture.reach, 1)
                 : (aimGesture.end - age) / (aimGesture.end - aimGesture.holdUntil);
@@ -1121,6 +1124,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               && body.hp > 0 && seq !== DATA_ARENA_SEQUENCES.HIT && seq !== DATA_ARENA_SEQUENCES.DOWN && seq !== DATA_ARENA_SEQUENCES.WIN
               && (showAction = actionToFinish(body, showAction, { speed: Math.hypot(vx, vy) }))) {
             pbChoreo = samplePbMoveChoreography({
+              playRate: playRate(state, showAction.moveId),
               action: showAction,
               body,
               time: state.time,
@@ -1141,7 +1145,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               state.projectiles.some(p => p.actionId === event.actionId && !p.dead) ? event.actionId : null),
               attack:!boss && seq===DATA_ARENA_SEQUENCES.ATTACK && !pbMoveBody(body.action?.moveId ?? event?.moveId)?.stationaryPose,castId:pose??body.cast?.actionId??null,sourceCastId:body.action?.id??null,angle:body.cast?.angle??null,
             moveRate:reviewedMoveRate(vx,vy),victory:seq===DATA_ARENA_SEQUENCES.WIN,
-            hold:(state.relayRules==='pb'&&Boolean(body.beam))||Boolean(stage.cue?.pose?.holdKey&&stage.endAt!=null&&state.time-stage.endAt<stage.cue.pose.holdKey&&Math.hypot(vx,vy)<1)}; // a partner that walks off lets the pose go
+            hold:(state.relayRules==='pb'&&Boolean(body.beam))||Boolean(stage.cue?.pose?.holdKey&&stage.endAt!=null&&sinceBlow(stage, state.time)<stage.cue.pose.holdKey&&Math.hypot(vx,vy)<1)}; // a partner that walks off lets the pose go
           if (body.zoneBoss && standingScale==null) {
             const standing=reviewedArena.sample({...playbackInput,hp:1,frontGesture:{pose:'idle',phase:0,direction:reviewedDirection(0,1),actionId:-1}});
             if (standing && !standing.missing) {
@@ -1366,7 +1370,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const restY = sprite.y, restHop = actionHop;
         {
           const sa = interrupted ? null : body.action, cueNow = sa?.moveId ? pbActorBody(sa.moveId) : null;
-          if (cueNow && stage.id !== sa.id) stage = { id: sa.id, cue: cueNow, acted: reducedMotion ? null : showsOwnBody(sa.moveId), angle: sa.angle ?? (facing > 0 ? 0 : Math.PI), startLeft: 0, dashTotal: 1, endAt: null, ax: body.x, ay: body.y, lift: 0, liftStart: 0, liftEnd: 0, offX: 0, alpha: 1 };
+          if (cueNow && stage.id !== sa.id) stage = { id: sa.id, cue: cueNow, acted: reducedMotion ? null : showsOwnBody(sa.moveId), angle: sa.angle ?? (facing > 0 ? 0 : Math.PI), startLeft: 0, dashTotal: 1, endAt: null, ax: body.x, ay: body.y, lift: 0, liftStart: 0, liftEnd: 0, offX: 0, alpha: 1, rate: playRate(state, sa.moveId) };
           // A move with shows of its own plays its body itself: the older cue stays out, or lets go when the cast closes.
           const cue = stage.acted === 'own' || (stage.acted && !sa) ? null : stage.cue;
           if (cue && !reducedMotion && state.gameMode === 'RELAY') {
@@ -1633,7 +1637,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               stage.endAt = state.time; stage.liftEnd = stage.lift; stage.lift = 0; stage.ax = body.x; stage.ay = body.y;
             }
             if (stage.endAt !== null) {
-              const t = state.time - stage.endAt, st = cue.strike ?? {}, af = cue.after ?? {};
+              const t = sinceBlow(stage, state.time), st = cue.strike ?? {}, af = cue.after ?? {};
               const hold = st.hold ?? 0, hopTime = af.time ?? 0;
               if (t < hold + hopTime) {
                 if (st.hiddenFor) actionAlphaMult *= clamp((t-st.hiddenFor)/0.09,0,1);
@@ -1734,7 +1738,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const settle = stage.liftEnd * Math.max(0, 1 - t / 0.07);
               if (settle > 0) { sprite.y -= settle; actionHop += settle; }
             }
-            if (cue.axialTurnHz && (live || (stage.endAt !== null && state.time - stage.endAt < (cue.strike?.hold ?? 0)))) {
+            if (cue.axialTurnHz && (live || (stage.endAt !== null && sinceBlow(stage, state.time) < (cue.strike?.hold ?? 0)))) {
               const phase = Math.cos((state.time - (stage.turnStart ??= state.time)) * TAU * cue.axialTurnHz);
               const prior = sprite.scale.x;
               sprite.scale.x *= (phase < 0 ? -1 : 1) * (0.55 + 0.45 * Math.abs(phase));
@@ -1815,7 +1819,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
         // Some attack cells include a whole forward step inside their transparent canvas.
         // This ram has already travelled in the simulation. Place its visible feet on that spot.
-        const planted = stage.cue?.plantFeet && (stage.endAt == null || state.time - stage.endAt < 1.25) && !reaction;
+        const planted = stage.cue?.plantFeet && (stage.endAt == null || sinceBlow(stage, state.time) < 1.25) && !reaction;
         if (planted) {
           const tex = sprite.texture, trim = tex.trim ?? tex.orig;
           const fx = (trim.x + trim.width*0.5 - sprite.anchor.x*tex.orig.width) * sprite.scale.x;
