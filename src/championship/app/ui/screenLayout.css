@@ -2425,6 +2425,8 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   background: var(--ax-paper) var(--ax-dots);
   box-shadow: 0 5px 0 var(--ax-ink);
 }
+/* Reserve stage headroom so the break-out partner never overlaps the promotion ladder CTA above it. */
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-fields:has(> .cm-tamer-partner) { margin-top: 64px; }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field:where(:not([hidden])) {
   position: relative;
   display: flex;
