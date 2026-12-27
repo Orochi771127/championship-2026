@@ -1401,6 +1401,9 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
   }
 
   function paint(frame) {
+    // A pull still running when the player leaves ends with a repaint: on a closed page its pictures would make the
+    // browser keep the whole page (memory check 2026-12-27).
+    if (life.signal.aborted) return;
     if (!frame) return;
     lastFrame = frame;
     ticketChip.lastElementChild.textContent = fmt(frame.tickets);

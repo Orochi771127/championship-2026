@@ -118,7 +118,7 @@ test('single-stage synthetic host accepts full viewport bounds without bar deduc
   class Container { constructor(){this.children=[];} addChild(n){this.children.push(n);} }
   class Rectangle { constructor(x,y,width,height){Object.assign(this,{x,y,width,height});} }
   class Application {
-    constructor(){this.stage=new Container();this.canvas=new Element('canvas',document);this.screen={width:0,height:0};this.ticker={started:true};this.renderer={resolution:1,resize:(w,h)=>Object.assign(this.screen,{width:w,height:h})};}
+    constructor(){this.stage=new Container();this.canvas=new Element('canvas',document);this.screen={width:0,height:0};this.ticker={started:true,add(){}};this.renderer={resolution:1,resize:(w,h)=>Object.assign(this.screen,{width:w,height:h})};}
     async init(o){Object.assign(this.screen,{width:o.width,height:o.height});}
     destroy(){} start(){} stop(){}
   }

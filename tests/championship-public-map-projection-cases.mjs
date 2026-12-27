@@ -67,7 +67,8 @@ test('normal Hunt uses approved selection, the night variant remains explicit, a
  for(const gate of listChampionshipGates()){
   const thumbnail=huntGateThumbnail(gate,publicUrl);
   assert.equal(thumbnail.fieldId,gate.originalFields.dayFieldId);
-  assert.ok(maps.files.has(thumbnail.src));
+  assert.ok(maps.files.has(thumbnail.src.replace('gate-thumbs-20261227','three-fallback-20261023')));
+  assert.ok(input.publicPlaytest.files.some(row=>row.path===thumbnail.src));
  }
  assert.equal(finalHuntArtManifestUrl('field_hm01_01',1,new URL('http://localhost/?industrialReview=r1')),null);
 });

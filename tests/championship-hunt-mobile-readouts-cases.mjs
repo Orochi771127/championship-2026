@@ -96,7 +96,8 @@ test('all sixteen public Gate previews use the selected field artwork',()=>{
     const thumbnail=huntGateThumbnail(gate,PUBLIC_PLAYTEST_BASE);
     const field=fields.find(row=>row.fieldId===gate.originalFields.dayFieldId);
     assert.equal(thumbnail.fieldId,field.fieldId);
-    assert.equal(thumbnail.src,(field.thumbnail??field.frames[0]).src);
+    // The card's own small copy of that same map (2026-12-27).
+    assert.equal(thumbnail.src,(field.thumbnail??field.frames[0]).src.replace('three-fallback-20261023','gate-thumbs-20261227'));
     assert.ok(fs.existsSync(thumbnail.src));
     assert.equal(huntGateThumbnail(gate,'https://example.com/'),null);
   }

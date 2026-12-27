@@ -389,6 +389,9 @@ export async function mountBattleVfxThreeOverlay({
       await instance.dispose();
       await runtime.unloadAll();
       destroyRenderer();
+      // The wave run still knows this battle's stage until the next one, and with it this overlay: without the 80 effects
+      // that is nothing, with them it was 9 MB on the ranch (memory check 2026-12-27).
+      impacts.length = 0; cueSystems.clear(); model.clear(); scene.clear();
     }
   });
 }

@@ -38,7 +38,7 @@ import {elementChartButton} from './elementChartModal.js';
 import { PRODUCT_GIVEN_NAME_MAX_LENGTH } from "./championshipRaisingProduction.js";
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from "./vs2Screens.js";
 import { developerPresentation } from "./vs2PresentationAuthority.js";
-import { cageUiImage, cageUiLidImage, shopCageUiImage, cageEditorArtCells, cageUiName, shopCageUiName, cageUiSummary } from '../presentation/cageUiArt.js';
+import { cageUiImage, cageUiThumbnail, cageUiLidImage, shopCageUiImage, cageEditorArtCells, cageUiName, shopCageUiName, cageUiSummary } from '../presentation/cageUiArt.js';
 import { setLabel, setText, uiText } from '../text/uiText.js';
 import { markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { TAMER_RANK_SLOT_TABLE } from '../cage/cageCatalog.js';
@@ -1897,7 +1897,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
       tile.disabled = cage.slots.some((slot) => slot.moduleId === placement.moduleId && slot.fixed);
       const displayName = cageUiName(placement.moduleId, placement.displayName);
       tile.setAttribute('aria-label', uiText('取回 {cage}', { cage: displayName }));
-      const src = cageUiImage(placement.moduleId);
+      const src = cageUiThumbnail(placement.moduleId) ?? cageUiImage(placement.moduleId);
       if (src) { const image = element('img', 'cm-facility-thumb'); image.src = src; image.alt = ''; tile.append(image); }
       tile.append(element('strong', '', displayName), element('span', '', cageUiSummary(placement.moduleId, placement.trainingSummary)));
       decorateCartridge(tile, placement.moduleId, { placed: true });
@@ -1946,7 +1946,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
       row.setAttribute("role", "listitem");
       row.setAttribute("aria-pressed", item.selected ? "true" : "false");
       row.setAttribute("aria-label", uiText("選擇{cage}。{effect}", { cage: cageUiName(item.moduleId, item.displayName), effect: cageUiSummary(item.moduleId, item.trainingSummary) ?? "" }));
-      const src = cageUiImage(item.moduleId);
+      const src = cageUiThumbnail(item.moduleId) ?? cageUiImage(item.moduleId); // the card shows 40 px of it: the full render cost 80 MB for the list
       if (src) { const image = element('img', 'cm-facility-thumb'); image.src = src; image.alt = ''; row.append(image); }
       row.append(
         element("span", "cm-vs2-cage-tray__name", `${cageUiName(item.moduleId, item.displayName)} ×${item.availableCount??1}`),
