@@ -295,6 +295,7 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
   }
 
   const table = element("dl", "cm-tamer-fields");
+  const devView = developerPresentation();
   let sourced = 0;
 
   for (const field of TAMER_INFO_FIELDS) {
@@ -337,7 +338,7 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
     group.dataset.fieldId = field.id;
     group.dataset.group = TAMER_FIELD_GROUPS[field.id] ?? "stats";
     // Hide unsourced placeholder rows (map: ---, time: ---:--) for players while keeping DOM selectors and developer inspection intact.
-    if (!field.source && field.id !== "name" && !developerPresentation()) group.hidden = true;
+    if (!field.source && field.id !== "name" && !devView) group.hidden = true;
     if (["title", "guid"].includes(field.id) && Number.isFinite(Number(value))) group.style.setProperty("--fill", String(Math.max(0, Math.min(1, Number(value) / 100))));
     group.append(label, cell);
     if (titles && field.id === "name") group.append(profileTitle(titles));
@@ -346,7 +347,7 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
 
   const note = element("p", "cm-tamer-note",
     uiText("共 {total} 個欄位，其中 {unsourced} 個欄位的資料來源尚待確認，以橫線表示，並非零。", { total: TAMER_INFO_FIELDS.length, unsourced: TAMER_INFO_FIELDS.length - sourced }));
-  note.hidden = !developerPresentation();
+  note.hidden = !devView;
 
   // Every screen leaves from the same sticky footer, named for where it goes.
   const footer = element("footer", "cm-screen-footer");
