@@ -26,7 +26,7 @@ import { createDataArenaRecordStore, DATA_ARENA_TOUCH_LAYOUTS, pbRankForPoints }
 import { createChampionshipDataArenaPort } from "./ChampionshipPersistentSavePort.js";
 import { dataArenaCast, loadDataArenaCharacter } from "../presentation/dataArena/dataArenaRoster.js";
 import { mountDataArenaScene } from "../presentation/dataArena/dataArenaPixiScene.js";
-import { missingPbMoveParts, preloadPbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
+import { missingPbMoveParts, preloadPbMoveParts, releasePbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
 import { fieldedFighters, preloadOwnSpecials } from "../presentation/dataArena/dataArenaSignatureShow.js";
 import { TEAM_METER, ownSpecialRecord, withOwnSpecial } from "../modes/dataArena/dataArenaSignature.js";
 import { loadDataArenaEnvironment } from "../presentation/dataArena/dataArenaEnvironment.js";
@@ -50,7 +50,7 @@ import { oathField, knockTimes, shieldFront } from '../presentation/dataArena/da
 import { bossContains, LAMP_RISE, riseMusicFrom, EXPEL_MUSIC_LEAD } from '../modes/dataArena/dataArenaBossFight.js';
 import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
-import { databaseHeroPortrait, databaseHeroFace } from '../presentation/databaseHeroPortraits.js';
+import { databaseHeroPortrait, databaseHeroFace, databaseHeroHead } from '../presentation/databaseHeroPortraits.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE, relayMove, relayEffectStyle, relayMoveElement, equippedArenaPassiveSkillII } from '../modes/dataArena/dataArenaRelay.js';
 import { relayOwnMoveInfo, relayBasicRecord, relayOwnUltimateStandIn } from '../modes/dataArena/dataArenaRelayKits.js';
 import { battleMoveName } from '../text/battleMoveNames.js';
@@ -2949,7 +2949,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   signal.addEventListener("abort", () => dropResultCard(), { once: true });
   // The team page holds a card and a picture for every partner: its listeners and its observer end when the player leaves it.
   let selectLife = null;
-  function leaveSelect() { selectLife?.abort(); selectLife = null; }
+  // The room key's painter holds the whole list of the lobby: kept through a match it was some 100 MB of pictures.
+  function leaveSelect() { selectLife?.abort(); selectLife = null; paintRoomKey = null; }
   signal.addEventListener("abort", leaveSelect, { once: true });
   function showOverlay(panel, life = null) {
     if (life !== selectLife) leaveSelect();
@@ -3691,15 +3692,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (!hero || !face) return null;
       const [cx, cy, size] = face;
       const k = 0.8 / size; // the head box fills 80 % of the tile
+      const small = databaseHeroHead(hero), picture = small?.src ?? hero.src; // the tile's own cut, else the whole illustration
       const head = el("span", "da-head");
       // Reserve the full image before lazy loading. A face crop may place its top
       // outside the tile, where a zero-height image never intersects the viewport.
       const img = Object.assign(el("img", "da-head__img"), {
-        alt: "", width: hero.width, height: hero.height, loading: "lazy", decoding: "async", draggable: false, src: hero.src
+        alt: "", width: small?.size ?? hero.width, height: small?.size ?? hero.height, loading: "lazy", decoding: "async", draggable: false, src: picture
       });
-      img.style.width = `${(hero.width * k * 100).toFixed(2)}%`;
-      img.style.left = `${(50 - cx * k * 100).toFixed(2)}%`;
-      img.style.top = `${(54 - cy * k * 100).toFixed(2)}%`;
+      img.style.width = small ? "100%" : `${(hero.width * k * 100).toFixed(2)}%`;
+      img.style.left = small ? "0" : `${(50 - cx * k * 100).toFixed(2)}%`;
+      img.style.top = small ? "0" : `${(54 - cy * k * 100).toFixed(2)}%`;
       // Loaded is not drawn yet: the shade stays until the picture is decoded, so no tile blinks white. Only a picture
       // that is still missing a moment after its card came into view borrows the pixel portrait, and gives it back.
       let pixel = null;
@@ -3715,7 +3717,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       let misses = 0;
       img.addEventListener("error", () => {
         if (++misses > 3) { img.remove(); return; }
-        const again = setTimeout(() => { if (img.isConnected) img.src = `${hero.src}${hero.src.includes("?") ? "&" : "?"}again=${misses}`; }, 800 * misses);
+        const again = setTimeout(() => { if (img.isConnected) img.src = `${picture}${picture.includes("?") ? "&" : "?"}again=${misses}`; }, 800 * misses);
         signal.addEventListener("abort", () => clearTimeout(again), { once: true });
       }, { signal });
       head.append(img);
@@ -4469,6 +4471,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       ? new Promise(resolve => { const id = setTimeout(resolve, 1500); void released.then(() => { clearTimeout(id); resolve(); }); })
       : released;
     await capped;
+    if (typeof releasePbMoveParts === "function") releasePbMoveParts();
     root.remove();
     document.documentElement.classList.remove("da-open");
     if (qa) delete globalThis.__dataArenaQA;

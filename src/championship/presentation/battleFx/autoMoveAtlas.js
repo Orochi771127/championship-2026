@@ -1,6 +1,6 @@
 // Auto's native effect pool owns motion and contact. Keys are battle records in Auto mode.
 import {createMoveAtlas} from '../moveAtlas.js';
-import {createPbPartLibrary} from '../dataArena/dataArenaPbPartLibrary.js';
+import {createPbPartLibrary, releasePbMoveParts} from '../dataArena/dataArenaPbPartLibrary.js';
 import {moveVfxSignature} from '../vfx/moveVfxSignatures.js';
 import {BATTLE_FX_PALETTES} from './battleFxPalettes.js';
 import {autoMoveBindings} from './autoMoveBindings.js';
@@ -978,7 +978,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     diagnostics:()=>({...atlas.diagnostics(),flightIds:[...owned],contactIds:[...contactIds],
       pb:{draws:parts.drawCount(),misses:parts.misses(),pending:loading.size,strokes:strokes.size,impacts:impacts.size}}),
     dispose(passOn = false){
-      parts.dispose(passOn); crowns.clear(); shows.clear(); hits.clear(); falls.length = 0; loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
+      parts.dispose(passOn); if (!passOn) releasePbMoveParts(); crowns.clear(); shows.clear(); hits.clear(); falls.length = 0; loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
       waitingRevives.clear(); attachedContacts.clear(); ownedTaunts.clear(); claimedContacts.clear();
       claimedSupport.clear(); cues.clear(); recipients.clear(); ownedSupport.clear(); heals.clear();
       flights.clear(); owned.clear(); contactIds.clear(); contactClips.clear(); atlas.dispose();

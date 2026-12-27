@@ -66,7 +66,7 @@ test('no picture of the painted HM01 is approved, listed or asked for any more',
 test('the public HM01 gate preview is its new picture and main selects the polished maps by location', () => {
   const gate = listChampionshipGates().find(g => g.originalFields.dayFieldId === 'field_hm01_01');
   const t = huntGateThumbnail(gate, PUBLIC.href);
-  assert.equal(t.src, 'assets/production/hunt/three-fallback-20261023/hm01-day.webp');
+  assert.equal(t.src, 'assets/production/hunt/gate-thumbs-20261227/hm01-day.webp');
   assert.ok(listed.has(t.src));
   const main = fs.readFileSync(new URL('../src/championship/app/main.js', import.meta.url), 'utf8');
   assert.match(main, /const MAP_POLISH_PUBLIC = isApprovedOriginalPublicLocation\(\)/);

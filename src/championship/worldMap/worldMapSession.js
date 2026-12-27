@@ -23,7 +23,7 @@ import { mountZoneScene } from './worldZoneScene.js';
 import { createZoneBattle as fieldBattle } from './worldBattle.js';
 import { createWorldBattleFx } from './worldBattleFx.js';
 import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/dataArena/dataArenaRoster.js';
-import { preloadPbMoveParts } from '../presentation/dataArena/dataArenaPbPartLibrary.js';
+import { preloadPbMoveParts, releasePbMoveParts } from '../presentation/dataArena/dataArenaPbPartLibrary.js';
 import { resolveWorldPartner, worldKitMoveIds } from './worldBattleMoves.js';
 import { uiText as T } from '../text/uiText.js';
 import { isChoiceDialogOpen, showChoiceDialog } from '../app/uiDialog.js';
@@ -256,6 +256,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     for (const texture of tamer?.owned ?? []) texture.destroy(true);
     for (const sheet of lookSheets.values()) for (const texture of sheet?.owned ?? []) texture.destroy(true);
     lookSheets.clear();
+    releasePbMoveParts();
     (await coinArt)?.destroy(true);
     for (const sheet of fodderSheets.values()) for (const texture of sheet.owned) texture.destroy(true);
     fodderSheets.clear();

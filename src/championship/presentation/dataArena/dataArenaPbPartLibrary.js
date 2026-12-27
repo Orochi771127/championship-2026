@@ -338,7 +338,7 @@ export function isMartialMove(id) { return movePacks[id] === "martial"; }
 // is up and the scene's library adopts them at once, so no move is cast before its art is there (Owner 2026-12-14
 // 「招式動畫有時候都不顯示」: a pack used to start downloading when its fighter first cast, or when a bench partner came in,
 // and on a phone connection the first casts drew only the small procedural flash).
-const packSources = new Map(), packLoads = new Map();
+const packSources = new Map(), packLoads = new Map(), unwanted = new Set(); // unwanted: let go of while still on its way
 export const STAGE_FIELD_PACK = "stage-field";
 // Non-selectable gatekeeper sheets participate in the same eviction and
 // in-flight load set as the team's moves. Never treat arbitrary ids as URLs.
@@ -361,11 +361,12 @@ async function fetchPackSource(pack) {
   return { data, image };
 }
 function loadPackSource(pack) {
+  unwanted.delete(pack);
   if (packSources.has(pack)) return Promise.resolve(packSources.get(pack));
   if (!packLoads.has(pack)) {
     // One more try: a burst of requests to the static host can answer 503 once.
     packLoads.set(pack, fetchPackSource(pack).catch(() => fetchPackSource(pack))
-      .then(source => { packSources.set(pack, source); return source; })
+      .then(source => { if (!unwanted.delete(pack)) packSources.set(pack, source); return source; })
       .finally(() => packLoads.delete(pack)));
   }
   return packLoads.get(pack);
@@ -401,10 +402,15 @@ export function missingPbMoveParts(moveIds = []) {
   return [...new Set([...moveIds].flatMap(packNamesOf))].filter(pack => !packSources.has(pack));
 }
 
-// Lets go of one decoded pack; one still on its way is let go when it comes.
+// Lets go of one decoded pack; one still on its way is let go when it comes, unless somebody asks for it again before.
 function releasePackSource(pack) {
   packSources.delete(pack);
-  packLoads.get(pack)?.then(() => packSources.delete(pack), () => {});
+  if (packLoads.has(pack)) unwanted.add(pack);
+}
+/** The player leaves the mode: every decoded pack goes. Kept for the next match they were 50 MB on the ranch and on a hunt. */
+export function releasePbMoveParts() {
+  for (const pack of [...packSources.keys(), ...packLoads.keys()]) releasePackSource(pack);
+  passedOn.clear();
 }
 
 // Packs one wave of a battle leaves for the next.

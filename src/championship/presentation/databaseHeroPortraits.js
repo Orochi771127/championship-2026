@@ -1,6 +1,7 @@
 import manifest from '../../data/championship/database-hero-portraits.public.v1.json' with {type:'json'};
 import silhouettes from '../../data/championship/database-hero-silhouettes.v1.json' with {type:'json'};
 import faces from '../../data/championship/database-hero-faces.v1.json' with {type:'json'};
+import heads from '../../data/championship/database-hero-heads.v1.json' with {type:'json'};
 import {deepFreeze} from '../contracts/championshipContracts.js';
 import {publicRuntimeAsset} from './publicRuntimeAssets.js';
 import {getDatabaseIllustration} from '../database/databaseIllustrations.js';
@@ -39,4 +40,10 @@ const faceBoxes = new Map(faces.entries.map(row=>[row.sha256,Object.freeze([...r
 export function databaseHeroFace(hero) {
   const face = hero ? faceBoxes.get(hero.sha256) : null;
   return face && face[2]>0 && face[0]>=0 && face[1]>=0 && face[0]<=hero.width && face[1]<=hero.height ? face : null;
+}
+// The same head square cut out at most 320 px wide, keyed by the bytes of the picture it was cut from (scripts/build-dex-hero-heads.py).
+// A list of partners shows about 100 px of it: with the whole illustrations a list scrolled to its end cost 245 MB of memory.
+const headPictures = new Map(heads.entries.map(row=>[row.sha256,Object.freeze({src:row.src,size:row.size})]));
+export function databaseHeroHead(hero) {
+  return hero ? headPictures.get(hero.sha256) ?? null : null;
 }

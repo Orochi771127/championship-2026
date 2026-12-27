@@ -6,7 +6,7 @@ function harness() {
   let count=0;const events=[];const listeners=new Map();
   const host={width:390,height:600,appendChild(canvas){canvas.parentNode=this;},getBoundingClientRect(){return {width:this.width,height:this.height};}};
   class Application {
-    constructor(){count++;this.canvas={classList:{add(){},remove(){}},setAttribute(){},style:{},hidden:false,addEventListener(n,f){listeners.set(n,f);},removeEventListener(n,f){if(listeners.get(n)===f)listeners.delete(n);}};this.screen={width:0,height:0};this.stage={children:[],addChild(c){this.children.push(c);}};this.ticker={started:true};this.renderer={resize:(width,height)=>{events.push("resize");Object.assign(this.screen,{width,height});}};}
+    constructor(){count++;this.canvas={classList:{add(){},remove(){}},setAttribute(){},style:{},hidden:false,addEventListener(n,f){listeners.set(n,f);},removeEventListener(n,f){if(listeners.get(n)===f)listeners.delete(n);}};this.screen={width:0,height:0};this.stage={children:[],addChild(c){this.children.push(c);}};this.ticker={started:true,add(){}};this.renderer={resize:(width,height)=>{events.push("resize");Object.assign(this.screen,{width,height});}};}
     async init(){}
     start(){events.push("start");this.ticker.started=true;}
     stop(){events.push("stop");this.ticker.started=false;}

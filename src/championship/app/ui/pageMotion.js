@@ -11,8 +11,12 @@ export function pageMotionReduced(view = globalThis) {
 
 export function createPageMotion({ reduced = pageMotionReduced(), view = globalThis } = {}) {
   let disposed = false;
+  // An animation without an end keeps its node, and with it the whole closed page, in memory until it is cancelled (2026-12-27).
+  const endless = new Set();
   const run = (node, frames, options) => (reduced || disposed || typeof node?.animate !== "function" ? null : node.animate(frames, { fill: "backwards", ...options }));
   const onScreen = (node) => { const box = node.getBoundingClientRect?.(); return Boolean(box?.width && box.bottom > 0 && box.top < (view.innerHeight ?? 0)); };
+
+  const forever = (node, frames, options) => { const animation = run(node, frames, { ...options, iterations: Infinity }); if (animation) endless.add(animation); };
 
   /** Two bands sweep across as the page opens. They start and end off the screen, so a slow phone never sits on a covered page. */
   function sweep(root) {
@@ -73,7 +77,7 @@ export function createPageMotion({ reduced = pageMotionReduced(), view = globalT
     const ring = (node.ownerDocument ?? document).createElement("i");
     ring.className = "cm-page-beacon"; ring.setAttribute("aria-hidden", "true");
     node.append(ring);
-    run(ring, [{ transform: "scale(1)", opacity: 0.95 }, { transform: "scale(1.09, 1.16)", opacity: 0, offset: 0.6 }, { transform: "scale(1.09, 1.16)", opacity: 0 }], { duration: 1500, delay, iterations: Infinity, easing: EASE_OUT });
+    forever(ring, [{ transform: "scale(1)", opacity: 0.95 }, { transform: "scale(1.09, 1.16)", opacity: 0, offset: 0.6 }, { transform: "scale(1.09, 1.16)", opacity: 0 }], { duration: 1500, delay, easing: EASE_OUT });
   }
   /** Goes on as long as the page is open: a light passes over the node every few seconds. */
   function shine(node, { delay = 0 } = {}) {
@@ -81,7 +85,7 @@ export function createPageMotion({ reduced = pageMotionReduced(), view = globalT
     const box = (node.ownerDocument ?? document).createElement("span"), light = (node.ownerDocument ?? document).createElement("i");
     box.className = "cm-page-shine"; box.setAttribute("aria-hidden", "true");
     box.append(light); node.append(box);
-    run(light, [{ transform: "translateX(-160%) skewX(-20deg)" }, { transform: "translateX(560%) skewX(-20deg)", offset: 0.24 }, { transform: "translateX(560%) skewX(-20deg)" }], { duration: 3800, delay, iterations: Infinity, easing: "ease-in-out" });
+    forever(light, [{ transform: "translateX(-160%) skewX(-20deg)" }, { transform: "translateX(560%) skewX(-20deg)", offset: 0.24 }, { transform: "translateX(560%) skewX(-20deg)" }], { duration: 3800, delay, easing: "ease-in-out" });
   }
   const timers = new Set();
   const later = (work, ms) => { const id = view.setTimeout?.(() => { timers.delete(id); if (!disposed) work(); }, ms); timers.add(id); };
@@ -124,7 +128,7 @@ export function createPageMotion({ reduced = pageMotionReduced(), view = globalT
     view.requestAnimationFrame(step);
   }
   return Object.freeze({ reduced, sweep, title, deal, flip, sprout, leaf, turn, hop, slam, beacon, shine, enter, fill, count,
-    dispose() { disposed = true; for (const id of timers) view.clearTimeout?.(id); timers.clear(); } });
+    dispose() { disposed = true; for (const id of timers) view.clearTimeout?.(id); timers.clear(); for (const animation of endless) animation.cancel?.(); endless.clear(); } });
 }
 
 /** A partner that is alive on the page: one cheer when it is met, then its own idle. */

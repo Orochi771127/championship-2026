@@ -123,6 +123,42 @@ export function keepBindGroupsWhenTexturesGo(PIXI) {
 }
 
 /**
+ * A destroyed texture lets go of its picture.
+ *
+ * Pixi 8.19's TextureSource.destroy drops `.resource` but keeps the options it was made with, and those hold the same
+ * picture or canvas. Pixi's pool of draw batches still points at destroyed textures, so every 3v3 match left another
+ * 10 MB of effect pictures in memory and every battle 1.7 MB (memory check 2026-12-27).
+ */
+const LETS_PICTURE_GO = Symbol.for("championship.letsPictureGo");
+export function letPictureGoWithTexture(PIXI) {
+  const proto = PIXI?.TextureSource?.prototype;
+  if (typeof proto?.destroy !== "function" || proto.destroy[LETS_PICTURE_GO]) return false;
+  const original = proto.destroy;
+  const destroy = function destroySource() { const result = original.call(this); this.options = {}; return result; };
+  destroy[LETS_PICTURE_GO] = true;
+  proto.destroy = destroy;
+  return true;
+}
+
+/**
+ * Pixi's event system remembers the last thing that was touched anywhere on the page, and the events it keeps for reuse
+ * remember more of them. When that was a button of a page that has closed since, the whole closed page stayed in memory
+ * with all its pictures: 80 MB after the cage editor (memory check 2026-12-27). True when something was let go of.
+ */
+export function forgetClosedPage(app) {
+  const events = app?.renderer?.events;
+  let gone = false;
+  const forget = (event) => {
+    if (event?.srcElement?.isConnected !== false) return;
+    event.srcElement = event.nativeEvent = event.originalEvent = null;
+    gone = true;
+  };
+  forget(events?._rootPointerEvent); forget(events?._rootWheelEvent);
+  for (const idle of events?.rootBoundary?.eventPool?.values?.() ?? []) for (const event of idle) forget(event);
+  return gone;
+}
+
+/**
  * Create the one Championship PixiJS Application.
  *
  * Call this once per page. `main.js` holds the single instance and hands it to
@@ -136,6 +172,7 @@ export async function createChampionshipPixiStage({ PIXI, canvasHost, resolution
   let host = assertHost(canvasHost);
   isolateTickerListenerFailures(PIXI);
   keepBindGroupsWhenTexturesGo(PIXI);
+  letPictureGoWithTexture(PIXI);
   // Layout dimensions exclude the portrait frame's outer display scale.
   // Pixi maps pointer coordinates through the canvas's actual screen rect.
   const size = () => ({width: host.clientWidth || host.getBoundingClientRect().width,
@@ -165,6 +202,8 @@ export async function createChampionshipPixiStage({ PIXI, canvasHost, resolution
   app.canvas.style.touchAction = "none";
   app.stage.eventMode = "static";
   host.appendChild(app.canvas);
+  let frames = 0;
+  app.ticker.add(() => { if (++frames % 30 === 0) forgetClosedPage(app); });
 
   let destroyed = false;
   let contextLost = false;
