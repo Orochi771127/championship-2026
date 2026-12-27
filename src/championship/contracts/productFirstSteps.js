@@ -28,11 +28,12 @@ import { CAMPAIGN_STAGES, stageKey } from "./productCampaign.js";
 export const FIRST_STEPS_VERSION = 1;
 const COUNT_LIMIT = 9999;
 // catch: partners brought home from a hunt. train: training sessions a partner started on the ranch.
+// fuse: partner fusions completed in the roster or on a hunt result.
 // story: story chapters played to their end or skipped. title: title matches entered.
-const COUNT_KEYS = Object.freeze(["catch", "train", "story", "title"]);
+const COUNT_KEYS = Object.freeze(["catch", "train", "fuse", "story", "title"]);
 
 /** Every mode a goal can hold shut. Anything not named here (including JOURNEY and STORY) is open from the start. */
-export const FIRST_STEP_FEATURES = Object.freeze(["SHOP", "GACHA", "CAGE_LAYOUT", "LAND", "ARENA",
+export const FIRST_STEP_FEATURES = Object.freeze(["SHOP", "GACHA", "LAND", "CAGE_LAYOUT", "ARENA",
   "TALENTS", "SKILL_CARDS", "HUNT_MAP_2", "WORLD_MAP", "CHAMPIONSHIP", "SCHEDULE"]);
 
 /** The modes whose first visit shows three picture cards, in the order a new player reaches them. */
@@ -49,13 +50,15 @@ const level = (facts) => (Number.isSafeInteger(facts?.tamerLevel) && facts.tamer
  * `bits` is paid once, on the claim; `unlocks` are the modes the claim opens.
  */
 export const FIRST_STEP_GOALS = Object.freeze([
-  // STORY_TIMELINE_20261223: Story & Rift Star Map are open from the start. A new player watches Chapter 1
-  // (registering & receiving the name tag) BEFORE entering 1-1, and reads Chapter 2 immediately after 1-6.
-  { id: "STORY_ONE", target: 1, go: "STORY", read: (state, facts) => (state.counts.story > 0 || facts?.chapter1Seen || facts?.storyRead ? 1 : 0), bits: 300, unlocks: [] },
-  { id: "FIRST_BATTLE", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 1), bits: 300, unlocks: ["SHOP"] },
+  // STORY_TIMELINE_20261223 + ONBOARDING_FLOW_20261227: Story & Rift Star Map are open from the start.
+  // Chapter 1 opens the Shop immediately so new players can stock food/medicine before entering 1-1.
+  // Training moves before 1-3 and Fusion before 1-6 so every core growth loop is taught before each boss.
+  { id: "STORY_ONE", target: 1, go: "STORY", read: (state, facts) => (state.counts.story > 0 || facts?.chapter1Seen || facts?.storyRead ? 1 : 0), bits: 300, unlocks: ["SHOP"] },
+  { id: "FIRST_BATTLE", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 1), bits: 300, unlocks: [] },
   { id: "CATCH_TWO", target: 2, go: "HUNT", read: (state) => state.counts.catch, bits: 500, unlocks: ["GACHA"] },
-  { id: "JOURNEY_1_3", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 3), bits: 500, unlocks: ["CAGE_LAYOUT"] },
-  { id: "TRAIN_THREE", target: 3, go: "TRAIN", read: (state) => state.counts.train, bits: 800, unlocks: ["LAND"] },
+  { id: "TRAIN_THREE", target: 3, go: "TRAIN", read: (state) => state.counts.train, bits: 500, unlocks: ["LAND"] },
+  { id: "JOURNEY_1_3", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 3), bits: 800, unlocks: ["CAGE_LAYOUT"] },
+  { id: "FUSE_ONE", target: 1, go: "FUSE", read: (state) => state.counts.fuse, bits: 800, unlocks: [] },
   { id: "ZONE_ONE", target: CAMPAIGN_STAGES, go: "JOURNEY", read: (state, facts) => zoneCleared(facts, 1), bits: 1000, unlocks: ["ARENA"] },
   { id: "STORY_TWO", target: 1, go: "STORY", read: (state, facts) => (facts?.chapter2Seen || state.counts.story >= 2 ? 1 : 0), bits: 1000, unlocks: ["TALENTS"] },
   { id: "TAMER_FIVE", target: 5, go: "JOURNEY", read: (state, facts) => level(facts), bits: 1500, unlocks: ["SKILL_CARDS", "HUNT_MAP_2"] },

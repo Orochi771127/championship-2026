@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   SYNC_LEVEL_MAX, syncExpRequired, normalizeSyncLevels, syncOf, grantSyncExp, feedSyncCrystals, reconcileSyncRebirth,
-  syncCapForRank, syncBattleExp, syncVitalPercent, syncArenaPower, syncCurveSteps, boostSyncNativeProfile, restoreSyncNativeProfile
+  syncCapForRank, syncBattleExp, syncVitalPercent, syncArenaPower, syncArenaPowerPercent, syncCurveSteps,
+  boostSyncNativeProfile, restoreSyncNativeProfile, starProgressSteps, syncStarArenaBonus, syncStarVitalBonus
 } from '../src/championship/contracts/productSyncLevel.js';
 
 function profile() {
@@ -115,4 +116,33 @@ test('a battle copy is boosted and the result takes the boost back off', () => {
   assert.equal(restoreSyncNativeProfile(result, original).fields['050'], 1);
   const plain = boostSyncNativeProfile(original, 1);
   assert.deepEqual(restoreSyncNativeProfile(plain, original), original);
+});
+
+test('stars and star-meter progress add immediate Data Arena power and auto-battle HP/TP bonuses', () => {
+  // Default 1-arg calls remain unchanged at ★1 0/6.
+  assert.equal(starProgressSteps(1, 0), 0);
+  assert.equal(syncStarArenaBonus(1, 0), 0);
+  assert.equal(syncStarVitalBonus(1, 0), 0);
+  assert.equal(syncArenaPowerPercent(1, 1, 0), 0);
+  // First same-species fusion (0/6 -> 2/6) immediately grants +1.0% 3v3 power and +0.7% HP/TP even at Lv.1!
+  assert.equal(syncStarArenaBonus(1, 2), 0.01);
+  assert.equal(syncArenaPowerPercent(1, 1, 2), 1);
+  assert.equal(syncVitalPercent(1, 1, 2), 0.7);
+  // Full star steps: ★2 = +3% arena / +2% vitals, ★5 = +12% arena / +8% vitals.
+  assert.equal(syncStarArenaBonus(2, 0), 0.03);
+  assert.equal(syncStarVitalBonus(2, 0), 2);
+  assert.equal(syncStarArenaBonus(5, 0), 0.12);
+  assert.equal(syncStarVitalBonus(5, 0), 8);
+  assert.equal(syncArenaPowerPercent(1, 2, 0), 3);
+  // Auto-battle boost applies even at Lv.1 when star points > 0, and restore returns exact max vitals and curve steps.
+  const original = profile();
+  const boosted = boostSyncNativeProfile(original, 1, 1, 2);
+  assert.equal(boosted.fields['058'], 1007);
+  assert.equal(boosted.fields['05c'], 81);
+  const restored = restoreSyncNativeProfile(boosted, original);
+  assert.equal(restored.fields['058'], original.fields['058']);
+  assert.equal(restored.fields['05c'], original.fields['05c']);
+  assert.equal(restored.fields['050'], original.fields['050']);
+  assert.ok(Math.abs(restored.fields['054'] - original.fields['054']) <= 1);
+  assert.deepEqual(['084', '088', '08c', '090'].map(k => restored.fields[k]), ['084', '088', '08c', '090'].map(k => original.fields[k]));
 });

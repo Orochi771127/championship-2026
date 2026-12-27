@@ -434,20 +434,29 @@ export function createJourneyScreen(host) {
     return chip;
   }
 
-  // 結晶工坊 (Batch B): three weekly offers bought with crystals. Each shows its item art, what is left this week
-  // and its price; the supply offer has a strip of items to choose from. A purchase smelts on the card.
+  // 結晶工坊 (Batch B + Batch 6 tiered unlock): weekly offers unlock progressively at Lv.15 / 25 / 35 / 50.
   function workshopCard() {
     const frame = host.workshop?.frame?.() ?? null;
-    if (!frame?.open) return null;
+    if (!frame) return null;
     const card = el("section", "cm-journey__workshop");
     card.dataset.journeyCard = "workshop";
     const top = el("div", "cm-journey__workshop-head");
-    top.append(el("strong", "cm-journey__card-title", t("workshop.title")), el("span", "cm-journey__workshop-reset", t("workshop.reset", { days: frame.daysLeft })));
+    top.append(el("strong", "cm-journey__card-title", t("workshop.title")));
+    if (!frame.open) {
+      card.dataset.preview = "true";
+      top.append(el("span", "cm-journey__workshop-reset", t("workshop.unlockAt", { level: frame.firstLevel ?? 15 })));
+      card.append(top, el("p", "cm-journey__workshop-roadmap", t("workshop.preview")));
+      return card;
+    }
+    top.append(el("span", "cm-journey__workshop-reset", t("workshop.reset", { days: frame.daysLeft })));
     card.append(top);
     const list = el("div", "cm-journey__offers");
-    for (const offer of frame.offers) {
+    const ordered = [...frame.offers].sort((a, b) => (a.minLevel ?? 50) - (b.minLevel ?? 50));
+    for (const offer of ordered) {
       const item = el("article", "cm-journey__offer");
       item.dataset.offer = offer.id;
+      const locked = offer.unlocked === false;
+      if (locked) item.dataset.locked = "true";
       if (offer.left <= 0) item.dataset.soldOut = "true";
       if (offer.choices.length > 1 && !offer.choices.includes(workshopChoice)) workshopChoice = offer.choices[0];
       const choice = offer.choices.length > 1 ? workshopChoice : offer.choices[0];
@@ -457,12 +466,16 @@ export function createJourneyScreen(host) {
       image.addEventListener("error", () => image.remove(), { once: true });
       art.append(image);
       const name = el("b", "cm-journey__offer-name", workshopChoiceName(choice));
-      const left = el("span", "cm-journey__offer-left", t("workshop.left", { left: offer.left, weekly: offer.weekly }));
+      const left = el("span", "cm-journey__offer-left", locked
+        ? t("workshop.unlockAt", { level: offer.minLevel })
+        : t("workshop.left", { left: offer.left, weekly: offer.weekly }));
       if (WORKSHOP_NOTE[choice]) left.append(el("b", "cm-journey__offer-note", t(WORKSHOP_NOTE[choice])));
       // SUPPLEMENTS_ONE_KIND_20261213: a 補給包 says how many it holds (three, five with 行商).
       if (offer.pack > 1) left.append(el("b", "cm-journey__offer-note", `×${offer.pack}`));
-      const buy = button("cm-journey__offer-buy cm-arcade-key", t("workshop.buy", { crystals: offer.crystals.toLocaleString() }), () => {
-        if (busy) return;
+      const buy = button("cm-journey__offer-buy cm-arcade-key", locked
+        ? `Lv.${offer.minLevel}`
+        : t("workshop.buy", { crystals: offer.crystals.toLocaleString() }), () => {
+        if (busy || locked) return;
         const result = host.workshop.buy(offer.id, choice);
         if (!result?.ok) { requestArcadeFx(buy, "denied"); say(reasonText(result?.reason)); return; }
         lastWorkshopBuy = { offerId: offer.id };
@@ -470,9 +483,9 @@ export function createJourneyScreen(host) {
         paint();
       });
       buy.dataset.journeyAction = "workshop-buy";
-      buy.disabled = busy || offer.left <= 0 || !offer.affordable;
+      buy.disabled = busy || locked || offer.left <= 0 || !offer.affordable;
       item.append(art, name, left, buy);
-      if (offer.choices.length > 1) {
+      if (!locked && offer.choices.length > 1) {
         const strip = el("div", "cm-journey__offer-choices");
         strip.setAttribute("role", "radiogroup");
         strip.setAttribute("aria-label", t("workshop.pick"));
@@ -517,7 +530,7 @@ export function createJourneyScreen(host) {
         card.append(el("strong", "cm-journey__card-title", t("preset.title")), presets);
         panel.append(card);
       }
-      const workshop = overdrive ? workshopCard() : null;
+      const workshop = workshopCard();
       if (workshop) panel.append(workshop);
       if (lastPour) {
         // The pay-off, on the freshly painted station: crystals fly, the gauge fills from where it stood.
@@ -807,6 +820,42 @@ export function createJourneyScreen(host) {
       head.append(chart);
     }
     panel.append(head);
+    // Batch 6 endgame navigation: after 6-6 is cleared, show the 6 Hard Gatekeepers progress tracker with 1-tap jumps.
+    const mainStoryCleared = frame.zones.length >= 6 && (frame.zones[5]?.stages?.[5]?.stars ?? 0) > 0;
+    if (mainStoryCleared) {
+      const hardBosses = frame.zones.map((z) => {
+        const boss = z.stages[z.stages.length - 1];
+        const hard = boss?.tiers?.find((row) => row.tier === "HARD") ?? null;
+        return { zone: z.zone, stage: boss?.stage ?? 6, beaten: Boolean(hard?.beaten), open: Boolean(hard?.open) };
+      });
+      const done = hardBosses.filter((b) => b.beaten).length;
+      const tracker = el("section", "cm-journey__endgame");
+      tracker.dataset.journeyCard = "endgame";
+      const egHead = el("div", "cm-journey__endgame-head");
+      egHead.append(el("strong", "cm-journey__endgame-title", t("endgame.title")),
+        el("span", "cm-journey__endgame-count", t("endgame.progress", { done, total: hardBosses.length })));
+      const pips = el("div", "cm-journey__endgame-pips");
+      for (const b of hardBosses) {
+        const jump = button("cm-journey__endgame-pip", `${b.zone}-${b.stage}`, () => {
+          selectedZone = b.zone; selectedStage = b.stage;
+          if (b.open) selectedTier = "HARD";
+          paint();
+          setTimeout(() => { if (!disposed) root.querySelector('.cm-journey__detail')?.scrollIntoView?.({ block: "nearest" }); }, 0);
+        });
+        jump.dataset.beaten = String(b.beaten);
+        jump.setAttribute("aria-pressed", String(selectedZone === b.zone && selectedStage === b.stage && selectedTier === "HARD"));
+        pips.append(jump);
+      }
+      const egFoot = el("div", "cm-journey__endgame-links");
+      if (done >= hardBosses.length) egFoot.append(el("span", "cm-journey__endgame-done", t("endgame.allDone")));
+      const goTower = button("cm-journey__key cm-arcade-key", t("endgame.goTower"), () => { tab = "TOWER"; followFloor = "OPEN"; paint(); });
+      goTower.dataset.journeyAction = "endgame-tower";
+      const goWorkshop = button("cm-journey__key cm-arcade-key", t("endgame.goWorkshop"), () => { tab = "FEED"; paint(); });
+      goWorkshop.dataset.journeyAction = "endgame-workshop";
+      egFoot.append(goTower, goWorkshop);
+      tracker.append(egHead, pips, egFoot);
+      panel.append(tracker);
+    }
     // The next step is a chapter: one strip with one big key above the map, where a phone shows it without scrolling.
     if (nextChapter && nextChapter.zone <= zone.zone) {
       const words = mainLineChapterText(nextChapter, getLocale());

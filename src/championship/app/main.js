@@ -2564,6 +2564,7 @@ function openFirstStep(goal) {
     void openStoryMap({ source: 'goal', chapterId: goal.chapterId ?? STORY_FIRST_CHAPTER_ID });
   }
   else if (goal?.go === 'TITLE') app.openBattle();
+  else if (goal?.go === 'FUSE') app.openPartnerList?.();
   else if (goal?.go === 'TRAIN') requestArcadeFx(document.body, 'notice', uiText('FIRST_STEPS_TRAIN_HOW'));
 }
 // GOAL_CHAIN_20261211: what a new player's goal still holds. The application decides (`getFirstStepLock`);
@@ -3236,10 +3237,17 @@ async function mountHuntResult() {
     root,
     source: expeditionSource,
     hudArt,
-    onAfterConfirm(target) {
+    onAfterConfirm(target, meta = null) {
       if (app.getScreen?.() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) return;
       if (target === "roster") app.openPartnerList?.();
       else if (target === "battle") app.openBattle?.();
+      else if (target === "hunt") {
+        expeditionSource?.intents.openGate();
+        if (meta?.gateId && app.getGateAdmission?.(meta.gateId)?.canConfigure) {
+          expeditionSource?.intents.selectGate(meta.gateId);
+          expeditionSource?.intents.confirmGate();
+        }
+      }
     }
   });
 }
@@ -3581,7 +3589,11 @@ async function mountCurrentScreen() {
     if (target !== CHAMPIONSHIP_SCREENS.RAISING_HOME) raisingSource = null;
 
     if (target === CHAMPIONSHIP_SCREENS.RAISING_HOME) view = await mountRaisingHome();
-    else if (target === CHAMPIONSHIP_SCREENS.SHOP) view = await createShopView({ root, source: expeditionSource, onGachaOpen: () => offerModeCards('GACHA') });
+    else if (target === CHAMPIONSHIP_SCREENS.SHOP) {
+      const initialCategory = mountCurrentScreen.pendingShopCategory ?? null;
+      mountCurrentScreen.pendingShopCategory = null;
+      view = await createShopView({ root, source: expeditionSource, onGachaOpen: () => offerModeCards('GACHA'), initialCategory });
+    }
     else if (target === CHAMPIONSHIP_SCREENS.DATABASE) view = await createDatabaseView({ root, source: expeditionSource, isWideLayout: () => portraitFrame.isBrowseWide('DATABASE') });
     else if (target === CHAMPIONSHIP_SCREENS.MEDALS) view = createMedalCollectionView({root, playtestPolicy: FRIENDS_PLAYTEST_POLICY, titles: titleControls(), battleBadges:app.getBattleBadges(), unlockText:badgeUnlockText, calendarKind: app.getTitleCalendarKind?.() ?? 'NATIVE', onExit(){app.leaveScreen();}});
     else if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT) view = await createCageEditView({
@@ -3698,6 +3710,17 @@ async function mountCurrentScreen() {
       // OVL4 0210BB9C reads rank capacity/slots and lifetime completion counters.
       const shopFrame = app.getShopFrame?.() ?? null;
       const titles = titleControls();
+      const talentFrame = app.getTamerTalentFrame?.() ?? null;
+      const tamerProgress = talentFrame ? {
+        level: talentFrame.level,
+        shownLevel: talentFrame.overdrive?.open ? talentFrame.level + (talentFrame.overdrive.level ?? 0) : talentFrame.level,
+        exp: talentFrame.overdrive?.open ? talentFrame.overdrive.exp : talentFrame.exp,
+        next: talentFrame.overdrive?.open ? talentFrame.overdrive.next : talentFrame.next,
+        free: talentFrame.free ?? 0,
+        crystals: app.getSyncCrystals?.() ?? 0,
+        nextLevel: talentFrame.unlock?.nextLevel ?? null,
+        nextRank: talentFrame.unlock?.nextRank ?? null
+      } : null;
       const tamerView = createTamerInfoView({
         titles,
         root,
@@ -3711,6 +3734,8 @@ async function mountCurrentScreen() {
         tamerRank: app.getTamerRank?.() ?? null,
         trainerName:app.getOpeningState()?.trainerName??null,
         partnerSpecies: mainLineActor()?.portrait?.species ?? null,
+        tamerProgress,
+        onOpenJourneyFeed() { pendingJourney = { tab: 'FEED' }; app.leaveScreen(); app.openBattle(); },
         // Owner 2026-10-29: once the passport is linked the licence no longer reads as a guest pass.
         tamerCard:(card=>{const account=onlineService().state.account,own=onlineConfig.configured?null:card.code;return account?{...card,code:account.tamerCode??own,mode:account.linked?'LINKED':card.mode}:onlineService().state.identity?.isAnonymous===false?{...card,code:own,mode:'LINKED'}:{...card,code:own};})(futureSystems().social.getTamerCard({trainerName:app.getOpeningState()?.trainerName??''})),
         renderOnline: shell => renderTamerOnline(shell, titles),
@@ -3720,7 +3745,16 @@ async function mountCurrentScreen() {
       view = Object.freeze({ ...tamerView, dispose() { disposeTamerOnline(); tamerView.dispose(); } });
     }
     else if (target === CHAMPIONSHIP_SCREENS.GATE_SELECT) view = await mountGateSelect();
-    else if (target === CHAMPIONSHIP_SCREENS.HUNT_LOADOUT) view = await createHuntLoadoutView({ root, source: expeditionSource });
+    else if (target === CHAMPIONSHIP_SCREENS.HUNT_LOADOUT) view = await createHuntLoadoutView({
+      root,
+      source: expeditionSource,
+      onOpenShop(el) {
+        if (refusedByGoal('SHOP', el)) return;
+        mountCurrentScreen.pendingShopCategory = 'HUNT_ITEMS';
+        for (let step = 0; step < 4 && app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME; step += 1) app.leaveScreen();
+        expeditionSource?.intents?.openShop?.();
+      }
+    });
     else if (target === CHAMPIONSHIP_SCREENS.HUNT_FIELD) view = await mountHuntField();
     else if (target === CHAMPIONSHIP_SCREENS.HUNT_RESULT) view = await mountHuntResult();
     else if (target === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) view = await mountBattleSelect();

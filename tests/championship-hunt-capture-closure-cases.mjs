@@ -286,10 +286,10 @@ test("the ranch's capacity in G decides who comes home; the catch waits on the c
 
 // Owner 2026-12-24: 「請把狩獵記憶卡從擴充土地取消」 -- land widens the ranch; the hunt card's room comes from the Shop's card only.
 test("land steps leave the hunt memory card as it was", async () => {
-  // A 32 G card takes a 32 G partner and refuses a 33 G one, with no land bought and with three steps (24 G of ranch room).
-  const card32 = [{ itemId: "championship:2026:hunt-memory:card-32", quantity: 1 }];
-  for (const [steps, gCost, accepted] of [[0, 32, true], [0, 33, false], [3, 32, true], [3, 33, false]]) {
-    const app = appFor(storage(), { playtestPolicy: FRIENDS_PLAYTEST_POLICY, huntStartingInventory: card32,
+  // Starting 60 G card (HUNT_MULTI_CATCH_20261227) takes a 60 G partner and refuses a 61 G one, with no land bought and with three steps (24 G of ranch room).
+  const card0 = [{ itemId: "championship:2026:hunt-memory:card-32", quantity: 1 }];
+  for (const [steps, gCost, accepted] of [[0, 60, true], [0, 61, false], [3, 60, true], [3, 61, false]]) {
+    const app = appFor(storage(), { playtestPolicy: FRIENDS_PLAYTEST_POLICY, huntStartingInventory: card0,
       huntCaptureReplay: { mode: "NATIVE_DATAFLOW_REPLAY", records: [{ ...record(), gCost }] } });
     await app.newGame();
     app.openCageEdit();
@@ -389,11 +389,11 @@ test("product rank zero keeps four residents and two early fusion catches at the
 test("result confirmation counts the catch for the goal line and saves every progression slice", async () => {
   const store = storage(), app = appFor(store); await app.newGame({ trainerName: "Test", eggName: "Egg" }); app.save();
   const before = JSON.parse(store.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression;
-  assert.deepEqual(before.firstSteps, { version: 1, index: 0, counts: { catch: 0, train: 0, story: 0, title: 0 } });
+  assert.deepEqual(before.firstSteps, { version: 1, index: 0, counts: { catch: 0, train: 0, fuse: 0, story: 0, title: 0 } });
   await enter(app); card(app); app.exitHunt();
   assert.equal(app.confirmHuntResult(), "RAISING_HOME");
   const after = JSON.parse(store.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression;
-  assert.deepEqual(after.firstSteps, { version: 1, index: 0, counts: { catch: 1, train: 0, story: 0, title: 0 } });
+  assert.deepEqual(after.firstSteps, { version: 1, index: 0, counts: { catch: 1, train: 0, fuse: 0, story: 0, title: 0 } });
   for (const key of Object.keys(before)) assert.ok(key in after, `the hunt's save keeps ${key}`);
   assert.equal(app.getFirstSteps().id, "STORY_ONE", "a catch does not skip story chapter 1");
   // A game without the line (an older save, a harness game) counts nothing and grows no slice.

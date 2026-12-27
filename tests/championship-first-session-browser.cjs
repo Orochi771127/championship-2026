@@ -203,7 +203,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(home.raising.collection.length,1,'the wild partner the player caught came home');
     // The goal chain starts here: nothing claimed, and the guided hunt's catch is not counted toward it.
     assert.deepEqual([home.progression.firstSteps.version,home.progression.firstSteps.index,home.progression.firstSteps.counts.catch],[1,0,0]);
-    assert.deepEqual(Object.keys(home.progression.firstSteps.counts).sort(),['catch','story','title','train']);
+    assert.deepEqual(Object.keys(home.progression.firstSteps.counts).sort(),['catch','fuse','story','title','train']);
     facts.partners=[home.creature.speciesId,...home.raising.collection.map(e=>e.speciesId)];
     assert.ok(key.h>=44,`the goal key is finger-sized (${key.h})`);
 
