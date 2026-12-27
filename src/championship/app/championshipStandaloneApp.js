@@ -2642,6 +2642,16 @@ export function createChampionshipStandaloneApp({
     if(gachaBloodlineOf(cyberGacha,instanceId))warnings.push(Object.freeze({kind:'BLOODLINE'}));
     return Object.freeze(warnings);
   }
+  /** The staged fusions as they were confirmed: the materials of one press are paid together, stars before EXP, as its preview said. */
+  function stagedFusionPresses(fusions){
+    const presses=[];
+    for(const fusion of fusions){
+      const last=presses.at(-1);
+      if(fusion.press&&last?.[0].press===fusion.press)last.push(fusion);else presses.push([fusion]);
+    }
+    return presses;
+  }
+  const stagedFodderOf=fusion=>({instanceId:fusion.kind==='HOME'?fusion.id:null,grade:fusion.grade,line:fusion.line});
   /** The Sync record after the fusions staged on the hunt result (supporting both HOME and CARD bases), and each base's summed gain. */
   function stagedHuntFusionSync(){
     let state=normalizeSyncLevels(syncState());const gains=new Map();
@@ -2650,9 +2660,9 @@ export function createChampionshipStandaloneApp({
       const grade=huntGrades.get(card.wildId)??null;
       if(grade&&!state.partners[key])state=recordPartnerGrade(state,key,grade);
     }
-    for(const fusion of huntResult?.fusions??[]){
-      const baseSyncId=fusion.baseKind==='CARD'?`card:${fusion.baseId}`:fusion.baseId;
-      const fused=fuseSyncPartners(state,baseSyncId,[{instanceId:fusion.kind==='HOME'?fusion.id:null,grade:fusion.grade,line:fusion.line}],{bonusPercent:talent('fusionExpPercent')});
+    for(const press of stagedFusionPresses(huntResult?.fusions??[])){
+      const [{baseKind,baseId}]=press,baseSyncId=baseKind==='CARD'?`card:${baseId}`:baseId;
+      const fused=fuseSyncPartners(state,baseSyncId,press.map(stagedFodderOf),{bonusPercent:talent('fusionExpPercent')});
       if(!fused)continue;
       const prior=gains.get(baseSyncId);
       gains.set(baseSyncId,Object.freeze({amount:(prior?.amount??0)+fused.total,overflow:(prior?.overflow??0)+fused.overflow,
@@ -2664,11 +2674,12 @@ export function createChampionshipStandaloneApp({
   }
   /**
    * 傳承 (the breeder keystone, TAMER_TALENTS_T6_20261118): what `profile`, the base of a fusion, takes from fodder of
-   * these grades. Null without the keystone or when nothing would rise.
+   * these grades. Null without the keystone or when nothing would rise. A fresh catch has no record of its own yet, so
+   * its grade is handed in.
    */
-  function fusionInheritOf(baseId,profile,fodderGrades){
+  function fusionInheritOf(baseId,profile,fodderGrades,baseGrade=partnerGradeOf(syncLevels,baseId)){
     if(!profile||!hasKeystone(talentState(),'breeder.inherit'))return null;
-    const inherited=fusionInheritance(profile,partnerGradeOf(syncLevels,baseId),fodderGrades);
+    const inherited=fusionInheritance(profile,baseGrade,fodderGrades);
     return inherited.gains.length?Object.freeze({profile:normalizeNativeIndividualProfile(inherited.profile),gains:Object.freeze(inherited.gains.map(gain=>Object.freeze({...gain})))}):null;
   }
   /** Validate a ranch fusion and work out what it pays. */
@@ -7996,18 +8007,17 @@ export function createChampionshipStandaloneApp({
           ? Object.freeze({ ...raw, baseId: cardIdMap.get(raw.baseId) ?? null })
           : raw);
         let candidateCreature = creature;
-        for (const fusion of stagedFusions) {
-          if (!fusion.baseId) continue;
-          const fused = fuseSyncPartners(candidateSync, fusion.baseId,
-            [{ instanceId: fusion.kind === "HOME" ? fusion.id : null, grade: fusion.grade, line: fusion.line }],
-            { bonusPercent: talent('fusionExpPercent') });
+        for (const press of stagedFusionPresses(stagedFusions)) {
+          const [{ baseId }] = press;
+          if (!baseId) continue;
+          const fused = fuseSyncPartners(candidateSync, baseId, press.map(stagedFodderOf), { bonusPercent: talent('fusionExpPercent') });
           if (fused) candidateSync = fused.state;
-          const own = fusion.baseId === candidateCreature?.creatureId;
-          const profile = own ? candidateCreature.nativeProfile ?? null : candidateRaising.collection.find((entry) => entry.instanceId === fusion.baseId)?.nativeProfile ?? null;
-          const inherited = fusionInheritOf(fusion.baseId, profile, [fusion.grade]);
+          const own = baseId === candidateCreature?.creatureId;
+          const profile = own ? candidateCreature.nativeProfile ?? null : candidateRaising.collection.find((entry) => entry.instanceId === baseId)?.nativeProfile ?? null;
+          const inherited = fusionInheritOf(baseId, profile, press.map((fusion) => fusion.grade), partnerGradeOf(candidateSync, baseId));
           if (!inherited) continue;
           if (own) candidateCreature = Object.freeze({ ...candidateCreature, nativeProfile: inherited.profile });
-          else candidateRaising = Object.freeze({ ...candidateRaising, collection: Object.freeze(candidateRaising.collection.map((entry) => entry.instanceId === fusion.baseId
+          else candidateRaising = Object.freeze({ ...candidateRaising, collection: Object.freeze(candidateRaising.collection.map((entry) => entry.instanceId === baseId
             ? Object.freeze({ ...entry, nativeProfile: inherited.profile }) : entry)) });
         }
         const candidateBook = retainOwnedBookSpecies(registeredSpeciesValue, candidateCreature, candidateRaising.collection);
@@ -8211,9 +8221,8 @@ export function createChampionshipStandaloneApp({
       if (!fused?.summary) return null;
       const baseCard = base.kind === "CARD" ? (huntRuntime?.getOnCardEntries() ?? []).find((e) => e.wildId === base.id) : null;
       const baseProfile = base.kind === "CARD" ? baseCard?.nativeProfile ?? null : syncProfileOf(base.id);
-      const inherit = base.kind === "HOME"
-        ? (fusionInheritOf(base.id, baseProfile, specs.map((s) => s.grade))?.gains ?? Object.freeze([]))
-        : Object.freeze([]);
+      const baseGrade = base.kind === "CARD" ? huntGrades.get(base.id) ?? null : partnerGradeOf(syncLevels, base.id);
+      const inherit = fusionInheritOf(base.id, baseProfile, specs.map((s) => s.grade), baseGrade)?.gains ?? Object.freeze([]);
       return Object.freeze({
         baseKey, fodderKeys: Object.freeze(keys),
         summary: Object.freeze({ ...fused.summary, inherit }),
@@ -8233,7 +8242,7 @@ export function createChampionshipStandaloneApp({
       const base = (current?.rows ?? []).find((row) => row.key === baseKey);
       if (!base) return Object.freeze({ ok: false, reason: "UNKNOWN_ROW" });
       let releasedHomeIds = [...(huntResult.releasedHomeIds ?? [])];
-      const stagedAdditions = [];
+      const stagedAdditions = [], press = `${baseKey}#${(huntResult.fusions ?? []).length}`;
       for (const spec of plan.specs) {
         const row = spec.row;
         let comboBits = 0;
@@ -8246,7 +8255,7 @@ export function createChampionshipStandaloneApp({
         }
         stagedAdditions.push(Object.freeze({
           kind: row.kind, id: row.id,
-          baseKind: base.kind, baseId: base.id,
+          baseKind: base.kind, baseId: base.id, press,
           line: spec.line, grade: spec.grade, displayName: row.displayName, comboBits
         }));
       }

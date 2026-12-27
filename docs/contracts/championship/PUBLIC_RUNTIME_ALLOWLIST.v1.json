@@ -156722,7 +156722,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "59d428eba48481dddfc9ea8c2c2eff24393f5db09db85b5369e81356eac62339"
+      "sha256": "0acf204953a5e9c75358547bbb9d53dabb3deb3da8a93d63815ce6c30f391930"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -157151,7 +157151,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "f87be5fbab810b75d9da3c25fa0ced7c9c6dddeb19c6ab11915df1199c925f1a"
+      "sha256": "23aebd73bc2daf110eb12944ef7358219a6e9777325634aaeb76e31844e49c1e"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -157219,7 +157219,7 @@
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
-      "sha256": "6d45b7119deef5ce2e01dc8ddfd25a5d0df5284f3b66fefe11ba0dfb04d799b1"
+      "sha256": "a0d6c508fbd5a29b780b3e410391df6f5063059ac92b1e80390dec5ca124c9ca"
     },
     {
       "path": "src/championship/app/downloadSaveBackup.js",
@@ -157539,7 +157539,7 @@
     },
     {
       "path": "src/championship/app/ui/arcade.css",
-      "sha256": "be272ae4c1934493b75de635a80607844cb733b46da3c3aee0d5b5cc45085e6b"
+      "sha256": "dc998606d67d66a4336dfa14fe5d98d8c2f64b91e198895e65b95084c0180fc1"
     },
     {
       "path": "src/championship/app/ui/arcadeFx.js",
