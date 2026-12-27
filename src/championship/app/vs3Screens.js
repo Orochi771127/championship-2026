@@ -11,7 +11,7 @@ import { PRODUCT_GIVEN_NAME_MAX_LENGTH } from "./championshipRaisingProduction.j
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES, developerPresentation } from "./vs2PresentationAuthority.js";
 import { playReveal } from "../presentation/ceremony/ceremonyRunner.js";
 import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
-import { syncVitalPercent } from "../contracts/productSyncLevel.js";
+import { syncVitalPercent, syncArenaPowerPercent } from "../contracts/productSyncLevel.js";
 import { menuEntryGlyph } from "./ui/menuEntryGlyphs.js";
 
 const RESULT_TITLE = "HUNT RESULT";
@@ -593,11 +593,19 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
         const name = element("span", "cm-vs2-result__fusion-name", ""), gain = element("span", "cm-vs2-result__fusion-preview", "");
         name.textContent = base.displayName;
         const preview = base.preview;
-        const vital = preview && preview.after.level > preview.before.level
-          ? " · " + uiText("FUSION_COMBAT_VITAL", { before: syncVitalPercent(preview.before.level), after: syncVitalPercent(preview.after.level) })
+        const fmtPct = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+        const powerBefore = preview ? (preview.arenaPowerPercent?.before ?? syncArenaPowerPercent(preview.before.level, preview.before.star, preview.before.starPoints)) : 0;
+        const powerAfter = preview ? (preview.arenaPowerPercent?.after ?? syncArenaPowerPercent(preview.after.level, preview.after.star, preview.after.starPoints)) : 0;
+        const power = preview && powerAfter > powerBefore
+          ? " · " + uiText("FUSION_POWER_DELTA", { before: fmtPct(powerBefore), after: fmtPct(powerAfter) })
+          : "";
+        const vitalBefore = preview ? (preview.vitalPercent?.before ?? syncVitalPercent(preview.before.level, preview.before.star, preview.before.starPoints)) : 0;
+        const vitalAfter = preview ? (preview.vitalPercent?.after ?? syncVitalPercent(preview.after.level, preview.after.star, preview.after.starPoints)) : 0;
+        const vital = preview && vitalAfter > vitalBefore
+          ? " · " + uiText("FUSION_COMBAT_VITAL", { before: fmtPct(vitalBefore), after: fmtPct(vitalAfter) })
           : "";
         gain.textContent = preview
-          ? `Lv.${preview.before.level} → Lv.${preview.after.level} · +${preview.amount.toLocaleString("en-US")} EXP${vital}${base.line < 1 ? " · ×0.6" : ""}${preview.stars?.gained > 0 ? " · " + uiText("FUSION_STAR_UP", { before: preview.stars.before.star, after: preview.stars.after.star }) : preview.stars?.points > 0 && preview.stars.after.need > 0 ? " · " + uiText("STAR_METER", { points: preview.stars.after.points, need: preview.stars.after.need }) : ""}${preview.inherit?.length ? " · " + uiText("FUSION_INHERIT", { n: preview.inherit.length }) : ""}`
+          ? `Lv.${preview.before.level} → Lv.${preview.after.level} · +${preview.amount.toLocaleString("en-US")} EXP${power}${vital}${base.line < 1 ? " · ×0.6" : ""}${preview.stars?.gained > 0 ? " · " + uiText("FUSION_STAR_UP", { before: preview.stars.before.star, after: preview.stars.after.star }) : preview.stars?.points > 0 && preview.stars.after.need > 0 ? " · " + uiText("STAR_METER", { points: preview.stars.after.points, need: preview.stars.after.need }) : ""}${preview.inherit?.length ? " · " + uiText("FUSION_INHERIT", { n: preview.inherit.length }) : ""}`
           : "";
         pick.append(name, gain);
         pick.disabled = !preview;

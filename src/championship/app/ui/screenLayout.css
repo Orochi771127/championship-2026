@@ -2275,7 +2275,7 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-item__button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ax-ink); }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-item__button[aria-pressed="true"] {
-  background: #fff3c4;
+  background: color-mix(in srgb, var(--ax-yellow) 38%, var(--ax-white));
   transform: translateY(-2px);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 0 0 3px var(--ax-yellow), 0 0 16px rgba(255, 210, 63, 0.65), 0 6px 0 var(--ax-ink);
 }
@@ -2306,24 +2306,28 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   background: var(--ax-paper) radial-gradient(rgba(20, 20, 31, 0.06) 1px, transparent 1.4px) 0 0 / 8px 8px;
   box-shadow: 0 5px 0 var(--ax-ink);
 }
+/* Reserve clear stage headroom above the detail sheet so the break-out partner never covers buttons or badges above it. */
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-detail:has(> .cm-partner-runner) { margin-top: 72px; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-element-chart-button { min-height: var(--target, 44px); }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 2px;
   min-width: 0;
-  padding: 6px 9px;
-  border: 2px solid var(--ax-ink);
+  padding: 7px 10px;
+  /* Cyber Pop de-tabularized read-only stat tile: borderless soft surface, no fake-interactive 3D shadow. */
+  border: 0;
   border-radius: 12px;
-  background: #fff;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), 0 3px 0 var(--ax-ink);
+  background: var(--ax-white);
+  box-shadow: none;
 }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat > :is(dt, dd) { margin: 0; padding: 0; border: 0; text-align: start; }
-:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat > dt { color: #6a6280; font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; letter-spacing: 0.04em; }
-:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat > dd { color: var(--ax-ink); font-size: calc(15px * var(--text-scale, 1)); font-weight: 900; overflow-wrap: anywhere; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat > dt { color: var(--c-text-3); font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; letter-spacing: 0.04em; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat > dd { color: var(--ax-ink); font-size: calc(15px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* Identity badges first (three per row; name and species two per row). */
-:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="identity"] { grid-column: span 3; order: 0; background: #f1ecff; }
-:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat:is([data-row="nickname"], [data-row="species"]) { grid-column: span 6; background: #fff3c4; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="identity"] { grid-column: span 3; order: 0; background: color-mix(in srgb, var(--ax-purple) 12%, var(--ax-white)); }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat:is([data-row="nickname"], [data-row="species"]) { grid-column: span 6; background: color-mix(in srgb, var(--ax-yellow) 26%, var(--ax-white)); }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat:is([data-row="nickname"], [data-row="species"]) > dd { font-size: calc(17px * var(--text-scale, 1)); }
 /* Vitals as glossy troughs. */
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="vital"] { grid-column: span 4; order: 1; }
@@ -2354,7 +2358,7 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  border-left-width: 8px;
+  border-left: 6px solid var(--ax-ink-2);
 }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="combat"] > dd { font-size: calc(22px * var(--text-scale, 1)); line-height: 1; }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-row="attack"] { border-left-color: #ff6b4a; }
@@ -2362,14 +2366,14 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-row="wiz"] { border-left-color: #b98cff; }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-row="spd"] { border-left-color: #3ddc84; }
 /* Skills side by side, then the record 1x3. */
-:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="skill"] { grid-column: span 6; order: 3; background: #e9fbff; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="skill"] { grid-column: span 6; order: 3; background: color-mix(in srgb, var(--ax-cyan) 14%, var(--ax-white)); }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="record"] { grid-column: span 4; order: 4; align-items: center; text-align: center; }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="record"] > :is(dt, dd) { text-align: center; }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="record"] > dd { font-size: calc(18px * var(--text-scale, 1)); }
 /* Burst forms (2026-11-02): one full-width card after the record cards. */
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="burst"] { grid-column: 1 / -1; order: 5; }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-detail > :is(.cm-partner-resistance, .cm-partner-untraced, .cm-partner-empty) { grid-column: 1 / -1; order: 5; }
-:root[data-theme="arcade"] body .cm-partner-root .cm-partner-resistance { padding: 8px 10px; border: 2px solid var(--ax-ink); border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--ax-ink); }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-resistance { padding: 8px 10px; border: 0; border-radius: 12px; background: var(--ax-white); box-shadow: none; }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-resistance__bar { display: flex; gap: 3px; height: 14px; padding: 2px; border: 2px solid var(--ax-ink); border-radius: 999px; background: #2a2740; }
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-resistance__segment { border-radius: 999px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45); }
 /* Actions: arcade keys; disabled ones are dark slots with readable text. */
@@ -2400,6 +2404,31 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   color: #fff;
   font-size: calc(12px * var(--text-scale, 1));
   font-weight: 800;
+}
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-fusion:where(:not([hidden])) {
+  border: 3px solid var(--ax-ink);
+  border-radius: 18px;
+  background: var(--ax-paper) var(--ax-dots);
+  color: var(--ax-ink);
+  box-shadow: 0 5px 0 var(--ax-ink);
+}
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-fusion[hidden] { display: none; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-fusion .cm-partner-rename__actions > button {
+  min-height: 46px;
+  border: 3px solid var(--ax-ink);
+  border-radius: 14px;
+  font-weight: 900;
+  box-shadow: var(--ax-hl), 0 4px 0 var(--ax-ink);
+}
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-fusion .cm-screen-primary {
+  background: var(--ax-yellow);
+  color: var(--ax-ink);
+  box-shadow: var(--ax-hl), 0 4px 0 var(--ax-yellow-sh);
+}
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-fusion .cm-screen-primary:disabled {
+  background: var(--ax-paper-2);
+  color: var(--c-text-disabled);
+  box-shadow: none;
 }
 
 /* -- 3) Tamer info: promotion ladder + holo licence card + borderless read-only tiles (3-theme Cyber Pop). -- */

@@ -59,6 +59,14 @@ test('each fodder is paid on the level the base has at that moment, and a saved 
   assert.equal(fused.state.partners.old, undefined, 'the fodder has no Sync record left');
   assert.deepEqual(state.partners.old.grade, S_GRADE, 'the input state is not changed');
   assert.equal(fused.summary.amount, total); assert.equal(fused.summary.before.level, 1); assert.equal(fused.summary.after.level, level);
+  assert.ok(fused.summary.arenaPowerPercent.after > fused.summary.arenaPowerPercent.before, 'fusion summary reports immediate 3v3 power increase');
+  assert.ok(fused.summary.vitalPercent.after > fused.summary.vitalPercent.before, 'fusion summary reports immediate vital increase');
+  // Single same-species fodder at Lv.1 still moves combat power even before a level-up or star-up.
+  const firstOnly = fuseSyncPartners({version: 1, crystals: 0, partners: {base: {level: 1, exp: 0, rebirths: 0}}}, 'base', [{grade: 'B', line: 1}]);
+  assert.equal(firstOnly.summary.before.level, 1);
+  assert.equal(firstOnly.summary.after.level, 1);
+  assert.deepEqual(firstOnly.summary.arenaPowerPercent, {before: 0, after: 1});
+  assert.deepEqual(firstOnly.summary.vitalPercent, {before: 0, after: 0.7});
 });
 
 test('fusion refuses more than five fodder, the base itself and a fodder outside the line; Lv.50 turns it into crystals', () => {
@@ -186,6 +194,7 @@ test('fusing pays the base, removes the fodder and their records, keeps the Dex,
     await reloaded.continueGame();
     assert.deepEqual(reloaded.getRaisingInstances().map(entry => entry.instanceId), roster);
     assert.deepEqual(levelOf(reloaded.getSyncLevel(idOf(1))), {level: expected.after.level, exp: expected.after.exp, next: expected.after.next});
+    assert.ok(reloaded.getSyncArenaPower(idOf(1)) > 1.07, 'reloaded 3v3 power includes star progress bonus');
   } finally { await (reloaded ?? app).dispose(); }
 });
 

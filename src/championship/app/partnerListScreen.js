@@ -25,7 +25,7 @@ import {openEvolutionText} from '../text/openEvolutionText.js';
 import {talentIcon} from '../presentation/talentIconArt.js';
 import {partnerCardIcon} from './ui/partnerCardIcon.js';
 import {battleGlyph,STYLE_GLYPHS} from './battleGlyphs.js';
-import { syncVitalPercent, syncBreakthroughsAt } from "../contracts/productSyncLevel.js";
+import { syncVitalPercent, syncArenaPowerPercent, syncBreakthroughsAt } from "../contracts/productSyncLevel.js";
 import { developerPresentation } from "./vs2PresentationAuthority.js";
 // The Digimon roster -- the original's ui/digimon_list_* scenes.
 //
@@ -959,7 +959,9 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   starLine.hidden = true;
   starLine.setAttribute("role", "img");
   controls.append(starLine); // a row of its own under the keys; the shell's wide grid has no cell to spare
+  const pct = (value) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
   const starText = (sync) => [uiText("STAR_LINE", { star: sync.star, level: sync.level, cap: sync.cap }),
+    uiText("FUSION_POWER_BADGE", { power: pct(syncArenaPowerPercent(sync.level, sync.star, sync.starPoints)) }),
     sync.starNeed > 0 ? uiText("STAR_METER", { points: sync.starPoints, need: sync.starNeed }) : uiText("STAR_FULL")].join(" · ");
   const fusionStarText = (stars) => !stars ? null : stars.gained > 0 ? uiText("FUSION_STAR_UP", { before: stars.before.star, after: stars.after.star })
     : stars.points > 0 && stars.after.need > 0 ? uiText("STAR_METER", { points: stars.after.points, need: stars.after.need }) : null;
@@ -971,7 +973,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   };
   /** Draw the strip for `sync`; `gained` stars stamp in (after a fusion that raised them). */
   function paintStarStrip(sync, { gained = 0 } = {}) {
-    const key = [sync.star, sync.level, sync.cap, sync.starPoints, sync.starNeed, sync.capped].join(":");
+    const powerPct = syncArenaPowerPercent(sync.level, sync.star, sync.starPoints);
+    const key = [sync.star, sync.level, sync.cap, sync.starPoints, sync.starNeed, sync.capped, powerPct].join(":");
     if (starLine.dataset.key === key && !gained) return;
     starLine.dataset.key = key;
     starLine.dataset.star = String(sync.star);
@@ -980,6 +983,9 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     starLine.title = sync.capped ? uiText("FUSION_CAPPED") : "";
     starLine.replaceChildren(starPips({ star: sync.star, gained, size: 20 }),
       starLevelGauge({ level: sync.level, cap: sync.cap, capped: sync.capped }), meterGroup(sync.starPoints, sync.starNeed));
+    const powerPill = element("span", "cm-partner-star__power", uiText("FUSION_POWER_BADGE", { power: pct(powerPct) }), false);
+    powerPill.dataset.boosted = String(powerPct > 0);
+    starLine.append(powerPill);
   }
   // Say why two of the three stay grey instead of leaving a silent row.
   const controlsNote = element("p", "cm-partner-controls-note", "移除與報名尚未開放。");
@@ -1054,23 +1060,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   const fusionViz = element("div", "cm-partner-fusion__viz", "", false);
   fusionViz.hidden = true;
   fusionViz.setAttribute("aria-hidden", "true");
-
-  const fusionDeltas = element("div", "cm-partner-fusion__deltas");
-  const makeDeltaTile = (labelKey) => {
-    const tile = element("div", "cm-partner-fusion__delta");
-    const label = element("span", "cm-partner-fusion__delta-label", labelKey);
-    const val = element("strong", "cm-partner-fusion__delta-val", "—", false);
-    const pill = element("span", "cm-partner-fusion__delta-pill", "", false);
-    pill.hidden = true;
-    tile.append(label, val, pill);
-    return { tile, val, pill };
-  };
-  const deltaLevel = makeDeltaTile("FUSION_DELTA_LEVEL");
-  const deltaVital = makeDeltaTile("FUSION_DELTA_VITAL");
-  const deltaStar = makeDeltaTile("FUSION_DELTA_STAR");
-  const deltaBonus = makeDeltaTile("FUSION_DELTA_BONUS");
-  fusionDeltas.append(deltaLevel.tile, deltaVital.tile, deltaStar.tile, deltaBonus.tile);
-
+  const fusionDeltas = element("div", "cm-partner-fusion__deltas", "", false);
+  fusionDeltas.hidden = false;
   const fusionPreview = element("p", "cm-partner-fusion__preview", "", false);
   fusionPreview.setAttribute("role", "status");
   fusionStage.append(fusionBaseRow, fusionViz, fusionDeltas, fusionPreview);
@@ -1220,6 +1211,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       box.disabled = Boolean(fodder.refusal) || (!box.checked && fusionPicked.length >= (frame?.max ?? 5));
       box.dataset.fusionFodder = fodder.instanceId;
       if (box.checked) row.dataset.checked = "true";
+      row.dataset.selected = String(box.checked);
+      row.dataset.disabled = String(box.disabled);
       box.addEventListener("change", () => {
         fusionPicked = box.checked ? [...fusionPicked, fodder.instanceId] : fusionPicked.filter((id) => id !== fodder.instanceId);
         renderFusion();
@@ -1291,48 +1284,64 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     } else {
       fusionViz.hidden = true;
     }
+    const makeChip = (labelKey, valueText, { badge = "", accent = false } = {}) => {
+      const chip = element("div", "cm-partner-fusion__delta");
+      if (accent) chip.dataset.accent = "true";
+      chip.append(element("span", "cm-partner-fusion__delta-label", labelKey),
+        element("strong", "cm-partner-fusion__delta-val", valueText, false));
+      if (badge) chip.append(element("span", "cm-partner-fusion__delta-gain cm-partner-fusion__delta-pill", badge, false));
+      return chip;
+    };
+    fusionDeltas.hidden = !preview && !baseSync;
+    if (preview) {
+      const powerBefore = preview.arenaPowerPercent?.before ?? syncArenaPowerPercent(preview.before.level, preview.before.star, preview.before.starPoints);
+      const powerAfter = preview.arenaPowerPercent?.after ?? syncArenaPowerPercent(preview.after.level, preview.after.star, preview.after.starPoints);
+      const powerGain = Math.round((powerAfter - powerBefore) * 10) / 10;
+      const vitalBefore = preview.vitalPercent?.before ?? syncVitalPercent(preview.before.level, preview.before.star, preview.before.starPoints);
+      const vitalAfter = preview.vitalPercent?.after ?? syncVitalPercent(preview.after.level, preview.after.star, preview.after.starPoints);
+      const vitalGain = Math.round((vitalAfter - vitalBefore) * 10) / 10;
+      const chips = [
+        makeChip("FUSION_DELTA_POWER_LABEL", `+${pct(powerBefore)}% → +${pct(powerAfter)}%`, { badge: powerGain > 0 ? `+${pct(powerGain)}%` : "", accent: powerGain > 0 }),
+        makeChip("FUSION_DELTA_VITAL_LABEL", `+${pct(vitalBefore)}% → +${pct(vitalAfter)}%`, { badge: vitalGain > 0 ? `+${pct(vitalGain)}%` : "" }),
+        makeChip("FUSION_DELTA_LEVEL_LABEL", preview.after.level > preview.before.level
+          ? `Lv.${preview.before.level} → Lv.${preview.after.level}` : `Lv.${preview.after.level}`,
+          { badge: `+${number(preview.amount)} EXP`, accent: preview.after.level > preview.before.level })
+      ];
+      if (preview.stars) {
+        const { stars } = preview;
+        chips.push(makeChip("FUSION_DELTA_STAR_LABEL", stars.gained > 0
+          ? `★${stars.before.star} → ★${stars.after.star}`
+          : stars.after.need > 0 ? `★${stars.after.star} (${stars.after.points}/${stars.after.need})` : uiText("STAR_FULL"),
+          { badge: stars.gained > 0 ? `Lv.${preview.after.cap}` : stars.points > 0 ? `+${stars.points}` : "", accent: stars.gained > 0 }));
+      }
+      fusionDeltas.replaceChildren(...chips);
+    } else if (baseSync) {
+      const pNow = syncArenaPowerPercent(baseSync.level, baseSync.star, baseSync.starPoints);
+      const vNow = syncVitalPercent(baseSync.level, baseSync.star, baseSync.starPoints);
+      fusionDeltas.replaceChildren(
+        makeChip("FUSION_DELTA_POWER_LABEL", `+${pct(pNow)}%`),
+        makeChip("FUSION_DELTA_VITAL_LABEL", `+${pct(vNow)}%`),
+        makeChip("FUSION_DELTA_LEVEL_LABEL", `Lv.${baseSync.level}`),
+        makeChip("FUSION_DELTA_STAR_LABEL", baseSync.starNeed > 0 ? `★${baseSync.star} (${baseSync.starPoints}/${baseSync.starNeed})` : uiText("STAR_FULL"))
+      );
+    }
     const unlockedBreakthroughs = preview
       ? syncBreakthroughsAt(preview.after.level).filter((entry) => entry.level > preview.before.level)
       : [];
-    const vitalDelta = preview && preview.after.level > preview.before.level
-      ? uiText("FUSION_COMBAT_VITAL", { before: syncVitalPercent(preview.before.level), after: syncVitalPercent(preview.after.level) })
+    const powerBeforeText = preview ? (preview.arenaPowerPercent?.before ?? syncArenaPowerPercent(preview.before.level, preview.before.star, preview.before.starPoints)) : 0;
+    const powerAfterText = preview ? (preview.arenaPowerPercent?.after ?? syncArenaPowerPercent(preview.after.level, preview.after.star, preview.after.starPoints)) : 0;
+    const powerDelta = preview && powerAfterText > powerBeforeText
+      ? uiText("FUSION_POWER_DELTA", { before: pct(powerBeforeText), after: pct(powerAfterText) })
       : null;
-
-    // Populate the 4 borderless pastel delta tiles
-    if (preview) {
-      const lvGain = preview.after.level - preview.before.level;
-      deltaLevel.val.textContent = `Lv.${preview.before.level} → Lv.${preview.after.level}`;
-      deltaLevel.pill.hidden = false;
-      deltaLevel.pill.textContent = lvGain > 0 ? `+${lvGain} Lv` : `+${number(preview.amount)} EXP`;
-      const vBefore = syncVitalPercent(preview.before.level), vAfter = syncVitalPercent(preview.after.level);
-      const vDiff = Math.round((vAfter - vBefore) * 10) / 10;
-      deltaVital.val.textContent = `+${vBefore}% → +${vAfter}%`;
-      deltaVital.pill.hidden = !(vDiff > 0);
-      if (vDiff > 0) deltaVital.pill.textContent = `+${vDiff}%`;
-      deltaStar.val.textContent = fusionStarText(preview.stars) ?? (preview.after.capped ? uiText("FUSION_CAPPED") : `+${number(preview.amount)} EXP`);
-      deltaStar.pill.hidden = !(preview.stars?.gained > 0);
-      if (preview.stars?.gained > 0) deltaStar.pill.textContent = `★+${preview.stars.gained}`;
-      const bonusParts = [
-        ...unlockedBreakthroughs.map((b) => uiText("FUSION_BREAKTHROUGH_UNLOCK", { level: b.level })),
-        preview.inherit?.length ? uiText("FUSION_INHERIT", { n: number(preview.inherit.length) }) : null,
-        preview.overflow > 0 ? uiText("FUSION_CRYSTALS", { count: number(preview.overflow) }) : null
-      ].filter(Boolean);
-      deltaBonus.val.textContent = bonusParts[0] ?? (preview.after.next > 0 ? uiText("FUSION_LEFT", { exp: number(preview.after.next - preview.after.exp) }) : "—");
-      deltaBonus.pill.hidden = bonusParts.length <= 1;
-      if (bonusParts.length > 1) deltaBonus.pill.textContent = bonusParts[1];
-    } else {
-      deltaLevel.val.textContent = baseSync ? `Lv.${baseSync.level}` : "—";
-      deltaLevel.pill.hidden = true;
-      deltaVital.val.textContent = baseSync ? `+${syncVitalPercent(baseSync.level)}%` : "—";
-      deltaVital.pill.hidden = true;
-      deltaStar.val.textContent = baseSync ? (baseSync.starNeed > 0 ? `${baseSync.starPoints}/${baseSync.starNeed}` : uiText("STAR_FULL")) : "—";
-      deltaStar.pill.hidden = true;
-      deltaBonus.val.textContent = "—";
-      deltaBonus.pill.hidden = true;
-    }
+    const vitalBeforeText = preview ? (preview.vitalPercent?.before ?? syncVitalPercent(preview.before.level, preview.before.star, preview.before.starPoints)) : 0;
+    const vitalAfterText = preview ? (preview.vitalPercent?.after ?? syncVitalPercent(preview.after.level, preview.after.star, preview.after.starPoints)) : 0;
+    const vitalDelta = preview && vitalAfterText > vitalBeforeText
+      ? uiText("FUSION_COMBAT_VITAL", { before: pct(vitalBeforeText), after: pct(vitalAfterText) })
+      : null;
 
     fusionPreview.textContent = !preview ? ""
       : [`Lv.${preview.before.level} → Lv.${preview.after.level}`, `+${number(preview.amount)} EXP`,
+        powerDelta,
         vitalDelta,
         ...unlockedBreakthroughs.map((entry) => uiText("FUSION_BREAKTHROUGH_UNLOCK", { level: entry.level })),
         fusionStarText(preview.stars),
@@ -1408,15 +1417,21 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       return;
     }
     // 傳承: the receipt names what the base took, as the preview did.
-    const summary = `${entry.displayName ?? ""} Lv.${result.gain.before.level} → Lv.${result.gain.after.level} · +${number(result.gain.amount)} EXP`
+    const powerBefore = result.gain.arenaPowerPercent?.before ?? syncArenaPowerPercent(result.gain.before.level, result.gain.before.star, result.gain.before.starPoints);
+    const powerAfter = result.gain.arenaPowerPercent?.after ?? syncArenaPowerPercent(result.gain.after.level, result.gain.after.star, result.gain.after.starPoints);
+    const powerPart = powerAfter > powerBefore
+      ? ` · ${uiText("FUSION_POWER_DELTA", { before: pct(powerBefore), after: pct(powerAfter) })}` : "";
+    const summary = `${entry.displayName ?? ""} Lv.${result.gain.before.level} → Lv.${result.gain.after.level} · +${number(result.gain.amount)} EXP${powerPart}`
       + (fusionStarText(result.gain.stars) ? ` · ${fusionStarText(result.gain.stars)}` : "")
       + (result.inherit?.length ? ` · ${uiText("FUSION_INHERIT", { n: number(result.inherit.length) })}` : "");
     fusionMessage.textContent = summary;
+    fusionMessage.dataset.surge = "true";
+    setTimeout(() => { delete fusionMessage.dataset.surge; }, 950);
     fusionToast.textContent = uiText("FUSION_TOAST_SUCCESS", { summary });
     fusionToast.dataset.kind = "success";
     fusionToast.hidden = false;
     // R3: the moment it pays off. A star gained is a ceremony (the fusion is already saved); otherwise the strip
-    // flashes with the level-up or sparkle cue.
+    // flashes and surges with the level-up or sparkle cue while the partner cheers.
     const stars = result.gain.stars, leveled = result.gain.after.level > result.gain.before.level;
     starUpGained = stars?.gained > 0 ? stars.gained : 0;
     if (starUpGained > 0) {
@@ -1427,14 +1442,16 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       root.append(stage);
       starCeremony = playCeremony({ host: stage, kind: "star-up", cue: "medal", label,
         build: (stage, env) => buildStarUp(stage, env, { kicker: uiText("STAR_UP_KICKER"), title: entry.displayName ?? "",
-          meta: uiText("STAR_UP_META", { star: stars.after.star, cap: result.gain.after.cap }),
+          meta: uiText("STAR_UP_META_POWER", { star: stars.after.star, cap: result.gain.after.cap, power: pct(powerAfter) }),
           species: Number.isSafeInteger(entry.identity?.recordIndex) ? entry.identity.recordIndex : null,
           star: stars.after.star, gained: stars.gained, hint: uiText("輕觸繼續") }),
         onDone: () => { starCeremony = null; stage.remove(); } });
     } else {
       requestArcadeFx(starLine, leveled ? "levelup" : "sparkle");
+      motion.hop(runner?.element);
       starLine.dataset.flash = "true";
-      setTimeout(() => { delete starLine.dataset.flash; }, 700);
+      starLine.dataset.surge = "true";
+      setTimeout(() => { delete starLine.dataset.flash; delete starLine.dataset.surge; }, 900);
     }
     if (Array.isArray(result.entries)) {
       entries = result.entries;
