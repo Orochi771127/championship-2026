@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { DATA_ARENA_RELAY, RELAY_LOADOUTS, RELAY_TRIAL_KIT_SIZE, relayKit } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 import { chainLinkTag, chainStarterTag, kitCombo, suggestedKit } from "../src/championship/modes/dataArena/dataArenaChain.js";
-import { PB324_MOVES, PB_TAIL_PACE, pb324ToRelayMove, pbMovePlayOut, pbMovePlayRate, pbMoveScriptTail } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
+import { PB324_MOVES, PB_TAIL_PACE, pb324ToRelayMove, relayHeldBeam, pbMovePlayOut, pbMovePlayRate, pbMoveScriptTail } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 import { campaignMechanic, campaignRivals } from "../src/championship/contracts/productCampaign.js";
 import { MOVE_SHOWS } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
 
@@ -30,13 +30,16 @@ test("a long ending is told faster, never cut and never slower; moves with shows
   for (const { id } of PB324_MOVES) {
     const script = pbMoveScriptTail(id), held = pbMovePlayOut(id), rate = pbMovePlayRate(id);
     assert.ok(held <= script + 1e-9 && rate >= 1, `${id}: ${script} -> ${held}`);
+    const row = pb324ToRelayMove(id);
     if (MOVE_SHOWS[id]) { assert.equal(held, script, `${id} has shows of its own`); continue; }
+    if (row.burstShots || relayHeldBeam(row)) { assert.equal(held, script, `${id} goes on firing after the release`); continue; }
     if (script <= PB_TAIL_PACE.free) { assert.equal(held, script, id); continue; }
-    assert.ok(held < script && held >= PB_TAIL_PACE.free && held <= PB_TAIL_PACE.most, `${id}: ${script} -> ${held}`);
+    if ((row.recovery ?? 0) >= script) { assert.equal(held, script, `${id}: its own recovery holds the feet that long`); continue; }
+    assert.ok(held < script && held >= PB_TAIL_PACE.free && held <= Math.max(PB_TAIL_PACE.most, row.recovery ?? 0), `${id}: ${script} -> ${held}`);
     assert.ok(Math.abs(held * rate - script) < 1e-9, `${id}: the script runs out as the feet are freed`);
     faster++;
   }
-  assert.ok(faster > 120, `${faster} endings are faster`);
+  assert.ok(faster > 150, `${faster} endings are faster`);
 });
 
 test("a move tapped right at the start of another one follows it; one tapped while staggered is forgotten", () => {
@@ -100,7 +103,7 @@ test("one key at most is lit, only while a combo is open, and pressing it carrie
 });
 
 test("a gatekeeper fight keeps the pace it was tuned at: whole endings, and an early tap is not remembered", () => {
-  const long = PB324_MOVES.map((m) => m.id).find((id) => !MOVE_SHOWS[id] && pbMoveScriptTail(id) > 0.9 && pb324ToRelayMove(id).type === "BOLT");
+  const long = PB324_MOVES.map((m) => m.id).find((id) => !MOVE_SHOWS[id] && pbMoveScriptTail(id) > 0.9 && ["ZONE", "NOVA"].includes(pb324ToRelayMove(id).type) && pbMovePlayRate(id) > 1.3);
   const team = ["ember-lizard", "frost-drake", "corona-cub"];
   const held = (boss) => {
     const sim = createDataArenaSimulation({ seed: 19, mode: "RELAY", relayRules: "pb", moveSystem: "v2", relayFieldControls: true, partnerId: team[0], relayReserveId: team[1], relayThirdId: team[2], relayPlayerSide: "left",

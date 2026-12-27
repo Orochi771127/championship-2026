@@ -1010,6 +1010,18 @@ const PB_MOVE_PLAY_OUT = Object.freeze({
   "302":.19, "303":.37, "304":.5, "305":.29, "306":.43, "307":.56, "308":.48, "309":.78, "310":.45, "311":.34, "312":.78, "313":1, "314":.36,
   "315":.38, "316":.48, "317":.56, "318":.73, "319":.24, "320":.5, "321":.5, "322":.58, "323":.9, "324":.42, "325":1.28, "326":1.32
 });
+/**
+ * A move the 3v3 draws as a held beam instead of a shot: a stream move of the 324 pool the reference draws as a pure
+ * beam (flag "beam" without "projectile", or a stream hit), except a move staged one at a time, which keeps its own
+ * script. `archetype` is the move's effect archetype. Shared so that every host draws the same moves as beams.
+ */
+export function relayHeldBeam(move, archetype = move?.pb324?.archetype) {
+  if (move?.beamTick) return true;
+  if (move?.type !== "BOLT" || archetype !== "STREAM_BEAM" || move.stagedTuning || !move.pb324) return false;
+  const flags = move.pb324.motion?.flags ?? [];
+  return (flags.includes("beam") && !flags.includes("projectile")) || move.pb324.hitFeel?.stream === true;
+}
+
 // Owner 2026-12-28 (3v3 should feel like a top-down fighting game): what comes after the blow is told faster, never cut.
 // The first `free` seconds keep their pace, the rest runs at `share` of its length, and no tail lasts over `most`. The
 // picture plays its script at `pbMovePlayRate`, so the body is home exactly when the feet are free.
@@ -1019,10 +1031,18 @@ export const PB_TAIL_PACE = Object.freeze({ free: 0.3, share: 0.42, most: 0.92 }
 const PB_OWN_CLOCK = new Set('006 007 009 010 016 020 023 027 035 040 041 045 054 062 065 067 070 074 077 078 080 083 089 090 091 099 100 105 106 112 115 118 121 126 130 131 137 138 145 147 160 165 176 185 187 188 194 199 200 201 205 210 213 217 233 234 235 242 243 245 249 255 257 260 261 265 268 272 274 279 281 285 296 300 301 307 308 310 311 313 315 316'.split(' '));
 /** Seconds the body script of a move was written to last after the blow. */
 export const pbMoveScriptTail = (id) => PB_MOVE_PLAY_OUT[String(id).slice(3)] ?? 0;
-/** Seconds the caster is held after the blow. */
+const heldFor = new Map();
+/** Seconds the caster is held after the blow: never less than the move's own recovery, which holds the feet anyway. */
 export function pbMovePlayOut(id) {
+  if (heldFor.has(id)) return heldFor.get(id);
   const tail = pbMoveScriptTail(id), { free, share, most } = PB_TAIL_PACE;
-  return tail <= free || PB_OWN_CLOCK.has(String(id).slice(3)) ? tail : Math.min(most, free + (tail - free) * share);
+  let held = tail;
+  if (tail > free && !PB_OWN_CLOCK.has(String(id).slice(3))) {
+    const row = pb324ToRelayMove(id); // a volley or a beam goes on after the release: its body acts for as long as it did
+    if (!row?.burstShots && !relayHeldBeam(row)) held = Math.min(tail, Math.max(Math.min(most, free + (tail - free) * share), row?.recovery ?? 0));
+  }
+  heldFor.set(id, held);
+  return held;
 }
 /** How many script seconds the picture tells in one second of the match. */
 export const pbMovePlayRate = (id) => { const held = pbMovePlayOut(id); return held > 0 ? pbMoveScriptTail(id) / held : 1; };
