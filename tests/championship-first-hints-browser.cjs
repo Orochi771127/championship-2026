@@ -221,7 +221,7 @@ const LINES={WASTE:'有便便！選清潔，點它掃掉',ILLNESS:'生病了！�
     assert.equal(await screen(),'RAISING_HOME');
 
     // ---- 4. A talent point with talents open: 管理, then 馴獸師 in its menu ------------------------
-    await reloadWith(s=>{s.progression.firstSteps.index=Math.max(s.progression.firstSteps.index,7);
+    await reloadWith(s=>{s.progression.firstSteps.index=Math.max(s.progression.firstSteps.index,8);
       s.progression.tamerTalents={version:1,level:5,exp:0,nodes:{},keystones:{},respecs:0};});
     assert.ok(!(await page.evaluate(()=>globalThis.__championshipGoalsQa.locks())).includes('TALENTS'),'talents are open');
     seen=await waitHint('TALENT_POINT');

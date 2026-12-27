@@ -948,8 +948,8 @@ dialog.cm-dialog[open] { animation: cm-pop var(--dur-base) var(--ease-spring); }
 }
 .cm-evolution-compass__pin {
   appearance: none;
-  min-height: 28px;
-  padding: 2px 9px;
+  min-height: var(--target, 44px);
+  padding: 2px 12px;
   border-radius: 999px;
   border: 1px solid var(--c-line-2);
   background: var(--c-surface-2);
@@ -1004,7 +1004,7 @@ dialog.cm-dialog[open] { animation: cm-pop var(--dur-base) var(--ease-spring); }
 .cm-partner-burst__form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; }
 .cm-partner-burst__form[data-planned="true"] .cm-partner-burst__state { color: var(--c-accent); font-weight: var(--fw-strong); }
 .cm-partner-burst__form[data-unlocked="false"] .cm-partner-burst__state { color: var(--c-text-3); font-size: var(--fs-label); }
-.cm-partner-burst__choose { min-height: 32px; padding: 2px 10px; border: 1px solid var(--c-line-2); border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-text-1); font: inherit; font-size: var(--fs-label); }
+.cm-partner-burst__choose { min-height: var(--target, 44px); padding: 2px 12px; border: 1px solid var(--c-line-2); border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-text-1); font: inherit; font-size: var(--fs-label); }
 .cm-partner-resistance__title { color: var(--c-text-3); font-size: var(--fs-body-sm); }
 .cm-partner-resistance__bar { display: flex; height: 10px; overflow: hidden; border-radius: 5px; background: var(--c-surface-3); gap: 2px; }
 .cm-partner-resistance__segment { min-width: 2px; }
@@ -1026,13 +1026,81 @@ dialog.cm-dialog[open] { animation: cm-pop var(--dur-base) var(--ease-spring); }
 }
 .cm-partner-control:disabled { border-color: var(--c-line-1); background: transparent; color: var(--c-text-disabled); }
 .cm-partner-controls-note { margin: -4px 0 0; color: var(--c-text-3); font-size: var(--fs-label); }
-/* Same-line fusion (LINE_FUSION_20261117 P2): tick fodder, read the gain, confirm once. */
-.cm-partner-fusion__list { display: grid; gap: 6px; max-height: calc(40 * var(--cm-dvh, 1dvh)); overflow-y: auto; }
-.cm-partner-fusion__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; min-height: var(--target, 44px); padding: 4px 8px; border: 1px solid var(--c-line-1, rgba(148, 163, 184, .4)); border-radius: 10px; }
-.cm-partner-fusion__row input { width: 22px; height: 22px; }
-.cm-partner-fusion__name { font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
-.cm-partner-fusion__facts { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
-.cm-partner-fusion__warning { grid-column: 2 / -1; color: #b45309; font-weight: 800; font-size: var(--fs-label); }
+/* Same-line fusion (LINE_FUSION_20261117 P2 + Batch 4 Cyber Pop fusion feel): tactile cards, clear power deltas. */
+.cm-partner-fusion__list { display: grid; gap: 8px; max-height: calc(40 * var(--cm-dvh, 1dvh)); overflow-y: auto; padding: 2px 2px 6px; }
+.cm-partner-fusion__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2.5px solid var(--ax-ink, var(--c-line-3));
+  border-radius: 14px;
+  background: var(--ax-white, var(--c-surface-2));
+  color: var(--ax-ink, var(--c-text-1));
+  box-shadow: var(--ax-hl, none), 0 4px 0 var(--ax-ink, var(--c-line-3));
+  cursor: pointer;
+  transition: transform var(--ax-t-press, 45ms) var(--ease-out), box-shadow var(--ax-t-press, 45ms) var(--ease-out), background var(--dur-fast, 120ms);
+}
+.cm-partner-fusion__row:active:not([data-disabled="true"]) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ax-ink, var(--c-line-3)); }
+.cm-partner-fusion__row[data-selected="true"] {
+  background: var(--ax-yellow, #ffd23f);
+  box-shadow: var(--ax-hl, none), 0 4px 0 var(--ax-yellow-sh, var(--ax-ink, #14141f));
+}
+.cm-partner-fusion__row[data-disabled="true"] { opacity: 0.52; cursor: not-allowed; box-shadow: none; }
+.cm-partner-fusion__row:has(.cm-partner-fusion__box:focus-visible) { box-shadow: var(--focus-ring); }
+.cm-partner-fusion__box { grid-column: 1; grid-row: 1; width: 24px; height: 24px; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
+.cm-partner-fusion__check {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid var(--ax-ink, var(--c-line-3));
+  border-radius: 8px;
+  background: var(--ax-paper, var(--c-surface-1));
+  color: var(--ax-yellow, #ffd23f);
+  font-size: var(--fs-body-sm);
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+}
+.cm-partner-fusion__row[data-selected="true"] .cm-partner-fusion__check { background: var(--ax-ink, #14141f); color: var(--ax-yellow, #ffd23f); }
+.cm-partner-fusion__name { font-weight: 900; min-width: 0; overflow-wrap: anywhere; }
+.cm-partner-fusion__facts { font-size: var(--fs-label); font-variant-numeric: tabular-nums; font-weight: 800; color: var(--c-text-2); white-space: nowrap; }
+.cm-partner-fusion__warning { grid-column: 2 / -1; color: var(--c-danger-text, #a3192a); font-weight: 800; font-size: var(--fs-label); }
+.cm-partner-fusion__deltas:where(:not([hidden])) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 2px 0; }
+.cm-partner-fusion__deltas[hidden] { display: none; }
+.cm-partner-fusion__delta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 4px;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ax-paper-2, var(--c-surface-3));
+  color: var(--ax-ink, var(--c-text-1));
+  box-shadow: none;
+}
+.cm-partner-fusion__delta[data-accent="true"] { background: color-mix(in srgb, var(--ax-yellow, #ffd23f) 30%, var(--ax-white, #fffdf6)); }
+.cm-partner-fusion__delta-label { flex: 1 0 100%; font-size: var(--fs-caption); font-weight: 800; color: var(--c-text-3); }
+.cm-partner-fusion__delta-val { font-size: var(--fs-label); font-weight: 900; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+.cm-partner-fusion__delta-gain {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ax-ink, #14141f);
+  color: var(--ax-yellow, #ffd23f);
+  font-size: var(--fs-caption);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 /* ---- Partner stars (ROADMAP_R3_20261118) -----------------------------------
    The emblem, the row of five, the star meter and the level gauge are drawn by
    presentation/starEmblemArt.js. Thick ink outline and gold body: the arcade
@@ -1080,11 +1148,45 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 .cm-star-gauge[data-capped="true"] { animation: cm-star-capped 1100ms var(--ease-loop) infinite alternate; }
 .cm-star-gauge[data-capped="true"] .cm-star-gauge__fill { background: linear-gradient(#ffe98a, #ffc531 60%, #f08a1c); }
 
-/* The roster strip: stars, the level against its cap, the meter to the next star. */
-.cm-partner-controls > .cm-partner-star:not([hidden]) { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; box-sizing: border-box; margin: 0;
-  padding: 7px 12px; border: 2px solid #0e101a; border-radius: 14px; background: rgba(14, 16, 26, 0.8); color: #fff; }
+/* The roster strip: stars, the level against its cap, the meter to the next star, and live 3v3 power. */
+.cm-partner-controls > .cm-partner-star:not([hidden]) { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; box-sizing: border-box; margin: 0;
+  padding: 8px 12px; border: 0; border-radius: 14px; background: var(--ax-ink-2, #2a2a3d); color: #fff; }
 .cm-partner-star__next { display: inline-flex; align-items: center; gap: 5px; font-size: calc(var(--fs-label, 12px) * 0.92); font-weight: 900; font-variant-numeric: tabular-nums; }
+.cm-partner-star__power {
+  margin-inline-start: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: var(--fs-caption);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cm-partner-star__power[data-boosted="true"] { background: var(--ax-yellow, #ffd23f); color: var(--ax-ink, #14141f); }
 .cm-partner-star[data-flash="true"] .cm-stars { animation: cm-star-flash 620ms ease-out; }
+.cm-partner-star[data-surge="true"] { animation: cm-fusion-surge 850ms var(--ease-out); }
+@keyframes cm-fusion-surge {
+  0% { box-shadow: 0 0 0 0 var(--ax-yellow, #ffd23f); }
+  35% { box-shadow: 0 0 0 4px var(--ax-yellow, #ffd23f), 0 0 18px rgba(255, 210, 63, 0.75); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.cm-partner-shell > .cm-partner-rename__message:not(:empty) {
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--ax-paper, var(--c-surface-1));
+  color: var(--ax-ink, var(--c-text-1));
+  font-weight: 800;
+}
+.cm-partner-rename__message[data-surge="true"] {
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--ax-yellow, #ffd23f);
+  color: var(--ax-ink, #14141f);
+  font-weight: 900;
+}
+:root[data-motion="reduced"] .cm-partner-star[data-surge="true"] { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .cm-partner-star[data-surge="true"] { animation: none; } }
 /* ---- Tamer emblems (MECHANICS_AS_GAME_NOT_TEXT_20261118; presentation/tamerEmblemArt.js) ---- */
 .cm-emblem { display: inline-block; flex: 0 0 auto; object-fit: contain; vertical-align: middle; user-select: none; -webkit-user-drag: none; }
 :is(.cm-talents__unlock, .cm-rank-unlocks__note, .cm-gacha__partner-level) > .cm-emblem { margin-right: 4px; vertical-align: -3px; }
@@ -1094,9 +1196,9 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 :where([data-first-step-lock]) { position: relative; }
 [data-first-step-lock] > :not(.cm-goal-lock) { opacity: 0.5; }
 [data-first-step-lock] > .cm-goal-lock { position: absolute; top: -5px; right: -3px; z-index: 2; width: 22px; height: 22px; opacity: 1; pointer-events: none; }
-/* A dock key is all icon: the padlock sits on its middle, and the gachapon's ticket count waits with it. */
-.cm-toolbar__quick-entry[data-first-step-lock] > :not(.cm-goal-lock) { opacity: 0.38; }
-.cm-toolbar__quick-entry[data-first-step-lock] > .cm-goal-lock { top: 50%; left: 50%; right: auto; width: 30px; height: 30px; transform: translate(-50%, -54%); }
+/* Dock keys carry icon + short label: the padlock rides over the left icon so the label stays readable inside overflow:hidden. */
+.cm-toolbar__quick-entry[data-first-step-lock] > :not(.cm-goal-lock) { opacity: 0.45; }
+.cm-toolbar__quick-entry[data-first-step-lock] > .cm-goal-lock { top: 50%; left: 21px; right: auto; width: 22px; height: 22px; transform: translate(-50%, -50%); }
 :is(.cm-toolbar__quick-entry, .cm-toolbar__entry, .cm-vs2-shop__tab)[data-first-step-lock] > .cm-gacha-dock-badge { display: none; }
 /* A menu row and a mode key keep their line readable: it now says which goal opens them. */
 .cm-toolbar__entry[data-first-step-lock] > .cm-goal-lock { top: 50%; right: 10px; width: 26px; height: 26px; transform: translateY(-50%); }
@@ -1212,7 +1314,7 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
   :root:not([data-motion="full"]) :is(.cm-star-meter__fill, .cm-star-gauge__fill) { transition: none; }
 }
 
-.cm-partner-fusion__preview { margin: 0; min-height: 1.4em; font-weight: 900; font-variant-numeric: tabular-nums; }
+.cm-partner-fusion__preview { margin: 0; min-height: 1.4em; font-size: var(--fs-label); font-weight: 800; color: var(--c-text-2); font-variant-numeric: tabular-nums; }
 .cm-partner-fusion__empty { margin: 0; }
 /* 萃取 (Batch B): the key that turns the fusion into supplements; on = the pink face. */
 .cm-partner-fusion__extract:not([hidden]) { justify-self: start; min-height: 44px; padding: 4px 14px; border: 2px solid #14141f; border-radius: 999px; background: #fff; color: #14141f;
@@ -1220,8 +1322,8 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 .cm-partner-fusion__extract[aria-pressed="true"] { background: #ff8ccf; box-shadow: inset 0 0 0 2px #fff, 0 3px 0 #14141f; }
 /* Tamer talent tree (TAMER_TALENTS_20261117): level and points on top, four lines of nodes, numbers first. */
 /* ---- The talent tree (TALENT_TREE_20261118): icons on a trunk, tap to light, hold to read ---- */
-.cm-talents { --talent-line: #56e3c2; display: grid; gap: 10px; margin: 10px 0 0; padding: 12px; border: 3px solid #0e101a; border-radius: 18px;
-  background: linear-gradient(180deg, #2a1f4a, #171226); color: #fff; }
+.cm-talents { --talent-line: var(--ax-cyan, #56e3c2); display: grid; gap: 10px; margin: 10px 0 0; padding: 12px; border: 3px solid var(--ax-ink, #0e101a); border-radius: 18px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ax-purple-sh, #5b2aa8) 42%, var(--ax-ink-2, #2a2a3d)), var(--ax-ink, #14141f)); color: var(--ax-white, #fff); }
 .cm-talents[hidden] { display: none; }
 .cm-talents__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px 10px; }
 .cm-talents__bar { position: relative; display: block; height: 16px; box-sizing: border-box; border: 2px solid #0e101a; border-radius: 999px; overflow: hidden;
@@ -1244,8 +1346,8 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 .cm-talents__tab-name { font-size: var(--fs-label, 12px); line-height: 1.1; }
 .cm-talents__tab-spent { position: absolute; top: -8px; right: -4px; min-width: 20px; padding: 0 5px; border: 2px solid #0e101a; border-radius: 999px; background: #ffc531; color: #0e101a;
   font-size: var(--fs-label, 12px); line-height: 16px; text-align: center; }
-.cm-talents__reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 2.9em; margin: 0; padding: 6px 12px; box-sizing: border-box; border: 2px solid #0e101a; border-radius: 12px;
-  background: rgba(14, 16, 26, 0.72); }
+.cm-talents__reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 2.9em; margin: 0; padding: 8px 12px; box-sizing: border-box; border: 0; border-radius: 12px;
+  background: color-mix(in srgb, var(--ax-ink, #14141f) 76%, var(--ax-ink-2, #2a2a3d)); }
 .cm-talents__reading[data-empty="true"] { justify-content: center; align-items: center; opacity: 0.7; }
 .cm-talents__hint { font-size: var(--fs-label, 12px); font-weight: 800; }
 .cm-talents__name { font-weight: 900; color: #ffe98a; }
@@ -1256,9 +1358,9 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 .cm-talents__reading[data-empty="true"] .cm-talents__card { text-align: center; }
 /* JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the four lines are one web, the partner at its root. The board is a
    window onto it: a drag pans, two fingers pinch, the wheel and two keys zoom; nothing else on the page moves. */
-.cm-talents__board { position: relative; height: clamp(300px, calc(54 * var(--cm-dvh, 1dvh)), 600px); overflow: hidden; border: 2px solid #0e101a; border-radius: 16px;
-  background: radial-gradient(1px 1px at 21% 31%, #c2cae8 90%, transparent) 0 0/49px 61px, radial-gradient(1px 1px at 67% 74%, #8f9ad0 90%, transparent) 0 0/83px 71px,
-    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(255, 221, 146, 0.22), transparent 70%), linear-gradient(160deg, #21284f, #101733);
+.cm-talents__board { position: relative; height: clamp(300px, calc(54 * var(--cm-dvh, 1dvh)), 600px); overflow: hidden; border: 2px solid var(--ax-ink, #0e101a); border-radius: 16px;
+  background: radial-gradient(1px 1px at 21% 31%, color-mix(in srgb, var(--ax-white, #fff) 72%, transparent) 90%, transparent) 0 0/49px 61px, radial-gradient(1px 1px at 67% 74%, color-mix(in srgb, var(--ax-cyan, #2ec4f1) 55%, transparent) 90%, transparent) 0 0/83px 71px,
+    radial-gradient(ellipse 70% 40% at 50% 100%, color-mix(in srgb, var(--ax-yellow, #ffd23f) 22%, transparent), transparent 70%), linear-gradient(160deg, var(--ax-ink-2, #21284f), var(--ax-ink, #101733));
   touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .cm-talents__board:active { cursor: grabbing; }
 .cm-talents__web { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; color: #eff2ff; }
@@ -2006,7 +2108,7 @@ body[data-day-period="NIGHT"] .int-rh2-field-host::after { background-color: rgb
 .cm-awakening__percent { position: relative; display: block; text-align: center; font-size: calc(11px * var(--text-scale, 1)); line-height: 14px; font-weight: 800; }
 .cm-awakening__hint { margin: 0; font-size: var(--fs-label); color: var(--c-text-2); }
 .cm-awakening__actions, .cm-awakening__looks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.cm-awakening__btn { min-height: 32px; padding: 2px 10px; border: 1px solid var(--c-line-2); border-radius: var(--r-control); background: var(--c-surface-1, transparent);
+.cm-awakening__btn { min-height: var(--target, 44px); padding: 2px 12px; border: 1px solid var(--c-line-2); border-radius: var(--r-control); background: var(--c-surface-1, transparent);
   color: var(--c-text-1); font: inherit; font-size: var(--fs-label); }
 .cm-awakening__feed[data-rarity="UR"] { border-color: #f59e0b; color: #3b2500; background: linear-gradient(#ffe08a, #ffc94d); font-weight: var(--fw-strong); }
 .cm-awakening__transcend { border-color: #c4b5fd; color: #c4b5fd; }
@@ -2027,7 +2129,7 @@ body[data-day-period="NIGHT"] .int-rh2-field-host::after { background-color: rgb
 .cm-dex-move-card__icon + .cm-dex-move-card__name { margin-right: auto; text-align: left; }
 /* UNIFIED_MOVES_20261118: the partner page's 競技招式 picker (a Data Arena move learned for the auto battle) */
 .cm-arena-learn__choices { display: flex; flex-wrap: wrap; gap: 4px; }
-.cm-arena-learn__choice { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 2px 8px 2px 4px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(14, 26, 44, 0.55); color: inherit; font: inherit; font-size: 0.85em; cursor: pointer; }
+.cm-arena-learn__choice { display: inline-flex; align-items: center; gap: 2px; min-height: var(--target, 44px); padding: 2px 10px 2px 6px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(14, 26, 44, 0.55); color: inherit; font: inherit; font-size: 0.85em; cursor: pointer; }
 .cm-arena-learn__choice[aria-pressed="true"] { border-color: #ffd34d; background: rgba(255, 211, 77, 0.22); font-weight: 800; }
 .da-move-icon { width: 1.5em; height: 1.5em; margin-right: 3px; }
 .cm-glyph { display: inline-block; flex: 0 0 auto; width: 1.35em; height: 1.35em; object-fit: contain; vertical-align: -0.3em; }

@@ -54,10 +54,23 @@ test('app: a workshop purchase spends the crystals, counts the week and gives th
     assert.equal(app.buyWorkshopOffer('ticket', 'ticket:gacha').ok, true);
     assert.equal(app.buyWorkshopOffer('ticket', 'ticket:gacha').reason, 'WORKSHOP_SOLD_OUT', 'three a week');
   } finally { await app.dispose(); }
+  const starter = await endgameApp({...maxed([]), level: 14});
+  try {
+    assert.equal(starter.app.getWorkshopFrame().open, false);
+    assert.equal(starter.app.buyWorkshopOffer('supply', 'supply:power').reason, 'WORKSHOP_LOCKED');
+    assert.equal(starter.app.startOverclock('TOWER').reason, 'OVERCLOCK_LOCKED');
+  } finally { await starter.app.dispose(); }
+  const mid = await endgameApp({...maxed([]), level: 24});
+  try {
+    assert.equal(mid.app.getWorkshopFrame().open, true);
+    assert.equal(mid.app.getWorkshopFrame().fullOpen, false);
+    assert.equal(mid.app.buyWorkshopOffer('supply', 'supply:power').ok, true, 'Lv.15 tier is open at Lv.24');
+    assert.equal(mid.app.buyWorkshopOffer('ticket', 'ticket:gacha').reason, 'WORKSHOP_LOCKED', 'Lv.25 tier waits for Lv.25');
+  } finally { await mid.app.dispose(); }
   const low = await endgameApp({...maxed([]), level: 49});
   try {
-    assert.equal(low.app.getWorkshopFrame().open, false);
-    assert.equal(low.app.buyWorkshopOffer('ticket', 'ticket:gacha').reason, 'WORKSHOP_LOCKED');
+    assert.equal(low.app.getWorkshopFrame().fullOpen, false);
+    assert.equal(low.app.buyWorkshopOffer('alloy', 'alloy:supernova').reason, 'WORKSHOP_LOCKED');
     assert.equal(low.app.startOverclock('TOWER').reason, 'OVERCLOCK_LOCKED');
   } finally { await low.app.dispose(); }
 });

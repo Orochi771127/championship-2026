@@ -22,7 +22,7 @@ import {applyNativeRaisingGrowth} from './nativeRaisingGrowth.js';
 import {nativeCageConditionEffects} from './nativeRaisingOvernight.js';
 import {NATIVE_RAISING_LIFECYCLE_RULES as lifecycleRules,evaluateNativeRebirth} from './nativeRaisingLifecycle.js';
 // OWNER_APPROVED_ADAPTATION 2026-11-02: hatch, life and evolution follow the product growth policy (natural growth ends at 成熟期).
-import {selectProductHatchSpecies,productLifeThreshold,evaluateProductEvolution} from './productGrowthPolicy.js';
+import {selectProductHatchSpecies,productLifeThreshold,evaluateProductEvolution,evaluateProductRebirth,collapseDepartureCause} from './productGrowthPolicy.js';
 import {enterNativeRaisingSleep,exitNativeRaisingSleep,enterNativeRaisingMorning} from './nativeRaisingSleep.js';
 import {habitatMatch,TAXONOMY_HABITAT_BONUS} from '../contracts/speciesTaxonomy.js';
 import {enterNativeRaisingTraining,applyNativeCageEntryConditions,createNativeTrainingTimeline,stepNativeTrainingTimeline} from './nativeRaisingTraining.js';
@@ -493,7 +493,9 @@ export function beginNativeRaisingEvolution(actor,selection,rng,foods=[]) {
   if(choices.length>1){actor.state=12;actor.evolution={oldSpecies:actor.speciesIndex,target:selection.target,
     choices:[...choices],choicePending:true,pendingSelection:structuredClone(selection),targetActor:null,phase:'choice',elapsed:0,reveal:false};return;}
   actor.state=selection.target<0?21:12;actor.evolution={oldSpecies:actor.speciesIndex,target:selection.target,index:selection.actor?.['1f4']??0,
-    productRouteId:selection.productRouteId??null,openEvolution:selection.openEvolution??null,last:selection.actor?.['1f0']??1,inherited:selection.actor?.['464']??0,phase:0,elapsed:0,period:20,reveal:false,totalFrames:0,targetActor:null};
+    productRouteId:selection.productRouteId??null,openEvolution:selection.openEvolution??null,
+    departureCause:selection.departureCause??null,protectedRebirth:Boolean(selection.protectedRebirth),
+    last:selection.actor?.['1f0']??1,inherited:selection.actor?.['464']??0,phase:0,elapsed:0,period:20,reveal:false,totalFrames:0,targetActor:null};
   if(selection.target>=0){const targetActor={speciesIndex:selection.target,sequenceId:null,animator:null,nativeFrame:0};
     request(targetActor,selection.target<8?0:39,true);actor.evolution.targetActor=targetActor;}
   request(actor,39,true);
@@ -516,7 +518,7 @@ export function stepNativeRaisingEvolution(actor,profile,rng) {
     else if(e.phase===1&&e.elapsed>=10){e.phase=2;e.elapsed=0;}
     else if(e.phase===2){if(e.elapsed%e.period===0){e.period-=2;e.elapsed=0;if(e.period===0)e.phase=3;}
       e.reveal=e.phase===3||e.elapsed<Math.floor(e.period/2);}
-    else if(e.phase===3&&e.elapsed>=30){actor.evolution=null;return {profile,changed:false,disappeared:true};}
+    else if(e.phase===3&&e.elapsed>=30){const departureCause=e.departureCause??null;actor.evolution=null;return {profile,changed:false,disappeared:true,departureCause};}
     return {profile,changed:false};
   }
   if(e.phase===0&&e.elapsed>=15){e.phase=1;e.elapsed=0;}
@@ -530,7 +532,8 @@ export function stepNativeRaisingEvolution(actor,profile,rng) {
   else if(e.phase===5&&e.elapsed>7){e.phase=6;e.elapsed=0;}
   else if(e.phase===6&&e.elapsed>=60){e.phase=7;e.elapsed=0;}
   else if(e.phase===7&&e.elapsed>=30){
-    const event={oldSpecies:e.oldSpecies,target:e.target,index:e.index,inherited:e.inherited,productRouteId:e.productRouteId??null,openEvolution:e.openEvolution??null};
+    const event={oldSpecies:e.oldSpecies,target:e.target,index:e.index,inherited:e.inherited,productRouteId:e.productRouteId??null,openEvolution:e.openEvolution??null,
+      departureCause:e.departureCause??null,protectedRebirth:Boolean(e.protectedRebirth)};
     let next=structuredClone(constructNativeIndividualForm(profile,e.target,rng));
     if(e.target<8){next.fields['024']=0;next.fields['028']=0;next.fields['01c']=0;next.narrowFields['03d']=0;}
     else if(!e.last)next.fields['020']=Math.min(100,(next.fields['020']+10)|0);
@@ -587,10 +590,45 @@ function stepLifecycle(actor,profile,ageDelta,rng,feeding,context) {
     }
   }
   else if(actor.state===18||actor.state===19){
-    const f=next.fields;
+    const f=next.fields,collapsePolicy=context.productCollapsePolicy??null;
+    const recoveryCages=collapsePolicy?[15,18,28]:[15,18];
     if(f['13c']===0)enterIdle(actor,rng);
-    else if(actor.state===18&&(f['050']|0)<=Math.trunc((f['058']|0)/10)&&[15,18].includes(actor.cageDefinitionIndex))actor.state=19;
-    else if(actor.state===18&&f['188']>1440){const rebirth=evaluateNativeRebirth(next,false);detachFood(actor,feeding.foods);beginNativeRaisingEvolution(actor,{target:rebirth.target},rng);return {profile:rebirth.profile,changed:true,evolutionStarted:true};}
+    else if(collapsePolicy&&f['184']>=1200&&Array.isArray(feeding.foods)){
+      // Batch 1 (2026-12-27): hunger collapse (184>=1200) must not be an unrecoverable trap.
+      // Placing fresh food in the collapsed partner's cage feeds it a rescue bite and clears 184.
+      const home=actor.cageInstanceId??actor.cageDefinitionIndex;
+      const food=feeding.foods.find(item=>item?.present&&(item.freshness|0)>0&&(item.remaining|0)>0&&(item.cageInstanceId??item.cageDefinitionIndex)===home);
+      if(food){
+        food.remaining=Math.max(0,(food.remaining|0)-1);
+        if(food.remaining===0)food.present=false;
+        result.foodChanged=true;
+        const m=update();
+        m['008']=Math.min(s.field1c,Math.max(m['008']|0,3))>>>0;
+        m['174']=0;m['170']=0;m['184']=0;
+        a['418']=0;
+        if((m['180']>>>0)<1200&&(m['050']|0)>Math.trunc((m['058']|0)/10)){
+          m['13c']=0;m['188']=0;
+          beginNativeActivityReaction(actor,9,feeding.ground,request);
+        }
+      } else if(actor.state===18&&(f['050']|0)<=Math.trunc((f['058']|0)/10)&&recoveryCages.includes(actor.cageDefinitionIndex))actor.state=19;
+      else if(actor.state===18&&f['188']>1440){
+        const departureCause=collapseDepartureCause(next);
+        const rebirth=evaluateProductRebirth(next,{force:false,newPlayerProtected:Boolean(collapsePolicy.newPlayerProtected)});
+        detachFood(actor,feeding.foods);
+        beginNativeRaisingEvolution(actor,{target:rebirth.target,departureCause,protectedRebirth:rebirth.protectedRebirth},rng);
+        return {profile:rebirth.profile,changed:true,evolutionStarted:true};
+      }
+    }
+    else if(actor.state===18&&(f['050']|0)<=Math.trunc((f['058']|0)/10)&&recoveryCages.includes(actor.cageDefinitionIndex))actor.state=19;
+    else if(actor.state===18&&f['188']>1440){
+      const departureCause=collapseDepartureCause(next);
+      const rebirth=collapsePolicy
+        ? evaluateProductRebirth(next,{force:false,newPlayerProtected:Boolean(collapsePolicy.newPlayerProtected)})
+        : {...evaluateNativeRebirth(next,false),protectedRebirth:false};
+      detachFood(actor,feeding.foods);
+      beginNativeRaisingEvolution(actor,{target:rebirth.target,departureCause,protectedRebirth:rebirth.protectedRebirth},rng);
+      return {profile:rebirth.profile,changed:true,evolutionStarted:true};
+    }
   }
   else if(actor.state===4){if((next.fields['17c']|0)>(next.fields['178']|0)){next=exitNativeRaisingSleep(next,actor.poolSlot,rng);result.changed=true;enterIdle(actor,rng);}}
   else if(actor.state===14){
@@ -617,10 +655,16 @@ function stepLifecycle(actor,profile,ageDelta,rng,feeding,context) {
     if(actor.state===1&&context.minute<1290){
       const lifetime=next.fields['18c']>a['428'];
       if(lifetime||!actor.evolutionChecked){if(!lifetime)actor.evolutionChecked=true;
-        let selection=evaluateProductEvolution(next,{rank:context.rank,roster:context.roster,lifetime,lifeThreshold:a['428'],capacityBonusG:context.capacityBonusG,openEvolution:context.openEvolution??null,syncLevel:context.syncLevel?context.syncLevel():null},rng);
-        next=selection.profile;a['428']=selection.actor['428'];result.changed=true;actor.capacityBlocked=Boolean(selection.capacityBlocked);actor.levelBlocked=selection.levelBlocked??null;
-        if(lifetime&&selection.code!==1&&selection.code!==2){const rebirth=evaluateNativeRebirth(next,selection.code!==0);next=rebirth.profile;
-          selection={target:rebirth.target,code:1};}
+        const collapsePolicy=context.productCollapsePolicy??null;
+        let selection=evaluateProductEvolution(next,{rank:context.rank,roster:context.roster,lifetime,lifeThreshold:a['428'],capacityBonusG:context.capacityBonusG,openEvolution:context.openEvolution??null,safeLifetimeWait:Boolean(collapsePolicy?.safeLifetimeWait),syncLevel:context.syncLevel?context.syncLevel():null},rng);
+        next=selection.profile;a['428']=selection.actor['428'];result.changed=true;actor.capacityBlocked=Boolean(selection.capacityBlocked);actor.rankBlocked=Boolean(selection.rankBlocked);actor.levelBlocked=selection.levelBlocked??null;
+        if(lifetime&&selection.code!==1&&selection.code!==2){
+          const rebirth=collapsePolicy
+            ? evaluateProductRebirth(next,{force:selection.code!==0,newPlayerProtected:Boolean(collapsePolicy.newPlayerProtected)})
+            : {...evaluateNativeRebirth(next,selection.code!==0),protectedRebirth:false};
+          next=rebirth.profile;
+          selection={target:rebirth.target,code:1,departureCause:'LIFETIME_END',protectedRebirth:rebirth.protectedRebirth};
+        }
         if(selection.code===1){detachFood(actor,feeding.foods);beginNativeRaisingEvolution(actor,selection,rng);return {profile:next,changed:true,evolutionStarted:true};}
       }
     }

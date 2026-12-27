@@ -27,7 +27,7 @@
 .cm-rc__stars { display: flex; gap: 4px; margin: 0; font-size: 26px; line-height: 1; }
 .cm-rc__star { color: rgba(20, 20, 31, .45); }
 .cm-rc__star[data-on="true"] { color: #ffe04a; text-shadow: 0 2px 0 #14141f, 0 0 10px rgba(255, 224, 74, .7); }
-.cm-rc__stamp { margin: 2px 0 0; padding: 2px 12px; border-radius: 999px; background: #14141f; color: #ffe04a; font-weight: 900; font-size: calc(14px * var(--text-scale, 1)); }
+.cm-rc__stamp { margin: 2px 0 0; padding: 2px 12px; border-radius: 999px; background: var(--ax-ink, #14141f); color: var(--ax-yellow, #ffe04a); font-weight: 900; font-size: calc(14px * var(--text-scale, 1)); }
 .cm-rc__party, .cm-rc__growth { display: grid; grid-template-columns: repeat(var(--members, 3), minmax(0, 132px)); justify-content: center; gap: 8px; min-width: 0; }
 .cm-rc__party { align-self: end; }
 .cm-rc__body { position: relative; height: 116px; }
@@ -55,9 +55,9 @@
 .cm-rc__note:not(:has(> :not(b, [hidden]))) { display: none; }
 .cm-rc .cm-sync-breakthroughs:not(:has(> :not([hidden]))) { display: none; }
 .cm-rc .cm-sync-row__overflow { text-align: center; }
-.cm-rc__caption { margin: 0; font: 700 calc(14px * var(--text-scale, 1))/1.4 var(--font-ui, inherit); color: #4a4458; }
+.cm-rc__caption { margin: 0; font: 700 calc(14px * var(--text-scale, 1))/1.4 var(--font-ui, inherit); color: var(--c-text-2, #4a4458); }
 .cm-rc__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.cm-rc__chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 4px 12px; border-radius: 999px; background: #efe6cf; font: 800 calc(14px * var(--text-scale, 1))/1.4 var(--font-ui, inherit); font-variant-numeric: tabular-nums; }
+.cm-rc__chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 4px 12px; border-radius: 999px; background: var(--ax-paper-2, #efe6cf); color: var(--ax-ink, #14141f); font: 800 calc(14px * var(--text-scale, 1))/1.4 var(--font-ui, inherit); font-variant-numeric: tabular-nums; }
 .cm-rc__chip[data-tone="gold"] { background: #ffe07a; color: #4a2600; }
 .cm-rc__chip[data-tone="up"] { background: #c8f7da; color: #0d5a30; }
 .cm-rc__chip[data-tone="down"] { background: #ffd9dd; color: #97172a; }

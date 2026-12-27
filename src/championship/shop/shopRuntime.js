@@ -175,9 +175,15 @@ export function createShopRuntime({
     if (next >= huntToolTierCount(family)) return null;
     if (family.kind === "MEMORY") {
       const row = family.records[next];
+      const rankOverride = family.unlockRankOverrides?.[next] ?? null;
+      const unlocked = Number.isSafeInteger(rankOverride)
+        ? (allItemsVisible || progressionState.tamerRank >= rankOverride || (row !== undefined && unlockedRow(row)))
+        : (row === undefined ? tier >= family.records.length - 1 : unlockedRow(row));
+      const unlock = unlocked ? null
+        : Number.isSafeInteger(rankOverride) ? { kind: SHOP_UNLOCK_KINDS.TAMER_RANK_THRESHOLD, parameter: rankOverride }
+        : (row === undefined ? null : unlockOf(row));
       return { tier: next, bits: priced(family.priceBits[next]), diamonds: family.priceDiamonds[next],
-        capacityG: family.capacityG[next], unlocked: row === undefined ? tier >= family.records.length - 1 : unlockedRow(row),
-        unlock: row === undefined ? null : unlockOf(row), shopRecordIndex: row ?? null };
+        capacityG: family.capacityG[next], unlocked, unlock, shopRecordIndex: row ?? null };
     }
     const row = family.records[next];
     return { tier: next, bits: priced(family.kind === "GEAR" && next > 0 ? family.upgradeBits : records[row].unitPriceBits),

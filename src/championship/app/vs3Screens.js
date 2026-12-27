@@ -11,7 +11,8 @@ import { PRODUCT_GIVEN_NAME_MAX_LENGTH } from "./championshipRaisingProduction.j
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES, developerPresentation } from "./vs2PresentationAuthority.js";
 import { playReveal } from "../presentation/ceremony/ceremonyRunner.js";
 import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
-import { syncVitalPercent } from "../contracts/productSyncLevel.js";
+import { syncVitalPercent, syncArenaPowerPercent } from "../contracts/productSyncLevel.js";
+import { menuEntryGlyph } from "./ui/menuEntryGlyphs.js";
 
 const RESULT_TITLE = "HUNT RESULT";
 const RESULT_OUTCOME = "BROUGHT HOME";
@@ -136,7 +137,72 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
   const captureFrame = appendOriginalCaptureFrame(portraitCard);
   portraitCard.append(sweep);
   const namingHint = element("p", "cm-vs2-result__note cm-vs2-result__naming-hint", "Name them, then return home. They will be waiting in the habitat.");
-  body.append(portraitCard, species, nameField, namingHint);
+  const renameClose = element("button", "cm-vs2-action cm-vs2-result__rename-close", "HUNT_RESULT_RENAME_CLOSE");
+  renameClose.type = "button";
+  renameClose.addEventListener("click", () => {
+    commitName();
+    nameInput.blur?.();
+    renamingOpen = false;
+    body.dataset.renaming = "false";
+  });
+
+  // HUNT_RESULT_UX_20261227: Top Harvest Summary Plate (Cyber Pop paper card + borderless pastel stats + safe 1-click auto-fuse).
+  const harvest = element("section", "cm-vs2-result__harvest");
+  harvest.setAttribute("aria-label", uiText("HUNT_RESULT_HARVEST_TITLE"));
+  const harvestHead = element("div", "cm-vs2-result__harvest-head");
+  const harvestTitle = element("h2", "cm-vs2-result__harvest-title", "HUNT_RESULT_HARVEST_TITLE");
+  const harvestPills = element("div", "cm-vs2-result__harvest-pills");
+  const harvestCatchPill = element("span", "cm-vs2-result__harvest-pill");
+  const harvestFusedPill = element("span", "cm-vs2-result__harvest-pill cm-vs2-result__harvest-pill--fused");
+  harvestFusedPill.hidden = true;
+  harvestPills.append(harvestCatchPill, harvestFusedPill);
+  harvestHead.append(harvestTitle, harvestPills);
+
+  const harvestStats = element("div", "cm-vs2-result__harvest-stats");
+  const makeStatTile = (labelKey, iconSrc) => {
+    const tile = element("div", "cm-vs2-result__stat");
+    const label = element("span", "cm-vs2-result__stat-label", labelKey);
+    const valRow = element("span", "cm-vs2-result__stat-val-row");
+    if (iconSrc) {
+      const icon = document.createElement("img");
+      icon.className = "cm-vs2-result__stat-icon";
+      icon.src = iconSrc;
+      icon.alt = "";
+      icon.setAttribute("aria-hidden", "true");
+      valRow.append(icon);
+    }
+    const val = element("strong", "cm-vs2-result__stat-val", "0");
+    valRow.append(val);
+    tile.append(label, valRow);
+    return { tile, val };
+  };
+  const statCatches = makeStatTile("HUNT_RESULT_STAT_CATCHES", null);
+  const statBits = makeStatTile("HUNT_RESULT_STAT_BITS", "assets/production/public-media-clean-20261017/currency-hud-r1/bits-24.png");
+  const statExp = makeStatTile("HUNT_RESULT_STAT_TAMER_EXP", "assets/production/ui/tamer-emblems-r1/exp-crystal_96.webp");
+  harvestStats.append(statCatches.tile, statBits.tile, statExp.tile);
+
+  const capMeter = element("div", "cm-vs2-result__cap-meter");
+  const capTrack = element("span", "cm-vs2-result__cap-track");
+  capTrack.setAttribute("aria-hidden", "true");
+  const capFill = element("i", "cm-vs2-result__cap-fill");
+  capTrack.append(capFill);
+  const capOver = element("p", "cm-vs2-result__cap-over", "HUNT_RESULT_RANCH_OVER");
+  capOver.hidden = true;
+  capMeter.append(capTrack, capOver);
+
+  const autoFuseWrap = element("div", "cm-vs2-result__auto-fuse-wrap");
+  autoFuseWrap.hidden = true;
+  const autoFuseBtn = element("button", "cm-vs2-action cm-vs2-action--primary cm-vs2-result__auto-fuse");
+  autoFuseBtn.type = "button";
+  autoFuseBtn.dataset.autoFuseSafe = "true";
+  const autoFuseNote = element("p", "cm-vs2-result__auto-fuse-note", "HUNT_RESULT_AUTO_FUSE_NOTE");
+  autoFuseWrap.append(autoFuseBtn, autoFuseNote);
+  harvest.append(harvestHead, harvestStats, capMeter, autoFuseWrap);
+
+  let renamingOpen = false;
+  let homeSectionUserToggle = null;
+  body.dataset.renaming = "false";
+  body.append(harvest, portraitCard, species, nameField, namingHint, renameClose);
   if (mode === VS2_PRESENTATION_MODES.DEVELOPER) {
     body.append(element(
       "p",
@@ -164,12 +230,21 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
   const home = element("button", "cm-vs2-action cm-vs2-action--primary", "RETURN HOME");
   home.type = "button";
   home.setAttribute("aria-label", uiText("Return to Raising Home"));
-  footer.append(home);
+  // Keep `home` first and `releaseMenu` last in DOM order for legacy tests & keyboard focus;
+  // arcade.css lays out `huntAgain` + `home` on the primary top row and the 3 secondary keys below.
+  const huntAgain = element("button", "cm-vs2-action cm-vs2-action--hunt-again");
+  huntAgain.type = "button";
+  huntAgain.dataset.loopAction = "hunt";
+  const huntGlyph = menuEntryGlyph(document, "hunt");
+  const huntAgainLabel = element("span", "cm-vs2-action__label", "HUNT_RESULT_HUNT_AGAIN");
+  if (huntGlyph) huntAgain.append(huntGlyph, huntAgainLabel);
+  else huntAgain.append(huntAgainLabel);
+  footer.append(home, huntAgain);
   const goBattle = element("button", "cm-vs2-action cm-vs2-action--jump", "LOOP_GO_BATTLE");
   goBattle.type = "button";
   goBattle.dataset.loopAction = "battle";
-  const fuseMenu = element("button", "cm-vs2-action", "FUSE");
-  const releaseMenu = element("button", "cm-vs2-action", "RELEASE");
+  const fuseMenu = element("button", "cm-vs2-action cm-vs2-action--secondary", "FUSE");
+  const releaseMenu = element("button", "cm-vs2-action cm-vs2-action--secondary", "RELEASE");
   footer.append(goBattle, fuseMenu, releaseMenu);
   let picker=null, detail=null, selectedBase=null;
   let choiceError = "";
@@ -190,11 +265,11 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     const nextName = nameInput.value.trim();
     if (nextName && nextName !== presentedName) source.intents.setHuntResultName(nextName);
   }
-  function confirmAndJump(target) {
+  function confirmAndJump(target, meta = null) {
     commitName();
     source.intents.confirmHuntResult();
     const after = source.getFrame?.();
-    if (after?.screen !== "HUNT_RESULT" && !after?.huntResult?.commitError) onAfterConfirm?.(target);
+    if (after?.screen !== "HUNT_RESULT" && !after?.huntResult?.commitError) onAfterConfirm?.(target, meta);
   }
 
   nameInput.addEventListener("change", commitName);
@@ -203,8 +278,23 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     commitName();
     source.intents.confirmHuntResult();
   });
-
+  huntAgain.addEventListener("click", () => confirmAndJump("hunt", { gateId: frameForRender?.huntResult?.originGateId ?? null }));
   goBattle?.addEventListener("click", () => confirmAndJump("battle"));
+  autoFuseBtn.addEventListener("click", () => {
+    if (autoFuseBtn.disabled) return;
+    commitName();
+    nameInput.blur?.();
+    choiceError = "";
+    if (typeof source.intents.autoFuseSafeHuntCatches === "function") {
+      source.intents.autoFuseSafeHuntCatches();
+      return;
+    }
+    const safeRows = (frameForRender?.huntResult?.rows ?? []).filter((row) => row.kind === "CARD" && row.safeAutoFuse && row.quickFuseBase?.instanceId);
+    for (const row of safeRows) {
+      source.intents.requestHuntResultFusion?.(row.key);
+      source.intents.confirmHuntResultFusion?.(row.quickFuseBase.instanceId, row.key);
+    }
+  });
 
   const rowPortraits=[];
   function clearPortraits(){for(const item of rowPortraits.splice(0))item.dispose();}
@@ -219,7 +309,9 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     if (next.scavenged) { scavenged.textContent = uiText("拾荒：{item} ×1", { item: uiText(next.scavenged) }); scavenged.dataset.scavenged = next.scavenged; }
     species.textContent = speciesNameForId(next.speciesId, next.speciesLabel || next.displayName);
     paintPortrait(next.speciesId);
-    portraitCard.hidden = species.hidden = nameField.hidden = namingHint.hidden = !next.speciesId;
+    portraitCard.hidden = species.hidden = nameField.hidden = namingHint.hidden = renameClose.hidden = !next.speciesId;
+    if (!next.speciesId) renamingOpen = false;
+    body.dataset.renaming = renamingOpen && Boolean(next.speciesId) ? "true" : "false";
     if (namingId !== next.wildId || document.activeElement !== nameInput) nameInput.value = next.displayName ?? "";
     namingId = next.wildId;
     presentedName = next.displayName ?? "";
@@ -230,22 +322,84 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     error.hidden = !error.textContent;
     capacity.hidden = !next.ranchCapacity;
     capacity.textContent=next.ranchCapacity ? uiText("牧場收納：已用 {used} / 最大 {max} G",next.ranchCapacity) : "";
+
+    const allRows = next.rows ?? [];
+    const cardRows = allRows.filter((row) => row.kind === "CARD");
+    const homeRows = allRows.filter((row) => row.kind === "HOME");
+    const catches = cardRows.length;
+    const stagedCount = Number.isSafeInteger(next.stagedFusionCount) ? next.stagedFusionCount : 0;
+    harvestTitle.textContent = next.gateName ? uiText(next.gateName) : uiText("HUNT_RESULT_HARVEST_TITLE");
+    harvestCatchPill.textContent = uiText("HUNT_RESULT_CAUGHT_COUNT", { count: catches });
+    harvestFusedPill.hidden = stagedCount < 1;
+    if (stagedCount > 0) harvestFusedPill.textContent = uiText("HUNT_RESULT_FUSED_COUNT", { count: stagedCount });
+    statCatches.val.textContent = `${catches}`;
+    const comboBitsVal = Number.isSafeInteger(next.comboBits) ? next.comboBits : 0;
+    statBits.val.textContent = comboBitsVal > 0 ? `+${comboBitsVal.toLocaleString("en-US")}` : "—";
+    const tamerExpVal = Number.isSafeInteger(next.projectedTamerExp) ? next.projectedTamerExp : 0;
+    statExp.val.textContent = tamerExpVal > 0 ? `+${tamerExpVal.toLocaleString("en-US")}` : "—";
+
+    const cap = next.ranchCapacity;
+    const cardWeightG = cardRows.reduce((sum, row) => sum + (Number.isFinite(row.weightG) ? row.weightG : 0), 0);
+    capMeter.hidden = !(cap && cap.max > 0);
+    if (cap && cap.max > 0) {
+      const projectedUsed = cap.used + cardWeightG;
+      const pct = Math.min(100, Math.round((projectedUsed / cap.max) * 100));
+      const over = projectedUsed > cap.max;
+      capMeter.dataset.over = String(over);
+      capFill.style.width = `${pct}%`;
+      capOver.hidden = !over;
+    }
+
+    const safeRows = cardRows.filter((row) => row.safeAutoFuse && row.quickFuseBase?.instanceId);
+    const safeExp = safeRows.reduce((sum, row) => sum + (row.quickFuseBase?.expGain ?? 0), 0);
+    autoFuseWrap.hidden = safeRows.length === 0;
+    if (safeRows.length > 0) {
+      autoFuseBtn.textContent = uiText("HUNT_RESULT_AUTO_FUSE", { count: safeRows.length, exp: safeExp.toLocaleString("en-US") });
+    }
+
     clearPortraits();
     roster.replaceChildren();
+    const hasHomeGain = homeRows.some((row) => Boolean(row.fusionGain));
+    const homeOpen = homeSectionUserToggle ?? hasHomeGain;
+    roster.dataset.homeOpen = homeOpen ? "true" : "false";
     // With more than one catch, each one on the card can take the name plate
     // (Owner report 2026-10-05: only the first catch could be named).
-    const catches = (next.rows ?? []).filter((row) => row.kind === "CARD").length;
     captureFrame.setState(next.pendingRelease ? 'release-confirm'
-      : catches > 1 && next.rows.some(row => row.kind === 'CARD' && row.selected) ? 'selected' : 'default');
-    for (const [rowIndex, row] of (next.rows ?? []).entries()) {
+      : catches > 1 && allRows.some(row => row.kind === 'CARD' && row.selected) ? 'selected' : 'default');
+    if (catches === 0) {
+      roster.append(element("p", "cm-vs2-result__handled", "HUNT_RESULT_ALL_HANDLED"));
+    }
+    let homeHeaderInserted = false;
+    for (const [rowIndex, row] of allRows.entries()) {
+      if (row.kind === "HOME" && !homeHeaderInserted) {
+        homeHeaderInserted = true;
+        const toggle = element("button", "cm-vs2-result__home-toggle");
+        toggle.type = "button";
+        toggle.setAttribute("aria-expanded", String(homeOpen));
+        const toggleLabel = element("span", "cm-vs2-result__home-toggle-label", uiText("HUNT_RESULT_HOME_TOGGLE", { count: homeRows.length }));
+        const toggleChevron = element("span", "cm-vs2-result__home-toggle-chevron", homeOpen ? "▲" : "▼");
+        toggleChevron.setAttribute("aria-hidden", "true");
+        toggle.append(toggleLabel, toggleChevron);
+        toggle.addEventListener("click", () => {
+          homeSectionUserToggle = !homeOpen;
+          render(frameForRender);
+        });
+        roster.append(toggle);
+      }
       const line = element("div", "cm-vs2-result__row");
+      line.dataset.rowKind = row.kind;
+      line.dataset.grade = row.grade ?? "NONE";
+      if (row.fusionGain) line.dataset.hasGain = "true";
       line.style.setProperty("--row", String(Math.min(rowIndex, 6)));
       if (row.selected) line.dataset.selected = "true";
-      const label = `${uiText(row.kind === "CARD" ? "MEMORY CARD" : "HOME")} — ${row.displayName}`;
+      const label = row.kind === "CARD"
+        ? row.displayName
+        : `${uiText("HOME")} — ${row.displayName}`;
       const thumbnail = element('span', 'cm-vs2-result__thumbnail');
       // The partner itself, held on its first idle cell (Owner 2026-11-12).
       if (row.speciesId) {
-        const still=createActionPortrait({species:row.speciesId,width:40,height:40,still:true,lazy:false});
+        const thumbSize = row.kind === "CARD" ? 52 : 40;
+        const still=createActionPortrait({species:row.speciesId,width:thumbSize,height:thumbSize,still:true,snug:true,lazy:false});
         // OLD_ART_LEAKS_20261211: the October HUD cell stands in only for a species without a chibi set;
         // otherwise nothing old shows while the cell loads, and a failed load leaves the ◈ mark.
         const noMotion=still.element.dataset.state==="none";
@@ -272,10 +426,11 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
       inspect.addEventListener("click",()=>{
         detail=detail===row.key?null:row.key;
         render(frameForRender);
-        const currentRow = roster.children[rowIndex];
+        const currentRow = [...roster.children].find((node) => node.dataset?.rowKey === row.key);
         currentRow?.querySelector(".cm-vs2-result__inspect")?.focus?.({preventScroll:true});
         if (detail === row.key) currentRow?.querySelector(".cm-vs2-result__detail")?.scrollIntoView?.({block:"nearest"});
       });
+      line.dataset.rowKey = row.key;
       line.append(inspect);
       if(detail===row.key){
         line.append(element("p","cm-vs2-result__note cm-vs2-result__detail",[
@@ -289,6 +444,9 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
       grade.title = uiText("PARTNER_GRADE");
       line.append(grade);
       const meta = element("div", "cm-vs2-result__meta");
+      if (row.kind === "CARD" && row.isNewSpecies) {
+        meta.append(element("span", "cm-vs2-result__new-tag", "HUNT_RESULT_NEW_SPECIES"));
+      }
       // Wild instinct (AWAKENING_OVERDRIVE_20261109): a veteran elite or ancestral catch says so on its row.
       if (row.kind === "CARD" && (row.instinct === "ELITE" || row.instinct === "ANCESTOR")) {
         const badge = element("span", "cm-vs2-result__instinct", `WILD_INSTINCT_${row.instinct}`);
@@ -300,21 +458,74 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
         const valueTag = element("span", "cm-vs2-result__value-tag", row.canFuse ? "HUNT_TAG_FUSABLE" : "HUNT_TAG_NEW_ROLE");
         valueTag.dataset.role = row.canFuse ? "fusable" : "new";
         meta.append(valueTag);
+        if (Number.isFinite(row.weightG)) {
+          meta.append(element("span", "cm-vs2-result__weight-tag", `${row.weightG} G`));
+        }
+        if (row.quickFuseBase) {
+          const hint = element("span", "cm-vs2-result__quick-hint", uiText("HUNT_RESULT_QUICK_FUSE_HINT", {
+            base: row.quickFuseBase.displayName,
+            exp: (row.quickFuseBase.expGain ?? 0).toLocaleString("en-US")
+          }));
+          meta.append(hint);
+        }
       }
-      if (row.kind === "CARD" && catches > 1) {
-        const pick = element("button", "cm-vs2-action cm-vs2-result__pick", row.selected ? "NAMING" : "NAME THIS ONE");
-        pick.type = "button";
-        pick.dataset.nameKey = row.key;
-        pick.setAttribute("aria-pressed", row.selected ? "true" : "false");
-        pick.setAttribute("aria-label", `${uiText("NAME THIS ONE")} ${row.displayName}`);
-        pick.disabled = Boolean(next.pendingRelease);
-        pick.addEventListener("click", () => {
-          // Keep what was typed for the current catch before switching.
-          commitName();
-          source.intents.selectHuntResultEntry(row.id);
-          nameInput.focus?.({ preventScroll: false });
-        });
-        meta.append(pick);
+      if (row.kind === "CARD") {
+        const actions = element("div", "cm-vs2-result__card-actions");
+        if (catches > 1) {
+          const pick = element("button", "cm-vs2-action cm-vs2-result__pick", row.selected ? "NAMING" : "NAME THIS ONE");
+          pick.type = "button";
+          pick.dataset.nameKey = row.key;
+          pick.setAttribute("aria-pressed", row.selected ? "true" : "false");
+          pick.setAttribute("aria-label", `${uiText("NAME THIS ONE")} ${row.displayName}`);
+          pick.disabled = Boolean(next.pendingRelease);
+          pick.addEventListener("click", () => {
+            // Keep what was typed for the current catch before switching.
+            commitName();
+            renamingOpen = true;
+            body.dataset.renaming = "true";
+            source.intents.selectHuntResultEntry(row.id);
+            nameInput.focus?.({ preventScroll: false });
+          });
+          actions.append(pick);
+        } else {
+          const renameBtn = element("button", "cm-vs2-action cm-vs2-result__rename-btn", "HUNT_RESULT_RENAME_OPEN");
+          renameBtn.type = "button";
+          renameBtn.dataset.cardAction = "rename";
+          renameBtn.disabled = Boolean(next.pendingRelease);
+          renameBtn.addEventListener("click", () => {
+            renamingOpen = !renamingOpen;
+            body.dataset.renaming = renamingOpen ? "true" : "false";
+            if (renamingOpen) nameInput.focus?.({ preventScroll: false });
+          });
+          actions.append(renameBtn);
+        }
+        if (row.canFuse) {
+          const directFuse = element("button", "cm-vs2-action cm-vs2-action--primary cm-vs2-result__card-fuse", "HUNT_RESULT_DIRECT_FUSE");
+          directFuse.type = "button";
+          directFuse.dataset.cardAction = "fuse";
+          directFuse.disabled = Boolean(next.pendingRelease || next.pendingFusion);
+          directFuse.addEventListener("click", () => {
+            commitName();
+            nameInput.blur?.();
+            picker = null; detail = null; selectedBase = null; choiceError = "";
+            source.intents.requestHuntResultFusion?.(row.key);
+          });
+          actions.append(directFuse);
+        }
+        if (row.canRelease) {
+          const directRelease = element("button", "cm-vs2-action cm-vs2-result__card-release", "HUNT_RESULT_DIRECT_RELEASE");
+          directRelease.type = "button";
+          directRelease.dataset.cardAction = "release";
+          directRelease.disabled = Boolean(next.pendingRelease || next.pendingFusion);
+          directRelease.addEventListener("click", () => {
+            commitName();
+            nameInput.blur?.();
+            picker = null; detail = null; selectedBase = null; choiceError = "";
+            source.intents.requestHuntResultRelease?.(row.key);
+          });
+          actions.append(directRelease);
+        }
+        meta.append(actions);
       }
       if (row.fusionGain) {
         const gain = element("span", "cm-vs2-result__fusion-gain", "");
@@ -332,7 +543,7 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     releasePrompt.hidden = !locked && !picker;
     body.hidden = footer.hidden = !releasePrompt.hidden;
     releasePrompt.setAttribute("aria-label", uiText(next.pendingFusion || picker === "fusion" ? "FUSE" : "RELEASE"));
-    home.disabled = goBattle.disabled = fuseMenu.disabled = releaseMenu.disabled = locked || Boolean(picker);
+    home.disabled = huntAgain.disabled = goBattle.disabled = fuseMenu.disabled = releaseMenu.disabled = autoFuseBtn.disabled = locked || Boolean(picker);
     if(picker){
       const fusion=picker==="fusion";
       const choices=(next.rows??[]).filter(row=>!fusion||row.kind==="CARD");
@@ -382,11 +593,19 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
         const name = element("span", "cm-vs2-result__fusion-name", ""), gain = element("span", "cm-vs2-result__fusion-preview", "");
         name.textContent = base.displayName;
         const preview = base.preview;
-        const vital = preview && preview.after.level > preview.before.level
-          ? " · " + uiText("FUSION_COMBAT_VITAL", { before: syncVitalPercent(preview.before.level), after: syncVitalPercent(preview.after.level) })
+        const fmtPct = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+        const powerBefore = preview ? (preview.arenaPowerPercent?.before ?? syncArenaPowerPercent(preview.before.level, preview.before.star, preview.before.starPoints)) : 0;
+        const powerAfter = preview ? (preview.arenaPowerPercent?.after ?? syncArenaPowerPercent(preview.after.level, preview.after.star, preview.after.starPoints)) : 0;
+        const power = preview && powerAfter > powerBefore
+          ? " · " + uiText("FUSION_POWER_DELTA", { before: fmtPct(powerBefore), after: fmtPct(powerAfter) })
+          : "";
+        const vitalBefore = preview ? (preview.vitalPercent?.before ?? syncVitalPercent(preview.before.level, preview.before.star, preview.before.starPoints)) : 0;
+        const vitalAfter = preview ? (preview.vitalPercent?.after ?? syncVitalPercent(preview.after.level, preview.after.star, preview.after.starPoints)) : 0;
+        const vital = preview && vitalAfter > vitalBefore
+          ? " · " + uiText("FUSION_COMBAT_VITAL", { before: fmtPct(vitalBefore), after: fmtPct(vitalAfter) })
           : "";
         gain.textContent = preview
-          ? `Lv.${preview.before.level} → Lv.${preview.after.level} · +${preview.amount.toLocaleString("en-US")} EXP${vital}${base.line < 1 ? " · ×0.6" : ""}${preview.stars?.gained > 0 ? " · " + uiText("FUSION_STAR_UP", { before: preview.stars.before.star, after: preview.stars.after.star }) : preview.stars?.points > 0 && preview.stars.after.need > 0 ? " · " + uiText("STAR_METER", { points: preview.stars.after.points, need: preview.stars.after.need }) : ""}${preview.inherit?.length ? " · " + uiText("FUSION_INHERIT", { n: preview.inherit.length }) : ""}`
+          ? `Lv.${preview.before.level} → Lv.${preview.after.level} · +${preview.amount.toLocaleString("en-US")} EXP${power}${vital}${base.line < 1 ? " · ×0.6" : ""}${preview.stars?.gained > 0 ? " · " + uiText("FUSION_STAR_UP", { before: preview.stars.before.star, after: preview.stars.after.star }) : preview.stars?.points > 0 && preview.stars.after.need > 0 ? " · " + uiText("STAR_METER", { points: preview.stars.after.points, need: preview.stars.after.need }) : ""}${preview.inherit?.length ? " · " + uiText("FUSION_INHERIT", { n: preview.inherit.length }) : ""}`
           : "";
         pick.append(name, gain);
         pick.disabled = !preview;

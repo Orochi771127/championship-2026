@@ -130,7 +130,7 @@ function bindBrowseBack(root, back) {
   return () => root.removeEventListener('keydown', onKey);
 }
 
-export function createShopView({ root, source, onGachaOpen = null }) {
+export function createShopView({ root, source, onGachaOpen = null, initialCategory = null }) {
   let gachaShown = false;
   const frame = source.getFrame();
   const block = frame.shop;
@@ -225,7 +225,7 @@ export function createShopView({ root, source, onGachaOpen = null }) {
   root.append(shell);
 
   const categories = Object.keys(CATEGORY_LABELS);
-  let activeCategory = categories[0];
+  let activeCategory = initialCategory && categories.includes(initialCategory) ? initialCategory : categories[0];
   let selectedRow = null;
   let selectedFamily = null;
   let revealSelectedCard = true;

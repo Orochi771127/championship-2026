@@ -107,7 +107,7 @@ function cageName(frame, cageId) {
  * @param {() => void} [options.openRoster] opens the Digimon roster
  */
 export async function createRaisingHomeP1RView({ root, source, mountField, hudArt=null, getRosterEntry=null,
-  renderCreatureDetail=null, openRoster=null, getGlanceAction=null, markGlanceFirst=null, openPatrol=null, getFirstStep=null, openFirstStep=null, claimFirstStep=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
+  renderCreatureDetail=null, openRoster=null, selectTool=null, getGlanceAction=null, markGlanceFirst=null, openPatrol=null, getFirstStep=null, openFirstStep=null, claimFirstStep=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
   evolutionCinematic=null, actionPortraits=null, mountPartnerPointer=null } = {}) {
   if (!root) throw new TypeError("INT-RH2 P1R view requires a root element");
   const presentation = assertPresentationSource(source);
@@ -222,9 +222,10 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   // ROADMAP_R2_20261118: ready to evolve, but its Sync Level is under the stage's gate.
   const levelChip = node('span', 'int-rh2-companion__evolve-level'); levelChip.hidden = true;
   const fusionChip = node('span', 'int-rh2-companion__fusion'); fusionChip.hidden = true;
+  const collapseChip = node('span', 'int-rh2-companion__collapse'); collapseChip.hidden = true;
   const goalChip = node('span', 'int-rh2-companion__goal'); goalChip.hidden = true;
   const goalLabel = node('span');
-  placeRow.append(placeChip, starsChip, moodChip, fusionChip, goalChip, habitatChip, levelChip, crowdedChip);
+  placeRow.append(placeChip, starsChip, collapseChip, moodChip, fusionChip, goalChip, habitatChip, levelChip, crowdedChip);
   const more = node("span", "int-rh2-companion__more", "詳細");
   more.setAttribute("aria-hidden", "true");
 
@@ -382,9 +383,132 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   const pointerView = () => ({ width: fieldHost.clientWidth, height: fieldHost.clientHeight, top: POINTER_TOP,
     bottom: fieldHost.clientHeight - POINTER_DOCK, offsetX: fieldHost.offsetLeft, offsetY: fieldHost.offsetTop });
   const pointerRect = (creatureId) => field.actorScreenRect?.(creatureId) ?? null;
-  shell.append(fieldFrame, hint, glance, companion, notice);
+  // Batch 1 (2026-12-27): Ranch emergency collapse alert banner (WHO, WHY, TIME LEFT, 1-TAP RESCUE).
+  const collapseAlert = node("div", "int-rh2-collapse-alert");
+  collapseAlert.hidden = true;
+  collapseAlert.setAttribute("role", "alert");
+  collapseAlert.setAttribute("aria-live", "assertive");
+  const collapseDot = node("span", "int-rh2-collapse-alert__dot");
+  collapseDot.setAttribute("aria-hidden", "true");
+  const collapseBody = node("div", "int-rh2-collapse-alert__body");
+  const collapseTitle = node("p", "int-rh2-collapse-alert__title");
+  const collapseMeta = node("p", "int-rh2-collapse-alert__meta");
+  collapseBody.append(collapseTitle, collapseMeta);
+  const collapseAction = button("int-rh2-collapse-alert__action", "");
+  collapseAlert.append(collapseDot, collapseBody, collapseAction);
+  let activeCollapseTarget = null;
+  collapseAction.addEventListener("click", () => {
+    const target = activeCollapseTarget;
+    if (!target) return;
+    field.focusResident?.(target.creatureId, { reducedMotion: reducedMotion(), center: true });
+    const tool = target.collapse?.rescueTool;
+    if (tool && tool !== "infirmary") {
+      selectTool?.(tool);
+    } else {
+      presentation.intents.selectCreature?.(target.creatureId);
+    }
+  });
+
+  // Batch 1 (2026-12-27): Clear departure / rebirth explanation card (never just one fleeting line).
+  const departureOverlay = node("div", "int-rh2-departure-overlay");
+  departureOverlay.hidden = true;
+  const departureCard = node("section", "int-rh2-departure-card");
+  departureCard.setAttribute("role", "dialog");
+  departureCard.setAttribute("aria-modal", "true");
+  departureCard.setAttribute("aria-labelledby", "int-rh2-departure-title");
+  const departureKicker = node("span", "int-rh2-departure-card__kicker");
+  const departureTitle = node("h2", "int-rh2-departure-card__title");
+  departureTitle.id = "int-rh2-departure-title";
+  const departureSpecies = node("p", "int-rh2-departure-card__species");
+  const departureCause = node("p", "int-rh2-departure-card__cause");
+  const departureNote = node("p", "int-rh2-departure-card__note");
+  const departureOk = button("int-rh2-departure-card__ok", "DEPARTURE_CARD_OK");
+  departureCard.append(departureKicker, departureTitle, departureSpecies, departureCause, departureNote, departureOk);
+  departureOverlay.append(departureCard);
+  let activeDepartureEvent = null;
+  let pendingDeparture = null;
+  function dismissDepartureCard() {
+    if (departureOverlay.hidden) return;
+    if (activeDepartureEvent) markAnnounced(activeDepartureEvent);
+    activeDepartureEvent = null;
+    writeHidden(departureOverlay, true);
+    render(presentation.getFrame());
+  }
+  departureOk.addEventListener("click", dismissDepartureCard);
+  const onDepartureKey = (event) => {
+    if (event.key === "Escape" && !departureOverlay.hidden) { event.preventDefault(); dismissDepartureCard(); }
+  };
+  root.ownerDocument?.addEventListener?.("keydown", onDepartureKey);
+
+  function formatCollapseTime(collapse) {
+    if (!collapse) return "";
+    if (collapse.paused) return uiText("COLLAPSE_TIME_PAUSED");
+    const sec = collapse.remainingSeconds;
+    if (sec === null || sec === undefined) {
+      const mins = Math.max(0, Math.ceil((collapse.remainingUnits ?? 0) / 60));
+      return mins < 1 ? uiText("COLLAPSE_TIME_SOON") : uiText("COLLAPSE_TIME_M", { m: mins });
+    }
+    if (sec < 60) return uiText("COLLAPSE_TIME_SOON");
+    const totalMin = Math.ceil(sec / 60);
+    const h = Math.floor(totalMin / 60), m = totalMin % 60;
+    return h > 0 ? uiText("COLLAPSE_TIME_HM", { h, m }) : uiText("COLLAPSE_TIME_M", { m: totalMin });
+  }
+
+  function paintCollapseAlert(frame) {
+    const lifecycle = frame?.lifecycle;
+    const blocked = disposed || !frame || !departureOverlay.hidden
+      || Boolean((frame.tutorial && !frame.tutorial.finished)
+      || root.ownerDocument?.body?.hasAttribute?.("data-tutorial-guide")
+      || root.ownerDocument?.body?.hasAttribute?.("data-story-stage")
+      || lifecycle?.day || lifecycle?.evolution || lifecycle?.confirmation || lifecycle?.mailbox?.activeId);
+    if (blocked) { activeCollapseTarget = null; writeHidden(collapseAlert, true); return; }
+    const collapsedList = (frame.residents ?? []).filter((r) => Boolean(r.partner?.collapse));
+    if (!collapsedList.length) { activeCollapseTarget = null; writeHidden(collapseAlert, true); return; }
+    collapsedList.sort((a, b) => {
+      const pa = a.partner.collapse.paused ? 1 : 0, pb = b.partner.collapse.paused ? 1 : 0;
+      if (pa !== pb) return pa - pb;
+      return (a.partner.collapse.remainingUnits ?? 0) - (b.partner.collapse.remainingUnits ?? 0);
+    });
+    const top = collapsedList[0], info = top.partner.collapse;
+    activeCollapseTarget = { creatureId: top.creatureId, collapse: info };
+    writeData(collapseAlert, "paused", String(Boolean(info.paused)));
+    writeData(collapseAlert, "urgent", String(Boolean(info.urgent)));
+    writeData(collapseAlert, "cause", info.cause);
+    const more = collapsedList.length > 1 ? uiText("COLLAPSE_BANNER_MORE", { n: collapsedList.length - 1 }) : "";
+    writeText(collapseTitle, uiText(`COLLAPSE_BANNER_${info.cause}`, { name: top.displayName }) + more);
+    writeText(collapseMeta, formatCollapseTime(info));
+    writeText(collapseAction, uiText(`COLLAPSE_ACTION_${info.rescueTool}`));
+    writeHidden(collapseAlert, false);
+  }
+
+  function openDepartureCard(event, frame) {
+    if (!event) return;
+    activeDepartureEvent = event;
+    const member = (frame?.residents ?? []).find((r) => r.creatureId === event.instanceId);
+    const name = event.partnerName || member?.displayName || (Number.isInteger(event.speciesIndex) ? speciesName(event.speciesIndex) : uiText("拍檔"));
+    const speciesLabel = Number.isInteger(event.speciesIndex) ? speciesName(event.speciesIndex) : "";
+    const isReborn = event.kind === "REBORN";
+    const isProtected = isReborn && event.protectedRebirth === true;
+    const causeCode = event.cause || "LIFETIME_END";
+    writeData(departureCard, "kind", isProtected ? "protected" : isReborn ? "reborn" : "disappeared");
+    writeData(departureCard, "cause", causeCode);
+    writeText(departureKicker, uiText(isProtected ? "DEPARTURE_KICKER_PROTECTED" : isReborn ? "DEPARTURE_KICKER_REBORN" : "DEPARTURE_KICKER_DISAPPEARED"));
+    writeText(departureTitle, uiText(isReborn ? "DEPARTURE_TITLE_REBORN" : "DEPARTURE_TITLE_DISAPPEARED", { name }));
+    writeText(departureSpecies, speciesLabel && speciesLabel !== name ? speciesLabel : "");
+    writeHidden(departureSpecies, !departureSpecies.textContent);
+    writeText(departureCause, uiText(`DEPARTURE_CAUSE_${causeCode}`));
+    const noteText = isProtected
+      ? uiText("DEPARTURE_NOTE_PROTECTED", { level: event.preservedLevel ?? 1, star: event.preservedStar ?? 1 })
+      : isReborn ? uiText("DEPARTURE_NOTE_REBORN") : uiText("DEPARTURE_NOTE_DISAPPEARED");
+    writeText(departureNote, noteText);
+    writeText(departureOk, uiText("DEPARTURE_CARD_OK"));
+    writeHidden(departureOverlay, false);
+    departureOk.focus?.();
+  }
+
+  shell.append(fieldFrame, hint, glance, collapseAlert, companion, notice);
   if (goalLine) shell.append(goalLine.element);
-  root.append(shell, detail);
+  root.append(shell, detail, departureOverlay);
   const discoveryJournal=mountRanchDiscoveryJournal(root,presentation);
   // Story theater entry (Owner 2026-10-28): the rift-watch badge under the journal.
   const storyBadge=mountRanchStoryBadge(root,{isSeen:()=>storySeen?.()===true});
@@ -746,7 +870,14 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   }
 
   function paintPartnerMood(partner) {
-    writeHidden(moodChip, !partner);
+    const collapse = partner?.collapse ?? null;
+    writeData(companion, 'collapsed', String(Boolean(collapse)));
+    writeHidden(collapseChip, !collapse);
+    if (collapse) {
+      writeData(collapseChip, 'paused', String(Boolean(collapse.paused)));
+      writeText(collapseChip, uiText('COLLAPSE_CARD_CHIP', { time: formatCollapseTime(collapse) }));
+    }
+    writeHidden(moodChip, !partner || Boolean(collapse));
     writeHidden(habitatChip, !partner?.raceHabitat);
     writeHidden(crowdedChip, !partner?.crowded);
     writeHidden(starsChip, !partner?.star);
@@ -901,6 +1032,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       || field.isPlayable === false
       || (frame.tutorial && !frame.tutorial.finished)
       || root.ownerDocument?.body?.hasAttribute?.("data-tutorial-guide")
+      || !departureOverlay.hidden
       || lifecycle?.day || lifecycle?.evolution || lifecycle?.confirmation
       || lifecycle?.mailbox?.activeId
     );
@@ -1089,7 +1221,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
         cell.append(node('strong','',String(row.day+1)));
         if(row.registered||row.unwon){const counts=node('div','int-rh2-calendar__counts');counts.append(node('span','',`☑ ×${row.registered}`),node('span','',`□ ×${row.unwon}`));cell.append(counts);}return cell;}));
     }
-    const lifecycleActive=Boolean(day||lifecycle?.evolution||lifecycle?.confirmation||activeMail);
+    const lifecycleActive=Boolean(day||lifecycle?.evolution||lifecycle?.confirmation||activeMail||!departureOverlay.hidden);
     if(fieldHost.inert!==lifecycleActive)fieldHost.inert=lifecycleActive;
     writeData(root,'lifecycle',lifecycleActive?'active':'idle');
     // A day change, an evolution or a letter takes the screen; the sheet yields.
@@ -1097,17 +1229,12 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     // The same lifecycle message rides along on later frames, so it is announced
     // once rather than restarting its own countdown on every repaint.
     const event=lifecycle?.message;
-    const eventKey=event?`${event.kind}:${event.instanceId??''}:${event.target??''}`:null;
+    const eventKey=event?`${event.kind}:${event.instanceId??''}:${event.target??''}:${event.cause??''}`:null;
     if(eventKey!==null&&eventKey!==lastEventKey&&!announced(event)){
       // The reveal is marked once it actually plays (below), so a player who
       // leaves before it can still see it on the way back.
       if(event.kind==='EVOLVED')pendingEvolution={instanceId:event.instanceId,target:event.target,message:event};
-      if(event.kind==='REBORN'){
-        const member=frame.residents.find(r=>r.creatureId===event.instanceId);
-        if(member)showNotice(uiText('{name} 回到了培育蛋。',{name:member.displayName}));
-        markAnnounced(event);
-      }
-      if(event.kind==='DISAPPEARED'){showNotice(uiText('夥伴消失了。'));markAnnounced(event);}
+      if(event.kind==='REBORN'||event.kind==='DISAPPEARED')pendingDeparture=event;
     }
     lastEventKey=eventKey;
     // Arcade evolution (Owner 2026-10-28): the cinematic runner lays over the
@@ -1123,7 +1250,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       evolutionRun=evolutionCinematic.start({host:root,instanceId:evolving.instanceId,
         fromSpecies:evolving.oldSpecies,toSpecies:evolving.target,fromName:member?.displayName??'',
         onSpeed:rate=>presentation.intents.setEvolutionPlayback?.(rate),
-        onDone:()=>{evolutionRun=null;}});
+        onDone:()=>{evolutionRun=null;if(!disposed){lastRevision=-1;render(presentation.getFrame());}}});
       // The last lifecycle message rides along until the next one, so only a
       // message newer than this start belongs to this run.
       if(evolutionRun){cinematic={instanceId:evolving.instanceId,startKey:eventKey};presentation.intents.setEvolutionPlayback?.(2);yieldEvolutionCinematic();}
@@ -1132,12 +1259,18 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       evolutionRun?.setStats(event.stats??null);
       if(event.kind==='EVOLVED'&&event.causalLine)showNotice(event.causalLine);
       // The runner was this form's reveal; the later ceremony would repeat it.
-      if(event.kind==='EVOLVED'&&pendingEvolution?.instanceId===event.instanceId)pendingEvolution=null;
-      markAnnounced(event);
+      if(event.kind==='EVOLVED'&&pendingEvolution?.instanceId===event.instanceId){pendingEvolution=null;markAnnounced(event);}
+      // Keep REBORN queued in pendingDeparture so the cause/protection explanation card still shows after cinematic ends.
       cinematic=null;
     }
     if(cinematic&&!lifecycle?.evolution&&!evolutionRun)cinematic=null;
     if(!lifecycle?.evolution)cinematicDeclined=null;
+    if(pendingDeparture&&departureOverlay.hidden&&!evolutionRun&&!lifecycle?.evolution&&!day&&!lifecycle?.confirmation&&!activeMail){
+      const departed=pendingDeparture;
+      pendingDeparture=null;
+      openDepartureCard(departed,frame);
+    }
+    paintCollapseAlert(frame);
     // Ceremony (2026-10-15): the new form is revealed once the native
     // evolution sequence has finished and nothing else owns the screen. The
     // native sequence itself (ROM timing, ring/burst cells, writing) is untouched.
@@ -1228,6 +1361,10 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       root.ownerDocument?.defaultView?.removeEventListener?.('resize', syncHintOverflow);
       hintObserver?.disconnect();
       root.ownerDocument?.removeEventListener?.('visibilitychange', reconsiderHint);
+      root.ownerDocument?.removeEventListener?.('keydown', onDepartureKey);
+      pendingDeparture = null;
+      activeDepartureEvent = null;
+      activeCollapseTarget = null;
       evolutionCeremony?.dispose();
       evolutionCeremony = null;
       loadTroubleObserver?.disconnect();

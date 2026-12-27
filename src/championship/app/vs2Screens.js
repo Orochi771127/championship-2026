@@ -11,6 +11,7 @@ import { mountAmbience, ambienceTheme } from './ui/ambienceLayer.js';
 import { buildGateEntry, buildCapture } from '../presentation/ceremony/ceremonyScenes.js';
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES, developerPresentation } from './vs2PresentationAuthority.js';
 import { mountHuntTacticalDock, huntDockDeployable, HUNT_DOCK_TOOL_TAGS } from './huntTacticalDock.js';
+import { menuEntryGlyph } from './ui/menuEntryGlyphs.js';
 export { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from './vs2PresentationAuthority.js';
 // VS2-P -- Championship Modern P1R presentation for Gate Select, Hunt Loadout
 // and the Hunt HUD.
@@ -545,7 +546,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
  * is Codex's lane; a P1R loadout family replaces this without a runtime change,
  * because it consumes only the published seam.
  */
-export function createHuntLoadoutView({ root, source }) {
+export function createHuntLoadoutView({ root, source, onOpenShop = null }) {
   const initial = source.getFrame();
   if (!initial?.huntLoadout) throw new Error("CHAMPIONSHIP_HUNT_LOADOUT_NOT_ACTIVE");
   const { body, footer, mode } = screenShell(root, {
@@ -563,6 +564,16 @@ export function createHuntLoadoutView({ root, source }) {
   const gateNumber = root.querySelector?.(".cm-vs2-signal") ?? null;
   const gateFee = element("span", "cm-vs2-destination__fee");
   gatePlate.append(gateName, gateFee);
+  if (typeof onOpenShop === "function") {
+    const shopBtn = element("button", "cm-vs2-loadout__shop-btn cm-arcade-key");
+    shopBtn.type = "button";
+    shopBtn.dataset.loadoutAction = "shop";
+    const shopGlyph = menuEntryGlyph(document, "shop");
+    if (shopGlyph) shopBtn.append(shopGlyph);
+    shopBtn.append(element("span", "cm-vs2-loadout__shop-label", "去商店補貨"));
+    shopBtn.addEventListener("click", () => onOpenShop(shopBtn));
+    gatePlate.append(shopBtn);
+  }
 
   const equipmentList = element("div", "cm-vs2-loadout");
   equipmentList.setAttribute("role", "group");
@@ -788,9 +799,19 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   paintGachaLine(block.hud.gacha);
   const gateRow = element("span", "cm-vs2-hud__row");
   const clockRow = element("span", "cm-vs2-hud__row");
+  // HUNT_MULTI_CATCH_20261227: always show live Memory Card catch count & capacity on the field HUD.
+  const cardRow = element("span", "cm-vs2-hud__row cm-vs2-hud__card");
+  cardRow.setAttribute("aria-live", "polite");
+  const cardText = element("span", "cm-vs2-hud__card-text");
+  const cardTrack = element("span", "cm-vs2-hud__card-track");
+  cardTrack.setAttribute("aria-hidden", "true");
+  const cardFill = element("i", "cm-vs2-hud__card-fill");
+  cardTrack.append(cardFill);
+  cardRow.append(cardText, cardTrack);
+  cardRow.hidden = true;
   gateRow.append(gateName, gachaIcons);
   clockRow.append(companion, gachaLure, chronoKey);
-  hudCopy.append(gateRow, clockRow);
+  hudCopy.append(gateRow, clockRow, cardRow);
   const exit = actionButton("返回牧場");
   exit.classList.add("cm-vs2-hud__exit");
   hud.append(hudSignal, hudCopy, exit);
@@ -1192,6 +1213,17 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
     }
     const plugins=next.hud.plugins;
     memory.hidden=!plugins?.memory;memory.textContent=uiText(plugins?.memory?`${plugins.memory.usedG} / ${plugins.memory.maxG} G`:'');
+    const usedG = next.toolState?.usedG ?? 0, maxG = next.toolState?.maxG ?? 0;
+    cardRow.hidden = !(maxG > 0);
+    if (maxG > 0) {
+      const ratio = Math.min(1, Math.max(0, usedG / maxG));
+      const level = ratio >= 0.95 ? "full" : ratio >= 0.7 ? "warn" : "ok";
+      cardRow.dataset.level = level;
+      cardText.textContent = level === "full"
+        ? uiText("HUNT_CARD_HUD_FULL", { count: onCard.length, used: usedG, max: maxG })
+        : uiText("HUNT_CARD_HUD", { count: onCard.length, used: usedG, max: maxG });
+      cardFill.style.width = `${Math.round(ratio * 100)}%`;
+    }
     radar.hidden=!plugins?.radar;radar.replaceChildren();
     for(const marker of plugins?.radar??[]){const dot=element('i');dot.style.left=`${marker.x*100}%`;dot.style.top=`${marker.y*100}%`;radar.append(dot);}
     if(next.toolState){

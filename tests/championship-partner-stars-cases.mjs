@@ -177,6 +177,13 @@ test('stars are played for: no gachapon machine sells them, and the screens show
       for (const key of ['STAR_FULL', 'FUSION_CAPPED', 'STAR_UP_KICKER']) { assert.notEqual(uiText(key), key, `${locale} ${key}`); assert.ok(uiText(key).length > 0); }
       assert.match(syncText('capped', {level: 10}, locale), /10/, locale);
       assert.match(uiText('STAR_UP_META', {star: 2, cap: 20}), /★2.*20/, locale);
+      assert.match(uiText('STAR_UP_META_POWER', {star: 2, cap: 20, power: '3.4'}), /★2.*20.*3\.4%/, locale);
+      assert.match(uiText('FUSION_POWER_BADGE', {power: '1'}), /\+1%/, locale);
+      assert.match(uiText('FUSION_POWER_DELTA', {before: '0', after: '1'}), /\+0% → \+1%/, locale);
+      for (const key of ['FUSION_DELTA_POWER_LABEL', 'FUSION_DELTA_VITAL_LABEL', 'FUSION_DELTA_LEVEL_LABEL', 'FUSION_DELTA_STAR_LABEL']) {
+        assert.notEqual(uiText(key), key, `${locale} ${key}`);
+        assert.ok(uiText(key).length > 0);
+      }
     }
     setLocale('zh-Hant');
     for (const line of [uiText('STAR_LINE', {star: 5, level: 50, cap: 50}), uiText('STAR_METER', {points: 23, need: 24}), uiText('FUSION_CAPPED'), syncText('capped', {level: 40}, 'zh-Hant')])

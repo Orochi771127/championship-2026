@@ -21,7 +21,7 @@ import {getGachaSupplyPack,getGachaTicketPrize,gachaChipEffectLines,gachaMetalEf
   GACHA_TIER_SMELT,GACHA_TIER_SMELT_COST} from '../gacha/cyberGacha.js';
 import {resolveGachaEffect,evolutionRouteGaps,beaconBattleWords,SHARD_CATALYST_WAIVER} from '../gacha/gachaItemExecutor.js';
 import {beginNativeRaisingEvolution} from '../raising/nativeRaisingActor.js';
-import {productRebirth,PRODUCT_GROWTH_RULES} from '../raising/productGrowthPolicy.js';
+import {productRebirth,PRODUCT_GROWTH_RULES,classifyCollapseState,isNewPlayerProtected} from '../raising/productGrowthPolicy.js';
 import {growthBranchHistoryIndex} from '../contracts/productGrowthRules.js';
 import {constructNativeIndividualForm} from '../raising/nativeIndividualEvolution.js';
 import {normalizeBurstEvolution,createBurstEvolutionState,withBurstMigrated,legacyBurstMigration,unlockBurstForms,
@@ -345,6 +345,7 @@ export function createChampionshipStandaloneApp({
   let battleEconomy = createBattleEconomyState();
   let battleTransactionActive = false;
   let battlePartyIds = null;
+  const arenaBattleCountedAttempts = new Set();
   // Party admission, slot rules and owned-creature building are only read while
   // the player is picking a team at the battle menu. Fetched then, cached after,
   // and warmed in the background by main.js once any screen is up.
@@ -971,6 +972,12 @@ export function createChampionshipStandaloneApp({
     const entry=resolveRaisingInstance(instanceSources(),id);
     return strollLogName(entry?localizeSpeciesCodes(raisingDisplayName(entry)):null);
   }
+  function collapseReadingOf(id,actor=nativeRaisingActor(id),profile=raisingNativeProfile(id)){
+    if(!actor||!profile||actor.speciesIndex<8||(profile.fields['13c']|0)!==1)return null;
+    const species=nativeHuntSpeciesByIndex(actor.speciesIndex);
+    const ageRate=realtime?realtimeAgeRate(species.generation):null;
+    return classifyCollapseState(profile,{state:actor.state,ageRate});
+  }
   function partnerReading(id,actor=nativeRaisingActor(id)){
     const profile=raisingNativeProfile(id);if(!actor||!profile||actor.speciesIndex<8)return null;
     const fields=profile.fields,maxHp=Number(fields['058'])||0,home=actor.cageInstanceId??actor.cageDefinitionIndex;
@@ -990,11 +997,14 @@ export function createChampionshipStandaloneApp({
     }
     const moodScore=partnerMoodScore({fields,growth:actor.growthFields??{},state:actor.state,habitat,dirty,moments,soothePercent:-talent('moodDecayPercent')}); // 安撫
     const mood=partnerMoodForTier(partnerMood({fields,growth:actor.growthFields??{},state:actor.state,statusMusic:actor.statusMusic,habitat}),moodScore.tier);
+    const collapse=collapseReadingOf(id,actor,profile);
     return Object.freeze({mood,icon:PARTNER_MOODS[mood].icon,habitat,raceHabitat,hearts:partnerAffectionHearts(fields),
       moodScore:moodScore.score,moodTier:moodScore.tier,moodReasons:moodScore.reasons,
       affection:Math.max(0,Math.min(100,Number(fields['020'])||0)),greeting:partnerLifeState.greetings.some(g=>g.a===id||g.b===id),
       // Owner 2026-11-04: its next form would overfill the cage for this tamer rank.
       crowded:Boolean(actor.capacityBlocked),
+      rankBlocked:Boolean(actor.rankBlocked),
+      collapse,
       star:syncOf(syncLevels,id).star, // R3: the star emblem on the ranch card
       starCapped:Boolean(syncOf(syncLevels,id).capped),
       fusionCount:fusionFodderCountOf(id),
@@ -1305,6 +1315,12 @@ export function createChampionshipStandaloneApp({
             syncLevel:playtestPolicy?.enabled===true?null:()=>syncLevelOf(id).level,
             // Open Blind-Box Evolution v1 (2026-11-21): active in live realtime ranch, off in native/tutorial baseline.
             openEvolution:realtime&&!tutorialBaseline?{enabled:true,registeredSpecies:()=>registeredSpeciesValue}:null,
+            // Batch 1 (2026-12-27): live realtime ranch enables hunger-collapse rescue, cage 28 stabilization,
+            // safe lifetime wait on capacity/rank blocks, and New-Player Protection (egg rebirth instead of vanish).
+            productCollapsePolicy:realtime&&!tutorialBaseline?{
+              safeLifetimeWait:true,
+              newPlayerProtected:isNewPlayerProtected({tamerRank:playtestPolicy?.enabled===true?9:tamerRank(),partnerCount:ids.length})
+            }:null,
             overdrive:realtime?training=>{countFirstStep('train');shapePartnerTendencyFromCage(id,actor.cageDefinitionIndex);return overdriveTraining(id,training);}:null,
             cageEffects:realtime&&REALTIME_RECOVERY_CAGES.includes(actor.cageDefinitionIndex)?[]:undefined,
             // The breeder talent 精心照料: +4 % training growth a rank.
@@ -1533,7 +1549,7 @@ export function createChampionshipStandaloneApp({
         ?(passwordMode?JSON.stringify(passwords)!==JSON.stringify(prepared.passwords):linkKey!==prepared.linkKey)
         :JSON.stringify(playerInstanceIds)!==JSON.stringify(prepared.individuals.map(p=>p.instanceId)))
       // A Sync-boosted copy is checked against the same boost of the saved individual.
-      ||(!transientMode&&prepared.individuals.some(p=>JSON.stringify((prepared.freeMatch?.kind==='SPAR'?sparFreshHp:x=>x)(boostBattleProfile(raisingNativeProfile(p.instanceId),p.syncLevel??1,p.moodTier,p.supplyIds??[])))!==JSON.stringify(p.nativeProfile))))
+      ||(!transientMode&&prepared.individuals.some(p=>JSON.stringify((prepared.freeMatch?.kind==='SPAR'?sparFreshHp:x=>x)(boostBattleProfile(raisingNativeProfile(p.instanceId),p.syncLevel??1,p.moodTier,p.supplyIds??[],p.syncStar??1,p.syncStarPoints??0)))!==JSON.stringify(p.nativeProfile))))
       return {ok:false,reason:'BATTLE_PREPARATION_STALE',message:'隊伍或遊戲進度已更新，請重新選擇。'};
     const result=applyBattleTransaction(beginBattleAttempt(battleEconomy,{attemptId,matchIndex:-1,mode,battleType:0,
       // ROOM_RNG_20261224: a room battle runs on the room's shared numbers. They used to replace the player's own for good.
@@ -1595,11 +1611,11 @@ export function createChampionshipStandaloneApp({
     return sync.capped?cappedMoodTier(tier):tier;
   }
   /** The battle copy: Sync first, then mood, both taken back by the result restore. */
-  function boostBattleProfile(profile,syncLevel,moodTier,supplyIds=[]){
+  function boostBattleProfile(profile,syncLevel,moodTier,supplyIds=[],syncStar=1,syncStarPoints=0){
     // Pre-battle supplements (SUPPLEMENTS_20261118 S2) add their curve steps last; the result restore puts the curve words back.
     // TRAINING_BATTLE_STEP_20261213: a stat trained to its bound stands one step higher first; it is the partner's own, so
     // a capped match reads it too. The result restore puts the saved curve words back like the others.
-    return supplyBattleProfile(moodBattleProfile(boostSyncNativeProfile(trainingBattleProfile(profile),syncLevel),moodTier??'normal'),supplyIds);
+    return supplyBattleProfile(moodBattleProfile(boostSyncNativeProfile(trainingBattleProfile(profile),syncLevel,syncStar,syncStarPoints),moodTier??'normal'),supplyIds);
   }
   /** The commander line as one battle counts it: all of it in open battles, the first 6 + 3 x rank points in title matches and tournaments. */
   function commanderTalentsFor(sync){return sync?.capped?commanderCappedTalents(talentState(),tamerRank()):talentState();}
@@ -1640,10 +1656,18 @@ export function createChampionshipStandaloneApp({
    * fields 138 and 134, the ones 藥品 and 傷藥 treat), droppings on the ground, food with a quarter of its four
    * hours left, the night nap with a hatched partner at home, and a talent point to spend once talents are open.
    */
+  function firstCollapsedRanchInfo(){
+    for(const [id,actor] of raisingActors){
+      if(actor.speciesIndex<8||actor.detached)continue;
+      const info=collapseReadingOf(id,actor,raisingNativeProfile(id));
+      if(info)return info;
+    }
+    return null;
+  }
   function firstHintRanchFacts(){
     const hatched=[...raisingActors].filter(([,actor])=>actor.speciesIndex>=8&&!actor.detached);
     const has=field=>hatched.some(([id])=>(raisingNativeProfile(id)?.fields?.[field]??0)!==0);
-    return {ILLNESS:has('138'),INJURY:has('134'),WASTE:raisingWaste.some(waste=>waste.present),
+    return {COLLAPSED:has('13c'),ILLNESS:has('138'),INJURY:has('134'),WASTE:raisingWaste.some(waste=>waste.present),
       FOOD_OLD:realtime&&raisingFoods.some(food=>food.present&&food.freshness>0&&food.freshness<=FIRST_HINT_FOOD_FRESHNESS),
       NIGHT:realtime&&hatched.length>0&&isNightNap(requireSession().getRaisingHomeSnapshot().clockMinutes),
       TALENT_POINT:!firstStepLock(firstSteps,'TALENTS')&&talentPointsNow()>talentSpent(talentState())};
@@ -3099,6 +3123,7 @@ export function createChampionshipStandaloneApp({
   }
 
   async function hydrateSavedGame(saved,candidate,options={}) {
+    arenaBattleCountedAttempts.clear();
     if(session){const closing=session;session=null;await closing.dispose();battlePartyIds=null;}
     await openSession(seededRealmPort(candidate.snapshot));
     applySavedGameData(saved,candidate,options);
@@ -3349,6 +3374,7 @@ export function createChampionshipStandaloneApp({
       const initialRng = createClockChannelRng(rngClock());
       const initialHuntHistory = createNativeHuntPersistentState();
       if (session) await this.dispose();
+      arenaBattleCountedAttempts.clear();
       if(!await savePort.acquireSession())throw new Error('另一個分頁正在遊玩。請先關閉該分頁，再開始遊戲。');
       try {savePort.clear();}catch(error){await savePort.releaseSession();throw error;}
       let nativeProfile = createNativeRaisingStarter(initialRng,eggSpeciesIndex);
@@ -3565,6 +3591,8 @@ export function createChampionshipStandaloneApp({
       const [id,actor]=entry;
       for(let i=0;i<frames&&actor.evolution;i++){
         const profileBefore=evolutionSourceProfile(id);
+        const departedName=partnerName(id);
+        const departedSpecies=profileBefore?.fields?.['000']??actor.speciesIndex;
         const result=stepNativeRaisingEvolution(actor,profileBefore,{next:nextGameplayRandom});
         if(!actor.evolution)raisingEvolutionRate=1;
         if(result.changed){writeRaisingNativeProfile(id,result.profile);if(rebirthReservation?.instanceId===id)rebirthReservation=null;}
@@ -3573,17 +3601,34 @@ export function createChampionshipStandaloneApp({
           if(prior.residents.some(r=>r.residentId===id))requireSession().commitRaisingResidentRelease([id],prior.revision);
           raising=releaseRaisingMembership(raising,id);delete raisingPoolSlots[id];raisingActors.delete(id);
           if(selectedCreatureId===id)selectedCreatureId=null;
-          raisingLifecycleMessage={kind:'DISAPPEARED',instanceId:id};storeNativeRaisingHome();savePort.markDirty();break;
+          raisingLifecycleMessage=Object.freeze({kind:'DISAPPEARED',instanceId:id,partnerName:departedName,
+            speciesIndex:departedSpecies,speciesId:`championship:creature:species-${String(departedSpecies).padStart(3,'0')}`,
+            cause:result.departureCause??'LIFETIME_END',protectedRebirth:false,preservedLevel:null,preservedStar:null,target:-1});
+          storeNativeRaisingHome();savePort.markDirty();break;
         }
         // Owner 2026-11-03: a new form stays up a while before any night nap, like a fresh hatch.
         if(result.evolved&&result.event.target>=8)realtimeWake.set(id,realNowMs()+REALTIME_WAKE_SECONDS*1000);
       if(result.evolved&&result.event.target>=8)notifyMilestone({type:'evolution',targetSpeciesIndex:result.event.target});
         if(result.evolved)settleCatalystReservation(id);
-        if(result.evolved){const event=result.event;raisingLifecycleMessage={kind:event.target<8?'REBORN':'EVOLVED',instanceId:id,target:event.target,
+        if(result.evolved){const event=result.event;
+          let preservedLevel=null,preservedStar=null;
+          if(event.target<8&&event.protectedRebirth){
+            // New-Player Protection rebirth preserves 100% Sync Level & Stars while syncing the native rebirth counter.
+            const rebornCycles=Math.max(0,((result.profile.narrowFields?.['03c']??0)<<24)>>24);
+            syncLevels=reconcileSyncRebirth(syncState(),id,rebornCycles,{preserveLevel:true});
+            const kept=syncOf(syncLevels,id);
+            preservedLevel=kept.level;preservedStar=kept.star;
+          }
+          raisingLifecycleMessage=Object.freeze({kind:event.target<8?'REBORN':'EVOLVED',instanceId:id,target:event.target,
+            partnerName:departedName,speciesIndex:event.oldSpecies,
+            speciesId:`championship:creature:species-${String(event.oldSpecies).padStart(3,'0')}`,
+            cause:event.target<8?(event.departureCause??'LIFETIME_END'):null,
+            protectedRebirth:event.target<8?Boolean(event.protectedRebirth):false,
+            preservedLevel,preservedStar,
             // Display only: the persistent stats before and after the form write, plus open-evolution causal summary.
             oldSpecies:event.oldSpecies,stats:evolutionStatChange(profileBefore,result.profile),
             openEvolution:event.openEvolution??null,
-            causalLine:event.openEvolution?formatEvolutionCausalLine(event.openEvolution):null};
+            causalLine:event.openEvolution?formatEvolutionCausalLine(event.openEvolution):null});
           if(event.productRouteId){const productEvolutionBranches=[...new Set([...(raising.nativeHome?.productEvolutionBranches??[]),event.productRouteId])];
             raising=Object.freeze({...raising,nativeHome:normalizeNativeRaisingHome({...raising.nativeHome,productEvolutionBranches})});}
           else if(event.target>=8&&!event.inherited){const branches=[...new Set([...(raising.nativeHome?.evolutionBranches??[]),(event.oldSpecies-8)*5+growthBranchHistoryIndex(event.oldSpecies,event.index)])];
@@ -4629,13 +4674,58 @@ export function createChampionshipStandaloneApp({
         if(!Number.isInteger(index)||!nativeHuntSpeciesByIndex(index)?.generation)return null;
         return projectNativeIndividualStats(profile);
       }
+      const gradeRank = (value) => ({ UR: 5, S: 4, A: 3, B: 2, C: 1 })[value] ?? 0;
+      const bestBaseFor = (species, gradeObj) => {
+        const candidates = basesFor(species);
+        if (!candidates.length) return null;
+        let best = null;
+        for (const home of candidates) {
+          const line = fusionLineOf(home.instanceId, species);
+          const preview = fuseSyncPartners(staged.state, home.instanceId, [{ instanceId: null, grade: gradeObj, line }], { bonusPercent: talent('fusionExpPercent') });
+          if (!preview?.summary) continue;
+          const level = syncOf(staged.state, home.instanceId).level;
+          const hGrade = gradeRank(partnerGradeOf(syncLevels, home.instanceId)?.grade);
+          const score = (line >= 1 ? 100000 : 0) + level * 100 + hGrade * 10;
+          if (!best || score > best.score) {
+            best = {
+              score,
+              instanceId: home.instanceId,
+              displayName: home.displayName ?? speciesDisplayName(home.speciesId),
+              line,
+              expGain: preview.summary.amount,
+              levelBefore: preview.summary.before.level,
+              levelAfter: preview.summary.after.level,
+              starBefore: preview.summary.stars?.before?.star ?? 0,
+              starAfter: preview.summary.stars?.after?.star ?? 0
+            };
+          }
+        }
+        return best ? Object.freeze({
+          instanceId: best.instanceId, displayName: best.displayName, line: best.line, expGain: best.expGain,
+          levelBefore: best.levelBefore, levelAfter: best.levelAfter, starBefore: best.starBefore, starAfter: best.starAfter
+        }) : null;
+      };
+      const cardEntries = huntRuntime?.getOnCardEntries() ?? [];
+      const registeredSet = new Set(registeredSpeciesValue ?? []);
       const rows = [
-        ...(huntRuntime?.getOnCardEntries() ?? []).map((entry) => Object.freeze({
-          key: `card:${entry.wildId}`, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,
-          displayName: entry.displayName ?? speciesDisplayName(entry.speciesId), canRelease: true,
-          canFuse: basesFor(entry.nativeProfile?.fields?.['000']).length > 0,
-          instinct: huntInstincts.get(entry.wildId) ?? 'NORMAL', grade: huntGrades.get(entry.wildId)?.grade ?? null,
-          selected: entry.wildId === huntResult.wildId })),
+        ...cardEntries.map((entry) => {
+          const speciesIdx = entry.nativeProfile?.fields?.['000'];
+          const gradeObj = huntGrades.get(entry.wildId) ?? null;
+          const grade = gradeObj?.grade ?? null;
+          const instinct = huntInstincts.get(entry.wildId) ?? 'NORMAL';
+          const isNewSpecies = Boolean(entry.speciesId) && !registeredSet.has(entry.speciesId);
+          const quickFuseBase = bestBaseFor(speciesIdx, gradeObj);
+          const canFuse = basesFor(speciesIdx).length > 0;
+          const safeAutoFuse = Boolean(quickFuseBase && !isNewSpecies && grade !== "S" && grade !== "UR" && instinct === "NORMAL");
+          return Object.freeze({
+            key: `card:${entry.wildId}`, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,
+            displayName: entry.displayName ?? speciesDisplayName(entry.speciesId), canRelease: true,
+            canFuse, quickFuseBase, safeAutoFuse, isNewSpecies,
+            comboBits: Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0,
+            instinct, grade,
+            selected: entry.wildId === huntResult.wildId
+          });
+        }),
         ...homes.map((entry) => Object.freeze({
           key: `home:${entry.instanceId}`, kind: "HOME", stats:resultStats(raisingNativeProfile(entry.instanceId)), weightG:partnerGOf(entry.speciesId), id: entry.instanceId, speciesId: entry.speciesId,
           displayName: entry.displayName ?? speciesDisplayName(entry.speciesId),
@@ -4646,10 +4736,18 @@ export function createChampionshipStandaloneApp({
             && basesFor(fusionSpeciesOf(entry.instanceId), entry.instanceId).length > 0,
           canRelease: !stagedBases.has(entry.instanceId) }))
       ];
+      const stagedFusionsList = huntResult.fusions ?? [];
+      const comboBits = cardEntries.reduce((sum, entry) => sum + (Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0), 0)
+        + stagedFusionsList.reduce((sum, fusion) => sum + (Number.isSafeInteger(fusion.comboBits) ? fusion.comboBits : 0), 0);
+      const previewDay = journeyLocalDay();
+      const huntDayPreview = tamerDailyExp(talentState(), previewDay, 'HUNT');
+      const projectedTamerExp = cardEntries.reduce((sum, entry) => sum + tamerCaptureExp(huntGrades.get(entry.wildId)?.grade), 0)
+        + stagedFusionsList.length * TAMER_EXP.FUSION + huntDayPreview.amount;
+      const originGate = getChampionshipGate(huntResult.originGateId ?? confirmedGateId);
       const fusionRow = rows.find((row) => row.key === huntResult.pendingFusionKey) ?? null;
       let pendingFusion = null;
       if (fusionRow) {
-        const card = fusionRow.kind === "CARD" ? (huntRuntime?.getOnCardEntries() ?? []).find((entry) => entry.wildId === fusionRow.id) : null;
+        const card = fusionRow.kind === "CARD" ? cardEntries.find((entry) => entry.wildId === fusionRow.id) : null;
         const species = card ? card.nativeProfile?.fields?.['000'] : fusionSpeciesOf(fusionRow.id);
         const grade = card ? huntGrades.get(fusionRow.id) ?? null : partnerGradeOf(syncLevels, fusionRow.id);
         pendingFusion = Object.freeze({ row: fusionRow,
@@ -4663,7 +4761,10 @@ export function createChampionshipStandaloneApp({
               displayName: home.displayName ?? speciesDisplayName(home.speciesId), preview: preview?.summary ? Object.freeze({ ...preview.summary, inherit }) : null });
           })) });
       }
-      return Object.freeze({ ...huntResult, rows: Object.freeze(rows), pendingFusion, ranchCapacity:{used:ranchUsedG(homes),max:ranchCapacityG()},
+      return Object.freeze({ ...huntResult, rows: Object.freeze(rows), pendingFusion,
+        gateName: originGate?.displayName ?? null,
+        comboBits, projectedTamerExp, stagedFusionCount: stagedFusionsList.length,
+        ranchCapacity:{used:ranchUsedG(homes),max:ranchCapacityG()},
         pendingRelease: rows.find((row) => row.key === huntResult.pendingReleaseKey) ?? null });
     },
 
@@ -5007,7 +5108,7 @@ export function createChampionshipStandaloneApp({
       rebirthReservation=Object.freeze({instanceId,cycles:rebirth.profile.narrowFields['03c']});
       // Awakening raising (Owner 2026-11-02): a reborn partner keeps every form it learned; it bursts into them
       // again once it is a 成熟期 that can (awakeningDisplayFor and burstPlanFor read its current 成熟期).
-      beginNativeRaisingEvolution(actor,{target:rebirth.target},{next:nextGameplayRandom},raisingFoods);
+      beginNativeRaisingEvolution(actor,{target:rebirth.target,departureCause:'PLAYER_REBIRTH'},{next:nextGameplayRandom},raisingFoods);
       publishRaising();
       return Object.freeze({ok:true,target:rebirth.target});
     },
@@ -5500,7 +5601,16 @@ export function createChampionshipStandaloneApp({
     getFirstHint(){
       if(!session||tutorialBaseline||!firstSteps)return null;
       const screen=screens.current();
-      if(screen===CHAMPIONSHIP_SCREENS.RAISING_HOME)return this.hasRaisingPresentation()?null:firstHintDue(firstSteps,'RANCH',firstHintRanchFacts());
+      if(screen===CHAMPIONSHIP_SCREENS.RAISING_HOME){
+        if(this.hasRaisingPresentation())return null;
+        const hint=firstHintDue(firstSteps,'RANCH',firstHintRanchFacts());
+        if(hint?.id==='COLLAPSED'){
+          const info=firstCollapsedRanchInfo();
+          const tool=info?.rescueTool==='woundMedicine'||info?.rescueTool==='medicine'||info?.rescueTool==='feed'?info.rescueTool:null;
+          return Object.freeze({...hint,light:tool?Object.freeze({tool}):null});
+        }
+        return hint;
+      }
       if(screen===CHAMPIONSHIP_SCREENS.HUNT_FIELD)return firstHintDue(firstSteps,'HUNT',firstHintHuntFacts());
       return null;
     },
@@ -5799,8 +5909,8 @@ export function createChampionshipStandaloneApp({
     getSyncCap(){return syncCapForRank(tamerRank());},
     getSyncCrystals(){return normalizeSyncLevels(syncLevels).crystals;},
     getLastSyncGains(){return lastSyncGains;},
-    /** Data Arena partner power from Sync Level, by instance. */
-    getSyncArenaPower(instanceId){return syncArenaPower(syncLevelOf(instanceId).level);},
+    /** Data Arena partner power from Sync Level and star progress, by instance. */
+    getSyncArenaPower(instanceId){const s=syncLevelOf(instanceId);return syncArenaPower(s.level,s.star,s.starPoints);},
     /** CORE_LOOP_CONVERGENCE_20261130: a held partner's 3v3 multipliers from its own real stats and stage (null when it is not held). Read-only. */
     getArenaPartnerProfile(instanceId){
       const fields=raisingNativeProfile(instanceId)?.fields??null;if(!fields)return null;
@@ -5819,11 +5929,23 @@ export function createChampionshipStandaloneApp({
     },
     /** Data Arena partner power from mood (Owner 2026-11-16); 1 when partner life is off. */
     getMoodArenaPower(instanceId){return moodArenaPower(battleMoodTier(instanceId,{capped:false}));},
-    /** A finished Data Arena match pays Sync EXP to the ranch partners that fought it. */
+    /** A finished Data Arena / Campaign 3v3 match pays Sync EXP and records real battle counts (024/028) for owned partners. */
     grantArenaSync({instanceIds=[],won=false,attemptId=null}={}){
       if(tutorialBaseline)return null;
       const ids=[...new Set(instanceIds.filter(id=>typeof id==='string'&&syncProfileOf(id)))];
       if(!ids.length)return null;
+      const countKey=typeof attemptId==='string'&&attemptId.length?attemptId:null;
+      if(!countKey||!arenaBattleCountedAttempts.has(countKey)){
+        if(countKey)arenaBattleCountedAttempts.add(countKey);
+        for(const id of ids){
+          const profile=raisingNativeProfile(id);
+          if(!profile)continue;
+          const next=structuredClone(profile),f=next.fields;
+          if((f['024']|0)<999)f['024']=((f['024']|0)+1)>>>0;
+          if(won===true&&(f['028']|0)<999)f['028']=((f['028']|0)+1)>>>0;
+          writeRaisingNativeProfile(id,normalizeNativeIndividualProfile(next),{markDirty:false});
+        }
+      }
       const gains=grantBattleSync(ids,{kind:'ARENA',won:won===true,attemptId});
       savePort.markDirty();publishRaising();return gains;
     },
@@ -6498,11 +6620,15 @@ export function createChampionshipStandaloneApp({
       const candidateBook=retainOwnedBookSpecies(registeredSpeciesValue,creature,candidateRaising.collection);
       const tamerPaid=withTamerExp(talentState(),plan.ids.length*TAMER_EXP.FUSION);
       const candidateSync=extracted?withoutSyncRecords(syncState(),plan.ids):plan.fused.state;
+      const candidateFirstSteps=!extracted?recordFirstStep(firstSteps,'fuse',1):firstSteps;
       const status=savePort.save({...liveSaveRequest(revision+1),snapshot:candidateSnapshot,raising:candidateRaising,
-        syncLevels:candidateSync,tamerTalents:tamerPaid.state,registeredSpecies:candidateBook,...(extracted?{tamerSupplies:extracted.state}:{})});
+        syncLevels:candidateSync,tamerTalents:tamerPaid.state,registeredSpecies:candidateBook,
+        ...(!extracted?{firstSteps:candidateFirstSteps}:{}),
+        ...(extracted?{tamerSupplies:extracted.state}:{})});
       if(status.phase!=='SAVED'){savePort.discardPendingWrite();creature=beforeInherit.creature;raising=beforeInherit.raising;registeredSpeciesValue=beforeInherit.registered;
         return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
       raising=candidateRaising;syncLevels=candidateSync;registeredSpeciesValue=candidateBook;revision+=1;
+      if(!extracted)firstSteps=candidateFirstSteps;
       if(extracted)tamerSupplies=extracted.state;
       for(const waiting of raisingActors.values())waiting.evolutionChecked=false; // R2: the fused level may open an evolution
       tamerTalents=tamerPaid.state;lastTamerGain=tamerPaid.gain;
@@ -7142,7 +7268,7 @@ export function createChampionshipStandaloneApp({
         if(!prepared||prepared.session!==session||prepared.base!==JSON.stringify(gameplayRngSnapshot())
           ||prepared.championshipRun!==JSON.stringify(championshipRun)
           ||JSON.stringify(playerInstanceIds)!==JSON.stringify(prepared.individuals?.map(p=>p.instanceId))
-          ||prepared.individuals.some(p=>JSON.stringify(boostBattleProfile(raisingNativeProfile(p.instanceId),p.syncLevel??1,p.moodTier,p.supplyIds??[]))!==JSON.stringify(p.nativeProfile)))
+          ||prepared.individuals.some(p=>JSON.stringify(boostBattleProfile(raisingNativeProfile(p.instanceId),p.syncLevel??1,p.moodTier,p.supplyIds??[],p.syncStar??1,p.syncStarPoints??0))!==JSON.stringify(p.nativeProfile)))
           return {ok:false,reason:'BATTLE_PREPARATION_STALE',message:'隊伍或遊戲進度已更新，請重新選擇參賽隊伍。'};
         opponent=prepared.opponent;
       }
@@ -7270,12 +7396,14 @@ export function createChampionshipStandaloneApp({
         buildOwnedBattleCreature({instanceId,nativeProfile});
         // A 成熟期 admitted to a 覺醒體/究極體 match bursts into the form that admitted it.
         const fitting=nativeBattleQualification(nativeProfile,condition)?null:burstFormFitting(nativeProfile,condition,partnerBurstForms(instanceId));
+        const syncInfo=sync?syncLevelOf(instanceId):null;
         const syncLevel=syncBattleLevel(instanceId,sync),moodTier=battleMoodTier(instanceId,sync);
+        const syncStar=syncInfo?.star??1,syncStarPoints=syncInfo?.starPoints??0;
         // Only where Sync applies: password, link and online battles never read a carried supplement.
         const supplyIds=sync?armedSupplies(tamerSupplies,instanceId):[];
         // UNIFIED_MOVES_20261118: a learned Data Arena move joins its moves only where Sync applies (local battles).
         const arenaMoveRecord=sync?arenaMoveRecordIndex(learnedArenaMoveOf(syncLevels,instanceId)):null;
-        individuals.push({instanceId,nativeProfile:boostBattleProfile(nativeProfile,syncLevel,moodTier,supplyIds),syncLevel,moodTier,supplyIds,
+        individuals.push({instanceId,nativeProfile:boostBattleProfile(nativeProfile,syncLevel,moodTier,supplyIds,syncStar,syncStarPoints),syncLevel,syncStar,syncStarPoints,moodTier,supplyIds,
           ...(arenaMoveRecord!==null?{arenaMoveRecord}:{}),
           ...(fitting!==null?{burst:battleBurstPlanOf(instanceId,Object.freeze({form:fitting,tier:burstFormTier(fitting)}))}:{})});
       }
@@ -7814,8 +7942,10 @@ export function createChampionshipStandaloneApp({
         }
         const candidateBook = retainOwnedBookSpecies(registeredSpeciesValue, creature, candidateRaising.collection);
         // OWNER_APPROVED_ADAPTATION 2026-10-28: a lure -> disable -> rope chain
-        // (and a Clone Rope imprint) pays bonus bits in this same Home save.
-        const comboBits = entries.reduce((sum, entry) => sum + (Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0), 0);
+        // (and a Clone Rope imprint) pays bonus bits in this same Home save,
+        // including combo catches staged for direct fusion on the Hunt Result screen.
+        const comboBits = entries.reduce((sum, entry) => sum + (Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0), 0)
+          + stagedFusions.reduce((sum, fusion) => sum + (Number.isSafeInteger(fusion.comboBits) ? fusion.comboBits : 0), 0);
         const bonusShop = comboBits > 0 && shop ? createShopRuntime({ snapshot: shop.toSave(), allowRepeatedCages: playtestPolicy?.enabled === true,
           allItemsVisible: playtestPolicy?.shopOpen === true, progression: progressionContext() }) : null;
         bonusShop?.creditBits(comboBits, { evidence: 'OWNER_APPROVED_ADAPTATION' }); // capped at the wallet limit
@@ -7831,8 +7961,10 @@ export function createChampionshipStandaloneApp({
           else candidateRaising = Object.freeze({ ...candidateRaising, collection: Object.freeze(candidateRaising.collection.map((entry) => entry.instanceId === fusion.baseId
             ? Object.freeze({ ...entry, nativeProfile: inherited.profile }) : entry)) });
         }
-        // FIRST_STEPS_20261211: every partner brought home counts toward the new player's catch goal.
-        const candidateFirstSteps = recordFirstStep(firstSteps, 'catch', entries.length);
+        // FIRST_STEPS_20261211 + ONBOARDING_FLOW_20261227: every partner brought home counts toward catch,
+        // and every hunt-result fusion counts toward fuse in this same atomic save.
+        let candidateFirstSteps = recordFirstStep(firstSteps, 'catch', entries.length);
+        if (stagedFusions.length > 0) candidateFirstSteps = recordFirstStep(candidateFirstSteps, 'fuse', stagedFusions.length);
         huntCommitActive = true;
         let status;
         try {
@@ -7932,6 +8064,8 @@ export function createChampionshipStandaloneApp({
       const pending = this.getHuntResult()?.pendingFusion, base = pending?.bases.find((entry) => entry.instanceId === baseId);
       if (!pending?.row.canFuse || !base?.preview) return false;
       const row = pending.row;
+      const cardEntry = row.kind === "CARD" ? (huntRuntime?.getOnCardEntries() ?? []).find((entry) => entry.wildId === row.id) : null;
+      const comboBits = Number.isSafeInteger(cardEntry?.combo?.bits) ? cardEntry.combo.bits : 0;
       const grade = row.kind === "CARD" ? huntGrades.get(row.id) ?? null : partnerGradeOf(syncLevels, row.id);
       let releasedHomeIds = huntResult.releasedHomeIds ?? [];
       if (row.kind === "CARD") {
@@ -7943,8 +8077,42 @@ export function createChampionshipStandaloneApp({
         displayName: selected ? selected.displayName ?? speciesDisplayName(selected.speciesId) : null,
         releasedHomeIds: Object.freeze(releasedHomeIds), pendingFusionKey: null, commitError: null,
         fusions: Object.freeze([...(huntResult.fusions ?? []), Object.freeze({ kind: row.kind, id: row.id, baseId,
-          line: base.line, grade, displayName: row.displayName })]) });
+          line: base.line, grade, displayName: row.displayName, comboBits })]) });
       publishScreens(); return true;
+    },
+
+    /**
+     * HUNT_RESULT_UX_20261227: safely direct-fuse all eligible non-S, registered,
+     * normal-instinct catches into their best same-line home partner in one tap.
+     */
+    autoFuseSafeHuntCatches() {
+      if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive || huntResult?.pendingReleaseKey || huntResult?.pendingFusionKey) {
+        return Object.freeze({ ok: false, fusedCount: 0, totalExp: 0 });
+      }
+      let fusedCount = 0, totalExp = 0;
+      const stagedAdditions = [];
+      const current = this.getHuntResult();
+      for (const row of (current?.rows ?? [])) {
+        if (row.kind !== "CARD" || !row.safeAutoFuse || !row.quickFuseBase?.instanceId) continue;
+        const cardEntry = (huntRuntime?.getOnCardEntries() ?? []).find((entry) => entry.wildId === row.id);
+        if (!cardEntry) continue;
+        const grade = huntGrades.get(row.id) ?? null;
+        const comboBits = Number.isSafeInteger(cardEntry.combo?.bits) ? cardEntry.combo.bits : 0;
+        if (!huntRuntime.releaseOnCardEntry(row.id)) continue;
+        stagedAdditions.push(Object.freeze({ kind: "CARD", id: row.id, baseId: row.quickFuseBase.instanceId,
+          line: row.quickFuseBase.line, grade, displayName: row.displayName, comboBits }));
+        fusedCount += 1;
+        totalExp += row.quickFuseBase.expGain ?? 0;
+      }
+      if (fusedCount === 0) return Object.freeze({ ok: false, fusedCount: 0, totalExp: 0 });
+      const selected = huntRuntime.getOnCardEntries()[0] ?? null;
+      huntResult = Object.freeze({ ...huntResult, wildId: selected?.wildId ?? null,
+        speciesId: selected?.speciesId ?? null, speciesLabel: selected ? speciesDisplayName(selected.speciesId) : null,
+        displayName: selected ? selected.displayName ?? speciesDisplayName(selected.speciesId) : null,
+        pendingFusionKey: null, commitError: null,
+        fusions: Object.freeze([...(huntResult.fusions ?? []), ...stagedAdditions]) });
+      publishScreens();
+      return Object.freeze({ ok: true, fusedCount, totalExp });
     },
 
     /**
@@ -8136,6 +8304,7 @@ export function createChampionshipStandaloneApp({
       if(tutorialTransitionActive||tutorialCommitActive)return false;
       if (huntCommitActive) return false;
       cancelRaisingHand();
+      arenaBattleCountedAttempts.clear();
       battlePartyIds = null;
       resetExpedition();
       if (!session) {await savePort.releaseSession();return;}

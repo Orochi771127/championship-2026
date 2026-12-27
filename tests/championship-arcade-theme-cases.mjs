@@ -293,3 +293,33 @@ test("the title parade starts with an enterable title and stops when it closes",
   assert.equal(made.filter((n) => n.className === "cm-title__parade").length, 1, "data saving keeps the title still");
   dispose();
 });
+
+test("Batch 7 UI/UX: Hunt Loadout shop shortcut reuses existing Shop SVG glyph, Shop accepts initialCategory, and Cyber Pop polish holds", async () => {
+  const vs2 = fs.readFileSync("src/championship/app/vs2Screens.js", "utf8");
+  assert.match(vs2, /menuEntryGlyph\(document,\s*"shop"\)/, "loadout shop button reuses the exact game Shop SVG icon");
+  assert.doesNotMatch(vs2, /[\u{1F300}-\u{1FAFF}]/u, "no system emojis in vs2Screens");
+  assert.match(vs2, /dataset\.loadoutAction\s*=\s*"shop"/);
+  const vs4 = fs.readFileSync("src/championship/app/vs4Screens.js", "utf8");
+  assert.match(vs4, /initialCategory\s*=\s*null/);
+  assert.match(vs4, /initialCategory\s*&&\s*categories\.includes\(initialCategory\)/);
+  const mainJs = fs.readFileSync("src/championship/app/main.js", "utf8");
+  assert.match(mainJs, /mountCurrentScreen\.pendingShopCategory\s*=\s*'HUNT_ITEMS'/);
+  const gachaCss = fs.readFileSync("src/championship/app/cyberGacha.css", "utf8");
+  for (const sel of [".cm-gacha__coin", ".cm-gacha__pity", ".cm-gacha__plate"]) {
+    assert.match(gachaCss, new RegExp(`\\${sel}\\s*\\{[^}]*box-shadow:\\s*none`, "s"), `${sel} is de-tabularized`);
+  }
+  const layoutSets = fs.readFileSync("src/championship/app/ui/layoutSets.css", "utf8");
+  assert.match(layoutSets, /\.cm-gacha__pool-toggle\s*\{[^}]*min-height:\s*var\(--target,\s*44px\)/s);
+  const arcadeCss = fs.readFileSync("src/championship/app/ui/arcade.css", "utf8");
+  assert.match(arcadeCss, /:is\(\.cm-setting,\s*\.cm-settings__params,\s*\.cm-settings__block\)\s*\{[^}]*border:\s*0;[^}]*box-shadow:\s*none/s);
+  const rcCss = fs.readFileSync("src/championship/app/ui/resultCard.css", "utf8");
+  assert.match(rcCss, /\.cm-rc__chip\s*\{[^}]*background:\s*var\(--ax-paper-2/);
+  assert.match(rcCss, /\.cm-rc__caption\s*\{[^}]*color:\s*var\(--c-text-2/);
+  const slCss = fs.readFileSync("src/championship/app/ui/screenLayout.css", "utf8");
+  assert.match(slCss, /\[data-screen="GATE_SELECT"\]\s+\.cm-vs2-preview__heading\s*\{[^}]*height:\s*auto/s);
+  for (const locale of ["en", "ja", "th", "vi"]) {
+    const mod = await import(`../src/championship/text/uiText.${locale}.js`);
+    const table = mod[`TEXT_${locale.toUpperCase()}`];
+    assert.equal(typeof table["去商店補貨"], "string", `${locale} translates 去商店補貨`);
+  }
+});
