@@ -624,6 +624,7 @@ let clockDriver = null;
 let dataArenaSession = null;
 // Journey (Owner 2026-11-10): the open 征途 overlay, and the floor to open on after a won/lost tower match.
 let journeyView = null, pendingJourney = null;
+let pendingShopCategory = null;
 let cyberDungeonRun = null, activeDungeonBattle = null;
 let tutorialPreview = null;
 let unsubscribeTutorialTools = null;
@@ -3574,7 +3575,11 @@ async function mountCurrentScreen() {
     if (target !== CHAMPIONSHIP_SCREENS.RAISING_HOME) raisingSource = null;
 
     if (target === CHAMPIONSHIP_SCREENS.RAISING_HOME) view = await mountRaisingHome();
-    else if (target === CHAMPIONSHIP_SCREENS.SHOP) view = await createShopView({ root, source: expeditionSource, onGachaOpen: () => offerModeCards('GACHA') });
+    else if (target === CHAMPIONSHIP_SCREENS.SHOP) {
+      const initialCategory = pendingShopCategory;
+      pendingShopCategory = null;
+      view = await createShopView({ root, source: expeditionSource, onGachaOpen: () => offerModeCards('GACHA'), initialCategory });
+    }
     else if (target === CHAMPIONSHIP_SCREENS.DATABASE) view = await createDatabaseView({ root, source: expeditionSource, isWideLayout: () => portraitFrame.isBrowseWide('DATABASE') });
     else if (target === CHAMPIONSHIP_SCREENS.MEDALS) view = createMedalCollectionView({root, playtestPolicy: FRIENDS_PLAYTEST_POLICY, titles: titleControls(), battleBadges:app.getBattleBadges(), unlockText:badgeUnlockText, calendarKind: app.getTitleCalendarKind?.() ?? 'NATIVE', onExit(){app.leaveScreen();}});
     else if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT) view = await createCageEditView({
@@ -3713,7 +3718,16 @@ async function mountCurrentScreen() {
       view = Object.freeze({ ...tamerView, dispose() { disposeTamerOnline(); tamerView.dispose(); } });
     }
     else if (target === CHAMPIONSHIP_SCREENS.GATE_SELECT) view = await mountGateSelect();
-    else if (target === CHAMPIONSHIP_SCREENS.HUNT_LOADOUT) view = await createHuntLoadoutView({ root, source: expeditionSource });
+    else if (target === CHAMPIONSHIP_SCREENS.HUNT_LOADOUT) view = await createHuntLoadoutView({
+      root,
+      source: expeditionSource,
+      onOpenShop(el) {
+        if (refusedByGoal('SHOP', el)) return;
+        pendingShopCategory = 'HUNT_ITEMS';
+        for (let step = 0; step < 4 && app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME; step += 1) app.leaveScreen();
+        expeditionSource?.intents?.openShop?.();
+      }
+    });
     else if (target === CHAMPIONSHIP_SCREENS.HUNT_FIELD) view = await mountHuntField();
     else if (target === CHAMPIONSHIP_SCREENS.HUNT_RESULT) view = await mountHuntResult();
     else if (target === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) view = await mountBattleSelect();
