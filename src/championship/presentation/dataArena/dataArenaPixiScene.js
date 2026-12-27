@@ -1,7 +1,7 @@
 import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
 import { drawHoneycombGuardDome } from './dataArenaPbVfxPrimitives.js';
 import { drawnShotSocket, projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
-import { actionToFinish, holdsIdle, samplePbMoveChoreography, showsShooting } from './dataArenaMoveChoreography.js';
+import { actionToFinish, holdsIdle, samplePbMoveChoreography, showsShooting, standingRelease } from './dataArenaMoveChoreography.js';
 import { openMoveShows, resetMoveShows, showsOwnBody } from './dataArenaMoveVariants.js';
 import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
@@ -1016,7 +1016,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             // A charge loop only reads when the windup is long enough to see it (>= 0.2 s); shorter windups keep the clip's own lead-in.
             if (holdsIdle(event.moveId, stagedCue) && event.type !== 'CAST_INTERRUPTED') {
               reviewedArena.observe({type:'CAST_INTERRUPTED',actionId:event.actionId});
-            } else reviewedArena.observe(plan?{...event,pose:plan.release,windupPose:(event.windup??0)>=0.2?plan.windup:null}:event);
+            } else reviewedArena.observe(plan?{...event,pose:standingRelease(event.moveId,plan.release),windupPose:(event.windup??0)>=0.2?plan.windup:null}:event);
           }
           // 3v3 trial: every landed strike of a claw combo swings again from the release key.
           const beat = comboBeats.get(body.id);

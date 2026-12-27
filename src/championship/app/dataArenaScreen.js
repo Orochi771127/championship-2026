@@ -2766,7 +2766,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const relayBurstPlans = gameMode === "RELAY" ? Object.fromEntries(relayTeamIds(partnerId, relayReserveId, relayThirdId).map(id => [id, relayBurstPlanOf(id)]).filter(([, plan]) => plan !== undefined)) : {};
     // A Journey zone stage carries no contract: it pays its own stars and prizes.
     // A sponsor contract armed in the battle menu takes its stake as a tournament or relay starts (AWAKENING_OVERDRIVE_20261109).
-    const makeConfig = (rivalBoostPercent) => ({ seed: matchSeed, partnerId, quality, mode: gameMode,
+    // `fullRival`: a fight with a stake on it meets the rival at full strength, so a contract stays a real bet.
+    const makeConfig = (rivalBoostPercent, fullRival = rivalBoostPercent > 0) => ({ seed: matchSeed, partnerId, quality, mode: gameMode,
       controlMode: (typeof spectatorMode !== "undefined" && spectatorMode) ? "AUTO" : (gameMode === "RELAY" && typeof controlModePref !== "undefined" ? controlModePref : "MANUAL"),
       // The rank-led band is for the trial rules; the classic relay keeps its old "normal".
       aiDifficulty: gameMode === "RELAY" ? (aiDifficultyPref = typeof relayTrial !== "undefined" && relayTrial ? arenaAiDifficulty() : "normal") : "normal",
@@ -2782,14 +2783,19 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relayFilms: typeof relayTrial !== "undefined" && relayTrial,
       relayPlayerSide: (typeof relaySidePin !== "undefined" && relaySidePin) || (((matchSeed >>> 5) & 1) ? "left" : "right"), relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign), relayMechanic: campaign?.mechanic ?? null,
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
-      relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
+      // A gatekeeper and a fight with a stake keep the full rival (Owner 2026-12-28 and 2026-11-10).
+      relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf(fullRival || Boolean(campaign && !campaign.rivalRules)) : null,
       relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {},
-      relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null}:{}),
+      relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null,
+      // A main-line stage plays by its own rules, not by the player's rank (Owner 2026-12-28); the player's own auto
+      // fighter keeps the pace of the rank. An overclocked stage pays crystals for a hard fight, so it stays one.
+      ...(fullRival ? { relayRivalEase: "none" }
+        : campaign?.rivalRules && typeof relayTrial !== "undefined" && relayTrial ? { ...campaign.rivalRules, relayAutoDifficulty: aiDifficultyPref } : {})}:{}),
       // The other player's three stand as the rivals; both devices play the same rules, field and ends.
       ...(netMatch ? { moveSystem: "v2", relayRules: "pb", portrait: false, relayPlayerSide: netMatch.seat ? "right" : "left", relayRivalDraftResult: null, relayRivalRaising: null,
         relayRemote: { team: netMatch.team, host: netMatch.seat === 0 } } : {}) });
-    const makeSim = (rivalBoostPercent) => {
-      const cfg = makeConfig(rivalBoostPercent);
+    const makeSim = (rivalBoostPercent, fullRival) => {
+      const cfg = makeConfig(rivalBoostPercent, fullRival);
       if (typeof replayConfig !== "undefined") replayConfig = cfg;
       return createDataArenaSimulation(cfg);
     };
@@ -2808,10 +2814,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       // Arena rivals are a fixed bracket built tougher than any seat, so the sponsor keeps plain odds here; the stake
       // cap and the daily limit still hold (Owner 2026-11-10).
       staked = sponsor.begin({});
-      if (staked?.ok && staked.foeBoostPercent > 0) {
-        sim = makeSim(staked.foeBoostPercent);
+      if (staked?.ok && (staked.foeBoostPercent > 0 || gameMode === "RELAY")) {
+        sim = makeSim(staked.foeBoostPercent ?? 0, true);
         if (typeof replayRecorder !== "undefined" && typeof createRelayReplayRecorder === "function") {
-          replayRecorder = gameMode === "RELAY" ? createRelayReplayRecorder(makeConfig(staked.foeBoostPercent)) : null;
+          replayRecorder = gameMode === "RELAY" ? createRelayReplayRecorder(makeConfig(staked.foeBoostPercent ?? 0, true)) : null;
         }
       }
     }

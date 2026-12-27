@@ -63,6 +63,7 @@ import { OVER_LIMIT_RULES } from '../../contracts/productAwakeningOverdrive.js';
 import { arenaStageBonus, arenaTierProfile, ARENA_RESIST_CUT } from '../../contracts/productArenaProfile.js';
 import { arenaPersonality, arenaPersonalityNow, rivalPersonalityIndex } from './dataArenaPersonality.js';
 import { RELAY_STAT_MEDIANS, relaySpeciesStats, relayHitRatio } from './dataArenaSpeciesStats.js';
+import { RIVAL_EASE, rivalEase } from './dataArenaRivalEase.js';
 import { draftRivalTeam } from './dataArenaRivalDraft.js';
 import { PB324_BY_ID } from './dataArenaPb324Catalog.js';
 import { CHAIN_RULES, chainStarterTag, chainLinkTag } from './dataArenaChain.js';
@@ -99,7 +100,7 @@ export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", 
 /** A power move stops the whole 3v3 this long, whoever casts it: its banner first, then the wide field to plan on (Owner 2026-12-25). */
 export const RELAY_POWER_HOLD_SECONDS = 2;
 
-export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, relayFilms = false, relayFieldCover = RELAY_FIELD_COVER, relayPlayerSide = null, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayPersonalities = {}, relayAiSkill = null, relayRivalPassiveSkillII = {}, relayMechanic = null, relayRemote = null } = {}) {
+export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, relayFilms = false, relayFieldCover = RELAY_FIELD_COVER, relayPlayerSide = null, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayRivalEase = null, relayRivalStrength = null, relayAutoDifficulty = null, relayPersonalities = {}, relayAiSkill = null, relayRivalPassiveSkillII = {}, relayMechanic = null, relayRemote = null } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
   const initialAiDifficulty = normalizeAiDifficulty(aiDifficulty);
@@ -1948,9 +1949,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const TRIAL_WAIT_BY_DIFFICULTY = Object.freeze({ easy: 1.35, normal: 1, hard: 0.75 });
   // Owner 2026-12-01 (「他們的出招比較慢」): our fighters still cast about 30 times a minute; the wait is stretched 1.4x.
   const TRIAL_WAIT_PACE = 1.4;
-  function trialAttackWait() {
+  function trialAttackWait(difficulty = state.aiDifficulty) {
     const early = (state.tournament?.roundTime ?? 99) < 6 ? 1.45 : 1;
-    const ticks = Math.max(14, (22 + random() * 48) * 0.8 * early) * (TRIAL_WAIT_BY_DIFFICULTY[state.aiDifficulty] ?? 1);
+    const ticks = Math.max(14, (22 + random() * 48) * 0.8 * early) * (TRIAL_WAIT_BY_DIFFICULTY[difficulty] ?? 1);
     return ticks / 60 * TRIAL_WAIT_PACE;
   }
   // Trial move chains (連段, dataArenaChain.js). The attacker holds `chain` {count, tag, actionId, until, targetId,
@@ -3333,7 +3334,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     };
     if (b.phase === 'CHARGING' && !down && b.gauge >= BURST_RULES.gaugeMaximum) {
       if (b.manual) { b.phase = 'READY'; b.readyAt = state.time; b.requested = false; if (!silent) emit({ type: 'BURST_READY', side, form: b.form }); }
-      else if (!meter || body === player || rivalMeterPlan(body) === 'BURST') begin();
+      else if (!meter || body === player || rivalMeterPlan(body) === 'BURST' && !meterHeld(body)) begin();
     } else if (b.phase === 'READY') {
       if (down) b.phase = 'SPENT';
       else if (b.requested) begin();
@@ -5993,9 +5994,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // auto fighter leads its shots with no spread; normal used to miss by 58 px and walk at 0.9 and lost almost every
   // match). Easy keeps its handicaps. The public rules keep the shared table.
   const TRIAL_AI_OVERRIDES = Object.freeze({ easy: {}, normal: { aimError: 12, lead: 0.62, movement: 1, dodgeChance: 0.46, decision: 0.22, choiceNoise: 0.3 }, hard: { aimError: 0, lead: 0.65, movement: 1, decision: 0.16 } });
+  // Owner 2026-12-28 「AI太強」: what the rival leaves out so that a person can keep up (dataArenaRivalEase.js).
+  const ease = () => !pbRules || bossSpec || remote ? RIVAL_EASE.none : typeof relayRivalEase === 'object' && relayRivalEase ? relayRivalEase : rivalEase(relayRivalEase, state.aiDifficulty);
+  const meterHeld = (rival) => { const meter = meterOf(rival); return Boolean(meter) && state.time - (meter.fullAt ?? state.time) < ease().hold; };
   function rivalDifficulty() {
     const base = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
-    return pbRules ? { ...base, ...(TRIAL_AI_OVERRIDES[state.aiDifficulty] ?? TRIAL_AI_OVERRIDES.normal) } : base;
+    return pbRules ? { ...base, ...(TRIAL_AI_OVERRIDES[state.aiDifficulty] ?? TRIAL_AI_OVERRIDES.normal), ...ease().aim } : base;
   }
   function rivalPickMove(rival, d, incomingThreat = false) {
     const diff = rivalDifficulty();
@@ -6003,7 +6007,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // rooted, guarding, staggered or exhausted. It used to start one asleep, rooted or behind its guard.
     const ultId = rival.kit.ultimate;
     const ultimateReady = relayMode
-      ? powerCharged(rival) && (!meterOf(rival) || rivalMeterPlan(rival) === 'SPECIAL')
+      ? powerCharged(rival) && !meterHeld(rival) && (!meterOf(rival) || rivalMeterPlan(rival) === 'SPECIAL')
         && (!pbRules || (rival.energy >= (moveFor(ultId, true)?.energy ?? Infinity) && canCast(rival, ultId)
           && !((rival.guardTimer ?? 0) > 0) && !((rival.hitstun ?? 0) > 0) && burstOfBody(rival)?.phase !== 'EXHAUSTED'))
       : rival.ult >= DATA_ARENA_ENERGY.ultMax;
@@ -6019,12 +6023,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       basicId: basicAllowed(rival) ? rival.basic ?? null : null,
       ultimateId: rival.kit.ultimate,
       ultimateReady,
-      taxonomyMult: relayMode ? (id) => taxonomyMultiplier(attackElementOf(rival, id), player) * chainPlanBonus(rival, id) : null,
+      taxonomyMult: relayMode ? (id) => taxonomyMultiplier(attackElementOf(rival, id), player) ** ease().sense * chainPlanBonus(rival, id) : null,
       isStab: relayMode && rivalTaxEl ? (id) => attackElementOf(rival, id) === rivalTaxEl : null,
       moveArchetype: relayMode && v2Mode ? (id, m) => resolveMoveSpecV2(id, m).v2Archetype : null,
       supportWorth: relayMode ? supportWorth : null,
       incomingThreat,
-      choiceNoise: pbRules ? (0.25 + 0.4 * (1 - trialSkill(rival))) * personaOf(rival).noise : relayMode ? diff.choiceNoise : 0.35, // trial: the player's auto noise at full skill
+      choiceNoise: pbRules ? (0.25 + 0.4 * (1 - trialSkill(rival)) + ease().noise) * personaOf(rival).noise : relayMode ? diff.choiceNoise : 0.35, // trial: the player's auto noise at full skill
       random
     });
   }
@@ -6113,7 +6117,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           // Point-blank threats (<= 0.22 s away) trigger quick reflex when the humanized dodge roll succeeds;
           // mid/long-range shots use human reaction latency so feints and spacing matter.
           const reactionWait = relayMode
-            ? (threat.t <= 0.22 ? 0.015 : aiFeel.reactionSeconds * clamp(personaOf(rival).dodgeLag ?? 1, 0.75, 1.35))
+            ? (threat.t <= 0.22 ? ease().reflex : aiFeel.reactionSeconds * clamp(personaOf(rival).dodgeLag ?? 1, 0.75, 1.35))
             : pbRankAi ? Math.min(0.08, rival.tier.reaction) : rival.tier.reaction;
           rival.dodge = { wait: reactionWait, dirX: threat.dirX, dirY: threat.dirY };
         } else if (relayMode && rival.guardCooldown <= 0 && rival.guardTimer <= 0 && (rival.hitstun ?? 0) <= 0 && threat.t < (pbRules ? 0.32 : 0.28) && random() < Math.min(aiFeel.guardCap, pbRules ? TRIAL_GUARD_CHANCE * trialSkill(rival) * personaOf(rival).guard : pbRankAi ? Math.max(0.25, diff.dodgeChance) : 0.45)) {
@@ -6198,7 +6202,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (grid.burningAt(rival.x, rival.y)) damageRival(rival, DATA_ARENA_GRID_RULES.fireDps * DT, "BURN");
     // Attack: PbRank telegraphed casts with velocity-lead aim + difficulty aimError, only with a clear line.
     if (!pbRules) rival.attackDelay -= DT;
-    if (pbRules && personaOf(rival).counter && foeCommitted(player) && rival.attackDelay > 0.12) rival.attackDelay = 0.12;
+    if (pbRules && personaOf(rival).counter && foeCommitted(player) && rival.attackDelay > ease().counter) rival.attackDelay = ease().counter;
     if (rival.cast || rival.attackDelay > 0 || (pbRankAi && (rival.hitstun ?? 0) > 0)) return; // rooted rivals still fight; they just cannot move
     if (pbRules && (rival.guardTimer ?? 0) > 0) return; // AI audit 2026-12-21: not from behind its guard (the player's auto waits it out too)
     if (personaPressing(rival, d)) return;
@@ -6213,7 +6217,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const aimX = player.x + player.vx * travel * lead + (random() - 0.5) * err;
     const aimY = player.y + player.vy * travel * lead + (random() - 0.5) * err;
     if (beginCast(rival, pick.id, aimX, aimY, { ultimate: Boolean(pick.ultimate) })) {
-      rival.attackDelay = pbRules ? trialAttackWait() * (rival.style?.wait ?? 1) * personaOf(rival).wait : pbRankAi ? (diff.attackDelay + random() * diff.attackJitter) : (0.2 + random() * 0.35);
+      rival.attackDelay = pbRules ? trialAttackWait() * ease().wait * (rival.style?.wait ?? 1) * personaOf(rival).wait : pbRankAi ? (diff.attackDelay + random() * diff.attackJitter) : (0.2 + random() * 0.35);
     }
   }
 
@@ -6642,7 +6646,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             if (slotIdx >= 0) out.cast = slotIdx;
           }
           const pace = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
-          ai.attackDelay = bossFight ? 2.9 : pbRules ? trialAttackWait() * personaOf(player).wait : 0.24 + random() * 0.28;
+          ai.attackDelay = bossFight ? 2.9 : pbRules ? trialAttackWait(relayAutoDifficulty ?? state.aiDifficulty) * personaOf(player).wait : 0.24 + random() * 0.28;
         }
       }
     }
@@ -6973,7 +6977,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const avg = (f) => ids.reduce((sum, id) => sum + f(id), 0) / Math.max(1, ids.length);
     const given = Number(relayRivalRaising), tier = arenaTierProfile(Number.isFinite(given) ? given : 0.25);
     return Object.freeze({ completion: tier.completion, life: tier.life, melee: tier.melee, ranged: tier.ranged,
-      guard: tier.guard, energy: tier.energy, speed: tier.speed, power: avg((id) => powerOf(id)) });
+      guard: tier.guard, energy: tier.energy, speed: tier.speed,
+      // Owner 2026-12-28: a main-line stage has a strength of its own, so a team raised further really is stronger there.
+      power: relayRivalStrength > 0 ? Number(relayRivalStrength) : avg((id) => powerOf(id)) });
   })();
   function relayRival(index) {
     // Journey zones (2026-11-10) bring their own three rivals; otherwise the arena's.
@@ -7503,7 +7509,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         // A Journey zone stage offers a three-choice buff between waves; the relay pauses on it.
         if (relayBuffPicks) { state.pendingLevels++; openOffer(); }
       }
-    } else if (!bossFight && !remote && relay.rivalSwitchCooldown <= 0 && !rival.cast && !rival.lunge && !(pbRules && (rival.beam || moveInPlay(rival) || rival.air || rival.homeRun || isCaptured(rival)))) {
+    } else if (!bossFight && !remote && (rival.recall || relay.rivalSwaps < ease().swaps) && relay.rivalSwitchCooldown <= 0 && !rival.cast && !rival.lunge && !(pbRules && (rival.beam || moveInPlay(rival) || rival.air || rival.homeRun || isCaptured(rival)))) {
       // Wave 2 Smart 3v3 AI Switch: evaluates low HP, elemental counter-matchups & ailment bench-cleanse!
       const playerBasicId = RELAY_ACTION_PROFILES[partner.id]?.basic ?? 'relaySlash';
       const playerAtkEl = attackElementOf(player, playerBasicId);
@@ -7517,7 +7523,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         switchCooldown: relay.rivalSwitchCooldown,
         roundTime: t.roundTime
       });
-      if (benchIdx >= 0 && pbRules && !rival.recall) beginRecall(rival, benchIdx);
+      if (benchIdx >= 0 && pbRules && !rival.recall) { relay.rivalSwaps++; beginRecall(rival, benchIdx); }
       if (benchIdx >= 0 && (!pbRules || state.time + 1e-9 >= rival.recall.end)) {
         swapRivalIn(benchIdx);
       }
@@ -7872,7 +7878,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       player.facing = Math.cos(angle) >= 0 ? 1 : -1;
       for (const rival of allRivals) { rival.facing8 = relayFacing8(angle + Math.PI); rival.facing = -player.facing; }
     }
-    state.relay = { active: 0, switchCooldown: 0, enemyIndex: 0, defeatedCount: 0, rivalSwitchCooldown: 0, playerDownAt: null, enemyDownAt: null,
+    state.relay = { active: 0, switchCooldown: 0, enemyIndex: 0, defeatedCount: 0, rivalSwitchCooldown: 0, rivalSwaps: 0, playerDownAt: null, enemyDownAt: null,
       rivals: allRivals,
       team: relayTeamIds(partnerId, relayReserveId, relayThirdId).map(id => {
         const p = relayPartner(id), hp = Math.round((pbRules ? trialHp(p.speciesId) * profileOf(id, p.speciesId).life : p.hp * DATA_ARENA_RELAY.playerHpScale) * powerOf(id));
