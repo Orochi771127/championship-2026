@@ -63082,7 +63082,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "0112b0a27f9d3c539782c6f916eee8df9d5bc1f51212950daff43cd5241cb607"
+        "sha256": "c8075465e2432af3dab9e33f50fe256bc0a79644e3279cd09ddb8942f700dc56"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -63654,7 +63654,7 @@
       },
       {
         "path": "src/championship/app/vs3Screens.js",
-        "sha256": "d87586fef1309dcec12411a78a85e2a1a63513b96ad5e7f42bf34d1331f0bdf1"
+        "sha256": "fa87614e2d0b4e801ee9b9c6e695215325864dfb2814197831632fce5d0c7ccc"
       },
       {
         "path": "src/championship/app/vs4Screens.js",
@@ -64030,7 +64030,7 @@
       },
       {
         "path": "src/championship/contracts/productLineFusion.js",
-        "sha256": "6c004d75c7b4f293a957a3f971421b661ce1f76040e9930fbf20ce877d707515"
+        "sha256": "52d4e6f228e6260f3b8321424296db1d373ba8ad68148d567633587bc0826bd2"
       },
       {
         "path": "src/championship/contracts/productOriginalSpecies.js",

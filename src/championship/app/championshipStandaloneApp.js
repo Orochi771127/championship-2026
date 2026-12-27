@@ -42,7 +42,7 @@ import {normalizeSyncLevels,createSyncLevelState,syncOf,syncCapForRank,syncBattl
   boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,equippedPassiveSkillIIOf,writePassiveSkillII,evolutionLevelShort,grantStarPoints,STAR_MAX,isPartnerLocked,setPartnerLocked} from '../contracts/productSyncLevel.js';
 import {arenaMoveRecordIndex} from '../contracts/productArenaMoves.js';
 import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
-import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance} from '../contracts/productLineFusion.js';
+import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance,gradeBeatsAll} from '../contracts/productLineFusion.js';
 import {applyPartnerStatRules,partnerTrainingPoints,trainingBattleProfile,trainedBattleStats} from '../contracts/productPartnerStats.js';
 import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentValue,grantTamerExp,tamerCaptureExp,tamerBattleExp,tamerDailyExp,TAMER_EXP,
   learnTalent,talentRefusal,tamerUnifiedRank,chooseKeystone,keystoneRefusal,hasKeystone,KEYSTONE_RULES,talentChance,feedTamerCrystals,tamerExpToMax,tamerLevelRank,tamerLevelForRank,TAMER_LEVEL_RANK_MAX,respecTalents,talentRespecCost,talentSpent,talentSpentInLine,talentOpen,commanderCappedTalents,
@@ -4748,7 +4748,11 @@ export function createChampionshipStandaloneApp({
             && fusionLineBetweenSpecies(other.nativeProfile?.fields?.['000'], speciesIdx) > 0);
           const canFuse = !locked && !isStagedBase && (basesFor(speciesIdx).length > 0 || hasCardLineMate);
           const canRelease = !locked && !isStagedBase;
-          const safeAutoFuse = Boolean(quickFuseBase && !locked && !isStagedBase && !isNewSpecies && grade !== "S" && grade !== "UR" && instinct === "NORMAL");
+          // One tap, no question and no way back: a catch the player named, or one better than every partner of its line at
+          // home, stays as well.
+          const plainDuplicate = !entry.displayName
+            && !gradeBeatsAll(grade, basesFor(speciesIdx).map((home) => partnerGradeOf(syncLevels, home.instanceId)?.grade ?? null));
+          const safeAutoFuse = Boolean(quickFuseBase && plainDuplicate && !locked && !isStagedBase && !isNewSpecies && grade !== "S" && grade !== "UR" && instinct === "NORMAL");
           const sync = syncOf(staged.state, key);
           return Object.freeze({
             key, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,

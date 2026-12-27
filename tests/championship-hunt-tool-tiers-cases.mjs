@@ -605,6 +605,7 @@ test("Batch 8 Hunt Result trophy-card view renders harvest summary, safe auto-fu
   // Clicking Safe Quick Fuse invokes autoFuseSafeHuntCatches
   autoFuseBtn.click();
   assert.deepEqual(calls.at(-1), ["autoFuse"]);
+  assert.equal(root.querySelector(".cm-vs2-footer").inert, true, "a second tap must not reach the key that slides into its place");
 
   // Streamlined Trophy Cards have 1-tap Lock buttons (no duplicate per-card fuse/release spam)
   const lockBtns = root.querySelectorAll("[data-card-lock]");

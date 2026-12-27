@@ -10,7 +10,7 @@ import {createFullQaSaveText} from '../scripts/lib/championshipFullQaSave.mjs';
 import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
 import {TALENT_NODES, talentOpen} from '../src/championship/contracts/productTamerTalents.js';
 import {speciesName} from '../src/championship/text/zhHant.js';
-import {applyGradeHeadStart, fusionInheritance, fusionLineMultiplier, fusionExp, fusionGradeMultiplier, FUSION_MAX_FODDER} from '../src/championship/contracts/productLineFusion.js';
+import {applyGradeHeadStart, gradeBeatsAll, fusionInheritance, fusionLineMultiplier, fusionExp, fusionGradeMultiplier, FUSION_MAX_FODDER} from '../src/championship/contracts/productLineFusion.js';
 import {syncExpRequired, fuseSyncPartners, syncTotalExp, syncOf, normalizeSyncLevels, SYNC_LEVEL_MAX}
   from '../src/championship/contracts/productSyncLevel.js';
 
@@ -759,48 +759,71 @@ test("Hunt Result Dual-Source Workbench: several materials in one press are paid
   } finally { await app.dispose(); }
 });
 
-test("Hunt Result one-tap safe fusion takes known plain catches only; a new species and a locked one stay", async () => {
+test("the one-tap fusion keeps a catch that is better than every partner of its line at home", () => {
+  assert.equal(gradeBeatsAll("A", ["C"]), true);
+  assert.equal(gradeBeatsAll("B", ["C", "C"]), true);
+  assert.equal(gradeBeatsAll("A", ["C", "A"]), false, "as good a one is at home already");
+  assert.equal(gradeBeatsAll("C", ["C"]), false);
+  assert.equal(gradeBeatsAll("C", ["UR"]), false);
+  // A partner without a grade counts as average, a B.
+  assert.deepEqual(["C", "B", "A"].map((grade) => gradeBeatsAll(grade, [null])), [false, false, true]);
+  assert.equal(gradeBeatsAll(null, ["C"]), false);
+  const app = readFileSync(new URL("../src/championship/app/championshipStandaloneApp.js", import.meta.url), "utf8");
+  assert.match(app, /const plainDuplicate = !entry\.displayName\s*&& !gradeBeatsAll\(grade, basesFor\(speciesIdx\)/);
+});
+
+test("Hunt Result one-tap safe fusion takes plain duplicates only: a new species and a locked, named or better catch stay", async () => {
   const scout = await huntApp(null);
   let species;
   try { species = speciesIndexOf((await enterHunt(scout.app)).getWildCreatures().sort((a, b) => a.maxHp - b.maxHp)[0]); }
   finally { await scout.app.dispose(); }
   const higher = Array.from({ length: 232 }, (_, i) => i).find((i) => i !== species && nativeHuntSpeciesByIndex(i)?.generation && fusionLineMultiplier(i, species, ancestorsOf) > 0);
   // The ranch keeps a higher stage of the catch's line, so owning it does not put the catch itself into the Dex.
-  for (const known of [true, false]) {
+  // A partner at home without a grade counts as a B.
+  for (const [known, homeGrade] of [[true, null], [true, { grade: "C", q: [9, 9, 9, 9, 9, 9] }], [false, null]]) {
     const { app, saved } = await huntApp(higher, (save) => {
+      // No other partner of this line at home.
+      save.raising.collection = save.raising.collection.filter((row) => row.instanceId === idOf(2)
+        || !(fusionLineMultiplier(Number(row.speciesId.slice(8)), species, ancestorsOf) > 0));
+      if (homeGrade) save.progression.syncLevels.partners[idOf(2)].grade = homeGrade;
       if (!known) save.progression.registeredSpecies = save.progression.registeredSpecies.filter((index) => index !== species);
     });
     try {
       const runtime = await enterHunt(app);
       let caught = 0;
       for (const wild of runtime.getWildCreatures().filter((actor) => speciesIndexOf(actor) === species).sort((a, b) => a.maxHp - b.maxHp)) {
-        if (caught < 2 && catchWild(runtime, wild.wildId)) caught += 1;
+        if (caught < 3 && catchWild(runtime, wild.wildId)) caught += 1;
       }
-      assert.equal(caught, 2);
+      assert.equal(caught, 3);
       app.exitHunt();
       const cards = () => app.getHuntResult().rows.filter((row) => row.kind === "CARD");
+      const plain = (row) => !gradeBeatsAll(row.grade, [homeGrade?.grade ?? null]) && !["S", "UR"].includes(row.grade) && row.instinct === "NORMAL";
       for (const row of cards()) {
         assert.equal(row.isNewSpecies, !known);
-        assert.equal(row.safeAutoFuse, known && !["S", "UR"].includes(row.grade) && row.instinct === "NORMAL");
+        assert.equal(row.safeAutoFuse, known && plain(row), `${row.grade} for a ${homeGrade?.grade ?? "partner without a grade"}`);
       }
-      if (!known) {
-        assert.equal(app.autoFuseSafeHuntCatches().ok, false);
-        assert.equal(cards().length, 2, "a new species is never fused away in one tap");
+      if (!known || homeGrade) {
+        const stay = cards().filter((row) => !row.safeAutoFuse).map((row) => row.key);
+        assert.equal(app.autoFuseSafeHuntCatches().ok, known && stay.length < 3);
+        assert.deepEqual(cards().map((row) => row.key), stay);
         continue;
       }
-      const [kept, plain] = cards(), before = app.getSyncLevel(idOf(2));
-      assert.equal(plain.safeAutoFuse, true);
-      app.toggleHuntResultLock(kept.key);
+      const [locked, named, taken] = cards(), before = app.getSyncLevel(idOf(2));
+      assert.equal(taken.safeAutoFuse, true);
+      app.toggleHuntResultLock(locked.key);
+      app.selectHuntResultEntry(named.id); app.setHuntResultName("小寶貝");
       const receipt = app.autoFuseSafeHuntCatches();
       assert.deepEqual([receipt.ok, receipt.fusedCount], [true, 1]);
-      assert.deepEqual(cards().map((row) => row.key), [kept.key], "the locked catch stays on the card");
-      const base = app.getHuntResult().rows.find((row) => row.id === plain.quickFuseBase.instanceId);
+      assert.deepEqual(cards().map((row) => row.key), [locked.key, named.key], "the locked and the named catch stay on the card");
+      const base = app.getHuntResult().rows.find((row) => row.id === idOf(2));
       assert.equal(base.fusionGain.amount, receipt.totalExp);
+      assert.deepEqual([app.autoFuseSafeHuntCatches().ok, app.getHuntResult().rows.find((row) => row.id === idOf(2)).fusionGain], [false, base.fusionGain], "a second tap takes nothing more");
       app.confirmHuntResult();
-      const record = saved().progression.syncLevels.partners[plain.quickFuseBase.instanceId];
+      const record = saved().progression.syncLevels.partners[idOf(2)];
       assert.deepEqual([record.level, record.star ?? 1], [base.level, base.star]);
-      if (plain.quickFuseBase.instanceId === idOf(2)) assert.ok(record.level > before.level || record.exp > before.exp);
-      assert.equal(app.getRaisingInstances().filter((entry) => Number(entry.speciesId.slice(8)) === species).length, 1, "only the locked catch came Home");
+      assert.ok(record.level > before.level || record.exp > before.exp);
+      const home = app.getRaisingInstances().filter((entry) => Number(entry.speciesId.slice(8)) === species);
+      assert.equal(home.length, 2); assert.ok(home.some((entry) => entry.displayName === "小寶貝"));
     } finally { await app.dispose(); }
   }
 });

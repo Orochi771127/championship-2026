@@ -363,6 +363,9 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     if (typeof source.intents.autoFuseSafeHuntCatches === "function") {
       const receipt = source.intents.autoFuseSafeHuntCatches();
       if (receipt?.ok) requestArcadeFx(autoFuseBtn, "levelup");
+      // The key goes away and its neighbour slides under the finger: a second tap must not open the release page.
+      footer.inert = true;
+      setTimeout(() => { footer.inert = false; }, 450);
       return;
     }
     const safeRows = (frameForRender?.huntResult?.rows ?? []).filter((row) => row.kind === "CARD" && row.safeAutoFuse && !row.locked && row.quickFuseBase?.instanceId);
