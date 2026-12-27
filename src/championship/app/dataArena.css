@@ -1083,6 +1083,18 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 /* RELAY_3V3_PB_TRIAL_20261130: a called move waits for the current attack to end; a target behind cover reads blocked;
    after a knock-out the bench keys glow until the automatic pick. Touch and desktop keys share the classes. */
 .da-slot.is-queued, .da-tbtn.is-queued { box-shadow: 0 0 0 3px rgba(74, 222, 128, .9), 0 0 16px rgba(74, 222, 128, .5); }
+/* The touch keys draw their own shadows, so both states are an outline, which nothing else on a key uses in a match. */
+.da-slot.is-queued, .da-tbtn.is-queued { outline: 3px solid rgba(74, 222, 128, .95); outline-offset: 2px; }
+.da-slot.is-link, .da-tbtn.is-link { filter: none; opacity: 1; outline: 4px solid #ffd640; outline-offset: 2px; animation: da-link .36s var(--ease-loop) infinite alternate; }
+.da-slot.is-link .da-slot__range, .da-tbtn.is-link .da-slot__range { color: #ffe27a; }
+@keyframes da-link { from { outline-offset: 1px; outline-color: #ffb020; } to { outline-offset: 5px; outline-color: #ffe98a; } }
+@media (prefers-reduced-motion: reduce) { .da-slot.is-link, .da-tbtn.is-link { animation: none; } }
+.da-combo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; min-width: 0; min-height: 44px; margin-top: 6px; }
+.da-combo__route { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; font-size: calc(13px * var(--text-scale-hud, 1)); font-weight: 800; }
+.da-combo__key { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 2px; border-radius: 8px; background: #fff; color: #2a2110; border: 2px solid #2a2110; font-size: calc(13px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1; }
+.da-combo__key > .da-move-icon { width: 26px; height: 26px; margin: 0; }
+.da-combo__then { opacity: .8; font-size: calc(15px * var(--text-scale-hud, 1)); }
+.da-btn.da-combo__set { min-height: 44px; padding: 4px 14px; font-size: calc(13px * var(--text-scale-hud, 1)); }
 .da-slot.is-blocked, .da-tbtn.is-blocked { filter: saturate(.55) brightness(.9); }
 .da-tbtn.is-choose, .da-relay-switch.is-choose { box-shadow: 0 0 0 3px rgba(250, 204, 21, .95), 0 0 18px rgba(250, 204, 21, .55); filter: none; }
 

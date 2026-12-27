@@ -34,7 +34,7 @@ import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCirc
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { relayBattleMap, relayMapForSide } from './dataArenaRelayMaps.js';
 import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayHeldBeam, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
-import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING, pbMovePlayOut } from './dataArenaPb324Catalog.js';
+import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING, pbMovePlayOut, pbMoveScriptTail } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { TEAM_METER, isOwnSpecial, ownSpecialMove, withOwnSpecial } from './dataArenaSignature.js';
 import { createRelayArenaEvents, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
@@ -2060,8 +2060,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       }
     }
   }
-  /** AI: the next move on the chain route that is ready and reaches the foe, or null. */
-  function chainLinkChoice(body) {
+  /** The next move on the chain route that is ready and reaches the foe, or null. The AI keeps to its personality's moves; the key a hand player is shown may be `any`. */
+  function chainLinkChoice(body, any = false) {
     const c = body?.chain, foe = chainFoeOf(body);
     if (!c || !foe || body.cast || body.lunge || body.beam) return null;
     const d = distance(body.x, body.y, foe.x, foe.y);
@@ -2069,7 +2069,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // ARENA_PERSONALITY_20261201: the AI links only moves its personality will use (任性's favourites, 悠閒's TP rule).
     const willing = new Set(personaMoves(body));
     kitMoveIds(body).forEach((id, slot) => {
-      if (!willing.has(id) || !chainCanLink(body, id) || !(pbRules ? personaCanCast(body, id) : canCast(body, id))) return;
+      if (!(any || willing.has(id)) || !chainCanLink(body, id) || !(pbRules && !any ? personaCanCast(body, id) : canCast(body, id))) return;
       const move = moveFor(id);
       if (!move || d > Math.max(90, computeMoveReach(move))) return;
       // Prefer a link that can be linked again (a third move is still to come) over one that ends the chain.
@@ -2580,7 +2580,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (relayMode) {
       caster.followThrough = move.recovery ?? 0;
-      caster.playOut = pbRules ? pbMovePlayOut(moveId) : 0;
+      // Gatekeepers keep the pace they were tuned at: neither the faster endings nor the remembered tap reach them.
+      caster.playOut = !pbRules ? 0 : bossFight ? pbMoveScriptTail(moveId) : pbMovePlayOut(moveId);
       caster.recovery = Math.max(move.recovery ?? 0, pbRules ? trialPlayOut(move, caster, aimX, aimY, ultimate) : 0);
       caster.lastCastWhiffed = Boolean((move.energy ?? 0) > 0 && !move.selfBuff && !move.selfHeal && !move.support);
       caster.whiffVulnerableUntil = caster.lastCastWhiffed
@@ -4547,18 +4548,29 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       && powerCharged(player) && player.energy >= (moveFor(id, true)?.energy ?? Infinity) && canCast(player, id);
   }
   function playerKitInput(input) {
+    // 3v3 (2026-12-28): a tap made while the fighter is busy with its own move is kept until that one is over. AUTO has its
+    // own called move, and a gatekeeper fight keeps the rule it was tuned with.
+    const keepsTaps = pbRules && !bossFight && state.controlMode !== "AUTO";
+    const acting = keepsTaps && Boolean((player.beam && !player.beam.dead) || moveInPlay(player) || player.homeRun); // no move goes out now
+    const usableFor = (slot) => (player.state === "NORMAL" || player.state === "RIDING") && !player.cast && !player.lunge && !acting && (!relayMode || player.recovery <= 0 || linkPress(slot));
     if (input.ult || Number.isInteger(input.cast)) {
-      const usableNow = (player.state === "NORMAL" || player.state === "RIDING") && !player.cast && !player.lunge && (!relayMode || player.recovery <= 0 || linkPress(input.cast));
-      if (usableNow || state.aiSettings.inputBuffer !== false) {
+      const usableNow = usableFor(input.cast);
+      const cooling = keepsTaps && !usableNow && !input.ult && remainingCooldown(player, kitMoveIds(player)[input.cast]) > DATA_ARENA_RELAY.tapMemory;
+      // A move that will still be cooling is refused at once: it neither waits nor takes the place of a good tap.
+      if (cooling) emit({ type: "CAST_REFUSED", reason: "COOLDOWN", slot: input.cast });
+      else if (usableNow || state.aiSettings.inputBuffer !== false) {
         // A pointed press keeps its aim relative to the caster, so a buffered cast still goes where it was pointed.
         const pointed = !input.autoAim && input.aimX !== null ? { dx: input.aimX - player.x, dy: input.aimY - player.y } : null;
-        kitBuffer = { ult: input.ult, cast: Number.isInteger(input.cast) ? input.cast : null, autoAim: input.autoAim, pointed, left: DATA_ARENA_ENERGY.inputBuffer };
+        kitBuffer = { ult: input.ult, cast: Number.isInteger(input.cast) ? input.cast : null, autoAim: input.autoAim, pointed, left: DATA_ARENA_ENERGY.inputBuffer, kept: 0 };
       }
     }
     if (!kitBuffer) return;
-    const usable = (player.state === "NORMAL" || player.state === "RIDING") && !player.cast && !player.lunge && (!relayMode || player.recovery <= 0 || linkPress(kitBuffer.cast));
-    if (!usable) {
-      kitBuffer.left -= DT;
+    // Being struck is not being busy: only the usual quarter second is left of a tap made before the blow.
+    if (keepsTaps && (player.hitstun ?? 0) > 0) kitBuffer.kept = DATA_ARENA_RELAY.tapMemory;
+    if (!usableFor(kitBuffer.cast)) {
+      const busy = keepsTaps && (acting || moveLocked(player) || player.lunge || player.recovery > 0 || player.state === "DASH");
+      if (busy && kitBuffer.kept < DATA_ARENA_RELAY.tapMemory) kitBuffer.kept += DT;
+      else kitBuffer.left -= DT;
       if (kitBuffer.left <= 0) kitBuffer = null;
       return;
     }
@@ -8101,6 +8113,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           rivalPersonality: pbRules && !remote ? (state.rivals.find((r) => r.active && r.hp > 0)?.persona?.id ?? null) : null,
           choosing: state.relay.choosing ? { left: Math.round(state.relay.choosing.left * 10) / 10, slots: [...state.relay.choosing.slots], autoSlot: state.relay.choosing.autoSlot, chosen: state.relay.chosenSlot ?? null } : null,
           moveStates: pbRules ? player.kit.moves.map((id, slot) => moveHudState(id, slot)) : null,
+          // The one key that carries the open combo on, or null.
+          comboSlot: pbRules && player.chain && state.controlMode !== "AUTO" ? chainLinkChoice(player, true)?.slot ?? null : null,
           beams: state.beams.map((b) => ({ id: b.id, team: b.team, casterId: b.casterId, moveId: b.moveId, x0: Math.round(b.o?.x ?? b.caster.x), y0: Math.round(b.o?.y ?? b.caster.y),
             x1: Math.round((b.o?.x ?? b.caster.x) + b.dirX * b.len), y1: Math.round((b.o?.y ?? b.caster.y) + b.dirY * b.len), width: b.width, clash: Boolean(b.clash), contact: Boolean(b.contact), age: Math.round(b.t * 100) / 100, duration: b.duration })),
           controlMode: state.controlMode,

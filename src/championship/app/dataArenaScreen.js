@@ -52,6 +52,7 @@ import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
 import { databaseHeroPortrait, databaseHeroFace, databaseHeroHead } from '../presentation/databaseHeroPortraits.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE, relayMove, relayEffectStyle, relayMoveElement, equippedArenaPassiveSkillII } from '../modes/dataArena/dataArenaRelay.js';
+import { kitCombo, suggestedKit } from "../modes/dataArena/dataArenaChain.js";
 import { relayOwnMoveInfo, relayBasicRecord, relayOwnUltimateStandIn } from '../modes/dataArena/dataArenaRelayKits.js';
 import { battleMoveName } from '../text/battleMoveNames.js';
 import { dataArenaMoveElement } from '../presentation/dataArena/dataArenaElementFx.js';
@@ -1503,11 +1504,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const effCode = mu?.effectiveness ?? 'NEUTRAL';
       const inRange = mu ? mu.inRange : true;
       const hudState = snap.relay?.moveStates?.[slot] ?? "";
-      const value = `${cool}|${move.ready ? 1 : 0}|${kit.energy >= move.energy ? 1 : 0}|${kit.casting === move.id ? 1 : 0}|${effCode}|${inRange ? 1 : 0}|${hudState}`;
+      // 3v3: while a combo is open, the one key that carries it on is lit (never two at once, and none once a move waits to go).
+      const link = gameMode === 'RELAY' && snap.relay?.comboSlot === slot && !snap.relay.moveStates?.includes("QUEUED");
+      const value = `${cool}|${move.ready ? 1 : 0}|${kit.energy >= move.energy ? 1 : 0}|${kit.casting === move.id ? 1 : 0}|${effCode}|${inRange ? 1 : 0}|${link && hudState !== "QUEUED" ? "LINK" : hudState}`;
       const apply = (node, v) => {
         const [c, ready, energy, casting, eff, rng, hs] = v.split("|");
         // Trial: a called move shows it is waiting to go; a target behind cover reads as blocked, not out of range.
         node.classList.toggle("is-queued", hs === "QUEUED");
+        node.classList.toggle("is-link", hs === "LINK");
+        if (hs === "LINK") node.setAttribute("aria-current", "true"); else node.removeAttribute("aria-current");
         node.classList.toggle("is-blocked", hs === "SIGHT" || hs === "SPENT");
         setCool(node, c);
         node.classList.toggle("is-cooling", Number(c) > 0);
@@ -1522,9 +1527,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           effEl.textContent = eff === "SUPER" ? t("relay.eff.SUPER") : eff === "RESIST" ? t("relay.eff.RESIST") : "";
         }
         const rangeEl = node.querySelector(".da-slot__range");
-        if (rangeEl) rangeEl.textContent = hs === "QUEUED" ? t("relay.state.QUEUED") : hs === "SIGHT" ? t("relay.state.SIGHT") : hs === "SPENT" ? t("btn.spent")
+        if (rangeEl) rangeEl.textContent = hs === "QUEUED" ? t("relay.state.QUEUED") : hs === "LINK" ? t("relay.combo") : hs === "SIGHT" ? t("relay.state.SIGHT") : hs === "SPENT" ? t("btn.spent")
           : gameMode === "RELAY" && rng === "0" ? t("relay.eff.OOR") : "";
-        if (effEl && rangeEl && (rng === "0" || hs === "QUEUED" || hs === "SIGHT" || hs === "SPENT")) effEl.textContent = ""; // one clean bottom badge (OOR beats matchup to prevent crowding)
+        if (effEl && rangeEl && (rng === "0" || hs === "QUEUED" || hs === "LINK" || hs === "SIGHT" || hs === "SPENT")) effEl.textContent = ""; // one clean bottom badge (OOR beats matchup to prevent crowding)
       };
       if (hudRefs.slots[slot]) put(`slot${slot}`, hudRefs.slots[slot], apply, value);
       if (touchActive && skillButtons[slot]) put(`tslot${slot}`, skillButtons[slot], apply, value);
@@ -3576,6 +3581,25 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       line.append(el("span", "", `${move.energy} TP`), ...(move.cooldown ? [el("span", "", `${move.cooldown}s`)] : []));
       return line;
     }
+    const bestKits = new Map(); // working one out takes a few milliseconds
+    const ownKits = new Map(); // what the player had before the suggested one, to go back to
+    /** The combo these moves play, as their pictures in the order to press, and one tap to set up the best one (or to go back). */
+    function comboLine(id, moves) {
+      const line = el("div", "da-combo"), order = kitCombo(moves);
+      if (!bestKits.has(id)) bestKits.set(id, relayKit(id, suggestedKit(RELAY_LOADOUTS[id], { size: kitSizeUi(), element: relayPartner(id)?.element10 ?? null }), kitSizeUi()).moves);
+      const best = bestKits.get(id);
+      const route = el("span", "da-combo__route");
+      route.append(el("span", "da-combo__label", t(order.length ? "relay.combo" : "relay.combo.none")));
+      order.forEach((slot, i) => { if (i) route.append(el("span", "da-combo__then", "▸")); const icon = arenaMoveIcon(moves[slot]), key = el("span", "da-combo__key", icon.length ? "" : moveName(moves[slot])); key.append(...icon); route.append(key); });
+      if (order.length) route.setAttribute("role", "img"), route.setAttribute("aria-label", `${t("relay.combo")} ${order.map((slot) => moveName(moves[slot])).join(" → ")}`);
+      line.append(route);
+      const isBest = best.every((moveId, slot) => moves[slot] === moveId), back = isBest ? ownKits.get(id) : null;
+      if (!isBest || back) line.append(button("da-btn da-combo__set", t(back ? "relay.combo.undo" : "relay.combo.set"), () => {
+        if (back) ownKits.delete(id); else ownKits.set(id, [...moves]);
+        relayLoadouts[id] = [...(back ?? best)]; records.setRelayLoadout(id, relayLoadouts[id]); openChips = null; tick(); refresh();
+      }, signal));
+      return line;
+    }
     /** Relay loadout: three tappable skill slots and the power move; a slot opens its choices as chips. */
     function skillChips(id) {
       const selected = arenaKit(id, relayLoadouts[id], kitSizeUi());
@@ -3603,6 +3627,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       ult.append(el("span", "da-skill__key", kitKey(touchActive, "ult")), ...ultElTag, ...arenaMoveIcon(selected.ultimate), el("strong", "da-skill__name", moveName(selected.ultimate)), ...(specialRecord(selected.ultimate) !== null && !bossStage ? [] : [cost({ energy: DATA_ARENA_RELAY.ultimateTp })]));
       slots.appendChild(ult);
       wrap.appendChild(slots);
+      if (relayTrial) wrap.appendChild(comboLine(id, selected.moves));
       const [openId, openSlot] = (openChips ?? "").split(":");
       if (openId === id) {
         const slot = Number(openSlot);

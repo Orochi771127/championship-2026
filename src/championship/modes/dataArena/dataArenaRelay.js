@@ -27,6 +27,7 @@ export const DATA_ARENA_RELAY = Object.freeze({
   ultimateTp: 80, ultimateCooldown: 12,
   tagShockwaveRadius: 145, tagShockwaveDamage: 30, tagShieldSeconds: 1.2,
   perfectSwitchTp: 30, perfectSwitchWindow: 0.45,
+  tapMemory: 1.2, // seconds a tapped move waits for the fighter's own last one to end (3v3 only)
   triLinkDamage: 92, triLinkTpGain: 30, triLinkTimes: Object.freeze([60, 120]),
   playerHpScale: 1.8, rivalHpScale: 0.55
 });
@@ -263,17 +264,7 @@ export function relayTeamIds(firstId, reserveId = null, thirdId = null) {
   }
   return team.slice(0, DATA_ARENA_RELAY.teamSize);
 }
-/**
- * A move the 3v3 draws as a held beam instead of a shot: a stream move of the 324 pool the reference draws as a pure
- * beam (flag "beam" without "projectile", or a stream hit), except a move staged one at a time, which keeps its own
- * script. `archetype` is the move's effect archetype. Shared so that every host draws the same moves as beams.
- */
-export function relayHeldBeam(move, archetype = move?.pb324?.archetype) {
-  if (move?.beamTick) return true;
-  if (move?.type !== "BOLT" || archetype !== "STREAM_BEAM" || move.stagedTuning || !move.pb324) return false;
-  const flags = move.pb324.motion?.flags ?? [];
-  return (flags.includes("beam") && !flags.includes("projectile")) || move.pb324.hitFeel?.stream === true;
-}
+export { relayHeldBeam } from './dataArenaPb324Catalog.js';
 
 export function relayMove(id, ultimate = false) {
   const pb = pb324ToRelayMove(id, ultimate);

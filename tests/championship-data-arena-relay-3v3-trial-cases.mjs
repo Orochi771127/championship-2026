@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 import { computeMoveReach } from "../src/championship/modes/dataArena/dataArenaUnifiedAI.js";
-import { PB324_MOVES, pb324ToRelayMove, pbMovePlayOut } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
+import { PB324_MOVES, pb324ToRelayMove, pbMovePlayOut, pbMoveMatchTime, pbMoveScriptTime } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 import { pbActorBody } from "../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { relaySpeciesStats, relayHitRatio, RELAY_STAT_MEDIANS } from "../src/championship/modes/dataArena/dataArenaSpeciesStats.js";
@@ -1278,8 +1278,9 @@ test("a move plays to its end before its caster acts: no walk, dash or guard mid
 const drawnAfter = (id) => { const cue = pbActorBody(id); return (cue?.strike?.hold ?? 0) + (cue?.after?.time ?? 0); };
 
 test("every PB move: the rules hold the caster exactly as long as its body is drawn acting (Owner 2026-12-20)", () => {
-  for (const { id } of PB324_MOVES)
-    assert.ok(Math.abs(pbMovePlayOut(id) - drawnAfter(id)) < 0.006, `${id}: rules ${pbMovePlayOut(id)} s, drawn ${drawnAfter(id)} s`);
+  // Since 2026-12-28 the picture tells a long ending faster (`pbMoveScriptTime`): the script runs out as the feet are freed.
+  for (const { id } of PB324_MOVES) { const told = pbMoveScriptTime(id, pbMovePlayOut(id));
+    assert.ok(Math.abs(told - drawnAfter(id)) < 0.006, `${id}: held ${pbMovePlayOut(id)} s, by then ${told} s of ${drawnAfter(id)} s are told`); }
   assert.equal(pbMovePlayOut("no-such-move"), 0);
 });
 
@@ -1322,7 +1323,7 @@ test("every PB move: a pushed stick does not walk the caster before its move is 
       spots.push([P.x, P.y]);
       hurt ||= P.hitstun > 0 || P.hp <= 0;
       // The drawing's own clock: the pose starts when the move has left the body and its rush is over.
-      if (drawnTo == null && P.action?.moveId === moveId && P.action.releasedAt != null && !P.lunge) drawnTo = f + Math.floor(drawnAfter(moveId) * 60);
+      if (drawnTo == null && P.action?.moveId === moveId && P.action.releasedAt != null && !P.lunge) drawnTo = f + Math.floor(pbMoveMatchTime(moveId, drawnAfter(moveId)) * 60);
       // Some moves hold on for longer by their own rule: a volley, a beam, roots, a burrow, the run home, its own sleep.
       if (free == null && drawnTo != null && f >= drawnTo && !P.burstShots && !P.beam && !(P.root > 0) && !P.regen && !(P.sleep > 0) && !P.burrow && !P.homeRun) free = f;
     }
@@ -1347,8 +1348,8 @@ test("a blow that staggers the caster ends its move there and then (Owner 2026-1
   const ctx = fight(); stage(ctx, 230);
   const moveId = PB324_MOVES.map(m => m.id).filter(id => pb324ToRelayMove(id).type === "BOLT").sort((a, b) => drawnAfter(b) - drawnAfter(a))[0];
   const cast = playerCasts(ctx, moveId);
-  for (let f = 0; f < 200 && !(ctx.P.playOut > 0.5); f++) ctx.sim.step(cast(f));
-  assert.ok(ctx.P.playOut > 0.5, "the move is being played out");
+  for (let f = 0; f < 200 && !(ctx.P.playOut > 0.4); f++) ctx.sim.step(cast(f));
+  assert.ok(ctx.P.playOut > 0.4, "the move is being played out");
   ctx.P.hitstun = 0.1;
   for (let f = 0; f < 8; f++) ctx.sim.step({});
   assert.equal(ctx.P.playOut, 0);

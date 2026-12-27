@@ -6,7 +6,7 @@
 // phase-scrubbed `frontGesture` mechanism that makes the Chapter Bosses feel fluid and alive.
 //
 // Presentation only: never alters simulation damage, hitboxes, cooldowns, or timing.
-import { PB324_BODY_NEEDS, pb324BodyTraits, pb324Move } from "../../modes/dataArena/dataArenaPb324Catalog.js";
+import { PB324_BODY_NEEDS, pb324BodyTraits, pb324Move, pbMoveMatchTime } from "../../modes/dataArena/dataArenaPb324Catalog.js";
 import { relayAnimPlan } from "../../modes/dataArena/dataArenaRelay.js";
 import { reviewedDirection } from "../reviewedCharacterAnimation.js";
 import { arenaMoveBlow } from "./dataArenaMoveBlows.js";
@@ -157,6 +157,7 @@ export function samplePbMoveChoreography({
   traits = null,
   stagedCue = null,
   comboBeat = null,
+  tailPaced = false, // a long ending is told faster (3v3, not against a gatekeeper)
   reducedMotion = false
 } = {}) {
   if (!action?.moveId || !Number.isFinite(time)) return null;
@@ -237,7 +238,7 @@ export function samplePbMoveChoreography({
     const activeBeam = Boolean(body?.beam);
     const activeLunge = Boolean(body?.lunge);
     const salvoHold = UNLOCKED_STATIONARY_MOVES.has(action.moveId) ? 1.15 : 0;
-    const holdDur = Math.max(recoveryDur, authoredPose?.holdKey ?? 0, salvoHold);
+    const holdDur = Math.max(recoveryDur, tailPaced ? pbMoveMatchTime(action.moveId, authoredPose?.holdKey ?? 0) : authoredPose?.holdKey ?? 0, salvoHold);
     const p = clamp(relAge / Math.max(0.18, holdDur), 0, 1);
     const snap = Math.exp(-relAge * 13);
 
