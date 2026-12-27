@@ -9,10 +9,12 @@ import fs from "node:fs";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { relayKit, relayTeamIds, RELAY_TRIAL_KIT_SIZE } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 import { RELAY_ROSTER, relayPartner } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
+import { ownSpecialOf } from "../src/championship/modes/dataArena/dataArenaSignature.js";
 import { burstFormsFor } from "../src/championship/contracts/productBurstEvolution.js";
 
 const TEAM = { partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard" };
-const kitIds = (kit) => [...kit.moves, kit.ultimate].filter(Boolean);
+// The power key casts the partner's own special, which has a list of its own (relaySpecials).
+const kitIds = (kit) => kit.moves.filter(Boolean);
 
 test("a relay match names every move it can cast: the bench, the burst forms and the rivals too", () => {
   const speciesIndex = (entry) => Number(String(entry.speciesId).split("-").at(-1));
@@ -30,6 +32,9 @@ test("a relay match names every move it can cast: the bench, the burst forms and
   for (const rival of sim.getState().relay.rivals) for (const move of kitIds(rival.kit)) assert.ok(ids.has(move), `rival move ${move}`);
   const formKit = kitIds(relayKit(`relay-species-${String(plan.form).padStart(3, "0")}`, undefined, RELAY_TRIAL_KIT_SIZE));
   for (const move of formKit) assert.ok(ids.has(move), `the burst form of ${bench.id} can cast ${move}`);
+  const specials = new Map(sim.relaySpecials().map((row) => [row.speciesId, row.moveId]));
+  const inMatch = [...sim.getState().relay.team, ...sim.getState().relay.rivals].map((entry) => entry.speciesId);
+  for (const species of [...inMatch, `species-${String(plan.form).padStart(3, "0")}`]) assert.equal(specials.get(species), ownSpecialOf(species), `${species}: its special is on the list`);
   // Reading the list does not move the match.
   const before = JSON.stringify(sim.getSnapshot());
   sim.relayMoveIds();

@@ -249,7 +249,7 @@ test("whole fights of the real rules: every sound is ready or on time, none is d
   const lateNames = new Map();
   let asks = 0, late = 0, again = 0, most = 0, loud = 0;
   for (let round = 0; round < 6; round += 1) {
-    const live = new Map(), audio = clockedAudio(frames), { context, asked } = audio;
+    const live = new Map(), coming = new Set(), audio = clockedAudio(frames), { context, asked } = audio;
     let seed = 11 + round;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const drawn = drawFightTakes(random), byFirst = new Map([...drawn.values()].map((paths) => [paths[0], paths]));
@@ -267,7 +267,10 @@ test("whole fights of the real rules: every sound is ready or on time, none is d
         const name = fightSoundOf(event);
         if (!name) continue;
         asks += 1; heard.set(name, (heard.get(name) ?? 0) + 1);
-        if (!bank.isReady(context, "fight", name)) { late += 1; lateNames.set(name, (lateNames.get(name) ?? 0) + 1); }
+        // Asked for again while its file is still on the way (a wind move fanning a field of fire asks four times a
+        // step): one late sound, not one for every ask.
+        if (bank.isReady(context, "fight", name)) coming.delete(name);
+        else if (!coming.has(name)) { coming.add(name); late += 1; lateNames.set(name, (lateNames.get(name) ?? 0) + 1); }
         assert.equal(fight.answer(event, 0), true, name);
       }
       if (step % 15 === 0) await new Promise((done) => setImmediate(done));

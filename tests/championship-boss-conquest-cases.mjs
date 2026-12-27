@@ -53,6 +53,7 @@ test('raising the team pays: the same player is faster and loses less health',()
 });
 
 test('each tier asks for more, and even 巔峰 falls to a raised team that reads nearly everything',()=>{
+  let apexWins = 0;
   for (const zone of ZONES) {
     const raised = { zone, power:1.5, react:.2, ...knows(zone) };
     const hard = many({ ...raised, tier:'HARD', reads:.95 }), rushed = many({ zone, power:1.5, react:.2, tier:'HELL', reads:.8 });
@@ -63,8 +64,12 @@ test('each tier asks for more, and even 巔峰 falls to a raised team that reads
     assert.ok(wins(hard)>=2);
     assert.ok(wins(rushed)<=2);
     assert.ok(wins(hell)>=4);
-    assert.ok(wins(apex)>=2);
+    // Six fights of one zone swing by two or three wins; every boss can be beaten, and all six together tell how hard
+    // it is (8 seeds a zone: 22 of 48 with the PB power moves, 29 of 48 with the partners' own specials).
+    assert.ok(wins(apex)>=1, zone+'-6 巔峰');
+    apexWins += wins(apex);
   }
+  assert.ok(apexWins>=ZONES.length*SEEDS.length/3, '巔峰 '+apexWins);
 });
 
 test('surviving the whole-field attack brings it to its knees; being hit by it does not',()=>{

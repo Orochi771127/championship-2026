@@ -6,6 +6,8 @@
 import { createGameSfxSampleBank } from "../gameSfxSampleBank.js";
 import { MOVE_SOUNDS } from "./dataArenaMoveSoundTable.js";
 import { basicSoundOf } from "./dataArenaBasicSounds.js";
+import { battleMoveSound, battleSoundPath } from "../battleFx/battleMoveSounds.js";
+import { ownSpecialRecord } from "../../modes/dataArena/dataArenaSignature.js";
 
 const ROOT = "assets/production/original-move-sfx-r3/";
 // The bank of one fight; it goes with the fight. Two takes of everything the two partners on the field can
@@ -23,18 +25,24 @@ const BASIC_LEAD_TRIM = -4;
 // The stroke of the approved wing moves, for a winged fighter that leaves or meets the ground.
 const WING_STROKE = "cast/wind-wing-20";
 
-const pathOf = (key, take = 0) => `${ROOT}${key}_${"abc"[take]}.mp3`;
+const pathOf = (key, take = 0) => key.startsWith("a/") ? battleSoundPath(key, take) : `${ROOT}${key}_${"abc"[take]}.mp3`;
+// A partner's own special sounds as in the normal battle: from this mode's set ("m/...") or from that battle's ("a/...").
+const SPECIAL_EXTRA_BLOWS = 3, SPECIAL_BLOW_GAP = 10 / 60; // of many hits: the smaller blows its show plays after the first
+const specialSound = (moveId) => { const record = ownSpecialRecord(moveId); return record === null ? null : battleMoveSound(record); };
+const specialKey = (key) => key.replace(/^m\//, "");
 /** Two of the three takes for one fight, so that they stay in the cache together; the second one changes from fight to fight. */
 export function fightTakes(random = Math.random) {
   const chosen = new Map();
   return (path) => {
-    if (!chosen.has(path)) chosen.set(path, Object.freeze([path, path.replace(/_a\.mp3$/, random() < 0.5 ? "_b.mp3" : "_c.mp3")]));
+    if (!chosen.has(path)) chosen.set(path, Object.freeze([path, path.replace(/_a\.mp3$/, random() < 0.5 || path.includes("/original-auto-sfx-r3/") ? "_b.mp3" : "_c.mp3")]));
     return chosen.get(path);
   };
 }
 
 /** The files of a move, most needed first. */
 export function moveSoundKeys(moveId) {
+  const special = specialSound(moveId);
+  if (special) return [...new Set([special.hit, special.cast])].map(specialKey);
   const row = Object.hasOwn(MOVE_SOUNDS, moveId) ? MOVE_SOUNDS[moveId] : null;
   if (!row) return [];
   const blows = row.strikes.length;
@@ -134,7 +142,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
     },
     /** True for a move that has its own sounds and whose main sound is here; for a basic attack, when one of those just thrown has. */
     covers(moveId) {
-      if (rowOf(moveId)) return ready(moveSoundKeys(moveId)[0]);
+      if (rowOf(moveId) || specialSound(moveId)) return ready(moveSoundKeys(moveId)[0]);
       return [...casts.values()].some((state) => state.moveId === moveId && state.basic && ready(`hit/${state.basic[0]}`));
     },
     isSupport: (moveId) => rowOf(moveId)?.strikes.length === 0,
@@ -159,6 +167,15 @@ export function createMoveSounds({ output, bank = null } = {}) {
         if (state.wind) stats.cast += 1;
         return true;
       }
+      const special = specialSound(moveId);
+      if (special) {
+        casts.delete(actionId ?? moveId);
+        void this.prime([moveId]);
+        const state = stateOf(moveId, actionId);
+        state.wind = start(specialKey(special.cast), { pan, from: Math.max(0, special.lead - windup / pace), delay: Math.max(0, windup - special.lead * pace) });
+        if (state.wind) stats.cast += 1;
+        return Boolean(state.wind);
+      }
       const row = rowOf(moveId);
       if (!row) return false;
       // A new match counts its actions from the start again.
@@ -179,6 +196,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
         state.released = true;
         return true;
       }
+      if (specialSound(moveId)) return this.covers(moveId); // the blow itself is the next sound
       const row = rowOf(moveId);
       if (!row) return false;
       const state = stateOf(moveId, actionId);
@@ -207,6 +225,16 @@ export function createMoveSounds({ output, bank = null } = {}) {
         if (!silent && !ready(`hit/${basic[0]}`)) return false;
         if (!same) { state.counted += 1; state.at = when; state.fly?.stop(); state.fly = null; }
         if (!same && !silent && light(`hit/${basic[0]}`, basic[1], { pan, gain })) stats.blow += 1;
+        return true;
+      }
+      const special = specialSound(moveId);
+      if (special) {
+        const state = stateOf(moveId, actionId), here = silent || this.covers(moveId);
+        // The damage and the burst of the blow are one sound; a special strikes once.
+        if (state.done || silent || !here) return here;
+        state.done = true; spokeAt = clock();
+        if (start(specialKey(special.hit), { pan, gain })) stats.blow += 1;
+        if (special.blows > 1) for (let i = 1; i <= SPECIAL_EXTRA_BLOWS; i += 1) start(specialKey(special.hit), { pan, gain: gain * 0.6, delay: i * SPECIAL_BLOW_GAP });
         return true;
       }
       const row = rowOf(moveId);

@@ -43,6 +43,7 @@ function face(sim, gap, patch = {}) {
   }
   r.persona = NEUTRAL;
   p.ai.attackDelay = 0;
+  if (s.relay.meters) s.relay.meters.player.gauge = s.relay.meters.rival.gauge = 100; // the power key's price in the 3v3
   sim.drainEvents();
   return { s, p, r };
 }
@@ -61,12 +62,14 @@ test("the rival's body is the player's size", () => {
 });
 
 test("auto play casts its own power move with the field keys on, as the rival does", () => {
-  const sim = mirror(TEAM);
-  face(sim, 80);
-  sim.step({});
-  const ults = sim.drainEvents().filter((e) => e.type === "ULT_CAST").map((e) => e.team);
-  assert.ok(ults.includes("player"), `auto power move: ${JSON.stringify(ults)}`);
-  assert.ok(ults.includes("rival"), `rival power move: ${JSON.stringify(ults)}`);
+  // One side's meter is full at a time: a fighter whose foe has just started a special gets out of its way first.
+  for (const side of ["player", "rival"]) {
+    const sim = mirror(TEAM), { s } = face(sim, 80);
+    s.relay.meters[side === "player" ? "rival" : "player"].gauge = 0;
+    sim.step({});
+    const ults = sim.drainEvents().filter((e) => e.type === "ULT_CAST").map((e) => e.team);
+    assert.deepEqual(ults, [side], `${side}: ${JSON.stringify(ults)}`);
+  }
 });
 
 test("asleep, rooted or behind a guard, neither side starts its power move", () => {

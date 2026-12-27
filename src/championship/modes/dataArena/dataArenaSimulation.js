@@ -36,6 +36,7 @@ import { relayBattleMap, relayMapForSide } from './dataArenaRelayMaps.js';
 import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayHeldBeam, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
 import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING, pbMovePlayOut } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
+import { TEAM_METER, isOwnSpecial, ownSpecialMove, withOwnSpecial } from './dataArenaSignature.js';
 import { createRelayArenaEvents, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
 import { bossEntry, courtRatio, bossReplayInput, createBossFight } from './dataArenaBossFight.js';
 import { bossBattleMap } from './dataArenaRelayMaps.js';
@@ -237,6 +238,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const TRIAL_WINDUP_SCALE = 1.6, TRIAL_WINDUP_FLOOR = 0.28, TRIAL_WINDUP_CAP = 1, TRIAL_ULT_WINDUP = Object.freeze([0.45, 1.2]);
   const trialWindupCache = new Map();
   const baseMoveFor = (id, ultimate = false) => {
+    const special = pbRules && ownSpecialMove(id, { boss: Boolean(bossSpec) });
+    if (special) return special;
     const base = relayMode ? relayMove(id, ultimate) : DATA_ARENA_MOVES[id];
     return v2Mode && base ? calibrateV2Move(id, base, { ultimate }) : base;
   };
@@ -256,6 +259,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const TRIAL_DASH = Object.freeze({ time: 0.15, speed: 900, grace: 0.22, rivalTime: 0.19 });
   const dashCooldown = tournamentMode ? DATA_ARENA_TOURNAMENT.dashCooldown : DATA_ARENA_PLAYER.dash.cooldown;
   const hasMate = !tournamentMode;
+  // The kit a partner fights with: under the 3v3 rules its power key casts its own special (OWN_SPECIALS_20261226).
+  const kitFor = (id) => { const kit = relayKit(id, relayLoadouts[id], kitSize); return pbRules ? withOwnSpecial(kit, relayPartner(id)?.speciesId) : kit; };
   // Owner 2026-12-08: the player starts on the left or the right of the field, drawn each match by the screen.
   let bossFight = null;
   // One reading per cast (including follow-up shots and lingering fields).
@@ -297,7 +302,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     perfectThisDash: false, dashHits: new Set(), revives: tournamentMode ? 0 : DATA_ARENA_PLAYER.revives, hitFlash: 0, hurtTimer: 0, hitDirX: 0, hitDirY: 0,
     fallFromX: 0, fallFromY: 0,
     // Kit: slots 2-4 spend energy and have cooldowns; the ultimate charges.
-    team: "player", kit: relayMode ? relayKit(partnerId, relayLoadouts[partnerId], kitSize) : DATA_ARENA_KITS[partnerId], energy: DATA_ARENA_ENERGY.max, energySpentAt: -Infinity,
+    team: "player", kit: relayMode ? kitFor(partnerId) : DATA_ARENA_KITS[partnerId], energy: DATA_ARENA_ENERGY.max, energySpentAt: -Infinity,
     cooldowns: Object.create(null), ult: 0, cast: null, lunge: null, barrier: 0, barrierAngle: 0,
     guardTimer: 0, guardCooldown: 0, guardBlocked: false, barrierStreak: 0,
     specialDefenseStage: 0, gearAura: false, soundShiverUntil: 0, magnetRiseUntil: 0, atkStage: 0, defStage: 0, spdStage: 0, buffsUsed: 0, healsUsed: 0,
@@ -2137,6 +2142,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   /** Begin a cast: spend energy, start the cooldown, show the windup telegraph. */
   function beginCast(caster, moveId, aimX, aimY, { ultimate = false, fromSleepTalk = false, net = null } = {}) {
     let move = moveFor(moveId, ultimate);
+    const meter = ultimate && isOwnSpecial(moveId) ? meterOf(caster) : null;
+    if (!net && meter && meter.gauge < TEAM_METER.full) return false;
     if (!net && (artRestricted(caster, moveId) || (!ultimate && !canCast(caster, moveId, fromSleepTalk)))) return false;
     if (!net && ultimate && (caster.cast || caster.lunge || (relayMode && (caster.recovery > 0 || caster.energy < move.energy || (caster.cooldowns[moveId] ?? 0) > 0)))) return false;
     // Trial: the power move obeys the same rules as any move - not while another is being performed, not while
@@ -2172,6 +2179,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         })) };
       }
     }
+    if (meter) spendMeter(caster);
     if (ultimate && !relayMode) caster.ult = 0;
     else if (!net) {
       if (!fromSleepTalk) {
@@ -2292,7 +2300,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       caster.action.windup = caster.cast.windup;
       beginRelayPerformance({ kind: 'POWER', side: caster === player ? 'player' : 'rival', actionId: caster.cast.actionId,
         moveId, x: caster.x, y: caster.y, framing: broad || move.thunderCloud ? 'AREA' : move.type === 'LUNGE' ? 'TRAVEL' : 'SINGLE',
-        duration: RELAY_POWER_HOLD_SECONDS });
+        duration: RELAY_POWER_HOLD_SECONDS, ...(move.ownSpecial ? { show: { x: targetX, y: targetY } } : {}) });
     } else if (caster.cast.windup <= 0) finishCast(caster);
     return true;
   }
@@ -3203,8 +3211,38 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const attacker = burstAttackerOf(target);
     return attacker ? amount * burstFactor(burstOfBody(attacker)) / burstTakenFactor(burstOfBody(target)) : amount;
   }
+  // Owner 2026-12-09: one meter for the whole team, for the burst evolution and the special alike. A zone boss keeps the
+  // gauges its fight was tuned with.
+  const meterOf = body => state.relay?.meters && body ? state.relay.meters[body === player ? 'player' : 'rival'] : null;
+  const burstsOf = body => (body === player ? state.relay.team : state.relay.rivals).map(entry => entry.burst).filter(Boolean);
+  /** Every partner's burst follows the team's meter: ready while it is full, charging again once somebody spent it. */
+  function syncMeter(body) {
+    const meter = meterOf(body);
+    if (!meter) return;
+    if (meter.gauge < TEAM_METER.full) meter.fullAt = meter.plan = null; else meter.fullAt ??= state.time;
+    for (const b of burstsOf(body)) if (b.phase === 'READY' && meter.gauge < TEAM_METER.full) { b.phase = 'CHARGING'; b.requested = false; }
+  }
+  function spendMeter(body) { const meter = meterOf(body); if (meter) { meter.gauge = 0; syncMeter(body); } }
+  /** What a rival does with its full meter, settled once per meter: a burst if the one on the field still has one, or its special. */
+  function rivalMeterPlan(rival) {
+    const meter = meterOf(rival);
+    if (!meter || rival.remote || meter.gauge < TEAM_METER.full) return null;
+    const canBurst = rival.burst?.phase === 'CHARGING';
+    meter.plan ??= canBurst && random() < TEAM_METER.rivalBurst ? 'BURST' : 'SPECIAL';
+    if (meter.plan === 'BURST' && !canBurst) meter.plan = 'SPECIAL';
+    return meter.plan;
+  }
+  /** The power key's price is there: the team's meter, or the old TP and cooldown. */
+  const powerCharged = body => { const meter = meterOf(body); return meter ? meter.gauge >= TEAM_METER.full : body.energy >= DATA_ARENA_RELAY.ultimateTp && !(body.cooldowns[body.kit.ultimate] > 0); };
   function chargeArenaBurst(target, amount) {
     if (!relayMode || !(amount > 0)) return;
+    if (state.relay?.meters) {
+      const gain = (body, value) => { const meter = meterOf(body); if (meter && !body.remote) meter.gauge = Math.min(TEAM_METER.full, meter.gauge + value * TEAM_METER.share * (burstOfBody(body)?.charge ?? 1)); };
+      const whole = target.maxHp || 1;
+      gain(burstAttackerOf(target), 150 * amount / whole);
+      gain(target, 200 * amount / whole * (arenaPinched(target) ? BURST_BATTLE_RULES.pinchTakenMultiplier : 1));
+      return;
+    }
     const charge = (b, value) => { if (b && b.phase === 'CHARGING') b.gauge = Math.min(BURST_RULES.gaugeMaximum, b.gauge + value * b.charge); };
     const maxHp = target.maxHp || 1, pinch = arenaPinched(target) ? BURST_BATTLE_RULES.pinchTakenMultiplier : 1;
     charge(burstOfBody(burstAttackerOf(target)), 150 * amount / maxHp);
@@ -3214,16 +3252,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const resizeBody = (body, maxHp) => { const share = body.maxHp > 0 ? body.hp / body.maxHp : 1; body.maxHp = maxHp; body.hp = body.hp > 0 ? Math.min(maxHp, Math.max(1, share * maxHp)) : 0; };
   function becomeArenaForm(body, b) {
     if (!body || b.saved) return;
-    b.saved = { speciesId: body.speciesId, maxHp: body.maxHp };
+    b.saved = { speciesId: body.speciesId, maxHp: body.maxHp, kit: body.kit };
     body.encoreLock = body.lastEncoreMove = null; // they name a move of the other body, which this one may not own
     const form = body === player ? relayPartner(`relay-species-${String(b.form).padStart(3, '0')}`) : null;
     if (form) {
       // Its partner power (raised, registered, rental) stays the fighter's own; movement ability stays too, so a
       // burst never strands a swimmer mid-channel.
-      b.saved.partner = partner; b.saved.kit = player.kit;
+      b.saved.partner = partner;
       partner = Object.freeze({ ...form, powerId: partner.powerId ?? partner.id });
-      player.formPartnerId = form.id; player.kit = relayKit(form.id, relayLoadouts[form.id], kitSize);
-    }
+      player.formPartnerId = form.id; player.kit = kitFor(form.id);
+    } else if (pbRules) body.kit = withOwnSpecial(body.kit, `species-${String(b.form).padStart(3, '0')}`);
     resizeBody(body, Math.round(b.saved.maxHp * burstHpRatio(speciesIndexOf(body.speciesId), b.form)));
     body.statSpeciesId = body.speciesId;
     body.speciesId = `species-${String(b.form).padStart(3, '0')}`;
@@ -3232,7 +3270,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const saved = b?.saved;
     if (!saved || !body) return;
     b.saved = null; body.encoreLock = body.lastEncoreMove = null;
-    if (saved.partner) { partner = saved.partner; player.kit = saved.kit; player.formPartnerId = null; }
+    body.kit = saved.kit;
+    if (saved.partner) { partner = saved.partner; player.formPartnerId = null; }
     body.speciesId = saved.speciesId; body.statSpeciesId = null; resizeBody(body, saved.maxHp);
   }
   // A recorded fixed step advances either the presentation or combat. A shared
@@ -3274,7 +3313,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (!b) return;
     const down = !body || body.hp <= 0, display = body === player ? 'burstPartnerId' : 'burstSpeciesId';
     const formId = `species-${String(b.form).padStart(3, '0')}`;
+    const meter = meterOf(body);
     const begin = () => {
+      spendMeter(body);
       b.phase = 'BURST'; b.until = state.time + (b.overLimit ? OVER_LIMIT_RULES.seconds : b.seconds); b.startedAt = state.time;
       if (body.remote) { b.until += 2; b.netEnd = null; } // its own device calls the end
       else if (body === player) tell('b', b.overLimit ? 1 : 0);
@@ -3292,7 +3333,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     };
     if (b.phase === 'CHARGING' && !down && b.gauge >= BURST_RULES.gaugeMaximum) {
       if (b.manual) { b.phase = 'READY'; b.readyAt = state.time; b.requested = false; if (!silent) emit({ type: 'BURST_READY', side, form: b.form }); }
-      else begin();
+      else if (!meter || body === player || rivalMeterPlan(body) === 'BURST') begin();
     } else if (b.phase === 'READY') {
       if (down) b.phase = 'SPENT';
       else if (b.requested) begin();
@@ -3314,7 +3355,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const playerTakenScale = () => (resonant('LUMEN') ? TAXONOMY_RESONANCE.LUMEN.damageTakenPercent / 100 : 1) * (resonant('TRI') ? 100 / TAXONOMY_RESONANCE.TRI.defensePercent : 1);
   const playerDealtScale = ultimate => (resonant('TRI') ? TAXONOMY_RESONANCE.TRI.attackPercent / 100 : 1) * (ultimate && resonant('RIFT') ? TAXONOMY_RESONANCE.RIFT.signaturePercent / 100 : 1);
   // The taxonomy element an elemental hit from this caster carries; physical hits carry none.
-  const attackElementOf = (caster, moveId) => { const cover = coverElement(caster, moveId); return cover && cover !== 'physical' ? speciesTaxonomyForId(caster.speciesId)?.element ?? null : null; };
+  const attackElementOf = (caster, moveId) => { const cover = isOwnSpecial(moveId) ? 'own' : coverElement(caster, moveId); return cover && cover !== 'physical' ? speciesTaxonomyForId(caster.speciesId)?.element ?? null : null; };
   // Trial (Owner 2026-11-30, chose the reference's strength): an effective hit x2 and a resisted one x0.5, as in the
   // reference's type chart, so the fighter that counters the foe ends it clearly faster and switching matters. No
   // immunity and no same-type bonus. The approved ring (x1.5 / x0.75, 2026-10-29) stays in the classic rules.
@@ -4502,7 +4543,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     return player.hp > 0 && state.tournament.status === 'FIGHT' && !player.recall
       && (player.state === 'NORMAL' || player.state === 'RIDING') && player.recovery <= 0
       && (!pbRules || !(player.hitstun > 0)) && burstOfBody(player)?.phase !== 'EXHAUSTED'
-      && player.energy >= Math.max(DATA_ARENA_RELAY.ultimateTp, moveFor(id, true)?.energy ?? Infinity) && canCast(player, id);
+      && powerCharged(player) && player.energy >= (moveFor(id, true)?.energy ?? Infinity) && canCast(player, id);
   }
   function playerKitInput(input) {
     if (input.ult || Number.isInteger(input.cast)) {
@@ -5779,7 +5820,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const rivalKitObj = draftedKit ? draftedKit : relayMode && definition.kit === "tide" && !ownElement
       ? { moves: ["pb-311", "pb-285", "pb-316"], ultimate: pb324PartnerKit(rivalSpeciesIdx, rivalEl10).ultimate }
       : rivalPbKit ? { moves: rivalPbKit.moves.slice(0, kitSize), ultimate: rivalPbKit.ultimate } : DATA_ARENA_KITS[definition.kit];
-    return { id: nextId++, rival: true, canSwim:definition.canSwim===true, definitionId: definition.id, speciesId: definition.speciesId, team: "rival", kit: rivalKitObj,
+    return { id: nextId++, rival: true, canSwim:definition.canSwim===true, definitionId: definition.id, speciesId: definition.speciesId, team: "rival", kit: pbRules && !bossSpec ? withOwnSpecial(rivalKitObj, definition.speciesId) : rivalKitObj,
       x: spawn.x, y: spawn.y, vx: 0, vy: 0, kbx: 0, kby: 0, radius: definition.radius, hp: Math.round(definition.hp * rivalBoost), maxHp: Math.round(definition.hp * rivalBoost),
       speed: definition.speed, preferredRange: definition.preferredRange, tier: tierRule, damageScale: tierRule.damage * rivalBoost * (relayMode ? 0.62 : 1),
       energy: DATA_ARENA_ENERGY.max, energySpentAt: -Infinity, cooldowns: Object.create(null), ult: 0, cast: null, lunge: null,
@@ -5931,9 +5972,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       arenaGoal: orbGoal ?? relayArena?.rivalTarget(rival) ?? null,
       kitReady: kitMoveIds(rival).some((id) => canCast(rival, id)),
       // AI audit 2026-12-21: the 3v3 plans with TP, as the player's auto does (the old meter gave the opposite cover call).
-      ultReady: relayMode ? rival.energy >= DATA_ARENA_RELAY.ultimateTp && !(rival.cooldowns[rival.kit.ultimate] > 0) : rival.ult >= DATA_ARENA_ENERGY.ultMax,
+      ultReady: relayMode ? powerCharged(rival) : rival.ult >= DATA_ARENA_ENERGY.ultMax,
       ultMove: relayMode ? moveFor(rival.kit.ultimate, true) : DATA_ARENA_MOVES[rival.kit.ultimate],
-      foeUltThreat: relayMode ? player.energy >= DATA_ARENA_RELAY.ultimateTp : player.ult >= DATA_ARENA_ENERGY.ultMax,
+      foeUltThreat: relayMode ? meterOf(player) ? powerCharged(player) : player.energy >= DATA_ARENA_RELAY.ultimateTp : player.ult >= DATA_ARENA_ENERGY.ultMax,
       preferredRange: rival.preferredRange,
       worldWidth,
       worldHeight,
@@ -5962,7 +6003,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // rooted, guarding, staggered or exhausted. It used to start one asleep, rooted or behind its guard.
     const ultId = rival.kit.ultimate;
     const ultimateReady = relayMode
-      ? rival.energy >= DATA_ARENA_RELAY.ultimateTp && !(rival.cooldowns[ultId] > 0)
+      ? powerCharged(rival) && (!meterOf(rival) || rivalMeterPlan(rival) === 'SPECIAL')
         && (!pbRules || (rival.energy >= (moveFor(ultId, true)?.energy ?? Infinity) && canCast(rival, ultId)
           && !((rival.guardTimer ?? 0) > 0) && !((rival.hitstun ?? 0) > 0) && burstOfBody(rival)?.phase !== 'EXHAUSTED'))
       : rival.ult >= DATA_ARENA_ENERGY.ultMax;
@@ -6464,9 +6505,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           foe: rival,
           arenaGoal: objectiveGoal,
           kitReady: kitMoveIds(player).some((id) => canCast(player, id)),
-          ultReady: player.energy >= DATA_ARENA_RELAY.ultimateTp && !(player.cooldowns[player.kit.ultimate] > 0),
+          ultReady: powerCharged(player),
           ultMove: moveFor(player.kit.ultimate, true),
-          foeUltThreat: rival.energy >= DATA_ARENA_RELAY.ultimateTp,
+          foeUltThreat: meterOf(rival) ? powerCharged(rival) : rival.energy >= DATA_ARENA_RELAY.ultimateTp,
           preferredRange: prefRange,
           worldWidth,
           worldHeight,
@@ -6546,7 +6587,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const free = !player.cast && !player.lunge && player.recovery <= 0 && player.guardTimer <= 0 && (player.hitstun ?? 0) <= 0;
       if (free && ai.calledMove) {
         const req = ai.calledMove;
-        if (req.kind === "ULT" && canCast(player, player.kit.ultimate) && player.energy >= DATA_ARENA_RELAY.ultimateTp) {
+        if (req.kind === "ULT" && canCast(player, player.kit.ultimate) && (meterOf(player) ? powerCharged(player) : player.energy >= DATA_ARENA_RELAY.ultimateTp)) {
           out.ult = true; ai.calledMove = null; return out;
         }
         if (req.kind === "SLOT" && canCast(player, req.moveId)) {
@@ -6565,7 +6606,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         // this off (0 power moves in 80 auto matches against the rival's 328); a press still goes first (calledMove).
         // A zone boss and the classic rules keep the old auto play (no power move of its own with the field keys on): the
         // bosses were tuned against it.
-        const ultimateReady = (!relayFieldControls || (pbRules && !bossFight)) && relayPowerReady();
+        // A burst is the player's alone to call: while it is ready, auto play keeps the meter for it a moment.
+        const meter = meterOf(player), keeps = meter && burstOfBody(player)?.phase === 'READY' && state.time - (meter.fullAt ?? state.time) < TEAM_METER.autoWait;
+        const ultimateReady = (!relayFieldControls || (pbRules && !bossFight)) && !keeps && relayPowerReady();
         const playerTaxEl = speciesTaxonomyForId(player.speciesId)?.element ?? null;
         const pick = pickUnifiedMove({
           body: player,
@@ -6832,7 +6875,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     partner = relayPartner(entry.partnerId);
     for(const key of Object.keys(upgrades))delete upgrades[key];Object.assign(upgrades,partner.startingUpgrades);
     for (const key of relayFields) player[key] = entry[key];
-    Object.assign(player, { partnerId: partner.id, speciesId: partner.speciesId, canSwim: partner.canSwim === true, kit: relayKit(partner.id, relayLoadouts[partner.id], kitSize),
+    Object.assign(player, { partnerId: partner.id, speciesId: partner.speciesId, canSwim: partner.canSwim === true, kit: kitFor(partner.id),
       state: 'NORMAL', stateTime: 0, cast: null, lunge: null, action: null, recovery: 0, followThrough: 0, playOut: 0, dashBuffer: null, barrier: 0, contactShield: null, metalBrace: null, hitFlash: 0,
       guardTimer: 0, guardCooldown: 0, guardBlocked: false, barrierStreak: 0,
       encoreLock: null, lastEncoreMove: null,
@@ -7141,7 +7184,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (snap.air) { rival.air = { extended: true, ...rival.air, ...snap.air }; rival.airGuessUntil = 0; }
     if (!snap.recall) rival.recall = null;
     const b = rival.burst;
-    if (b && snap.burst && b.phase === 'CHARGING') b.gauge = snap.burst.phase === 'READY' ? BURST_RULES.gaugeMaximum : Math.min(BURST_RULES.gaugeMaximum - 1, snap.burst.gauge);
+    const meter = meterOf(rival);
+    if (meter) { if (snap.burst) meter.gauge = snap.burst.gauge; syncMeter(rival); }
+    else if (b && snap.burst && b.phase === 'CHARGING') b.gauge = snap.burst.phase === 'READY' ? BURST_RULES.gaugeMaximum : Math.min(BURST_RULES.gaugeMaximum - 1, snap.burst.gauge);
     // Its windup here goes on although its own device no longer casts: a cut this side was not told of.
     if (!snap.casting && rival.cast && rival.cast.windup - rival.cast.t > 0.1 && !(rival.castToldAt === state.time)) interruptAction(rival, 'HITSTUN', true, true);
     if (snap.hp[snap.slot] <= 0) {
@@ -7251,7 +7296,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         return;
       }
       // A burst that was used up cannot be called again.
-      case 'b': { const own = rival?.burst; if (fighting && own && (own.phase === 'CHARGING' || own.phase === 'READY')) { own.phase = 'READY'; own.requested = true; own.overLimit = Boolean(a); } return; }
+      case 'b': { const own = rival?.burst; if (fighting && own && (own.phase === 'CHARGING' || own.phase === 'READY')) { if (meterOf(rival)) meterOf(rival).gauge = TEAM_METER.full; own.phase = 'READY'; own.requested = true; own.overLimit = Boolean(a); } return; }
       case 'e': { const own = rival?.burst; if (own?.phase === 'BURST') { own.until = state.time; own.netEnd = a === 'EXHAUSTED' ? 'EXHAUSTED' : 'WEAK'; } return; }
       case 'O': {
         if (remote.host || !Number.isInteger(a) || state.energyOrbs.length >= 4) return;
@@ -7277,7 +7322,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (net.sinceSnapshot < (net.urgent ? ARENA_NET.urgentSteps : ARENA_NET.snapshotSteps) && !(player.hp <= 0 && !net.fallTold)) return;
     net.sinceSnapshot = 0; net.urgent = false; net.fallTold = player.hp <= 0;
     const own = key => relay.team.map((entry, i) => i === relay.active ? player[key] : entry[key]);
-    tell(...writeSnapshot(player, { slot: relay.active, hp: own('hp'), energy: own('energy'), burst: burstOfBody(player) }));
+    tell(...writeSnapshot(player, { slot: relay.active, hp: own('hp'), energy: own('energy'), burst: { phase: burstOfBody(player)?.phase ?? 'NONE', gauge: relay.meters.player.gauge } }));
   }
   function clearBossAttacks(rival) {
     rival.hitFlash=rival.hurtTimer=0;
@@ -7409,6 +7454,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       }
     }
     const rival = state.rivals[0];
+    syncMeter(player); syncMeter(rival);
     stepArenaBurst(player, burstOfBody(player), 'player');
     if (bossFight?.state.reserve && rival.hp<=0) {
       if (player.hp<=0 && relay.team.every((m,i)=>i===relay.active || m.hp<=0)) {
@@ -7834,6 +7880,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           cooldowns: Object.create(null), ult: 0, burn: 0, slow: 0, slowTimer: 0, root: 0, dashCharges: 1, dashRecharge: 0, healsUsed: 0, decoyUsed: false,
           burst: arenaBurstPlan(p.speciesId, relayBurstPlans[id] ?? null, relayManualBurst) };
       }) };
+    if (pbRules && !bossSpec) {
+      state.relay.meters = { player: { gauge: 0, fullAt: null, plan: null }, rival: { gauge: 0, fullAt: null, plan: null } };
+      // One number, not a copy for each partner: a burst's gauge is its team's meter.
+      for (const [meter, entries] of [[state.relay.meters.player, state.relay.team], [state.relay.meters.rival, allRivals]])
+        for (const { burst } of entries) if (burst) Object.defineProperty(burst, 'gauge', { enumerable: true, get: () => meter.gauge, set: (value) => { meter.gauge = value; } });
+    }
     // Faction resonance (Owner 2026-10-29) from the 3-partner relay squad plus any companions the caller names.
     const resonanceTeam = relayThirdId ? state.relay.team : state.relay.team.slice(0, 2);
     state.relay.resonance = factionResonance([...resonanceTeam.map(e => e.speciesId), ...relayCompanionSpecies].map(id => speciesTaxonomyForId(id)?.faction));
@@ -7845,9 +7897,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (pbRules) { const lead = state.relay.team[state.relay.active]; player.maxHp = player.hp = lead.maxHp; }
     // Trial: no power move in the opening 20 s, either side (review 2026-11-30: 51 of 120 openings began with one,
     // full TP at the start). Benched fighters count the time down too.
-    if (pbRules) {
+    if (pbRules && !state.relay.meters) {
       const hold = (body, ultId) => { if (body && ultId) body.cooldowns[ultId] = Math.max(body.cooldowns[ultId] ?? 0, TRIAL_OPENING_ULT_HOLD); };
-      state.relay.team.forEach((entry) => hold(entry, relayKit(entry.partnerId, relayLoadouts[entry.partnerId], kitSize).ultimate));
+      state.relay.team.forEach((entry) => hold(entry, kitFor(entry.partnerId).ultimate));
       hold(player, player.kit?.ultimate);
       state.relay.rivals.forEach((r) => hold(r, r.kit?.ultimate));
     }
@@ -7916,8 +7968,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     relayMoveIds() {
       if (!relayMode || !state.relay) return [];
       const ids = new Set();
-      const add = (kit) => { for (const id of [...(kit?.moves ?? []), kit?.ultimate]) if (id) ids.add(id); };
-      const kitOf = (id) => { try { return relayKit(id, relayLoadouts[id], kitSize); } catch { return null; } };
+      const add = (kit) => { for (const id of [...(kit?.moves ?? []), kit?.ultimate]) if (id && !isOwnSpecial(id)) ids.add(id); }; // the specials: relaySpecials()
+      const kitOf = (id) => { try { return kitFor(id); } catch { return null; } };
       add(player.kit);
       for (const entry of state.relay.team) {
         add(kitOf(entry.partnerId));
@@ -7929,6 +7981,17 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (remote && Number.isInteger(rival.burst?.form)) add(kitOf(`relay-species-${String(rival.burst.form).padStart(3, '0')}`));
       }
       return [...ids];
+    },
+    /** Every fighter of this relay match and every form it can burst into, with its own special: {moveId, speciesId}. */
+    relaySpecials() {
+      if (!pbRules || !state.relay) return [];
+      const out = new Map();
+      const add = (speciesId) => { const id = withOwnSpecial({ ultimate: null }, speciesId).ultimate; if (id) out.set(speciesId, { moveId: id, speciesId }); };
+      for (const entry of [...state.relay.team, ...(bossSpec ? [] : state.relay.rivals)]) {
+        add(entry.speciesId);
+        if (Number.isInteger(entry.burst?.form)) add(`species-${String(entry.burst.form).padStart(3, '0')}`);
+      }
+      return [...out.values()];
     },
     setAiDifficulty(level) {
       state.aiDifficulty = normalizeAiDifficulty(level);
@@ -8054,6 +8117,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           rivalTeam: state.relay.rivals.map((r, index) => ({ id: r.definitionId, speciesId: r.speciesId, hp: Math.round(r.hp), maxHp: r.maxHp, tp: Math.round(r.energy), active: index === state.relay.enemyIndex && r.hp > 0, defeated: r.hp <= 0 })),
           superCore: state.relay.arena?.superCore ? { phase: state.relay.arena.superCore.phase, remaining: Math.round(state.relay.arena.superCore.remaining * 10) / 10, x: Math.round(state.relay.arena.superCore.x), y: Math.round(state.relay.arena.superCore.y), radius: state.relay.arena.superCore.radius } : null,
           resonance: [...state.relay.resonance],
+          meter: state.relay.meters ? { own: Math.floor(state.relay.meters.player.gauge), foe: Math.floor(state.relay.meters.rival.gauge) } : null,
           burst: burstSnapshot(burstOfBody(player)), rivalBurst: burstSnapshot(state.rivals[0]?.burst ?? null),
           team: state.relay.team.map((entry, index) => ({ partnerId: entry.partnerId, speciesId: entry.speciesId, burst: burstSnapshot(entry.burst),
             hp: Math.round(index === state.relay.active ? player.hp : entry.hp), maxHp: entry.maxHp,
