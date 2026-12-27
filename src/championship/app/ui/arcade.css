@@ -1502,15 +1502,16 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   font-weight: 900;
   box-shadow: var(--ax-hl), 0 3px 0 var(--ax-ink);
 }
-/* 4 borderless pastel delta preview tiles (game-ui-cyber-pop compliant) */
-:root[data-theme="arcade"] .cm-partner-fusion__deltas:not([hidden]) {
+/* 4 borderless pastel delta preview tiles (game-ui-cyber-pop compliant; beats Batch 4 styles.css 2-col grid) */
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__deltas:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
-:root[data-theme="arcade"] .cm-partner-fusion__delta {
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__delta {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
   min-width: 0;
   padding: 6px 8px;
@@ -1518,12 +1519,12 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   border-radius: 12px;
   background: color-mix(in srgb, var(--ax-yellow) 22%, var(--ax-paper-2));
 }
-:root[data-theme="arcade"] .cm-partner-fusion__delta-label {
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__delta-label {
   font-size: calc(10.5px * var(--text-scale, 1));
   font-weight: 800;
   color: var(--ax-ink-2);
 }
-:root[data-theme="arcade"] .cm-partner-fusion__delta-val {
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__delta-val {
   font-size: calc(13px * var(--text-scale, 1));
   font-weight: 900;
   color: var(--ax-ink);
@@ -1531,9 +1532,11 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
 }
-:root[data-theme="arcade"] .cm-partner-fusion__delta-pill:not([hidden]) {
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__delta-pill:not([hidden]) {
   align-self: flex-start;
+  margin: 1px 0 0;
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--ax-ink);
