@@ -1257,3 +1257,411 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   --key-face: linear-gradient(180deg, #fff1a6 0%, #ffd23f 50%, #ff9f1c 100%); --key-shade: #a86400; --key-ink: #3a2600; text-shadow: none; }
 :root[data-theme="arcade"] .cm-land-key:disabled { filter: none; }
 :root[data-theme="arcade"] .cm-hexworld__count { font-size: calc(18px * var(--text-scale, 1)); }
+
+/* ---- Batch 9: Roster 44px Filter Bar, Fusable Badge & Cyber Pop Fusion Bottom Sheet (ROSTER_FUSION_UX_20261227) ---- */
+:root[data-theme="arcade"] .cm-partner-filters:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+:root[data-theme="arcade"] .cm-partner-filter {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 2.5px solid var(--ax-ink);
+  border-radius: 999px;
+  background: var(--ax-white);
+  color: var(--ax-ink);
+  font-size: clamp(12px, calc(13px * var(--text-scale, 1)), 15px);
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: var(--ax-hl), 0 4px 0 var(--ax-ink);
+  transition: transform var(--ax-t-press), box-shadow var(--ax-t-press);
+}
+:root[data-theme="arcade"] .cm-partner-filter[aria-pressed="true"] {
+  background: var(--ax-yellow);
+  color: var(--ax-ink);
+  box-shadow: var(--ax-hl), 0 4px 0 var(--ax-yellow-sh, var(--ax-ink));
+}
+:root[data-theme="arcade"] .cm-partner-filter:active {
+  transform: translateY(3px);
+  box-shadow: var(--ax-hl), 0 1px 0 var(--ax-ink);
+}
+/* Corner "可融 ×N" ink-black yellow-text badge on the live 2-col partner cards */
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-item__button {
+  position: relative;
+}
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-item__fuse-badge {
+  position: absolute;
+  top: -8px;
+  right: 6px;
+  z-index: 2;
+  padding: 2px 7px;
+  border: 2px solid var(--ax-paper);
+  border-radius: 999px;
+  background: var(--ax-ink);
+  color: var(--ax-yellow);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 900;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+:root[data-theme="arcade"] .cm-partner-empty--fusable {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: var(--ax-border);
+  border-radius: var(--r-card);
+  background-color: var(--ax-paper);
+  background-image: var(--ax-dots);
+  color: var(--ax-ink);
+  box-shadow: var(--ax-hl), 0 5px 0 var(--ax-ink);
+}
+:root[data-theme="arcade"] .cm-partner-empty__copy {
+  margin: 0;
+  font-weight: 800;
+  text-align: center;
+}
+:root[data-theme="arcade"] .cm-partner-empty__hunt {
+  min-height: 44px;
+  padding: 8px 18px;
+}
+/* Highlight the roster's Fuse key in primary Yellow when materials are ready */
+:root[data-theme="arcade"] .cm-partner-control[data-control="fusion_button"][data-ready="true"] {
+  --key-face: var(--ax-yellow);
+  --key-shade: var(--ax-yellow-sh, var(--ax-ink));
+  --key-ink: var(--ax-ink);
+  background: var(--ax-yellow);
+  color: var(--ax-ink);
+}
+
+/* ---- Fusion Bottom Sheet ---- */
+:root[data-theme="arcade"] .cm-partner-fusion--sheet:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet, 600);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 14, 26, 0.62);
+}
+:root[data-theme="arcade"] .cm-partner-fusion__card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 460px);
+  max-height: min(88dvh, 740px);
+  padding: 8px 14px max(10px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  border: var(--ax-border);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background-color: var(--ax-paper);
+  background-image: var(--ax-dots);
+  color: var(--ax-ink);
+  box-shadow: 0 -6px 0 var(--ax-ink);
+  overflow: hidden;
+  animation: ax-pop 260ms var(--ax-spring) both;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__handle {
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin: 0 auto 2px;
+  border-radius: 999px;
+  background: rgba(20, 20, 31, 0.25);
+  flex: 0 0 auto;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__stage {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__base-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__base-thumb {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--ax-ink);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #74b8ff 0%, #d4eeff 100%);
+  overflow: hidden;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__base-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__base-name {
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 900;
+  color: var(--ax-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__base-meta {
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 800;
+  color: var(--ax-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 2.5px solid var(--ax-ink);
+  border-radius: 12px;
+  background: var(--ax-white);
+  color: var(--ax-ink);
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: var(--ax-hl), 0 3px 0 var(--ax-ink);
+}
+/* 4 borderless pastel delta preview tiles (game-ui-cyber-pop compliant) */
+:root[data-theme="arcade"] .cm-partner-fusion__deltas:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__delta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ax-yellow) 22%, var(--ax-paper-2));
+}
+:root[data-theme="arcade"] .cm-partner-fusion__delta-label {
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 800;
+  color: var(--ax-ink-2);
+}
+:root[data-theme="arcade"] .cm-partner-fusion__delta-val {
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 900;
+  color: var(--ax-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__delta-pill:not([hidden]) {
+  align-self: flex-start;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ax-ink);
+  color: var(--ax-yellow);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+/* Keep preview text screen-reader accessible without duplicating the 4 visual delta tiles */
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__deltas:not([hidden]) + .cm-partner-fusion__preview {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__preview {
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--ax-ink-2);
+  min-height: 0;
+}
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__preview:empty {
+  display: none;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__toast:not([hidden]) {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--ax-ink);
+  color: var(--ax-yellow);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 900;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__toast[data-kind="error"]:not([hidden]) {
+  background: var(--ax-red);
+  color: #fff;
+}
+/* High-grade S Swap Callout */
+:root[data-theme="arcade"] .cm-partner-fusion__swap:not([hidden]) {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 2.5px solid var(--ax-ink);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ax-yellow) 36%, var(--ax-paper));
+}
+:root[data-theme="arcade"] .cm-partner-fusion__swap-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__swap-head {
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 900;
+  color: var(--ax-ink);
+}
+:root[data-theme="arcade"] .cm-partner-fusion__swap-hint {
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  color: var(--ax-ink-2);
+}
+:root[data-theme="arcade"] .cm-partner-fusion__swap-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 900;
+  white-space: nowrap;
+}
+/* Sheet toolbar: Materials N/5 + Safe Pick All */
+:root[data-theme="arcade"] .cm-partner-fusion__toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__count {
+  margin: 0;
+  font-size: calc(13.5px * var(--text-scale, 1));
+  font-weight: 900;
+  color: var(--ax-ink);
+}
+:root[data-theme="arcade"] .cm-partner-fusion__safe-pick:not([hidden]) {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2.5px solid var(--ax-ink);
+  border-radius: 999px;
+  background: var(--ax-white);
+  color: var(--ax-ink);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 900;
+  box-shadow: var(--ax-hl), 0 3px 0 var(--ax-ink);
+}
+:root[data-theme="arcade"] .cm-partner-fusion__safe-pick[aria-pressed="true"] {
+  background: var(--ax-yellow);
+}
+/* Scrollable fodder list with pixel sprite thumbs */
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 2px 4px;
+}
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__row {
+  display: grid;
+  grid-template-columns: auto 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 2px solid var(--ax-ink);
+  border-radius: 14px;
+  background: var(--ax-white);
+  color: var(--ax-ink);
+  box-shadow: 0 3px 0 var(--ax-ink);
+}
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__row[data-checked="true"] {
+  background: color-mix(in srgb, var(--ax-yellow) 36%, var(--ax-white));
+}
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__row[data-disabled="true"] {
+  opacity: 0.6;
+  box-shadow: none;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__thumb {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #74b8ff 0%, #d4eeff 100%);
+  overflow: hidden;
+}
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__facts {
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--ax-ink-2);
+}
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__warning {
+  grid-column: 3 / -1;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 8px;
+  text-align: center;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__hunt-cta {
+  min-height: 44px;
+  padding: 8px 18px;
+  font-weight: 900;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__actions {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 2px solid rgba(20, 20, 31, 0.12);
+}
+:root[data-theme="arcade"] .cm-partner-fusion__actions > button {
+  min-height: 46px;
+  width: 100%;
+  font-weight: 900;
+}
+:root[data-theme="arcade"][data-motion="reduced"] .cm-partner-fusion__card {
+  animation: none !important;
+}

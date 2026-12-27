@@ -1,4 +1,7 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
+import { createPartnerListView } from "../src/championship/app/partnerListScreen.js";
+import { setLocale } from "../src/championship/text/locale.js";
+import { uiText } from "../src/championship/text/uiText.js";
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
@@ -321,3 +324,288 @@ test('a catch fused on the Hunt Result never comes Home, and its EXP is paid by 
     assert.equal(app.getHuntResult(), null);
   } finally { await app.dispose(); }
 });
+
+// ---- Batch 9 (ROSTER_FUSION_UX_20261227) ----
+// Batch 9 (ROSTER_FUSION_UX_20261227):
+// 1. 44px roster filter & sort bar (全部 / 可融合 (N) / 依星等) + per-card "可融 ×N" badge + preserves real entry index.
+// 2. Cyber Pop Fusion Bottom Sheet: sticky preview stage + 4 delta tiles, pixel sprite thumbs,
+//    Safe Pick All (skips S/UR and warned partners), High-Grade S Swap Callout (1-tap swap base inside sheet),
+//    continuous fusion (stays open with success toast), and 0-fodder 1-tap Go Hunt shortcut.
+
+
+
+
+
+
+
+function makeSyntheticDocument() {
+  class Node {
+    constructor(tag) {
+      this.tagName = tag.toUpperCase();
+      this.className = "";
+      this.textContent = "";
+      this.value = "";
+      this.checked = false;
+      this.hidden = false;
+      this.disabled = false;
+      this.dataset = {};
+      this.style = { setProperty() {}, removeProperty() {} };
+      this.attrs = new Map();
+      this.children = [];
+      this.parentNode = null;
+      this.listeners = {};
+      this.classList = {
+        add: (...names) => {
+          const set = new Set(this.className.split(/\s+/).filter(Boolean));
+          for (const n of names) set.add(n);
+          this.className = [...set].join(" ");
+        },
+        contains: (name) => this.className.split(/\s+/).includes(name)
+      };
+    }
+    setAttribute(k, v) { this.attrs.set(k, String(v)); }
+    getAttribute(k) { return this.attrs.get(k) ?? null; }
+    removeAttribute(k) { this.attrs.delete(k); }
+    append(...nodes) {
+      for (const n of nodes) {
+        if (!n) continue;
+        if (typeof n === "string") this.textContent += n;
+        else { n.parentNode = this; this.children.push(n); }
+      }
+    }
+    prepend(...nodes) {
+      for (let i = nodes.length - 1; i >= 0; i -= 1) {
+        const n = nodes[i];
+        if (!n) continue;
+        if (typeof n === "string") this.textContent = n + this.textContent;
+        else { n.parentNode = this; this.children.unshift(n); }
+      }
+    }
+    replaceChildren(...nodes) {
+      for (const c of this.children) c.parentNode = null;
+      this.children = [];
+      this.append(...nodes);
+    }
+    remove() {
+      if (!this.parentNode) return;
+      const idx = this.parentNode.children.indexOf(this);
+      if (idx >= 0) this.parentNode.children.splice(idx, 1);
+      this.parentNode = null;
+    }
+    addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+    removeEventListener(type, fn) {
+      const list = this.listeners[type];
+      if (!list) return;
+      const idx = list.indexOf(fn);
+      if (idx >= 0) list.splice(idx, 1);
+    }
+    get firstElementChild() { return this.children[0] ?? null; }
+    get childElementCount() { return this.children.length; }
+    click() {
+      if (this.disabled) return;
+      for (const fn of this.listeners.click ?? []) fn({ stopPropagation() {}, preventDefault() {}, currentTarget: this });
+    }
+    querySelectorAll(sel) {
+      const out = [];
+      const match = (n) => {
+        if (sel === "*") return true;
+        if (sel.startsWith(".")) return n.className.split(/\s+/).includes(sel.slice(1));
+        if (sel.startsWith("[") && sel.endsWith("]")) {
+          const inner = sel.slice(1, -1);
+          const [k, raw] = inner.split("=");
+          const val = raw ? raw.replace(/^"|"$/g, "") : null;
+          const attr = n.attrs.get(k) ?? (k.startsWith("data-") ? n.dataset[k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] : undefined);
+          return val === null ? attr !== undefined : String(attr) === val;
+        }
+        return n.tagName.toLowerCase() === sel.toLowerCase();
+      };
+      const walk = (node) => {
+        for (const c of node.children) {
+          if (match(c)) out.push(c);
+          walk(c);
+        }
+      };
+      walk(this);
+      return out;
+    }
+    querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null; }
+  }
+  const doc = {
+    body: null,
+    documentElement: null,
+    activeElement: null,
+    createElement: (tag) => {
+      const node = new Node(tag);
+      node.ownerDocument = doc;
+      return node;
+    }
+  };
+  doc.body = doc.createElement("body");
+  doc.documentElement = doc.createElement("html");
+  const root = doc.createElement("div");
+  doc.body.append(root);
+  return { doc, root };
+}
+
+test("Batch 9 roster filter bar, fusable badge, safe pick, S-grade swap, continuous fusion, and 0-fodder Go Hunt", (t) => {
+  const prevDoc = globalThis.document;
+  const { doc, root } = makeSyntheticDocument();
+  globalThis.document = doc;
+  setLocale("zh-Hant");
+  t.after(() => { globalThis.document = prevDoc; });
+
+  let entries = [
+    { instanceId: "p-base", displayName: "火甲龍B", grade: "B", identity: { recordIndex: 34, generationIndex: 3 } },
+    { instanceId: "p-s", displayName: "火甲龍S", grade: "S", identity: { recordIndex: 34, generationIndex: 3 } },
+    { instanceId: "p-c1", displayName: "火甲龍C1", grade: "C", identity: { recordIndex: 34, generationIndex: 3 } },
+    { instanceId: "p-c2", displayName: "火甲龍C2", grade: "C", identity: { recordIndex: 34, generationIndex: 3 } },
+    { instanceId: "p-solo", displayName: "獨行狼", grade: "A", identity: { recordIndex: 79, generationIndex: 3 } }
+  ];
+  const syncMap = new Map([
+    ["p-base", { star: 1, level: 8, cap: 20, starPoints: 1, starNeed: 3, capped: false }],
+    ["p-s", { star: 2, level: 10, cap: 30, starPoints: 2, starNeed: 5, capped: false }],
+    ["p-c1", { star: 1, level: 2, cap: 20, starPoints: 0, starNeed: 3, capped: false }],
+    ["p-c2", { star: 1, level: 2, cap: 20, starPoints: 0, starNeed: 3, capped: false }],
+    ["p-solo", { star: 3, level: 18, cap: 40, starPoints: 0, starNeed: 8, capped: false }]
+  ]);
+  const fuseCalls = [];
+  let huntClicks = 0;
+
+  const fusion = {
+    sync: (id) => syncMap.get(id) ?? null,
+    candidates: (baseId) => {
+      if (baseId === "p-solo") return { max: 5, fodders: [] };
+      return {
+        max: 5,
+        fodders: entries
+          .filter((e) => e.instanceId !== baseId && e.identity.recordIndex === 34)
+          .map((e) => ({
+            instanceId: e.instanceId,
+            displayName: e.displayName,
+            grade: e.grade,
+            level: syncMap.get(e.instanceId).level,
+            line: 1,
+            refusal: null,
+            warnings: e.instanceId === "p-base" ? [{ kind: "LEVEL", level: 8 }] : []
+          }))
+      };
+    },
+    preview: (baseId, fodderIds) => {
+      const cur = syncMap.get(baseId);
+      const amount = fodderIds.length * 500;
+      return {
+        amount,
+        before: { level: cur.level, exp: 0, next: 600, cap: cur.cap, capped: false },
+        after: { level: cur.level + fodderIds.length, exp: 100, next: 800, cap: cur.cap, capped: false },
+        overflow: 0,
+        inherit: [],
+        stars: {
+          gained: 0,
+          points: fodderIds.length,
+          before: { star: cur.star, points: cur.starPoints, need: cur.starNeed },
+          after: { star: cur.star, points: Math.min(cur.starNeed, cur.starPoints + fodderIds.length), need: cur.starNeed }
+        }
+      };
+    },
+    fuse: (baseId, fodderIds) => {
+      fuseCalls.push([baseId, fodderIds]);
+      const gain = fusion.preview(baseId, fodderIds);
+      const cur = syncMap.get(baseId);
+      syncMap.set(baseId, { ...cur, level: gain.after.level, starPoints: gain.stars.after.points });
+      entries = entries.filter((e) => !fodderIds.includes(e.instanceId));
+      return { ok: true, gain, entries };
+    }
+  };
+
+  const view = createPartnerListView({
+    root,
+    entries,
+    fusion,
+    onExit() {},
+    onGoHunt: () => { huntClicks += 1; }
+  });
+
+  // 1. Filter bar shows 4 fusable partners and "可融 ×3" badges on the fire dragons
+  const fusableFilterBtn = root.querySelector('[data-roster-filter="fusable"]');
+  assert.equal(fusableFilterBtn.textContent, "可融合（4）");
+  const badges = root.querySelectorAll(".cm-partner-item__fuse-badge").map((b) => b.textContent);
+  assert.deepEqual(badges, ["可融 ×3", "可融 ×3", "可融 ×3", "可融 ×3"]);
+
+  // Switch to "可融合" filter -> hides p-solo (only 4 items shown)
+  fusableFilterBtn.click();
+  assert.equal(root.querySelectorAll(".cm-partner-item__button").length, 4);
+
+  // Switch to "依星等" -> p-solo (3★) sorts first, clicking it selects index 4 accurately
+  root.querySelector('[data-roster-filter="stars"]').click();
+  const sortedBtns = root.querySelectorAll(".cm-partner-item__button");
+  assert.equal(sortedBtns[0].dataset.index, "4", "3-star partner sorts first");
+  sortedBtns[0].click();
+
+  // Clicking Fuse on p-solo (0 fodders) opens sheet with 1-tap Go Hunt CTA!
+  const fuseBtn = root.querySelector('[data-control="fusion_button"]');
+  assert.equal(fuseBtn.disabled, false, "openable at 0 fodders when onGoHunt is wired");
+  fuseBtn.click();
+  const sheet = root.querySelector(".cm-partner-fusion");
+  assert.equal(sheet.hidden, false);
+  const goHuntCta = root.querySelector("[data-fusion-go-hunt]");
+  assert.ok(goHuntCta, "0-fodder empty state provides Go Hunt shortcut");
+  goHuntCta.click();
+  assert.equal(huntClicks, 1);
+  assert.equal(sheet.hidden, true);
+
+  // 2. Select p-base (B grade) -> open Fusion Sheet -> sees S-grade Swap Callout AND Safe Pick All!
+  root.querySelector('[data-roster-filter="all"]').click();
+  root.querySelectorAll(".cm-partner-item__button")[0].click();
+  fuseBtn.click();
+  const swapBox = root.querySelector(".cm-partner-fusion__swap");
+  assert.equal(swapBox.hidden, false, "B-grade base detects S-grade same-line material");
+  assert.match(root.querySelector(".cm-partner-fusion__swap-head").textContent, /火甲龍S/);
+
+  // Safe Pick All selects ONLY p-c1 & p-c2 (skips S-grade p-s!)
+  root.querySelector("[data-fusion-safe-pick]").click();
+  const checkedIds = root.querySelectorAll("[data-fusion-fodder]").filter((c) => c.checked).map((c) => c.dataset.fusionFodder);
+  assert.deepEqual(checkedIds, ["p-c1", "p-c2"], "Safe Pick All skips S-grade material");
+
+  // Click Swap Base -> switches directly to p-s inside the open sheet!
+  root.querySelector("[data-fusion-swap]").click();
+  assert.equal(sheet.hidden, false, "sheet remains open after swapping base");
+  assert.equal(root.querySelector(".cm-partner-fusion__base-name").textContent, "火甲龍S");
+  assert.equal(swapBox.hidden, true, "swap callout clears once S-grade is the base");
+
+  // Safe Pick All on p-s selects p-c1 & p-c2 (skips p-base because p-base has LEVEL warning!)
+  root.querySelector("[data-fusion-safe-pick]").click();
+  const checkedOnS = root.querySelectorAll("[data-fusion-fodder]").filter((c) => c.checked).map((c) => c.dataset.fusionFodder);
+  assert.deepEqual(checkedOnS, ["p-c1", "p-c2"], "Safe Pick All also skips warned high-level fodder");
+
+  // Confirm Fusion -> sheet STAYS OPEN for continuous fusion with inline success toast!
+  const confirmBtn = root.querySelector(".cm-partner-fusion__actions").children[1];
+  confirmBtn.click();
+  assert.deepEqual(fuseCalls, [["p-s", ["p-c1", "p-c2"]]]);
+  assert.equal(sheet.hidden, false, "continuous fusion keeps bottom sheet open");
+  const toast = root.querySelector(".cm-partner-fusion__toast");
+  assert.equal(toast.hidden, false);
+  assert.match(toast.textContent, /融合成功/);
+  assert.equal(root.querySelector(".cm-partner-fusion__actions").children[0].textContent, "完成關閉");
+  view.dispose();
+});
+
+test("Batch 9 all 5 authored locales + zh-Hans carry every new roster/fusion key", () => {
+  const keys = [
+    "ROSTER_FILTER_ALL", "ROSTER_FILTER_FUSABLE", "ROSTER_FILTER_STARS", "ROSTER_FUSE_BADGE",
+    "ROSTER_FILTER_EMPTY_FUSABLE", "FUSION_SAFE_PICK", "FUSION_CLEAR_PICK", "FUSION_SWAP_HEAD",
+    "FUSION_SWAP_HINT", "FUSION_SWAP_ACTION", "FUSION_DELTA_LEVEL", "FUSION_DELTA_VITAL",
+    "FUSION_DELTA_STAR", "FUSION_DELTA_BONUS", "FUSION_GO_HUNT_CTA", "FUSION_DONE_CLOSE",
+    "FUSION_SHEET_CLOSE", "FUSION_TOAST_SUCCESS"
+  ];
+  for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
+    setLocale(locale);
+    for (const key of keys) {
+      const value = uiText(key);
+      assert.equal(typeof value, "string", `${locale} missing ${key}`);
+      assert.notEqual(value, key, `${locale} raw key ${key}`);
+      assert.ok(value.trim().length > 0, `${locale} empty ${key}`);
+    }
+  }
+  setLocale("zh-Hant");
+});
+

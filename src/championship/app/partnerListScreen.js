@@ -742,6 +742,31 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
 
   const list = element("ul", "cm-partner-list");
   const detail = element("dl", "cm-partner-detail");
+  // ROSTER_FUSION_UX_20261227: 44px filter & sort pills above the roster list.
+  const GRADE_ORDER = Object.freeze({ UR: 5, S: 4, A: 3, B: 2, C: 1 });
+  let rosterFilter = "all";
+  const filterBar = element("div", "cm-partner-filters");
+  filterBar.setAttribute("role", "group");
+  filterBar.setAttribute("aria-label", uiText("ROSTER"));
+  const filterAll = element("button", "cm-partner-filter", "ROSTER_FILTER_ALL");
+  const filterFusable = element("button", "cm-partner-filter", "ROSTER_FILTER_FUSABLE");
+  const filterStars = element("button", "cm-partner-filter", "ROSTER_FILTER_STARS");
+  for (const [btn, key] of [[filterAll, "all"], [filterFusable, "fusable"], [filterStars, "stars"]]) {
+    btn.type = "button";
+    btn.dataset.rosterFilter = key;
+    btn.addEventListener("click", () => {
+      if (rosterFilter === key) return;
+      rosterFilter = key;
+      renderList();
+      requestArcadeFx(btn, "toggle");
+    });
+  }
+  filterBar.append(filterAll, filterFusable, filterStars);
+  filterBar.hidden = !fusion;
+  function usableFodderCount(entry) {
+    if (!entry || !fusion) return 0;
+    return (fusion.candidates?.(entry.instanceId)?.fodders ?? []).filter((fodder) => !fodder.refusal).length;
+  }
 
   // The ranch card's › opens the roster on its own partner (Owner 2026-11-09: one partner page, not two).
   const initial = initialInstanceId === null ? -1 : entries.findIndex((entry) => entry.instanceId === initialInstanceId);
@@ -813,8 +838,9 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   function choose(index) {
     const before = selectedIndex;
     selectedIndex = index;
+    const buttons = [...list.querySelectorAll(".cm-partner-item__button")];
     for (const at of new Set([before, index])) {
-      const button = list.children[at]?.firstElementChild;
+      const button = buttons.find((node) => Number(node.dataset.index) === at);
       if (!button) continue;
       button.setAttribute("aria-pressed", String(at === index));
       if (before !== index && Number.isSafeInteger(entries[at]?.identity?.recordIndex)) button.firstElementChild.replaceChildren(thumbPortrait(entries[at], at));
@@ -822,7 +848,32 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   }
   function renderList() {
     list.replaceChildren();
-    entries.forEach((entry, index) => {
+    const fusableMap = new Map();
+    let fusableTotal = 0;
+    for (const entry of entries) {
+      const count = usableFodderCount(entry);
+      fusableMap.set(entry.instanceId, count);
+      if (count > 0) fusableTotal += 1;
+    }
+    filterBar.hidden = !fusion;
+    filterFusable.textContent = uiText("ROSTER_FILTER_FUSABLE", { count: fusableTotal });
+    for (const [btn, key] of [[filterAll, "all"], [filterFusable, "fusable"], [filterStars, "stars"]]) {
+      btn.setAttribute("aria-pressed", String(rosterFilter === key));
+    }
+    const indexed = entries.map((entry, index) => ({ entry, index, usable: fusableMap.get(entry.instanceId) ?? 0 }));
+    let shown = indexed;
+    if (rosterFilter === "fusable") {
+      shown = indexed.filter((row) => row.usable > 0).sort((a, b) => b.usable - a.usable || a.index - b.index);
+    } else if (rosterFilter === "stars") {
+      shown = [...indexed].sort((a, b) => {
+        const sa = fusion?.sync?.(a.entry.instanceId), sb = fusion?.sync?.(b.entry.instanceId);
+        return (sb?.star ?? 0) - (sa?.star ?? 0)
+          || (sb?.level ?? 0) - (sa?.level ?? 0)
+          || (GRADE_ORDER[b.entry.grade] ?? 0) - (GRADE_ORDER[a.entry.grade] ?? 0)
+          || a.index - b.index;
+      });
+    }
+    for (const { entry, index, usable } of shown) {
       const item = element("li", "cm-partner-item");
       const button = element("button", "cm-partner-item__button");
       button.type = "button";
@@ -845,20 +896,37 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       }
       button.append(thumb, nameNode);
       if(syncStar) button.append(starPips({star:syncStar,size:11}));
+      if (usable > 0) {
+        button.dataset.fusable = "true";
+        const fuseBadge = element("span", "cm-partner-item__fuse-badge", uiText("ROSTER_FUSE_BADGE", { count: usable }), false);
+        button.append(fuseBadge);
+      }
       button.addEventListener("click", () => {
         choose(index);
         closeEditor();
         dismissRunner();
         renderDetail();
         refreshControls();
-        motion.hop(list.children[index]?.firstElementChild);
+        motion.hop(button);
         motion.turn(detail.children);
         callRunner();
       });
       item.append(button);
       list.append(item);
-    });
-    if (entries.length === 0) list.append(element("li", "cm-partner-empty", "Empty roster."));
+    }
+    if (entries.length === 0) {
+      list.append(element("li", "cm-partner-empty", "Empty roster."));
+    } else if (shown.length === 0 && rosterFilter === "fusable") {
+      const emptyLi = element("li", "cm-partner-empty cm-partner-empty--fusable");
+      emptyLi.append(element("p", "cm-partner-empty__copy", "ROSTER_FILTER_EMPTY_FUSABLE"));
+      if (typeof onGoHunt === "function") {
+        const huntBtn = element("button", "cm-screen-primary cm-partner-empty__hunt", "FUSION_GO_HUNT_CTA");
+        huntBtn.type = "button";
+        huntBtn.addEventListener("click", () => onGoHunt());
+        emptyLi.append(huntBtn);
+      }
+      list.append(emptyLi);
+    }
   }
 
   const controls = element("div", "cm-partner-controls");
@@ -956,23 +1024,77 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     EVOLUTION_RUNNING: "牧場裡正在進化，請稍後再試。",
     NOT_FINAL_STAGE: "只有成熟體的拍檔可以轉生。"
   });
-  // The fusion panel: tick up to five same-line partners, read what the base gains, confirm once.
-  const fusionPanel = element("div", "cm-partner-rename cm-partner-fusion");
+  // The fusion Bottom Sheet (ROSTER_FUSION_UX_20261227): sticky preview stage + 4 delta tiles,
+  // high-grade S swap callout, safe 1-click select all, pixel sprite thumbs, continuous fusion & 0-fodder hunt CTA.
+  const fusionPanel = element("div", "cm-partner-rename cm-partner-fusion cm-partner-fusion--sheet");
   fusionPanel.hidden = true;
-  const fusionTitle = element("p", "cm-partner-rename__label", "", false);
-  const fusionList = element("div", "cm-partner-fusion__list");
+  fusionPanel.setAttribute("role", "dialog");
+  fusionPanel.setAttribute("aria-modal", "true");
+  const fusionScrim = element("div", "cm-partner-fusion__scrim");
+  fusionScrim.addEventListener("click", () => closeFusion());
+  const fusionCard = element("div", "cm-partner-fusion__card");
+  const fusionHandle = element("span", "cm-partner-fusion__handle");
+  fusionHandle.setAttribute("aria-hidden", "true");
+
+  const fusionStage = element("div", "cm-partner-fusion__stage");
+  const fusionBaseRow = element("div", "cm-partner-fusion__base-row");
+  const fusionBaseThumb = element("span", "cm-partner-fusion__base-thumb");
+  fusionBaseThumb.setAttribute("aria-hidden", "true");
+  const fusionBaseInfo = element("div", "cm-partner-fusion__base-info");
+  const fusionBaseName = element("strong", "cm-partner-fusion__base-name", "", false);
+  const fusionBaseMeta = element("span", "cm-partner-fusion__base-meta", "", false);
+  fusionBaseInfo.append(fusionBaseName, fusionBaseMeta);
+  const fusionCloseBtn = element("button", "cm-partner-fusion__close", "✕", false);
+  fusionCloseBtn.type = "button";
+  fusionCloseBtn.setAttribute("aria-label", uiText("FUSION_SHEET_CLOSE"));
+  fusionCloseBtn.addEventListener("click", () => closeFusion());
+  fusionBaseRow.append(fusionBaseThumb, fusionBaseInfo, fusionCloseBtn);
+
   // R3: what the fusion would give, drawn: stars to be gained blink, the meter shows the striped part ahead.
   const fusionViz = element("div", "cm-partner-fusion__viz", "", false);
   fusionViz.hidden = true;
   fusionViz.setAttribute("aria-hidden", "true");
+
+  const fusionDeltas = element("div", "cm-partner-fusion__deltas");
+  const makeDeltaTile = (labelKey) => {
+    const tile = element("div", "cm-partner-fusion__delta");
+    const label = element("span", "cm-partner-fusion__delta-label", labelKey);
+    const val = element("strong", "cm-partner-fusion__delta-val", "—", false);
+    const pill = element("span", "cm-partner-fusion__delta-pill", "", false);
+    pill.hidden = true;
+    tile.append(label, val, pill);
+    return { tile, val, pill };
+  };
+  const deltaLevel = makeDeltaTile("FUSION_DELTA_LEVEL");
+  const deltaVital = makeDeltaTile("FUSION_DELTA_VITAL");
+  const deltaStar = makeDeltaTile("FUSION_DELTA_STAR");
+  const deltaBonus = makeDeltaTile("FUSION_DELTA_BONUS");
+  fusionDeltas.append(deltaLevel.tile, deltaVital.tile, deltaStar.tile, deltaBonus.tile);
+
   const fusionPreview = element("p", "cm-partner-fusion__preview", "", false);
   fusionPreview.setAttribute("role", "status");
-  const fusionActions = element("div", "cm-partner-rename__actions");
-  const fusionCancel = element("button", "cm-screen-back", "取消");
-  fusionCancel.type = "button";
-  const fusionConfirm = element("button", "cm-screen-primary", "CONFIRM FUSE");
-  fusionConfirm.type = "button";
-  fusionActions.append(fusionCancel, fusionConfirm);
+  fusionStage.append(fusionBaseRow, fusionViz, fusionDeltas, fusionPreview);
+
+  const fusionToast = element("p", "cm-partner-fusion__toast", "", false);
+  fusionToast.setAttribute("role", "status");
+  fusionToast.hidden = true;
+
+  const fusionSwapBox = element("div", "cm-partner-fusion__swap");
+  fusionSwapBox.hidden = true;
+  const fusionSwapCopy = element("div", "cm-partner-fusion__swap-copy");
+  const fusionSwapHead = element("strong", "cm-partner-fusion__swap-head", "", false);
+  const fusionSwapHint = element("span", "cm-partner-fusion__swap-hint", "", false);
+  fusionSwapCopy.append(fusionSwapHead, fusionSwapHint);
+  const fusionSwapBtn = element("button", "cm-screen-primary cm-partner-fusion__swap-btn", "FUSION_SWAP_ACTION");
+  fusionSwapBtn.type = "button";
+  fusionSwapBtn.dataset.fusionSwap = "true";
+  fusionSwapBox.append(fusionSwapCopy, fusionSwapBtn);
+
+  const fusionToolbar = element("div", "cm-partner-fusion__toolbar");
+  const fusionTitle = element("p", "cm-partner-rename__label cm-partner-fusion__count", "", false);
+  const fusionSafePick = element("button", "cm-partner-fusion__safe-pick", "FUSION_SAFE_PICK");
+  fusionSafePick.type = "button";
+  fusionSafePick.dataset.fusionSafePick = "true";
   // 萃取 (the breeder keystone, JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B): those given up become supplements
   // in the bag instead of the base's EXP. A key beside the list; only shown with the keystone.
   const fusionExtract = element("button", "cm-partner-fusion__extract", "FUSION_EXTRACT");
@@ -980,39 +1102,142 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   fusionExtract.hidden = true;
   fusionExtract.setAttribute("aria-pressed", "false");
   fusionExtract.addEventListener("click", () => { fusionExtracting = !fusionExtracting; renderFusion(); requestArcadeFx(fusionExtract, "toggle"); });
-  fusionPanel.append(fusionTitle, fusionList, fusionExtract, fusionViz, fusionPreview, fusionActions);
+  fusionToolbar.append(fusionTitle, fusionSafePick, fusionExtract);
+
+  const fusionList = element("div", "cm-partner-fusion__list");
+  const fusionActions = element("div", "cm-partner-rename__actions cm-partner-fusion__actions");
+  const fusionCancel = element("button", "cm-screen-back", "取消");
+  fusionCancel.type = "button";
+  const fusionConfirm = element("button", "cm-screen-primary", "CONFIRM FUSE");
+  fusionConfirm.type = "button";
+  fusionActions.append(fusionCancel, fusionConfirm);
+
+  fusionCard.append(fusionHandle, fusionStage, fusionToast, fusionSwapBox, fusionToolbar, fusionList, fusionActions);
+  fusionPanel.append(fusionScrim, fusionCard);
   const fusionMessage = element("p", "cm-partner-rename__message");
   fusionMessage.setAttribute("role", "status");
-  let fusionPicked = [], fusionExtracting = false;
+  let fusionPicked = [], fusionExtracting = false, fusionSessionFused = false, swapTargetId = null;
   let starCeremony = null, starUpGained = 0;
+  const fusionPortraits = [];
+  function clearFusionPortraits() {
+    for (const item of fusionPortraits.splice(0)) item?.dispose?.();
+  }
   /** The supplements an extraction gives, counted: "活力飲 ×2、同步錠 ×1". */
   const extractList = (ids) => formatList([...(ids ?? []).reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map())]
     .map(([id, n]) => `${uiText(id)} ×${n}`));
   const number = (value) => Number(value).toLocaleString("en-US");
-  function closeFusion() { fusionPanel.hidden = true; fusionPicked = []; fusionExtracting = false; }
-  function renderFusion() {
+  function safeFoddersOf(frame) {
+    const max = frame?.max ?? 5;
+    return (frame?.fodders ?? [])
+      .filter((f) => !f.refusal && f.grade !== "S" && f.grade !== "UR" && !(f.warnings?.length > 0))
+      .sort((a, b) => (b.line >= 1 ? 1 : 0) - (a.line >= 1 ? 1 : 0) || (GRADE_ORDER[a.grade] ?? 0) - (GRADE_ORDER[b.grade] ?? 0) || (a.level ?? 0) - (b.level ?? 0))
+      .slice(0, max);
+  }
+  fusionSafePick.addEventListener("click", () => {
     const entry = entries[selectedIndex], frame = entry ? fusion?.candidates?.(entry.instanceId) : null;
+    const safeIds = safeFoddersOf(frame).map((f) => f.instanceId);
+    if (!safeIds.length) return;
+    const allSelected = safeIds.every((id) => fusionPicked.includes(id)) && fusionPicked.length === safeIds.length;
+    fusionPicked = allSelected ? [] : safeIds;
+    renderFusion();
+    requestArcadeFx(fusionSafePick, "toggle");
+  });
+  fusionSwapBtn.addEventListener("click", () => {
+    if (!swapTargetId) return;
+    const nextIdx = entries.findIndex((row) => row.instanceId === swapTargetId);
+    if (nextIdx < 0) return;
+    choose(nextIdx);
+    fusionPicked = [];
+    fusionToast.hidden = true;
+    fusionToast.textContent = "";
+    renderList();
+    renderDetail();
+    refreshControls();
+    renderFusion();
+    requestArcadeFx(fusionSwapBtn, "toggle");
+  });
+  function closeFusion() {
+    clearFusionPortraits();
+    fusionPanel.hidden = true;
+    fusionPicked = [];
+    fusionExtracting = false;
+    fusionSessionFused = false;
+    swapTargetId = null;
+    fusionToast.hidden = true;
+    fusionToast.textContent = "";
+  }
+  function renderFusion() {
+    clearFusionPortraits();
+    const entry = entries[selectedIndex], frame = entry ? fusion?.candidates?.(entry.instanceId) : null;
+    const baseSync = entry && fusion?.sync ? fusion.sync(entry.instanceId) : null;
     fusionList.replaceChildren();
+    fusionBaseThumb.replaceChildren();
+    if (Number.isSafeInteger(entry?.identity?.recordIndex)) {
+      const baseArt = createActionPortrait({ species: entry.identity.recordIndex, width: 42, height: 42, still: true, snug: true, lazy: false });
+      fusionBaseThumb.append(baseArt.element);
+      fusionPortraits.push(baseArt);
+    }
+    fusionBaseName.textContent = entry?.displayName ?? "";
+    fusionBaseMeta.textContent = [
+      entry?.grade ? `${uiText("資質")} ${entry.grade}` : null,
+      baseSync ? `★${baseSync.star} · Lv.${baseSync.level}/${baseSync.cap}` : null
+    ].filter(Boolean).join(" · ");
+
     const usable = (frame?.fodders ?? []).filter((fodder) => !fodder.refusal);
     fusionPicked = fusionPicked.filter((id) => usable.some((fodder) => fodder.instanceId === id));
     fusionTitle.textContent = uiText("FUSION_PICK", { count: fusionPicked.length, max: frame?.max ?? 5 });
+    fusionCancel.textContent = uiText(fusionSessionFused ? "FUSION_DONE_CLOSE" : "取消");
+
+    // High-grade S/UR swap callout: warn before consuming a higher-grade S/UR same-line partner
+    const baseGradeRank = GRADE_ORDER[entry?.grade] ?? 0;
+    const higherS = baseGradeRank < GRADE_ORDER.S
+      ? usable
+        .filter((f) => (f.grade === "S" || f.grade === "UR") && entries.some((e) => e.instanceId === f.instanceId))
+        .sort((a, b) => (GRADE_ORDER[b.grade] ?? 0) - (GRADE_ORDER[a.grade] ?? 0) || (b.line ?? 0) - (a.line ?? 0))[0] ?? null
+      : null;
+    swapTargetId = higherS?.instanceId ?? null;
+    fusionSwapBox.hidden = !higherS;
+    if (higherS) {
+      fusionSwapHead.textContent = uiText("FUSION_SWAP_HEAD", { grade: higherS.grade, name: higherS.displayName });
+      fusionSwapHint.textContent = uiText("FUSION_SWAP_HINT", { grade: higherS.grade });
+    }
+
+    const safeIds = safeFoddersOf(frame).map((f) => f.instanceId);
+    fusionSafePick.hidden = safeIds.length === 0;
+    if (safeIds.length > 0) {
+      const allSafePicked = safeIds.every((id) => fusionPicked.includes(id)) && fusionPicked.length === safeIds.length;
+      fusionSafePick.textContent = uiText(allSafePicked ? "FUSION_CLEAR_PICK" : "FUSION_SAFE_PICK");
+      fusionSafePick.setAttribute("aria-pressed", String(allSafePicked));
+    }
+
     for (const fodder of frame?.fodders ?? []) {
       const row = element("label", "cm-partner-fusion__row");
+      if (fodder.refusal) row.dataset.disabled = "true";
+      if (fodder.grade === "S" || fodder.grade === "UR") row.dataset.highGrade = fodder.grade;
       const box = element("input", "cm-partner-fusion__box");
       box.type = "checkbox";
       box.checked = fusionPicked.includes(fodder.instanceId);
       box.disabled = Boolean(fodder.refusal) || (!box.checked && fusionPicked.length >= (frame?.max ?? 5));
       box.dataset.fusionFodder = fodder.instanceId;
+      if (box.checked) row.dataset.checked = "true";
       box.addEventListener("change", () => {
         fusionPicked = box.checked ? [...fusionPicked, fodder.instanceId] : fusionPicked.filter((id) => id !== fodder.instanceId);
         renderFusion();
       });
+      const thumb = element("span", "cm-partner-fusion__thumb");
+      thumb.setAttribute("aria-hidden", "true");
+      const fodderEntry = entries.find((e) => e.instanceId === fodder.instanceId);
+      if (Number.isSafeInteger(fodderEntry?.identity?.recordIndex)) {
+        const fodderArt = createActionPortrait({ species: fodderEntry.identity.recordIndex, width: 38, height: 38, still: true, snug: true, lazy: false });
+        thumb.append(fodderArt.element);
+        fusionPortraits.push(fodderArt);
+      }
       const name = element("span", "cm-partner-fusion__name", "", false);
       name.textContent = fodder.displayName;
       const facts = element("span", "cm-partner-fusion__facts", "", false);
       facts.textContent = fodder.refusal ? uiText(fodder.refusal)
         : [fodder.grade, `Lv.${fodder.level}`, fodder.line < 1 ? "×0.6" : "×1.0"].filter(Boolean).join(" · "); // no grade: no lone "—"
-      row.append(box, name, facts);
+      row.append(box, thumb, name, facts);
       if (box.checked) for (const warning of fodder.warnings ?? []) {
         const note = element("span", "cm-partner-fusion__warning", "", false);
         note.textContent = warning.kind === "LEVEL" ? uiText("FUSION_LOSE_LEVEL", { level: warning.level })
@@ -1022,7 +1247,18 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       }
       fusionList.append(row);
     }
-    if (!(frame?.fodders ?? []).length) fusionList.append(element("p", "cm-partner-fusion__empty", "FUSION_NO_FODDER"));
+    if (!(frame?.fodders ?? []).length) {
+      const emptyBox = element("div", "cm-partner-fusion__empty-box");
+      emptyBox.append(element("p", "cm-partner-fusion__empty", "FUSION_NO_FODDER"));
+      if (typeof onGoHunt === "function") {
+        const goHuntBtn = element("button", "cm-screen-primary cm-partner-fusion__hunt-cta", "FUSION_GO_HUNT_CTA");
+        goHuntBtn.type = "button";
+        goHuntBtn.dataset.fusionGoHunt = "true";
+        goHuntBtn.addEventListener("click", () => { closeFusion(); onGoHunt(); });
+        emptyBox.append(goHuntBtn);
+      }
+      fusionList.append(emptyBox);
+    }
     const extractOpen = Boolean(entry && fusion?.extractOpen?.());
     if (!extractOpen) fusionExtracting = false;
     fusionExtract.hidden = !extractOpen;
@@ -1031,19 +1267,29 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       const extracted = fusionPicked.length ? fusion?.preview?.(entry.instanceId, fusionPicked, { extract: true }) : null;
       fusionConfirm.disabled = !extracted?.extract?.length;
       fusionViz.hidden = true;
+      fusionDeltas.hidden = true;
       fusionPreview.textContent = extracted?.extract?.length ? uiText("FUSION_EXTRACT_PREVIEW", { items: extractList(extracted.extract) }) : "";
       return;
     }
     const preview = entry && fusionPicked.length ? fusion?.preview?.(entry.instanceId, fusionPicked) : null;
     fusionConfirm.disabled = !preview;
-    fusionViz.hidden = !preview?.stars;
+    fusionDeltas.hidden = false;
     if (preview?.stars) {
       const { stars, after } = preview, gained = stars.gained > 0;
+      fusionViz.hidden = false;
       fusionViz.replaceChildren(starPips({ star: stars.before.star, ghost: stars.gained, size: 20 }),
         element("span", "cm-partner-fusion__arrow", "▶", false),
         starLevelGauge({ level: after.level, cap: after.cap, capped: after.capped }),
         gained ? meterGroup(0, stars.after.need, stars.after.points) : meterGroup(stars.before.points, stars.before.need, stars.after.points - stars.before.points));
       fusionViz.dataset.gained = String(stars.gained);
+    } else if (baseSync) {
+      fusionViz.hidden = false;
+      fusionViz.dataset.gained = "0";
+      fusionViz.replaceChildren(starPips({ star: baseSync.star, size: 20 }),
+        starLevelGauge({ level: baseSync.level, cap: baseSync.cap, capped: baseSync.capped }),
+        meterGroup(baseSync.starPoints, baseSync.starNeed));
+    } else {
+      fusionViz.hidden = true;
     }
     const unlockedBreakthroughs = preview
       ? syncBreakthroughsAt(preview.after.level).filter((entry) => entry.level > preview.before.level)
@@ -1051,6 +1297,40 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     const vitalDelta = preview && preview.after.level > preview.before.level
       ? uiText("FUSION_COMBAT_VITAL", { before: syncVitalPercent(preview.before.level), after: syncVitalPercent(preview.after.level) })
       : null;
+
+    // Populate the 4 borderless pastel delta tiles
+    if (preview) {
+      const lvGain = preview.after.level - preview.before.level;
+      deltaLevel.val.textContent = `Lv.${preview.before.level} → Lv.${preview.after.level}`;
+      deltaLevel.pill.hidden = false;
+      deltaLevel.pill.textContent = lvGain > 0 ? `+${lvGain} Lv` : `+${number(preview.amount)} EXP`;
+      const vBefore = syncVitalPercent(preview.before.level), vAfter = syncVitalPercent(preview.after.level);
+      const vDiff = Math.round((vAfter - vBefore) * 10) / 10;
+      deltaVital.val.textContent = `+${vBefore}% → +${vAfter}%`;
+      deltaVital.pill.hidden = !(vDiff > 0);
+      if (vDiff > 0) deltaVital.pill.textContent = `+${vDiff}%`;
+      deltaStar.val.textContent = fusionStarText(preview.stars) ?? (preview.after.capped ? uiText("FUSION_CAPPED") : `+${number(preview.amount)} EXP`);
+      deltaStar.pill.hidden = !(preview.stars?.gained > 0);
+      if (preview.stars?.gained > 0) deltaStar.pill.textContent = `★+${preview.stars.gained}`;
+      const bonusParts = [
+        ...unlockedBreakthroughs.map((b) => uiText("FUSION_BREAKTHROUGH_UNLOCK", { level: b.level })),
+        preview.inherit?.length ? uiText("FUSION_INHERIT", { n: number(preview.inherit.length) }) : null,
+        preview.overflow > 0 ? uiText("FUSION_CRYSTALS", { count: number(preview.overflow) }) : null
+      ].filter(Boolean);
+      deltaBonus.val.textContent = bonusParts[0] ?? (preview.after.next > 0 ? uiText("FUSION_LEFT", { exp: number(preview.after.next - preview.after.exp) }) : "—");
+      deltaBonus.pill.hidden = bonusParts.length <= 1;
+      if (bonusParts.length > 1) deltaBonus.pill.textContent = bonusParts[1];
+    } else {
+      deltaLevel.val.textContent = baseSync ? `Lv.${baseSync.level}` : "—";
+      deltaLevel.pill.hidden = true;
+      deltaVital.val.textContent = baseSync ? `+${syncVitalPercent(baseSync.level)}%` : "—";
+      deltaVital.pill.hidden = true;
+      deltaStar.val.textContent = baseSync ? (baseSync.starNeed > 0 ? `${baseSync.starPoints}/${baseSync.starNeed}` : uiText("STAR_FULL")) : "—";
+      deltaStar.pill.hidden = true;
+      deltaBonus.val.textContent = "—";
+      deltaBonus.pill.hidden = true;
+    }
+
     fusionPreview.textContent = !preview ? ""
       : [`Lv.${preview.before.level} → Lv.${preview.after.level}`, `+${number(preview.amount)} EXP`,
         vitalDelta,
@@ -1079,19 +1359,22 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     starLine.hidden = !sync;
     if (sync) { paintStarStrip(sync, { gained: starUpGained }); starUpGained = 0; }
     fuse.hidden = !fusion;
-    fuse.disabled = usableCount === 0;
+    // Allow opening the sheet at 0 fodders when onGoHunt is wired so the player sees the 1-tap Go Hunt shortcut.
+    fuse.disabled = usableCount === 0 && typeof onGoHunt !== "function";
     fuse.dataset.ready = String(usableCount > 0);
     fuse.textContent = usableCount > 0 ? uiText("FUSION_READY_COUNT", { count: usableCount }) : uiText("FUSE");
-    fuse.title = fusion && fuse.disabled ? uiText("FUSION_NO_FODDER") : "";
+    fuse.title = fusion && usableCount === 0 ? uiText("FUSION_NO_FODDER") : "";
   }
   fuse.addEventListener("click", () => {
     if (!entries[selectedIndex] || fuse.disabled) return;
     editor.hidden = true; closeRebirth();
     fusionMessage.textContent = "";
+    fusionToast.hidden = true;
+    fusionToast.textContent = "";
+    fusionSessionFused = false;
     fusionPicked = [];
     renderFusion();
     fusionPanel.hidden = false;
-    fusionPanel.scrollIntoView?.({ block: "center" });
   });
   fusionCancel.addEventListener("click", () => closeFusion());
   fusionConfirm.addEventListener("click", () => {
@@ -1099,23 +1382,39 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     if (!entry || !fusionPicked.length) return;
     const extracting = fusionExtracting;
     const result = fusion?.fuse?.(entry.instanceId, [...fusionPicked], extracting ? { extract: true } : undefined);
-    closeFusion();
-    if (!result?.ok) { fusionMessage.textContent = uiText(result?.reason === "SAVE_FAILED" ? "FUSION_SAVE_FAILED" : result?.reason ?? "FUSION_NO_FODDER"); return; }
+    if (!result?.ok) {
+      const errText = uiText(result?.reason === "SAVE_FAILED" ? "FUSION_SAVE_FAILED" : result?.reason ?? "FUSION_NO_FODDER");
+      fusionMessage.textContent = errText;
+      fusionToast.textContent = errText;
+      fusionToast.dataset.kind = "error";
+      fusionToast.hidden = false;
+      return;
+    }
+    fusionPicked = [];
+    fusionSessionFused = true;
     if (result.extract) {
       // 萃取: the base keeps its EXP; the receipt lists what went into the bag, with the smelt cue.
-      fusionMessage.textContent = uiText("FUSION_EXTRACTED", { items: extractList(result.extract) });
+      const msg = uiText("FUSION_EXTRACTED", { items: extractList(result.extract) });
+      fusionMessage.textContent = msg;
+      fusionToast.textContent = msg;
+      fusionToast.dataset.kind = "success";
+      fusionToast.hidden = false;
       requestArcadeFx(fusionMessage, "gacha-smelt");
       if (Array.isArray(result.entries)) {
         entries = result.entries;
         selectedIndex = Math.max(0, entries.findIndex((row) => row.instanceId === entry.instanceId));
       }
-      renderList(); renderDetail(); refreshControls();
+      renderList(); renderDetail(); refreshControls(); renderFusion();
       return;
     }
     // 傳承: the receipt names what the base took, as the preview did.
-    fusionMessage.textContent = `${entry.displayName ?? ""} Lv.${result.gain.before.level} → Lv.${result.gain.after.level} · +${number(result.gain.amount)} EXP`
+    const summary = `${entry.displayName ?? ""} Lv.${result.gain.before.level} → Lv.${result.gain.after.level} · +${number(result.gain.amount)} EXP`
       + (fusionStarText(result.gain.stars) ? ` · ${fusionStarText(result.gain.stars)}` : "")
       + (result.inherit?.length ? ` · ${uiText("FUSION_INHERIT", { n: number(result.inherit.length) })}` : "");
+    fusionMessage.textContent = summary;
+    fusionToast.textContent = uiText("FUSION_TOAST_SUCCESS", { summary });
+    fusionToast.dataset.kind = "success";
+    fusionToast.hidden = false;
     // R3: the moment it pays off. A star gained is a ceremony (the fusion is already saved); otherwise the strip
     // flashes with the level-up or sparkle cue.
     const stars = result.gain.stars, leveled = result.gain.after.level > result.gain.before.level;
@@ -1144,6 +1443,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     renderList();
     renderDetail();
     refreshControls();
+    // Stay open in the Fusion Bottom Sheet so the player can keep fusing or tap Go Hunt immediately.
+    renderFusion();
   });
   rebirth.addEventListener("click", () => {
     const entry = entries[selectedIndex];
@@ -1219,7 +1520,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     footer.append(goBattle);
   }
 
-  shell.append(list, controls, controlsNote, editor, rebirthPanel, rebirthMessage, fusionPanel, fusionMessage, detail, footer);
+  shell.append(filterBar, list, controls, controlsNote, editor, rebirthPanel, rebirthMessage, fusionPanel, fusionMessage, detail, footer);
   root.append(shell);
   renderList();
   renderDetail();
@@ -1240,7 +1541,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       });
     },
     dispose() {
-      motion.dispose(); dismissRunner();
+      motion.dispose(); dismissRunner(); clearFusionPortraits();
       starCeremony?.dispose(); starCeremony = null;
       root.replaceChildren();
       root.className = "";
