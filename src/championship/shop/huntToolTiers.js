@@ -54,10 +54,11 @@ export const HUNT_TOOL_FAMILIES = deepFreeze([
   gear("mine", 46, 24000),
   gear("trap", 48, 44000),
   { familyId: "memory-card", kind: "MEMORY", records: [50, 51, 52],
-    capacityG: [32, 64, 96, 128, 160, 200, 256],
-    // Level 0 is the starting 32 G card; the first three sizes keep their ROM prices.
-    priceBits: [2450, 4850, 9850, 150000, 350000, 800000, 1800000],
-    priceDiamonds: [null, null, null, 300, 500, 800, 1200] }
+    // HUNT_MULTI_CATCH_20261227: starting 60 G holds 3 early wilds; Lv.1 100 G unlocks at Rank 1 for 2,400 Bits.
+    capacityG: [60, 100, 140, 180, 220, 260, 320],
+    priceBits: [2450, 2400, 9850, 150000, 350000, 800000, 1800000],
+    priceDiamonds: [null, null, null, 300, 500, 800, 1200],
+    unlockRankOverrides: [null, 1, null, null, null, null, null] }
 ]);
 
 const BY_ID = new Map(HUNT_TOOL_FAMILIES.map(family => [family.familyId, family]));

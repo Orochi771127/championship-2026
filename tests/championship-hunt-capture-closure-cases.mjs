@@ -286,10 +286,10 @@ test("the ranch's capacity in G decides who comes home; the catch waits on the c
 
 // Owner 2026-12-24: 「請把狩獵記憶卡從擴充土地取消」 -- land widens the ranch; the hunt card's room comes from the Shop's card only.
 test("land steps leave the hunt memory card as it was", async () => {
-  // A 32 G card takes a 32 G partner and refuses a 33 G one, with no land bought and with three steps (24 G of ranch room).
-  const card32 = [{ itemId: "championship:2026:hunt-memory:card-32", quantity: 1 }];
-  for (const [steps, gCost, accepted] of [[0, 32, true], [0, 33, false], [3, 32, true], [3, 33, false]]) {
-    const app = appFor(storage(), { playtestPolicy: FRIENDS_PLAYTEST_POLICY, huntStartingInventory: card32,
+  // Starting 60 G card (HUNT_MULTI_CATCH_20261227) takes a 60 G partner and refuses a 61 G one, with no land bought and with three steps (24 G of ranch room).
+  const card0 = [{ itemId: "championship:2026:hunt-memory:card-32", quantity: 1 }];
+  for (const [steps, gCost, accepted] of [[0, 60, true], [0, 61, false], [3, 60, true], [3, 61, false]]) {
+    const app = appFor(storage(), { playtestPolicy: FRIENDS_PLAYTEST_POLICY, huntStartingInventory: card0,
       huntCaptureReplay: { mode: "NATIVE_DATAFLOW_REPLAY", records: [{ ...record(), gCost }] } });
     await app.newGame();
     app.openCageEdit();

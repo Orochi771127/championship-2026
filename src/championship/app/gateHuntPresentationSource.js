@@ -334,6 +334,12 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       successAuthority: result.successAuthority,
       collectionCount: result.collectionCount,
       commitError: result.commitError ?? null,
+      originGateId: result.originGateId ?? null,
+      gateName: result.gateName ?? null,
+      scavenged: result.scavenged ?? null,
+      comboBits: Number.isSafeInteger(result.comboBits) ? result.comboBits : 0,
+      projectedTamerExp: Number.isSafeInteger(result.projectedTamerExp) ? result.projectedTamerExp : 0,
+      stagedFusionCount: Number.isSafeInteger(result.stagedFusionCount) ? result.stagedFusionCount : 0,
       rows,
       ranchCapacity: result.ranchCapacity,
       pendingFusion: result.pendingFusion ? {
@@ -685,6 +691,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
     requestHuntResultFusion(key) { app.requestHuntResultFusion(key); return commit(); },
     cancelHuntResultFusion() { app.cancelHuntResultFusion(); return commit(); },
     confirmHuntResultFusion(baseId, sourceKey) { app.confirmHuntResultFusion(baseId, sourceKey); return commit(); },
+    autoFuseSafeHuntCatches() { const receipt = app.autoFuseSafeHuntCatches?.() ?? { ok: false, fusedCount: 0, totalExp: 0 }; commit(); return receipt; },
     useHuntChrono() {
       app.useHuntChrono?.();
       return commit();
