@@ -1464,7 +1464,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       compassLevel.effect.textContent = uiText("COMPASS_LEVEL_EFFECT");
 
       compassStar.card.dataset.priority = isCapped && !isMaxStar ? "now" : "idle";
-      compassStar.card.disabled = isMaxStar || (usableCount === 0 && typeof onGoHunt !== "function");
+      // A five-star partner still takes EXP: with material at hand this card is its only way into the fusion panel.
+      compassStar.card.disabled = usableCount === 0 && (isMaxStar || typeof onGoHunt !== "function");
       compassStar.badge.textContent = isMaxStar ? uiText("STAR_FULL") : `★${sync.star} → ★${Math.min(5, sync.star + 1)}`;
       compassStar.title.textContent = uiText(usableCount > 0 ? "COMPASS_STAR_TITLE_FUSE" : "COMPASS_STAR_TITLE_HUNT");
       compassStar.where.textContent = usableCount > 0

@@ -113,8 +113,8 @@ test('app: without the keystone a fusion pays Sync EXP only and the base keeps i
 
 test('the Hunt Result fusions hand over on the candidates only, and both previews say how many stats rise', () => {
   const app = source('src/championship/app/championshipStandaloneApp.js');
-  assert.match(app, /let candidateCreature = creature;\s*for \(const fusion of stagedFusions\) \{/);
-  assert.match(app, /const inherited = fusionInheritOf\(fusion\.baseId, profile, \[fusion\.grade\]\);/);
+  assert.match(app, /let candidateCreature = creature;\s*for \(const press of stagedFusionPresses\(stagedFusions\)\) \{/);
+  assert.match(app, /const inherited = fusionInheritOf\(baseId, profile, press\.map\(\(fusion\) => fusion\.grade\), partnerGradeOf\(candidateSync, baseId\)\);/);
   assert.match(app, /status = savePort\.save\(\{ \.\.\.liveSaveRequest\(revision \+ 1\), snapshot: candidateSnapshot, creature: candidateCreature,/);
   assert.match(app, /raising = candidateRaising; creature = candidateCreature; instanceIdentity = candidateIdentity; revision \+= 1;/);
   assert.match(app, /if\(!profile\|\|!hasKeystone\(talentState\(\),'breeder\.inherit'\)\)return null;/);
