@@ -489,16 +489,17 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     const speciesLabel = Number.isInteger(event.speciesIndex) ? speciesName(event.speciesIndex) : "";
     const isReborn = event.kind === "REBORN";
     const isProtected = isReborn && event.protectedRebirth === true;
+    const kept = event.firstPartner === true ? "FIRST" : "PROTECTED";
     const causeCode = event.cause || "LIFETIME_END";
     writeData(departureCard, "kind", isProtected ? "protected" : isReborn ? "reborn" : "disappeared");
     writeData(departureCard, "cause", causeCode);
-    writeText(departureKicker, uiText(isProtected ? "DEPARTURE_KICKER_PROTECTED" : isReborn ? "DEPARTURE_KICKER_REBORN" : "DEPARTURE_KICKER_DISAPPEARED"));
+    writeText(departureKicker, uiText(isProtected ? `DEPARTURE_KICKER_${kept}` : isReborn ? "DEPARTURE_KICKER_REBORN" : "DEPARTURE_KICKER_DISAPPEARED"));
     writeText(departureTitle, uiText(isReborn ? "DEPARTURE_TITLE_REBORN" : "DEPARTURE_TITLE_DISAPPEARED", { name }));
     writeText(departureSpecies, speciesLabel && speciesLabel !== name ? speciesLabel : "");
     writeHidden(departureSpecies, !departureSpecies.textContent);
     writeText(departureCause, uiText(`DEPARTURE_CAUSE_${causeCode}`));
     const noteText = isProtected
-      ? uiText("DEPARTURE_NOTE_PROTECTED", { level: event.preservedLevel ?? 1, star: event.preservedStar ?? 1 })
+      ? uiText(`DEPARTURE_NOTE_${kept}`, { level: event.preservedLevel ?? 1, star: event.preservedStar ?? 1 })
       : isReborn ? uiText("DEPARTURE_NOTE_REBORN") : uiText("DEPARTURE_NOTE_DISAPPEARED");
     writeText(departureNote, noteText);
     writeText(departureOk, uiText("DEPARTURE_CARD_OK"));

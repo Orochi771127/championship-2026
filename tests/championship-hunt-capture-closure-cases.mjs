@@ -232,13 +232,17 @@ test("full Home can replace an exact collection individual; failed save preserve
   await restored.dispose();
 });
 
-test("starter release removes canonical resident membership and survives save/Continue without resurrection", async () => {
+test("the first partner cannot be released: refused on the result, still at home after the save and Continue", async () => {
   const store = storage(), app = appFor(store); await app.newGame(); app.save();
   const starter = app.getRaisingInstances().find((entry) => entry.source.kind === "STARTER");
   app.select(starter.instanceId); await enter(app); const { runtime } = card(app); app.exitHunt();
-  const before = app.getSnapshot(), raising = app.getRaisingState();
-  assert.equal(app.requestHuntResultRelease(`home:${starter.instanceId}`), true);
-  app.confirmHuntResultRelease(); store.fail = true;
+  const before = app.getSnapshot(), raising = app.getRaisingState(), key = `home:${starter.instanceId}`;
+  const row = app.getHuntResult().rows.find((entry) => entry.key === key);
+  assert.deepEqual([row.isFirstPartner, row.canRelease, row.canFuse, row.refusal], [true, false, false, "FUSION_ACTIVE_PARTNER"]);
+  assert.equal(app.requestHuntResultRelease(key), false);
+  assert.equal(app.confirmHuntResultRelease(), false);
+  assert.equal(app.requestHuntResultFusion(key), false);
+  store.fail = true;
   assert.equal(app.confirmHuntResult(), "HUNT_RESULT");
   assert.equal(app.getSnapshot(), before); assert.equal(app.getRaisingState(), raising);
   assert.equal(runtime.getOnCardEntries().length, 1);
@@ -252,16 +256,13 @@ test("starter release removes canonical resident membership and survives save/Co
   });
   assert.equal(app.confirmHuntResult(), "RAISING_HOME"); unsubscribe();
   assert.deepEqual(await Promise.all(reentrantLifecycle), [null, null, false]);
-  assert.equal(app.getSnapshot().residents.some((entry) => entry.residentId === starter.instanceId), false);
-  assert.equal(app.resolveRaisingInstance(starter.instanceId), null);
-  assert.equal(app.getSelectedCreatureId(), null);
-  assert.equal(app.getRaisingState().assignments[starter.instanceId], undefined);
+  assert.ok(app.getSnapshot().residents.some((entry) => entry.residentId === starter.instanceId));
+  assert.ok(app.resolveRaisingInstance(starter.instanceId));
+  assert.equal(app.getSelectedCreatureId(), starter.instanceId);
   const expected = app.getRaisingInstances(); await app.dispose();
   const restored = appFor(store); await restored.continueGame();
-  assert.equal(restored.resolveRaisingInstance(starter.instanceId), null);
+  assert.ok(restored.resolveRaisingInstance(starter.instanceId));
   assert.deepEqual(restored.getRaisingInstances(), expected);
-  assert.equal(restored.getSnapshot().selectedResidentId, null);
-  restored.advanceClock({ units: 400 }); assert.equal(restored.save().phase, "SAVED");
   await restored.dispose();
 });
 

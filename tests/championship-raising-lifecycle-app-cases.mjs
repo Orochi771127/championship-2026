@@ -252,34 +252,74 @@ test('Batch 1: New-Player Protection converts collapse expiry into egg rebirth p
   await app.dispose();
 });
 
+// A veteran's ranch (tamer level 15, two partners): New-Player Protection is off. `who` is the partner that collapsed.
+async function veteranRanch(who,patch){
+  const options={catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()};
+  const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,...options});
+  await initial.newGame({trainerName:'Vet',eggName:'阿火'});await hatch(initial);initial.save();await initial.dispose();
+  const [key,text]=[...h.data][0],save=JSON.parse(text),first=save.creature.creatureId,buddyId='collection:buddy-1';
+  const form=()=>structuredClone(constructNativeIndividualForm(save.creature.nativeProfile,34,{next:()=>51}));
+  const own=form(),buddy=form();
+  for(const [k,v] of Object.entries(patch))(who==='first'?own:buddy).fields[k]=v;
+  save.creature.nativeProfile=own;save.creature.speciesId='species-034';
+  save.raising.collection=[{instanceId:buddyId,speciesId:'species-034',displayName:'小藍',origin:'HUNT',nativeProfile:buddy}];
+  save.raising.assignments[buddyId]=save.raising.assignments[first];
+  save.progression.tamerTalents={version:1,level:15,exp:0,ranks:{},overdriveLevel:0,daily:{day:null,battle:0,hunt:0,care:0}};
+  save.progression.syncLevels={version:1,crystals:0,partners:{[first]:{level:23,exp:20,rebirths:0,star:3,starPoints:0}}};
+  h.data.set(key,JSON.stringify(save));
+  const open=()=>createChampionshipStandaloneApp({storage:h.storage,...options}),app=open();
+  assert.ok(await app.continueGame());
+  return {app,open,first,buddyId};
+}
+const COLLAPSES=[
+  ['injury',{'134':1,'180':1200,'13c':1,'188':1441,'024':0},'COLLAPSE_INJURY'],
+  ['hunger',{'008':2,'184':1200,'13c':1,'188':1441,'024':0},'COLLAPSE_HUNGER'],
+  ['lowHp',{'050':1,'13c':1,'188':1441,'024':0},'COLLAPSE_LOW_HP']
+];
+
 test('Batch 1: outside New-Player Protection, each collapse cause (injury/hunger/low HP) reports exact name and cause on disappearance',async()=>{
-  for(const [label,patch,expectedCause] of [
-    ['injury',{'134':1,'180':1200,'13c':1,'188':1441,'024':0},'COLLAPSE_INJURY'],
-    ['hunger',{'008':2,'184':1200,'13c':1,'188':1441,'024':0},'COLLAPSE_HUNGER'],
-    ['lowHp',{'050':1,'13c':1,'188':1441,'024':0},'COLLAPSE_LOW_HP']
-  ]){
-    const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
-    await initial.newGame({trainerName:'Vet',eggName:'阿火'});await hatch(initial);initial.save();await initial.dispose();
-    const [key,text]=[...h.data][0],save=JSON.parse(text),id=save.creature.creatureId;
-    const p=structuredClone(constructNativeIndividualForm(save.creature.nativeProfile,34,{next:()=>51}));
-    for(const [k,v] of Object.entries(patch))p.fields[k]=v;
-    save.creature.nativeProfile=p;save.creature.speciesId='species-034';
-    // Add a second healthy partner and raise Tamer Level to 15 (Rank 3) so New-Player Protection is off.
-    const buddy=structuredClone(constructNativeIndividualForm(save.creature.nativeProfile,34,{next:()=>51}));
-    save.raising.collection=[{instanceId:'collection:buddy-1',speciesId:'species-034',displayName:'小藍',origin:'HUNT',nativeProfile:buddy}];
-    save.raising.assignments['collection:buddy-1']=save.raising.assignments[id];
-    save.progression.tamerTalents={version:1,level:15,exp:0,ranks:{},overdriveLevel:0,daily:{day:null,battle:0,hunt:0,care:0}};
-    h.data.set(key,JSON.stringify(save));
-    const app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
-    assert.ok(await app.continueGame());
+  for(const [label,patch,expectedCause] of COLLAPSES){
+    const {app,first,buddyId}=await veteranRanch('buddy',patch);
     for(let i=0;i<360&&app.getRaisingLifecycleFrame().message?.kind!=='DISAPPEARED';i++)frames(app,1);
     const msg=app.getRaisingLifecycleFrame().message;
     assert.equal(msg?.kind,'DISAPPEARED',label);
     assert.equal(msg?.cause,expectedCause,label);
-    assert.equal(msg?.partnerName,'阿火',label);
+    assert.equal(msg?.partnerName,'小藍',label);
     assert.equal(msg?.speciesIndex,34,label);
+    assert.deepEqual(app.getRaisingInstances().map(entry=>entry.instanceId),[first],label);
+    assert.equal(app.resolveRaisingInstance(buddyId),null,label);
     await app.dispose();
   }
+});
+
+test('the first partner never disappears: a veteran\'s collapsed one turns into an egg with its level and stars',async()=>{
+  for(const [label,patch,expectedCause] of [...COLLAPSES,['illness',{'138':1,'180':1200,'13c':1,'188':1441,'024':0},'COLLAPSE_ILLNESS']]){
+    const {app,open,first}=await veteranRanch('first',patch);
+    for(let i=0;i<360&&!['REBORN','DISAPPEARED'].includes(app.getRaisingLifecycleFrame().message?.kind);i++)frames(app,1);
+    const msg=app.getRaisingLifecycleFrame().message;
+    assert.deepEqual([msg?.kind,msg?.cause,msg?.instanceId,msg?.firstPartner,msg?.protectedRebirth],['REBORN',expectedCause,first,true,true],label);
+    assert.deepEqual([msg.preservedLevel,msg.preservedStar,app.getSyncLevel(first).level,app.getSyncLevel(first).star],[23,3,23,3],label);
+    assert.equal(app.save().phase,'SAVED');await app.dispose();
+    const again=open();assert.ok(await again.continueGame());
+    assert.ok(again.resolveRaisingInstance(first),label);
+    assert.deepEqual([again.getSyncLevel(first).level,again.getSyncLevel(first).star],[23,3],label);
+    await again.dispose();
+  }
+});
+
+test('the level a protected egg keeps survives a save and a restart in the middle of the show',async()=>{
+  const {app,open,first}=await veteranRanch('first',COLLAPSES[1][1]),running=(one)=>Boolean(one.getRaisingActorFrame(first)?.evolution);
+  for(let i=0;i<120&&!running(app);i++)frames(app,1);
+  assert.equal(running(app),true,'the show runs');
+  assert.equal(app.save().phase,'SAVED');
+  assert.deepEqual([app.getSyncLevel(first).level,app.getSyncLevel(first).star],[23,3],'read during the show');
+  await app.dispose();
+  const again=open();assert.ok(await again.continueGame());
+  assert.deepEqual([again.getSyncLevel(first).level,again.getSyncLevel(first).star],[23,3],'after the restart');
+  for(let i=0;i<360&&again.getRaisingLifecycleFrame().message?.kind!=='REBORN';i++)frames(again,1);
+  const msg=again.getRaisingLifecycleFrame().message;
+  assert.deepEqual([msg?.kind,msg?.preservedLevel,again.getSyncLevel(first).level],['REBORN',23,23]);
+  await again.dispose();
 });
 
 test('Batch 1: 3v3 grantArenaSync increments battle count (024) & wins (028) and manual rebirth reports PLAYER_REBIRTH',async()=>{
