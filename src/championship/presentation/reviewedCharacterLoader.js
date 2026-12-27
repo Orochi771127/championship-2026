@@ -193,7 +193,7 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
       if(usage!=='arena' || disposed || !renderer.texture?.initSource) return;
       const pages=new Set();
       for(const clip of document.clips) {
-        if(clip.mode!=='arena' || !actions.includes(clip.action)) continue;
+        if(clip.mode!=='arena' || !actions.includes(clip.action.split('-')[0])) continue; // 'melee' takes its blows ('melee-kick' ...) along
         for(const frame of clip.frames) {
           const source=textures.get(frame.assetId)?.source;
           if(source) pages.add(source);

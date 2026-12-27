@@ -4,68 +4,36 @@
   "reviewedOn": "2026-11-29",
   "entries": [
     {
-      "displayCode": "AW08",
+      "displayCode": "GR03",
       "usage": "arena",
-      "clip": "aw08-cp:arena:L:hurt",
-      "frame": "aw08-cp-arena-0556",
+      "clip": "gr03-cp:arena:L:hurt",
+      "frame": "gr03-rd-L-h1",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "These near-frontal cylindrical hurt keys lean in opposite directions; the crown, visor and staff remain on consistent body sides within each heading."
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     },
     {
-      "displayCode": "AW08",
+      "displayCode": "GR03",
       "usage": "arena",
-      "clip": "aw08-cp:arena:L:hurt",
-      "frame": "aw08-cp-arena-0557",
+      "clip": "gr03-cp:arena:L:hurt",
+      "frame": "gr03-rd-L-h2",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "These near-frontal cylindrical hurt keys lean in opposite directions; the crown, visor and staff remain on consistent body sides within each heading."
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     },
     {
-      "displayCode": "AW08",
+      "displayCode": "GR03",
       "usage": "arena",
-      "clip": "aw08-cp:arena:R:hurt",
-      "frame": "aw08-cp-arena-0558-mirror",
+      "clip": "gr03-cp:arena:R:hurt",
+      "frame": "gr03-rd-L-h1-mirror",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "These near-frontal cylindrical hurt keys lean in opposite directions; the crown, visor and staff remain on consistent body sides within each heading."
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     },
     {
-      "displayCode": "AW08",
+      "displayCode": "GR03",
       "usage": "arena",
-      "clip": "aw08-cp:arena:R:hurt",
-      "frame": "aw08-cp-arena-0559-mirror",
+      "clip": "gr03-cp:arena:R:hurt",
+      "frame": "gr03-rd-L-h2-mirror",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "These near-frontal cylindrical hurt keys lean in opposite directions; the crown, visor and staff remain on consistent body sides within each heading."
-    },
-    {
-      "displayCode": "AW34",
-      "usage": "general",
-      "clip": "main:2",
-      "frame": "aw34-cp-general-0000",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
-    },
-    {
-      "displayCode": "AW34",
-      "usage": "general",
-      "clip": "main:2",
-      "frame": "aw34-cp-general-0004",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
-    },
-    {
-      "displayCode": "AW34",
-      "usage": "general",
-      "clip": "main:3",
-      "frame": "aw34-cp-general-0000",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
-    },
-    {
-      "displayCode": "AW34",
-      "usage": "general",
-      "clip": "main:3",
-      "frame": "aw34-cp-general-0004",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     },
     {
       "displayCode": "GR05",
@@ -86,50 +54,114 @@
     {
       "displayCode": "GR11",
       "usage": "arena",
-      "clip": "gr11-cp:arena:DL:faint",
-      "frame": "gr11-cp-faint-L-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
+      "clip": "gr11-cp:arena:DL:hurt",
+      "frame": "gr11-rd-DL-h1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     },
     {
       "displayCode": "GR11",
       "usage": "arena",
-      "clip": "gr11-cp:arena:DR:faint",
-      "frame": "gr11-cp-faint-R-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
+      "clip": "gr11-cp:arena:DL:hurt",
+      "frame": "gr11-rd-DL-h2",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     },
     {
       "displayCode": "GR11",
       "usage": "arena",
-      "clip": "gr11-cp:arena:L:faint",
-      "frame": "gr11-cp-faint-L-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
+      "clip": "gr11-cp:arena:DR:hurt",
+      "frame": "gr11-rd-DL-h1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     },
     {
       "displayCode": "GR11",
       "usage": "arena",
-      "clip": "gr11-cp:arena:R:faint",
-      "frame": "gr11-cp-faint-R-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
+      "clip": "gr11-cp:arena:DR:hurt",
+      "frame": "gr11-rd-DL-h2-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     },
     {
       "displayCode": "GR11",
       "usage": "arena",
-      "clip": "gr11-cp:arena:UL:faint",
-      "frame": "gr11-cp-faint-L-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
+      "clip": "gr11-cp:arena:L:hurt",
+      "frame": "gr11-rd-L-h1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     },
     {
       "displayCode": "GR11",
       "usage": "arena",
-      "clip": "gr11-cp:arena:UR:faint",
-      "frame": "gr11-cp-faint-R-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
+      "clip": "gr11-cp:arena:L:hurt",
+      "frame": "gr11-rd-L-h2",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:R:hurt",
+      "frame": "gr11-rd-L-h1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:R:hurt",
+      "frame": "gr11-rd-L-h2-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:UL:hurt",
+      "frame": "gr11-rd-UL-h1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:UL:hurt",
+      "frame": "gr11-rd-UL-h2",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:UR:hurt",
+      "frame": "gr11-rd-UL-h1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:UR:hurt",
+      "frame": "gr11-rd-UL-h2-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "GR21",
+      "usage": "arena",
+      "clip": "gr21-cp:arena:L:melee-dive",
+      "frame": "gr21-rd-L-m6",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "GR21",
+      "usage": "arena",
+      "clip": "gr21-cp:arena:R:melee-dive",
+      "frame": "gr21-rd-L-m6-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
     },
     {
       "displayCode": "GR28",
@@ -148,20 +180,20 @@
       "verdict": "NOT_A_FACING_ERROR"
     },
     {
-      "displayCode": "MA01",
+      "displayCode": "GR40",
       "usage": "arena",
-      "clip": "ma01-cp:arena:L:melee",
-      "frame": "ma01-cp-arena-0159",
+      "clip": "gr40-cp:arena:L:melee-dive",
+      "frame": "gr40-rd-L-m6",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "The melee dive flattens the torso and spreads both wings; the horned muzzle still points along the clip heading, with no left/right reversal."
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
     },
     {
-      "displayCode": "MA01",
+      "displayCode": "GR40",
       "usage": "arena",
-      "clip": "ma01-cp:arena:R:melee",
-      "frame": "ma01-cp-arena-0173-mirror",
+      "clip": "gr40-cp:arena:R:melee-dive",
+      "frame": "gr40-rd-L-m6-mirror",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "The melee dive flattens the torso and spreads both wings; the horned muzzle still points along the clip heading, with no left/right reversal."
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
     },
     {
       "displayCode": "MA04",
@@ -180,6 +212,62 @@
       "note": "Both General keys face left; the second lowers the head and spreads the forelegs into a crouch while the raised club tail changes the silhouette."
     },
     {
+      "displayCode": "MA07",
+      "usage": "arena",
+      "clip": "ma07-cp:arena:L:hurt",
+      "frame": "ma07-rd-L-h1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA07",
+      "usage": "arena",
+      "clip": "ma07-cp:arena:L:hurt",
+      "frame": "ma07-rd-L-h2",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA07",
+      "usage": "arena",
+      "clip": "ma07-cp:arena:R:hurt",
+      "frame": "ma07-rd-L-h1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA07",
+      "usage": "arena",
+      "clip": "ma07-cp:arena:R:hurt",
+      "frame": "ma07-rd-L-h2-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA15",
+      "usage": "arena",
+      "clip": "ma15-cp:arena:L:melee-dive",
+      "frame": "ma15-rd-L-xd1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The blow turns the trunk; the head and the striking part still face the heading."
+    },
+    {
+      "displayCode": "MA15",
+      "usage": "arena",
+      "clip": "ma15-cp:arena:R:melee-dive",
+      "frame": "ma15-rd-L-xd1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The blow turns the trunk; the head and the striking part still face the heading."
+    },
+    {
+      "displayCode": "MA22",
+      "usage": "general",
+      "clip": "main:30",
+      "frame": "ma22-cp-general-0038",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The head stays left-facing while the body changes from a forward crouch to a front-three-quarter cheer jump with raised arms and a wide cape."
+    },
+    {
       "displayCode": "MA22",
       "usage": "general",
       "clip": "main:30",
@@ -190,7 +278,7 @@
     {
       "displayCode": "MA22",
       "usage": "general",
-      "clip": "main:30",
+      "clip": "sub:9",
       "frame": "ma22-cp-general-0038",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The head stays left-facing while the body changes from a forward crouch to a front-three-quarter cheer jump with raised arms and a wide cape."
@@ -204,17 +292,25 @@
       "note": "The head stays left-facing while the body changes from a forward crouch to a front-three-quarter cheer jump with raised arms and a wide cape."
     },
     {
-      "displayCode": "MA22",
-      "usage": "general",
-      "clip": "sub:9",
-      "frame": "ma22-cp-general-0038",
+      "displayCode": "MA30",
+      "usage": "arena",
+      "clip": "ma30-cp:arena:L:melee-bite",
+      "frame": "ma30-rd-L-xb1",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "The head stays left-facing while the body changes from a forward crouch to a front-three-quarter cheer jump with raised arms and a wide cape."
+      "note": "The blow turns the trunk; the head and the striking part still face the heading."
+    },
+    {
+      "displayCode": "MA30",
+      "usage": "arena",
+      "clip": "ma30-cp:arena:R:melee-bite",
+      "frame": "ma30-rd-L-xb1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The blow turns the trunk; the head and the striking part still face the heading."
     },
     {
       "displayCode": "MA31",
       "usage": "general",
-      "clip": "main:10",
+      "clip": "main:8",
       "frame": "ma31-cp-general-0008",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The head remains left-facing in both keys; the orbiting blue rings and yellow satellites move across the body and dominate silhouette overlap."
@@ -222,7 +318,7 @@
     {
       "displayCode": "MA31",
       "usage": "general",
-      "clip": "main:10",
+      "clip": "main:8",
       "frame": "ma31-cp-general-0010",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The head remains left-facing in both keys; the orbiting blue rings and yellow satellites move across the body and dominate silhouette overlap."
@@ -230,7 +326,7 @@
     {
       "displayCode": "MA31",
       "usage": "general",
-      "clip": "main:8",
+      "clip": "main:10",
       "frame": "ma31-cp-general-0008",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The head remains left-facing in both keys; the orbiting blue rings and yellow satellites move across the body and dominate silhouette overlap."
@@ -238,7 +334,7 @@
     {
       "displayCode": "MA31",
       "usage": "general",
-      "clip": "main:8",
+      "clip": "main:10",
       "frame": "ma31-cp-general-0010",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The head remains left-facing in both keys; the orbiting blue rings and yellow satellites move across the body and dominate silhouette overlap."
@@ -274,6 +370,102 @@
       "frame": "ma33-cp-general-0022",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The dragon head and open muzzle remain left-facing; only the coiled tail swings to the opposite side of the upright body."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "arena",
+      "clip": "ma33-cp:arena:DL:melee",
+      "frame": "ma33-rd-DL-m4",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "arena",
+      "clip": "ma33-cp:arena:DR:melee",
+      "frame": "ma33-rd-DL-m4-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "arena",
+      "clip": "ma33-cp:arena:L:melee",
+      "frame": "ma33-rd-L-m4",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "arena",
+      "clip": "ma33-cp:arena:R:melee",
+      "frame": "ma33-rd-L-m4-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "arena",
+      "clip": "ma33-cp:arena:DL:hurt",
+      "frame": "ma33-rd-DL-h1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "arena",
+      "clip": "ma33-cp:arena:DL:hurt",
+      "frame": "ma33-rd-DL-h2",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "arena",
+      "clip": "ma33-cp:arena:DR:hurt",
+      "frame": "ma33-rd-DL-h1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "arena",
+      "clip": "ma33-cp:arena:DR:hurt",
+      "frame": "ma33-rd-DL-h2-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:2",
+      "frame": "ma37-cp-general-0004",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:2",
+      "frame": "ma37-cp-general-0005",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:3",
+      "frame": "ma37-cp-general-0004",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:3",
+      "frame": "ma37-cp-general-0005",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
     },
     {
       "displayCode": "MA37",
@@ -294,22 +486,6 @@
     {
       "displayCode": "MA37",
       "usage": "general",
-      "clip": "main:2",
-      "frame": "ma37-cp-general-0004",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
-    },
-    {
-      "displayCode": "MA37",
-      "usage": "general",
-      "clip": "main:2",
-      "frame": "ma37-cp-general-0005",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
-    },
-    {
-      "displayCode": "MA37",
-      "usage": "general",
       "clip": "main:29",
       "frame": "ma37-cp-general-0039",
       "verdict": "NOT_A_FACING_ERROR",
@@ -320,22 +496,6 @@
       "usage": "general",
       "clip": "main:29",
       "frame": "ma37-cp-general-0040",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
-    },
-    {
-      "displayCode": "MA37",
-      "usage": "general",
-      "clip": "main:3",
-      "frame": "ma37-cp-general-0004",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
-    },
-    {
-      "displayCode": "MA37",
-      "usage": "general",
-      "clip": "main:3",
-      "frame": "ma37-cp-general-0005",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
     },
@@ -406,6 +566,22 @@
     {
       "displayCode": "MA50",
       "usage": "general",
+      "clip": "main:29",
+      "frame": "ma50-cp-general-0036",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
+    },
+    {
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "main:29",
+      "frame": "ma50-cp-general-0037",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
+    },
+    {
+      "displayCode": "MA50",
+      "usage": "general",
       "clip": "sub:7",
       "frame": "ma50-cp-general-0034",
       "verdict": "NOT_A_FACING_ERROR",
@@ -420,34 +596,98 @@
       "note": "The lion keeps its muzzle to the left; crouching, raised fists and the tail swinging outward change the silhouette without reversing the head."
     },
     {
-      "displayCode": "MA65",
-      "usage": "arena",
-      "clip": "ma65-cp:arena:L:melee",
-      "frame": "ma65-cp-arena-0158",
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "sub:8",
+      "frame": "ma50-cp-general-0036",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "The boar is in a low airborne melee lunge with tucked forelegs; the snout remains on the leading side of its L/R heading."
+      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
     },
     {
-      "displayCode": "MA65",
-      "usage": "arena",
-      "clip": "ma65-cp:arena:R:melee",
-      "frame": "ma65-cp-arena-0169-mirror",
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "sub:8",
+      "frame": "ma50-cp-general-0037",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "The boar is in a low airborne melee lunge with tucked forelegs; the snout remains on the leading side of its L/R heading."
+      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
+    },
+    {
+      "displayCode": "MA53",
+      "usage": "general",
+      "clip": "main:29",
+      "frame": "ma53-cp-general-0040",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
+    },
+    {
+      "displayCode": "MA53",
+      "usage": "general",
+      "clip": "main:29",
+      "frame": "ma53-cp-general-0041",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
+    },
+    {
+      "displayCode": "MA53",
+      "usage": "general",
+      "clip": "sub:8",
+      "frame": "ma53-cp-general-0040",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
+    },
+    {
+      "displayCode": "MA53",
+      "usage": "general",
+      "clip": "sub:8",
+      "frame": "ma53-cp-general-0041",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
+    },
+    {
+      "displayCode": "MA64",
+      "usage": "arena",
+      "clip": "ma64-cp:arena:L:hurt",
+      "frame": "ma64-rd-L-h1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA64",
+      "usage": "arena",
+      "clip": "ma64-cp:arena:L:hurt",
+      "frame": "ma64-rd-L-h2",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA64",
+      "usage": "arena",
+      "clip": "ma64-cp:arena:R:hurt",
+      "frame": "ma64-rd-L-h1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "MA64",
+      "usage": "arena",
+      "clip": "ma64-cp:arena:R:hurt",
+      "frame": "ma64-rd-L-h2-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     },
     {
       "displayCode": "MA67",
-      "usage": "arena",
-      "clip": "ma67-cp:arena:DL:move",
-      "frame": "ma67-cp-arena-0039",
+      "usage": "general",
+      "clip": "main:8",
+      "frame": "ma67-cp-general-0011",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The dragon keeps its snout toward the clip heading while the long tail and fins curl through an undulating swim/flight pose."
     },
     {
       "displayCode": "MA67",
-      "usage": "arena",
-      "clip": "ma67-cp:arena:DR:move",
-      "frame": "ma67-cp-arena-0047-mirror",
+      "usage": "general",
+      "clip": "main:8",
+      "frame": "ma67-cp-general-0012",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The dragon keeps its snout toward the clip heading while the long tail and fins curl through an undulating swim/flight pose."
     },
@@ -484,212 +724,116 @@
       "note": "Both cheer keys keep the snout left-facing; the long tail curls upward as the finned body changes from upright to a level open-mouth pose."
     },
     {
-      "displayCode": "MA67",
+      "displayCode": "AW23",
+      "usage": "arena",
+      "clip": "aw23-cp:arena:DL:melee",
+      "frame": "aw23-rd-DL-m6",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "AW23",
+      "usage": "arena",
+      "clip": "aw23-cp:arena:DR:melee",
+      "frame": "aw23-rd-DL-m6-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "AW23",
+      "usage": "arena",
+      "clip": "aw23-cp:arena:L:melee",
+      "frame": "aw23-rd-L-m6",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "AW23",
+      "usage": "arena",
+      "clip": "aw23-cp:arena:R:melee",
+      "frame": "aw23-rd-L-m6-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "AW23",
+      "usage": "arena",
+      "clip": "aw23-cp:arena:DL:melee-bite",
+      "frame": "aw23-rd-DL-m6",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "AW23",
+      "usage": "arena",
+      "clip": "aw23-cp:arena:DR:melee-bite",
+      "frame": "aw23-rd-DL-m6-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "AW16",
+      "usage": "arena",
+      "clip": "aw16-cp:arena:L:hurt",
+      "frame": "aw16-rd-L-h1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "AW16",
+      "usage": "arena",
+      "clip": "aw16-cp:arena:L:hurt",
+      "frame": "aw16-rd-L-h2",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "AW16",
+      "usage": "arena",
+      "clip": "aw16-cp:arena:R:hurt",
+      "frame": "aw16-rd-L-h1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "AW16",
+      "usage": "arena",
+      "clip": "aw16-cp:arena:R:hurt",
+      "frame": "aw16-rd-L-h2-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "AW34",
       "usage": "general",
-      "clip": "main:8",
-      "frame": "ma67-cp-general-0011",
+      "clip": "main:2",
+      "frame": "aw34-cp-general-0000",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "The dragon keeps its snout toward the clip heading while the long tail and fins curl through an undulating swim/flight pose."
+      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
     },
     {
-      "displayCode": "MA67",
+      "displayCode": "AW34",
       "usage": "general",
-      "clip": "main:8",
-      "frame": "ma67-cp-general-0012",
+      "clip": "main:2",
+      "frame": "aw34-cp-general-0004",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "The dragon keeps its snout toward the clip heading while the long tail and fins curl through an undulating swim/flight pose."
+      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
     },
     {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:DL:melee",
-      "frame": "ma68-cp-arena-0126",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:DL:melee",
-      "frame": "ma68-cp-arena-0127",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:DL:melee",
-      "frame": "ma68-cp-arena-0128",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:DR:melee",
-      "frame": "ma68-cp-arena-0137-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:DR:melee",
-      "frame": "ma68-cp-arena-0138-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:DR:melee",
-      "frame": "ma68-cp-arena-0139-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:L:melee",
-      "frame": "ma68-cp-arena-0148",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:L:melee",
-      "frame": "ma68-cp-arena-0149",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:R:melee",
-      "frame": "ma68-cp-arena-0159-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:R:melee",
-      "frame": "ma68-cp-arena-0160-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "UL21",
-      "usage": "arena",
-      "clip": "ul21-cp:arena:DL:special",
-      "frame": "ul21-cp-arena-0323",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
-    },
-    {
-      "displayCode": "UL21",
-      "usage": "arena",
-      "clip": "ul21-cp:arena:DR:special",
-      "frame": "ul21-cp-arena-0338-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
-    },
-    {
-      "displayCode": "UL21",
-      "usage": "arena",
-      "clip": "ul21-cp:arena:L:ranged",
-      "frame": "ul21-cp-arena-0233",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
-    },
-    {
-      "displayCode": "UL21",
-      "usage": "arena",
-      "clip": "ul21-cp:arena:R:ranged",
-      "frame": "ul21-cp-arena-0248-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
-    },
-    {
-      "displayCode": "UL25",
-      "usage": "arena",
-      "clip": "ul25-cp:arena:UL:melee",
-      "frame": "ul25-cp-arena-0183",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The rounded fish bobs and rolls during the upper-diagonal strike; its tiny mouth stays toward UL/UR while the large flank fin and tail change silhouette."
-    },
-    {
-      "displayCode": "UL25",
-      "usage": "arena",
-      "clip": "ul25-cp:arena:UR:melee",
-      "frame": "ul25-cp-arena-0195-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The rounded fish bobs and rolls during the upper-diagonal strike; its tiny mouth stays toward UL/UR while the large flank fin and tail change silhouette."
-    },
-    {
-      "displayCode": "MA50",
+      "displayCode": "AW34",
       "usage": "general",
-      "clip": "main:29",
-      "frame": "ma50-cp-general-0036",
+      "clip": "main:3",
+      "frame": "aw34-cp-general-0000",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
+      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
     },
     {
-      "displayCode": "MA50",
+      "displayCode": "AW34",
       "usage": "general",
-      "clip": "main:29",
-      "frame": "ma50-cp-general-0037",
+      "clip": "main:3",
+      "frame": "aw34-cp-general-0004",
       "verdict": "NOT_A_FACING_ERROR",
-      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
-    },
-    {
-      "displayCode": "MA50",
-      "usage": "general",
-      "clip": "sub:8",
-      "frame": "ma50-cp-general-0036",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
-    },
-    {
-      "displayCode": "MA50",
-      "usage": "general",
-      "clip": "sub:8",
-      "frame": "ma50-cp-general-0037",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
-    },
-    {
-      "displayCode": "MA53",
-      "usage": "general",
-      "clip": "main:29",
-      "frame": "ma53-cp-general-0040",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
-    },
-    {
-      "displayCode": "MA53",
-      "usage": "general",
-      "clip": "main:29",
-      "frame": "ma53-cp-general-0041",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
-    },
-    {
-      "displayCode": "MA53",
-      "usage": "general",
-      "clip": "sub:8",
-      "frame": "ma53-cp-general-0040",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
-    },
-    {
-      "displayCode": "MA53",
-      "usage": "general",
-      "clip": "sub:8",
-      "frame": "ma53-cp-general-0041",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
+      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
     },
     {
       "displayCode": "AW34",
@@ -722,6 +866,134 @@
       "frame": "aw34-cp-general-0010",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The whale stays left-facing; a head-down plunge versus level swimming with the tail raised behind moves the silhouette mass without turning the head."
+    },
+    {
+      "displayCode": "AW34",
+      "usage": "arena",
+      "clip": "aw34-cp:arena:DL:melee",
+      "frame": "aw34-rd-DL-m3",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "AW34",
+      "usage": "arena",
+      "clip": "aw34-cp:arena:DR:melee",
+      "frame": "aw34-rd-DL-m3-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "UL21",
+      "usage": "arena",
+      "clip": "ul21-cp:arena:DL:hurt",
+      "frame": "ul21-rd-DL-h1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "UL21",
+      "usage": "arena",
+      "clip": "ul21-cp:arena:DL:hurt",
+      "frame": "ul21-rd-DL-h2",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "UL21",
+      "usage": "arena",
+      "clip": "ul21-cp:arena:DR:hurt",
+      "frame": "ul21-rd-DL-h1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "UL21",
+      "usage": "arena",
+      "clip": "ul21-cp:arena:DR:hurt",
+      "frame": "ul21-rd-DL-h2-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "UL23",
+      "usage": "arena",
+      "clip": "ul23-cp:arena:UL:melee",
+      "frame": "ul23-rd-UL-m1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "UL23",
+      "usage": "arena",
+      "clip": "ul23-cp:arena:UR:melee",
+      "frame": "ul23-rd-UL-m1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "UL29",
+      "usage": "arena",
+      "clip": "ul29-cp:arena:DL:melee",
+      "frame": "ul29-rd-DL-m4",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "UL29",
+      "usage": "arena",
+      "clip": "ul29-cp:arena:DR:melee",
+      "frame": "ul29-rd-DL-m4-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "UL29",
+      "usage": "arena",
+      "clip": "ul29-cp:arena:L:melee",
+      "frame": "ul29-rd-L-m4",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "UL29",
+      "usage": "arena",
+      "clip": "ul29-cp:arena:R:melee",
+      "frame": "ul29-rd-L-m4-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "UL29",
+      "usage": "arena",
+      "clip": "ul29-cp:arena:UL:melee",
+      "frame": "ul29-rd-UL-m4",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "UL29",
+      "usage": "arena",
+      "clip": "ul29-cp:arena:UR:melee",
+      "frame": "ul29-rd-UL-m4-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The swing turns the trunk and throws the limbs back; the head still faces the heading."
+    },
+    {
+      "displayCode": "UL07",
+      "usage": "arena",
+      "clip": "ul07-cp:arena:DL:move",
+      "frame": "ul07-rd-DL-w4",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "A walking step with a wide lean; the head still faces the heading."
+    },
+    {
+      "displayCode": "UL07",
+      "usage": "arena",
+      "clip": "ul07-cp:arena:DR:move",
+      "frame": "ul07-rd-DL-w4-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "A walking step with a wide lean; the head still faces the heading."
     },
     {
       "displayCode": "AW03",
@@ -738,6 +1010,38 @@
       "frame": "aw03-cp-general-0029",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The knight faces left in both keys; a deep forward lunge with the shield leading versus an upright guard with the shield in front changes the silhouette, not the heading."
+    },
+    {
+      "displayCode": "UL27",
+      "usage": "arena",
+      "clip": "ul27-cp:arena:L:hurt",
+      "frame": "ul27-rd-L-h1",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "UL27",
+      "usage": "arena",
+      "clip": "ul27-cp:arena:L:hurt",
+      "frame": "ul27-rd-L-h2",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "UL27",
+      "usage": "arena",
+      "clip": "ul27-cp:arena:R:hurt",
+      "frame": "ul27-rd-L-h1-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
+    },
+    {
+      "displayCode": "UL27",
+      "usage": "arena",
+      "clip": "ul27-cp:arena:R:hurt",
+      "frame": "ul27-rd-L-h2-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The body recoils from the blow and bends away; head, chest and limbs still face the heading."
     }
   ]
 }

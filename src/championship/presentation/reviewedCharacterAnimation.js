@@ -1,3 +1,4 @@
+import { arenaBlowsToTry } from './dataArena/dataArenaMoveBlows.js';
 // Presentation adaptation of selected original artwork. The simulation remains
 // the sole action, damage, death and clock authority. No new ticker or store.
 export const REVIEWED_DIRECTIONS = Object.freeze(['D','DR','R','UR','U','UL','L','DL']);
@@ -180,6 +181,11 @@ export function reviewedDirection(x,y,previous='D') {
 
 // Event ids are scoped to this actor. Duplicated releases cannot restart an
 // animation, and a release from an older cast cannot replace a newer cast.
+/** The drawn blow of a contact move, or the nearest one this body has; null when it has none (it plays its own melee clip). */
+function blowClip(document, { pose, blow }, direction) {
+  for (const near of arenaBlowsToTry(blow)) { const clip = reviewedArenaClip(document, `${pose}-${near}`, direction); if (clip) return clip; }
+  return null;
+}
 export function createReviewedArenaPlayback(document,{reducedMotion=false,nativeFallback=true,flightArt=null}={}) {
   const terminalClip=reviewedArenaKoClip(document);
   // A supplied Arena faint timeline is a separate source contract from the
@@ -215,7 +221,7 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
   const releaseFor=(clip,index)=>{
     const frame=clip.frames[index],point=frame?.releasePoint;
     return {frameIndex:clip.release.frameIndex,point:sourceBoundary(clip)&&frame?.preserveAuthoredPose
-      &&Array.isArray(point)&&point.length===2&&point.every(Number.isFinite)?point:clip.release.point};
+      &&Array.isArray(point)&&point.length===2&&point.every(Number.isFinite)?point:clip.release.point,...(Array.isArray(clip.release.points)?{points:clip.release.points}:{})};
   };
   const withRelease=(clip,sample)=>({...sample,release:clip.release&&(sourceBoundary(clip)||sample.frameIndex===clip.release.frameIndex)
     ?releaseFor(clip,sample.frameIndex):null});
@@ -287,7 +293,8 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
         direction=hurtDirection;action='hurt';elapsed=(time-hurtStarted)*1000;holdFirst=false;
       } else if (frontGesture) {
         const gestureDirection = frontGesture.direction ?? 'D';
-        const clip = reviewedArenaClip(document, frontGesture.pose, gestureDirection) ?? reviewedArenaClip(document, 'move', gestureDirection);
+        const clip = blowClip(document, frontGesture, gestureDirection)
+          || reviewedArenaClip(document, frontGesture.pose, gestureDirection) || reviewedArenaClip(document, "move", gestureDirection);
         if (clip?.frames.length) {
           const index = Math.min(clip.frames.length - 1, Math.round(frontGesture.phase * (clip.frames.length - 1)));
           return {...clip.frames[index], frameIndex:index, clipId:clip.id, action:clip.action, direction:gestureDirection,

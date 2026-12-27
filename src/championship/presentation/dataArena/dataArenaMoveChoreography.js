@@ -9,6 +9,7 @@
 import { PB324_BODY_NEEDS, pb324BodyTraits, pb324Move } from "../../modes/dataArena/dataArenaPb324Catalog.js";
 import { relayAnimPlan } from "../../modes/dataArena/dataArenaRelay.js";
 import { reviewedDirection } from "../reviewedCharacterAnimation.js";
+import { arenaMoveBlow } from "./dataArenaMoveBlows.js";
 import { MOVE_SHOWS, moveShow, sampleShowBody } from "./dataArenaMoveVariants.js";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -45,6 +46,11 @@ const CANNON_BEAM_IDS = new Set([
 // Moves whose `stationaryPose: true` flag should still display an active firing/casting sprite clip
 // via frontGesture instead of freezing on `idle` (e.g., #212 冰砲狼 firing 冰全彈發射).
 export const UNLOCKED_STATIONARY_MOVES = new Set(["pb-325", "pb-326"]);
+
+const SHOT_TYPES = new Set(["BOLT", "SPREAD", "LANCE", "WAVE"]);
+/** Does this standing move keep the body idle? A shot that names its own pose does not: every partner has it drawn. */
+export const holdsIdle = (moveId, cue) => Boolean(cue?.stationaryPose) && !UNLOCKED_STATIONARY_MOVES.has(moveId)
+  && !(cue.pose && SHOT_TYPES.has(pb324Move(moveId)?.type));
 
 /** Extract numeric speciesIndex from either number or "species-NNN" / "relay-species-NNN". */
 function speciesIndexOf(speciesIdOrIndex) {
@@ -114,6 +120,19 @@ export function actionToFinish(body, held, { speed = 0, stopped = false } = {}) 
 }
 
 /**
+ * Is the shooting drawing on screen when this event's shot leaves the body? Only then does the shot start at the drawn
+ * muzzle. An event is read before the body is sampled again, so its pose is worked out here; `shown` is the last sample.
+ */
+export function showsShooting(event, { body, time, speciesId, stagedCue = null, reducedMotion = false, shown = null } = {}) {
+  if (!event?.moveId) return true;
+  if (!pb324Move(event.moveId)) return relayAnimPlan(event.moveId, event.ultimate === true || event.type === "ULT_CAST")?.release === "ranged";
+  const action = body?.action?.moveId === event.moveId ? body.action : null;
+  if (!action) return shown === "ranged";
+  const pose = samplePbMoveChoreography({ action: { ...action, releasedAt: action.releasedAt ?? time }, body, time, speciesId, stagedCue, reducedMotion })?.frontGesture?.pose;
+  return (pose ?? stagedCue?.aimGesture?.pose ?? null) === "ranged";
+}
+
+/**
  * Compute per-archetype × per-species-style sprite pose (`frontGesture`) AND additive procedural
  * body motion deltas (`dx, dy, lift, scaleX, scaleY, tilt`) locked 1:1 to the active move clock.
  *
@@ -134,7 +153,7 @@ export function samplePbMoveChoreography({
   if (!pb) return null;
 
   // Respect moves that intentionally freeze on an authored stationary pose (except unlocked cannon salvos!).
-  if (stagedCue?.stationaryPose && !UNLOCKED_STATIONARY_MOVES.has(action.moveId) && (reducedMotion || !MOVE_SHOWS[action.moveId])) return null;
+  if (holdsIdle(action.moveId, stagedCue) && (reducedMotion || !MOVE_SHOWS[action.moveId])) return null;
 
   const bodyStyle = resolveBodyMotionStyle(speciesId, traits);
   const archetype = resolveMoveChoreographyArchetype(action.moveId, { move: pb, bodyStyle, ultimate: action.ultimate });
@@ -153,6 +172,8 @@ export function samplePbMoveChoreography({
   const need = PB324_BODY_NEEDS[action.moveId];
   if (UNLOCKED_STATIONARY_MOVES.has(action.moveId)) releasePose = "ranged";
   else if (need === "S" && pb.type === "LUNGE") releasePose = "melee";
+  // A contact move names its own blow (punch, kick, throw ...); the playback uses it when the partner has it drawn.
+  const blow = releasePose === "melee" ? arenaMoveBlow(action.moveId) : null;
 
   const angle = body?.cast?.angle ?? body?.lunge?.angle ?? action.angle ?? ((body?.facing ?? 1) >= 0 ? 0 : Math.PI);
   const cosA = Math.cos(angle), sinA = Math.sin(angle);
@@ -163,7 +184,7 @@ export function samplePbMoveChoreography({
   const show = reducedMotion ? null : moveShow(action.moveId, body?.id, action.id);
   const acted = show && sampleShowBody(show, { action, time, speciesId, angle, anticipation: action.anticipation, body });
   if (acted) return { archetype, bodyStyle, motion: acted.motion, show: show.name,
-    frontGesture: { actionId: action.id, pose: acted.pose, phase: acted.phase, direction: acted.direction } };
+    frontGesture: { actionId: action.id, pose: acted.pose, phase: acted.phase, direction: acted.direction, ...(blow ? { blow } : {}) } };
 
   const windupDur = Math.max(0.06, action.windup ?? pb.windup ?? 0.2);
   const recoveryDur = Math.max(0.18, action.recovery ?? pb.recovery ?? 0.28);
@@ -322,7 +343,8 @@ export function samplePbMoveChoreography({
       actionId: action.id,
       pose,
       phase: clamp(phase, 0, 1),
-      direction
+      direction,
+      ...(blow ? { blow } : {})
     },
     motion: { dx, dy, lift, scaleX, scaleY, tilt }
   };
