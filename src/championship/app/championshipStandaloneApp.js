@@ -21,7 +21,7 @@ import {getGachaSupplyPack,getGachaTicketPrize,gachaChipEffectLines,gachaMetalEf
   GACHA_TIER_SMELT,GACHA_TIER_SMELT_COST} from '../gacha/cyberGacha.js';
 import {resolveGachaEffect,evolutionRouteGaps,beaconBattleWords,SHARD_CATALYST_WAIVER} from '../gacha/gachaItemExecutor.js';
 import {beginNativeRaisingEvolution} from '../raising/nativeRaisingActor.js';
-import {productRebirth,PRODUCT_GROWTH_RULES} from '../raising/productGrowthPolicy.js';
+import {productRebirth,PRODUCT_GROWTH_RULES,classifyCollapseState,isNewPlayerProtected} from '../raising/productGrowthPolicy.js';
 import {growthBranchHistoryIndex} from '../contracts/productGrowthRules.js';
 import {constructNativeIndividualForm} from '../raising/nativeIndividualEvolution.js';
 import {normalizeBurstEvolution,createBurstEvolutionState,withBurstMigrated,legacyBurstMigration,unlockBurstForms,
@@ -345,6 +345,7 @@ export function createChampionshipStandaloneApp({
   let battleEconomy = createBattleEconomyState();
   let battleTransactionActive = false;
   let battlePartyIds = null;
+  const arenaBattleCountedAttempts = new Set();
   // Party admission, slot rules and owned-creature building are only read while
   // the player is picking a team at the battle menu. Fetched then, cached after,
   // and warmed in the background by main.js once any screen is up.
@@ -971,6 +972,12 @@ export function createChampionshipStandaloneApp({
     const entry=resolveRaisingInstance(instanceSources(),id);
     return strollLogName(entry?localizeSpeciesCodes(raisingDisplayName(entry)):null);
   }
+  function collapseReadingOf(id,actor=nativeRaisingActor(id),profile=raisingNativeProfile(id)){
+    if(!actor||!profile||actor.speciesIndex<8||(profile.fields['13c']|0)!==1)return null;
+    const species=nativeHuntSpeciesByIndex(actor.speciesIndex);
+    const ageRate=realtime?realtimeAgeRate(species.generation):null;
+    return classifyCollapseState(profile,{state:actor.state,ageRate});
+  }
   function partnerReading(id,actor=nativeRaisingActor(id)){
     const profile=raisingNativeProfile(id);if(!actor||!profile||actor.speciesIndex<8)return null;
     const fields=profile.fields,maxHp=Number(fields['058'])||0,home=actor.cageInstanceId??actor.cageDefinitionIndex;
@@ -990,11 +997,14 @@ export function createChampionshipStandaloneApp({
     }
     const moodScore=partnerMoodScore({fields,growth:actor.growthFields??{},state:actor.state,habitat,dirty,moments,soothePercent:-talent('moodDecayPercent')}); // 安撫
     const mood=partnerMoodForTier(partnerMood({fields,growth:actor.growthFields??{},state:actor.state,statusMusic:actor.statusMusic,habitat}),moodScore.tier);
+    const collapse=collapseReadingOf(id,actor,profile);
     return Object.freeze({mood,icon:PARTNER_MOODS[mood].icon,habitat,raceHabitat,hearts:partnerAffectionHearts(fields),
       moodScore:moodScore.score,moodTier:moodScore.tier,moodReasons:moodScore.reasons,
       affection:Math.max(0,Math.min(100,Number(fields['020'])||0)),greeting:partnerLifeState.greetings.some(g=>g.a===id||g.b===id),
       // Owner 2026-11-04: its next form would overfill the cage for this tamer rank.
       crowded:Boolean(actor.capacityBlocked),
+      rankBlocked:Boolean(actor.rankBlocked),
+      collapse,
       star:syncOf(syncLevels,id).star, // R3: the star emblem on the ranch card
       starCapped:Boolean(syncOf(syncLevels,id).capped),
       fusionCount:fusionFodderCountOf(id),
@@ -1305,6 +1315,12 @@ export function createChampionshipStandaloneApp({
             syncLevel:playtestPolicy?.enabled===true?null:()=>syncLevelOf(id).level,
             // Open Blind-Box Evolution v1 (2026-11-21): active in live realtime ranch, off in native/tutorial baseline.
             openEvolution:realtime&&!tutorialBaseline?{enabled:true,registeredSpecies:()=>registeredSpeciesValue}:null,
+            // Batch 1 (2026-12-27): live realtime ranch enables hunger-collapse rescue, cage 28 stabilization,
+            // safe lifetime wait on capacity/rank blocks, and New-Player Protection (egg rebirth instead of vanish).
+            productCollapsePolicy:realtime&&!tutorialBaseline?{
+              safeLifetimeWait:true,
+              newPlayerProtected:isNewPlayerProtected({tamerRank:playtestPolicy?.enabled===true?9:tamerRank(),partnerCount:ids.length})
+            }:null,
             overdrive:realtime?training=>{countFirstStep('train');shapePartnerTendencyFromCage(id,actor.cageDefinitionIndex);return overdriveTraining(id,training);}:null,
             cageEffects:realtime&&REALTIME_RECOVERY_CAGES.includes(actor.cageDefinitionIndex)?[]:undefined,
             // The breeder talent 精心照料: +4 % training growth a rank.
@@ -1640,10 +1656,18 @@ export function createChampionshipStandaloneApp({
    * fields 138 and 134, the ones 藥品 and 傷藥 treat), droppings on the ground, food with a quarter of its four
    * hours left, the night nap with a hatched partner at home, and a talent point to spend once talents are open.
    */
+  function firstCollapsedRanchInfo(){
+    for(const [id,actor] of raisingActors){
+      if(actor.speciesIndex<8||actor.detached)continue;
+      const info=collapseReadingOf(id,actor,raisingNativeProfile(id));
+      if(info)return info;
+    }
+    return null;
+  }
   function firstHintRanchFacts(){
     const hatched=[...raisingActors].filter(([,actor])=>actor.speciesIndex>=8&&!actor.detached);
     const has=field=>hatched.some(([id])=>(raisingNativeProfile(id)?.fields?.[field]??0)!==0);
-    return {ILLNESS:has('138'),INJURY:has('134'),WASTE:raisingWaste.some(waste=>waste.present),
+    return {COLLAPSED:has('13c'),ILLNESS:has('138'),INJURY:has('134'),WASTE:raisingWaste.some(waste=>waste.present),
       FOOD_OLD:realtime&&raisingFoods.some(food=>food.present&&food.freshness>0&&food.freshness<=FIRST_HINT_FOOD_FRESHNESS),
       NIGHT:realtime&&hatched.length>0&&isNightNap(requireSession().getRaisingHomeSnapshot().clockMinutes),
       TALENT_POINT:!firstStepLock(firstSteps,'TALENTS')&&talentPointsNow()>talentSpent(talentState())};
@@ -3099,6 +3123,7 @@ export function createChampionshipStandaloneApp({
   }
 
   async function hydrateSavedGame(saved,candidate,options={}) {
+    arenaBattleCountedAttempts.clear();
     if(session){const closing=session;session=null;await closing.dispose();battlePartyIds=null;}
     await openSession(seededRealmPort(candidate.snapshot));
     applySavedGameData(saved,candidate,options);
@@ -3349,6 +3374,7 @@ export function createChampionshipStandaloneApp({
       const initialRng = createClockChannelRng(rngClock());
       const initialHuntHistory = createNativeHuntPersistentState();
       if (session) await this.dispose();
+      arenaBattleCountedAttempts.clear();
       if(!await savePort.acquireSession())throw new Error('另一個分頁正在遊玩。請先關閉該分頁，再開始遊戲。');
       try {savePort.clear();}catch(error){await savePort.releaseSession();throw error;}
       let nativeProfile = createNativeRaisingStarter(initialRng,eggSpeciesIndex);
@@ -3565,6 +3591,8 @@ export function createChampionshipStandaloneApp({
       const [id,actor]=entry;
       for(let i=0;i<frames&&actor.evolution;i++){
         const profileBefore=evolutionSourceProfile(id);
+        const departedName=partnerName(id);
+        const departedSpecies=profileBefore?.fields?.['000']??actor.speciesIndex;
         const result=stepNativeRaisingEvolution(actor,profileBefore,{next:nextGameplayRandom});
         if(!actor.evolution)raisingEvolutionRate=1;
         if(result.changed){writeRaisingNativeProfile(id,result.profile);if(rebirthReservation?.instanceId===id)rebirthReservation=null;}
@@ -3573,17 +3601,34 @@ export function createChampionshipStandaloneApp({
           if(prior.residents.some(r=>r.residentId===id))requireSession().commitRaisingResidentRelease([id],prior.revision);
           raising=releaseRaisingMembership(raising,id);delete raisingPoolSlots[id];raisingActors.delete(id);
           if(selectedCreatureId===id)selectedCreatureId=null;
-          raisingLifecycleMessage={kind:'DISAPPEARED',instanceId:id};storeNativeRaisingHome();savePort.markDirty();break;
+          raisingLifecycleMessage=Object.freeze({kind:'DISAPPEARED',instanceId:id,partnerName:departedName,
+            speciesIndex:departedSpecies,speciesId:`championship:creature:species-${String(departedSpecies).padStart(3,'0')}`,
+            cause:result.departureCause??'LIFETIME_END',protectedRebirth:false,preservedLevel:null,preservedStar:null,target:-1});
+          storeNativeRaisingHome();savePort.markDirty();break;
         }
         // Owner 2026-11-03: a new form stays up a while before any night nap, like a fresh hatch.
         if(result.evolved&&result.event.target>=8)realtimeWake.set(id,realNowMs()+REALTIME_WAKE_SECONDS*1000);
       if(result.evolved&&result.event.target>=8)notifyMilestone({type:'evolution',targetSpeciesIndex:result.event.target});
         if(result.evolved)settleCatalystReservation(id);
-        if(result.evolved){const event=result.event;raisingLifecycleMessage={kind:event.target<8?'REBORN':'EVOLVED',instanceId:id,target:event.target,
+        if(result.evolved){const event=result.event;
+          let preservedLevel=null,preservedStar=null;
+          if(event.target<8&&event.protectedRebirth){
+            // New-Player Protection rebirth preserves 100% Sync Level & Stars while syncing the native rebirth counter.
+            const rebornCycles=Math.max(0,((result.profile.narrowFields?.['03c']??0)<<24)>>24);
+            syncLevels=reconcileSyncRebirth(syncState(),id,rebornCycles,{preserveLevel:true});
+            const kept=syncOf(syncLevels,id);
+            preservedLevel=kept.level;preservedStar=kept.star;
+          }
+          raisingLifecycleMessage=Object.freeze({kind:event.target<8?'REBORN':'EVOLVED',instanceId:id,target:event.target,
+            partnerName:departedName,speciesIndex:event.oldSpecies,
+            speciesId:`championship:creature:species-${String(event.oldSpecies).padStart(3,'0')}`,
+            cause:event.target<8?(event.departureCause??'LIFETIME_END'):null,
+            protectedRebirth:event.target<8?Boolean(event.protectedRebirth):false,
+            preservedLevel,preservedStar,
             // Display only: the persistent stats before and after the form write, plus open-evolution causal summary.
             oldSpecies:event.oldSpecies,stats:evolutionStatChange(profileBefore,result.profile),
             openEvolution:event.openEvolution??null,
-            causalLine:event.openEvolution?formatEvolutionCausalLine(event.openEvolution):null};
+            causalLine:event.openEvolution?formatEvolutionCausalLine(event.openEvolution):null});
           if(event.productRouteId){const productEvolutionBranches=[...new Set([...(raising.nativeHome?.productEvolutionBranches??[]),event.productRouteId])];
             raising=Object.freeze({...raising,nativeHome:normalizeNativeRaisingHome({...raising.nativeHome,productEvolutionBranches})});}
           else if(event.target>=8&&!event.inherited){const branches=[...new Set([...(raising.nativeHome?.evolutionBranches??[]),(event.oldSpecies-8)*5+growthBranchHistoryIndex(event.oldSpecies,event.index)])];
@@ -5007,7 +5052,7 @@ export function createChampionshipStandaloneApp({
       rebirthReservation=Object.freeze({instanceId,cycles:rebirth.profile.narrowFields['03c']});
       // Awakening raising (Owner 2026-11-02): a reborn partner keeps every form it learned; it bursts into them
       // again once it is a 成熟期 that can (awakeningDisplayFor and burstPlanFor read its current 成熟期).
-      beginNativeRaisingEvolution(actor,{target:rebirth.target},{next:nextGameplayRandom},raisingFoods);
+      beginNativeRaisingEvolution(actor,{target:rebirth.target,departureCause:'PLAYER_REBIRTH'},{next:nextGameplayRandom},raisingFoods);
       publishRaising();
       return Object.freeze({ok:true,target:rebirth.target});
     },
@@ -5500,7 +5545,16 @@ export function createChampionshipStandaloneApp({
     getFirstHint(){
       if(!session||tutorialBaseline||!firstSteps)return null;
       const screen=screens.current();
-      if(screen===CHAMPIONSHIP_SCREENS.RAISING_HOME)return this.hasRaisingPresentation()?null:firstHintDue(firstSteps,'RANCH',firstHintRanchFacts());
+      if(screen===CHAMPIONSHIP_SCREENS.RAISING_HOME){
+        if(this.hasRaisingPresentation())return null;
+        const hint=firstHintDue(firstSteps,'RANCH',firstHintRanchFacts());
+        if(hint?.id==='COLLAPSED'){
+          const info=firstCollapsedRanchInfo();
+          const tool=info?.rescueTool==='woundMedicine'||info?.rescueTool==='medicine'||info?.rescueTool==='feed'?info.rescueTool:null;
+          return Object.freeze({...hint,light:tool?Object.freeze({tool}):null});
+        }
+        return hint;
+      }
       if(screen===CHAMPIONSHIP_SCREENS.HUNT_FIELD)return firstHintDue(firstSteps,'HUNT',firstHintHuntFacts());
       return null;
     },
@@ -5819,11 +5873,23 @@ export function createChampionshipStandaloneApp({
     },
     /** Data Arena partner power from mood (Owner 2026-11-16); 1 when partner life is off. */
     getMoodArenaPower(instanceId){return moodArenaPower(battleMoodTier(instanceId,{capped:false}));},
-    /** A finished Data Arena match pays Sync EXP to the ranch partners that fought it. */
+    /** A finished Data Arena / Campaign 3v3 match pays Sync EXP and records real battle counts (024/028) for owned partners. */
     grantArenaSync({instanceIds=[],won=false,attemptId=null}={}){
       if(tutorialBaseline)return null;
       const ids=[...new Set(instanceIds.filter(id=>typeof id==='string'&&syncProfileOf(id)))];
       if(!ids.length)return null;
+      const countKey=typeof attemptId==='string'&&attemptId.length?attemptId:null;
+      if(!countKey||!arenaBattleCountedAttempts.has(countKey)){
+        if(countKey)arenaBattleCountedAttempts.add(countKey);
+        for(const id of ids){
+          const profile=raisingNativeProfile(id);
+          if(!profile)continue;
+          const next=structuredClone(profile),f=next.fields;
+          if((f['024']|0)<999)f['024']=((f['024']|0)+1)>>>0;
+          if(won===true&&(f['028']|0)<999)f['028']=((f['028']|0)+1)>>>0;
+          writeRaisingNativeProfile(id,normalizeNativeIndividualProfile(next),{markDirty:false});
+        }
+      }
       const gains=grantBattleSync(ids,{kind:'ARENA',won:won===true,attemptId});
       savePort.markDirty();publishRaising();return gains;
     },
@@ -8136,6 +8202,7 @@ export function createChampionshipStandaloneApp({
       if(tutorialTransitionActive||tutorialCommitActive)return false;
       if (huntCommitActive) return false;
       cancelRaisingHand();
+      arenaBattleCountedAttempts.clear();
       battlePartyIds = null;
       resetExpedition();
       if (!session) {await savePort.releaseSession();return;}

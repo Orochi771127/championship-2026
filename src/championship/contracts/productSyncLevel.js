@@ -243,15 +243,19 @@ export function syncBattleExp(lv, { kind, won }) {
 }
 
 /**
- * A rebirth (native 03c rebirth count went up) keeps 30 % of the level. The
- * count is remembered so the same rebirth is applied once.
+ * A rebirth (native 03c rebirth count went up) keeps 30 % of the level (or 100 % when
+ * `preserveLevel` is true for New-Player Protection rebirth). The count is remembered so
+ * the same rebirth is applied once.
  */
-export function reconcileSyncRebirth(state, instanceId, rebirthCount) {
+export function reconcileSyncRebirth(state, instanceId, rebirthCount, { preserveLevel = false } = {}) {
   const current = normalizeSyncLevels(state);
   const entry = current.partners[instanceId];
   const seen = count(rebirthCount);
   if (!entry) return seen > 0 ? { ...current, partners: { ...current.partners, [instanceId]: { level: 1, exp: 0, rebirths: seen } } } : current;
   if (seen <= entry.rebirths) return current;
+  if (preserveLevel) {
+    return { ...current, partners: { ...current.partners, [instanceId]: { ...entry, rebirths: seen } } };
+  }
   const kept = Math.max(1, Math.floor(entry.level * SYNC_REBIRTH_KEEP));
   return { ...current, partners: { ...current.partners, [instanceId]: { ...entry, level: kept, exp: 0, rebirths: seen } } };
 }
