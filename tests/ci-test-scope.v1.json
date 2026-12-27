@@ -229,6 +229,7 @@
     "tests/championship-data-arena-relay-clash-cases.mjs",
     "tests/championship-data-arena-relay-3v3-trial-cases.mjs",
     "tests/championship-data-arena-move-body-fit-cases.mjs",
+    "tests/championship-data-arena-power-skills-cases.mjs",
     "tests/championship-data-arena-relay-kits-cases.mjs",
     "tests/championship-data-arena-reviewed-motion-cases.mjs",
     "tests/championship-data-arena-stick-style-cases.mjs",

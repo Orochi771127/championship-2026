@@ -10,7 +10,7 @@
 // scripts/build-data-arena-relay-kits.mjs. Stage never changes a number: a
 // style rule is the same for every generation, matching the RELAY roster rule.
 import kitData from '../../../data/championship/data-arena-relay-kits.v1.json' with { type: 'json' };
-import { pb324PartnerKit, drawPb324Kit, settlePb324Kit, pb324DrawnElement as drawn, pb324Move, pb324FitsBody, pb324BodyTraits, pb324BodyLead, pb324SpeciesWithTrait, PB324_MOVES, PB324_BODY_NEEDS, TOXIC_MOON_SPECIES, PB324_TOXIC_SLUDGE_IDS } from './dataArenaPb324Catalog.js';
+import { pb324PartnerKit, drawPb324Kit, settlePb324Kit, pb324DrawnElement as drawn, pb324Move, pb324FitsBody, pb324BodyTraits, pb324BodyLead, pb324SpeciesWithTrait, pb324PowerMoves, PB324_MOVES, PB324_BODY_NEEDS, TOXIC_MOON_SPECIES, PB324_TOXIC_SLUDGE_IDS } from './dataArenaPb324Catalog.js';
 import rosterData from '../../../data/championship/data-arena-relay-roster.v1.json' with { type: 'json' };
 import { TAXONOMY_RINGS, elementMatchup, speciesTaxonomy } from '../../contracts/speciesTaxonomy.js';
 export { RELAY_ELEMENTS } from './dataArenaRelayElements.js';
@@ -176,7 +176,7 @@ export function relaySecondMoves(speciesIndex, cardElement) {
 //     ground moves against water. Picks rotate by species, so partners of one element do not all carry the same.
 export const RELAY_COVERAGE_MOVES = 2;
 // The body family of a move: the part it needs, else G for a cannon shot (砲, 全彈).
-const bodyFamily = m => PB324_BODY_NEEDS[m.id] ?? (!m.ultimate && /砲|全彈/.test(m.nameZh ?? '') ? 'G' : null);
+const bodyFamily = m => PB324_BODY_NEEDS[m.id] ?? (!m.ultimate && !m.powerSkill && /砲|全彈/.test(m.nameZh ?? '') ? 'G' : null);
 /** Whether a body (traits string) has the part a move family uses. */
 const hasPart = (traits, family) => family === 'HK' ? /[HK]/.test(traits) : family === 'DC' ? /[DC]/.test(traits) : traits.includes(family);
 // Pincers and wings are the most telling parts, then cannons, weapons, drills, horns and beaks; the rest share a rank and rotate.
@@ -185,7 +185,7 @@ const BODY_RANK = Object.freeze({ P: 0, W: 0, G: 1, S: 1, D: 1, H: 1, K: 2, HK: 
 // the partners whose sprite shows two pincers (P in the body traits) carry it whatever their element; nobody else can.
 export const PB324_PINCER_MOVE = 'pb-041';
 export const RELAY_PINCER_SPECIES = Object.freeze(pb324SpeciesWithTrait('P'));
-const COVER_SKILLS = PB324_MOVES.filter(m => !m.ultimate && m.power > 0);
+const COVER_SKILLS = PB324_MOVES.filter(m => !m.ultimate && !m.powerSkill && m.power > 0);   // a power move is never drawn, only learned
 /** A species' well-mixed pick among n options (salted), so partners close in number or in body do not land on the
  *  same move (a plain index stride repeats every few species). */
 function spin(speciesIndex, salt, n) {
@@ -253,6 +253,8 @@ export const RELAY_KITS_INCLUDE_OWN = false;
 // Equipped: its lead shot, its signature, then its second element or a coverage move (its own element when the
 // signature is not, so two of three are always its own); the fourth slot shows a second part when it has one.
 export const RELAY_LEARNSET_SIZE = 10;
+/** How many of its element's power moves a partner learns (POWER_SKILLS_20261228). */
+export const RELAY_POWER_MOVES = 2;
 const PART_ORDER = Object.freeze(['P', 'W', 'G', 'S', 'D', 'H', 'K', 'F', 'T', 'A', 'C', 'L']);
 const TELLING_PARTS = Object.freeze(['P', 'W', 'G', 'S', 'D', 'H', 'K']);
 /** A partner's parts in signature order: the review's lead part first. */
@@ -267,7 +269,7 @@ const usesPart = (m, part) => { const f = bodyFamily(m); return f === part || (f
  *  unless poison is its second element); `own` picks which. */
 function partMoves(index, cardElement, part, own) {
   const second = relaySecondElement(index, cardElement);
-  return PB324_MOVES.filter(m => !m.ultimate && m.power > 0 && pb324FitsBody(index, m.id) && usesPart(m, part)
+  return PB324_MOVES.filter(m => !m.ultimate && !m.powerSkill && m.power > 0 && pb324FitsBody(index, m.id) && usesPart(m, part)
     && (own ? drawn(m) === cardElement : relayMayBorrow(cardElement, drawn(m)) && (second === 'POISON' || !PB324_POISON_MOVES.includes(m.id))));
 }
 /** The steps a signature search walks: [part, own element?]. */
@@ -386,7 +388,14 @@ function ROSTER_LEARNSETS() {
     built.set(key, Object.freeze({ ...kit, pool: Object.freeze([...kit.pool, move.id]) }));
     reached.add(`${drawn(move)}|${move.id}`);
   }
-  for (const [key, kit] of built) built.set(key, settlePb324Kit(key.split('|')[0], kit));
+  // Each partner also learns RELAY_POWER_MOVES of its element's power moves, dealt in turn so that each has several users.
+  const dealt = new Map();
+  for (const [key, kit] of built) {
+    const options = pb324PowerMoves(key.split('|')[0], kit.element).sort((a, b) => (dealt.get(a) ?? 0) - (dealt.get(b) ?? 0));
+    const power = options.slice(0, RELAY_POWER_MOVES);
+    for (const id of power) dealt.set(id, (dealt.get(id) ?? 0) + 1);
+    built.set(key, settlePb324Kit(key.split('|')[0], { ...kit, pool: Object.freeze([...kit.pool, ...power]) }));
+  }
   return (rosterLearnsets = built);
 }
 
