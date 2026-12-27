@@ -62500,7 +62500,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "8ed85f6c42693cb6d53fd8de98c760594effc6035a9cc24968c65edbb9de1eb5"
+        "sha256": "c1964fd2d6cf57339467908988e0388d6ba03f8eba7f17d205b70713f960d963"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -62888,7 +62888,7 @@
       },
       {
         "path": "src/championship/app/ui/arcade.css",
-        "sha256": "6263219e266860cb3bb53c73c6852a94243286804b00145f5d1cb9257006bf31"
+        "sha256": "bd0b1f6c8e4377ce0f8daaa78d85f0c972c7a4147ed12e3c8ff7608e1fcbd8d1"
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
@@ -63012,7 +63012,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "9163530d39835204170e37062be129603aa0ee1526780efa87e9cd932eba89aa"
+        "sha256": "202ab2fbef7d8036709a5b5b8d67ac30c10cd0beb0032d7b3109afe8d0e6abea"
       },
       {
         "path": "src/championship/app/ui/settings.css",

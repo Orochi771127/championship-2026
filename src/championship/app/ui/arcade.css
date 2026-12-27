@@ -1414,14 +1414,14 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   inset: 0;
   background: rgba(14, 14, 26, 0.62);
 }
-:root[data-theme="arcade"] .cm-partner-fusion__card {
+:root[data-theme="arcade"] .cm-partner-fusion__card:not([hidden]) {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
   width: min(100%, 460px);
-  max-height: min(88dvh, 740px);
+  max-height: min(calc(88 * var(--cm-dvh, 1dvh)), 740px);
   padding: 8px 14px max(10px, env(safe-area-inset-bottom));
   box-sizing: border-box;
   border: var(--ax-border);
@@ -1498,7 +1498,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   border-radius: 12px;
   background: var(--ax-white);
   color: var(--ax-ink);
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
   font-weight: 900;
   box-shadow: var(--ax-hl), 0 3px 0 var(--ax-ink);
 }
@@ -1508,7 +1508,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
-:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__delta {
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__delta:not([hidden]) {
   display: flex;
   flex-direction: column;
   flex-wrap: nowrap;
@@ -1647,7 +1647,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   background: var(--ax-yellow);
 }
 /* Scrollable fodder list with pixel sprite thumbs */
-:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__list {
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__list:not([hidden]) {
   flex: 1 1 auto;
   min-height: 0;
   max-height: none;
@@ -1658,7 +1658,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   gap: 6px;
   padding: 2px 2px 4px;
 }
-:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__row {
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__row:not([hidden]) {
   display: grid;
   grid-template-columns: auto 40px minmax(0, 1fr) auto;
   align-items: center;
@@ -1953,7 +1953,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   font-weight: 800;
   text-align: center;
 }
-:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__row[data-row-kind="CARD"] {
+:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__row[data-row-kind="CARD"]:not([hidden]) {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) auto;
   gap: 6px 10px;
@@ -1972,7 +1972,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   background-image: var(--ax-dots);
   box-shadow: inset 0 0 0 3px var(--ax-yellow), var(--ax-hl), 0 5px 0 var(--ax-ink);
 }
-:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__row[data-row-kind="CARD"] .cm-vs2-result__thumbnail {
+:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__row[data-row-kind="CARD"] .cm-vs2-result__thumbnail:not([hidden]) {
   display: grid;
   place-items: center;
   width: 56px;
@@ -1998,7 +1998,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   font-weight: 900;
   text-align: start;
 }
-:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__row[data-row-kind="CARD"] .cm-vs2-result__meta {
+:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__row[data-row-kind="CARD"] .cm-vs2-result__meta:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2049,7 +2049,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
-:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__card-actions {
+:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__card-actions:not([hidden]) {
   display: flex;
   flex-wrap: nowrap;
   gap: 6px;

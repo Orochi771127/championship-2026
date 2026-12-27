@@ -4739,7 +4739,8 @@ export function createChampionshipStandaloneApp({
       const stagedFusionsList = huntResult.fusions ?? [];
       const comboBits = cardEntries.reduce((sum, entry) => sum + (Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0), 0)
         + stagedFusionsList.reduce((sum, fusion) => sum + (Number.isSafeInteger(fusion.comboBits) ? fusion.comboBits : 0), 0);
-      const huntDayPreview = tamerDailyExp(talentState(), journeyLocalDay(), 'HUNT');
+      const previewDay = journeyLocalDay();
+      const huntDayPreview = tamerDailyExp(talentState(), previewDay, 'HUNT');
       const projectedTamerExp = cardEntries.reduce((sum, entry) => sum + tamerCaptureExp(huntGrades.get(entry.wildId)?.grade), 0)
         + stagedFusionsList.length * TAMER_EXP.FUSION + huntDayPreview.amount;
       const originGate = getChampionshipGate(huntResult.originGateId ?? confirmedGateId);

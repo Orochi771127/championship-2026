@@ -1839,7 +1839,7 @@
 }
 :root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-hud__card[data-level="warn"] .cm-vs2-hud__card-text { color: #ffd23f; }
 :root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-hud__card[data-level="full"] .cm-vs2-hud__card-text { color: #ff8a95; }
-:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-hud__card-track {
+:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-hud__card-track:not([hidden]) {
   display: block;
   width: 100%;
   min-width: 118px;
@@ -1848,7 +1848,7 @@
   background: rgba(255, 255, 255, 0.18);
   overflow: hidden;
 }
-:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-hud__card-fill {
+:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-hud__card-fill:not([hidden]) {
   display: block;
   height: 100%;
   border-radius: 999px;
