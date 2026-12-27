@@ -66,4 +66,4 @@ test("each of the 27 is cast as an ordinary move: no banner, no weather, one str
   }
 });
 
-test("a room does not pair this build with one that would cast them as ultimates", () => assert.ok(ARENA_NET_VERSION >= 7));
+test("a room does not pair this build with one that would cast them as ultimates", () => assert.ok(ARENA_NET_VERSION >= 8));

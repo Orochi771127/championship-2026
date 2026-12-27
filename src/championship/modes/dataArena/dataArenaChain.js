@@ -67,3 +67,50 @@ export function chainLinkTag(previousTag, moveId) {
   const next = CHAIN_ROUTES[previousTag] ?? [];
   return chainTags(moveId).find((t) => next.includes(t)) ?? null;
 }
+
+/** The tag a link leaves behind for the next one: a launcher stays a launcher, whatever route it came by. */
+const tagAfter = (link, moveId) => (chainStarterTag(moveId) === 'LAUNCH' ? 'LAUNCH' : link);
+/** Every combo a set of moves can play, longest first, as lists of move ids (2 or 3 long). */
+function combos(moveIds) {
+  const found = [];
+  for (const first of moveIds) {
+    const start = chainStarterTag(first);
+    if (!start) continue;
+    for (const second of moveIds) {
+      const link = second === first ? null : chainLinkTag(start, second);
+      if (!link) continue;
+      const thirds = moveIds.filter((id) => id !== first && id !== second && chainLinkTag(tagAfter(link, second), id));
+      if (thirds.length) for (const third of thirds) found.push([first, second, third]);
+      else found.push([first, second]);
+    }
+  }
+  return found.sort((a, b) => b.length - a.length);
+}
+const worth = (moveId, element) => {
+  const move = relayMove(moveId, false);
+  return (move?.damage ?? 0) * (element && PB324_BY_ID[moveId]?.element === element ? 1.2 : 1);
+};
+// These land late (under the ground, out of the sky): the combo has closed before the move after them can start.
+const LANDS_LATE = new Set(['BURROW_AMBUSH', 'METEOR_RAIN']);
+const late = (moveId) => LANDS_LATE.has(String(relayMove(moveId, false)?.mechanic ?? '').split(':').at(-1));
+const costOf = (route) => route.reduce((sum, id) => sum + (relayMove(id, false)?.energy ?? 0), 0);
+/** The combo a kit plays best, as slot numbers in the order to press them; empty when no move follows another. */
+export function kitCombo(moveIds) {
+  const ids = [...new Set((moveIds ?? []).filter(Boolean))];
+  return (combos(ids)[0] ?? []).map((id) => moveIds.indexOf(id));
+}
+/**
+ * The kit to suggest from a partner's moves: its best combo in slots 1-2-3, then the strongest move left. A combo is
+ * better when it is three long, hits hard, can be opened often and does not empty the TP bar before its last blow.
+ */
+export function suggestedKit(pool, { size = 4, element = null } = {}) {
+  const ids = [...new Set((pool ?? []).filter(Boolean))];
+  const wait = (id) => relayMove(id, false)?.cooldown ?? 0;
+  const value = (route) => route.length * 60 + route.reduce((sum, id, i) => sum + worth(id, element) * CHAIN_RULES.proration[i], 0)
+    - wait(route[0]) * 4 - Math.max(0, costOf(route) - 70) * 2
+    - route.slice(0, -1).filter(late).length * 80;
+  let best = [], top = -Infinity;
+  for (const route of combos(ids)) if (value(route) > top) { top = value(route); best = route; }
+  const rest = ids.filter((id) => !best.includes(id)).sort((a, b) => (worth(b, element) - wait(b) * 2) - (worth(a, element) - wait(a) * 2));
+  return [...best, ...rest].slice(0, size);
+}
