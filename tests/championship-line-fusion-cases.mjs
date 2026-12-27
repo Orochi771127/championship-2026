@@ -604,7 +604,20 @@ test("Batch 9 all 5 authored locales + zh-Hans carry every new roster/fusion key
     "ROSTER_FILTER_EMPTY_FUSABLE", "FUSION_SAFE_PICK", "FUSION_CLEAR_PICK", "FUSION_SWAP_HEAD",
     "FUSION_SWAP_HINT", "FUSION_SWAP_ACTION", "FUSION_DELTA_LEVEL", "FUSION_DELTA_VITAL",
     "FUSION_DELTA_STAR", "FUSION_DELTA_BONUS", "FUSION_GO_HUNT_CTA", "FUSION_DONE_CLOSE",
-    "FUSION_SHEET_CLOSE", "FUSION_TOAST_SUCCESS"
+    "FUSION_SHEET_CLOSE", "FUSION_TOAST_SUCCESS",
+    "FUSION_LOCKED", "PARTNER_LOCK_ON", "PARTNER_LOCK_OFF", "PARTNER_LOCK_BADGE",
+    "COMPASS_HEAD_NEXT", "COMPASS_HEAD_CAPPED", "COMPASS_TAP_HINT", "COMPASS_LEVEL_TITLE",
+    "COMPASS_LEVEL_WHERE", "COMPASS_LEVEL_EFFECT", "COMPASS_LEVEL_CAPPED_TAG",
+    "COMPASS_STAR_TITLE_FUSE", "COMPASS_STAR_TITLE_HUNT", "COMPASS_STAR_WHERE_FUSE",
+    "COMPASS_STAR_WHERE_HUNT", "COMPASS_STAR_EFFECT", "COMPASS_STAR_EFFECT_MAX",
+    "HUNT_RESULT_SAFE_QUICK_FUSE", "HUNT_WB_TITLE", "HUNT_WB_DUAL_PILL", "HUNT_WB_KEEP_BASE",
+    "HUNT_WB_CONSUME_FODDER", "HUNT_WB_POOL_HOME", "HUNT_WB_SHORT_CARD", "HUNT_WB_SHORT_HOME",
+    "HUNT_WB_PICK_BASE_HINT", "HUNT_WB_PICK_FODDER_HINT", "HUNT_WB_SWAP", "HUNT_WB_CAP_UP",
+    "HUNT_WB_POWER_GAIN", "HUNT_WB_VITAL_GAIN", "HUNT_WB_IDLE_PREVIEW", "HUNT_WB_TAB_CARD",
+    "HUNT_WB_TAB_HOME", "HUNT_WB_GUIDE_BASE", "HUNT_WB_GUIDE_FODDER", "HUNT_WB_IS_BASE",
+    "HUNT_WB_PICKED_FODDER", "HUNT_WB_TAP_SET_BASE", "HUNT_WB_SAME_SPECIES",
+    "HUNT_WB_LOWER_LINE", "HUNT_WB_BACK", "HUNT_WB_CONFIRM", "HUNT_WB_SUCCESS",
+    "HUNT_FUSION_IS_BASE", "HUNT_FUSION_STAGED_BASE"
   ];
   for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
     setLocale(locale);
@@ -616,5 +629,143 @@ test("Batch 9 all 5 authored locales + zh-Hans carry every new roster/fusion key
     }
   }
   setLocale("zh-Hant");
+});
+
+test("Partner lock persists across save/reload and protects from fusion consumption", async () => {
+  const { app, make } = await fusionApp();
+  let reloaded = null;
+  try {
+    assert.equal(app.isPartnerLocked(idOf(2)), false);
+    const locked = app.togglePartnerLock(idOf(2));
+    assert.deepEqual(locked, { ok: true, instanceId: idOf(2), locked: true });
+    assert.equal(app.isPartnerLocked(idOf(2)), true);
+    // Locked partner cannot be consumed as fusion fodder
+    const cand = app.getFusionCandidates(idOf(1)).fodders.find((f) => f.instanceId === idOf(2));
+    assert.equal(cand.refusal, "FUSION_LOCKED");
+    assert.deepEqual(app.fusePartners(idOf(1), [idOf(2)]), { ok: false, reason: "FUSION_LOCKED" });
+    // Locked partner CAN still act as the fusion base!
+    const asBase = app.previewPartnerFusion(idOf(2), [idOf(3)]);
+    assert.ok(asBase && asBase.amount > 0, "locked partner can still grow as fusion base");
+    app.save();
+    await app.dispose();
+    reloaded = make();
+    await reloaded.continueGame();
+    assert.equal(reloaded.isPartnerLocked(idOf(2)), true, "lock state survives reload");
+    const unlocked = reloaded.togglePartnerLock(idOf(2));
+    assert.equal(unlocked.locked, false);
+    assert.equal(reloaded.getFusionCandidates(idOf(1)).fodders.find((f) => f.instanceId === idOf(2)).refusal, null);
+  } finally { await (reloaded ?? app).dispose(); }
+});
+
+test("Hunt Result Dual-Source Workbench: lock new Memory Card catch as Base and feed Home partner into it atomically", async () => {
+  const scout = await huntApp(null);
+  let species;
+  try { species = speciesIndexOf((await enterHunt(scout.app)).getWildCreatures().sort((a, b) => a.maxHp - b.maxHp)[0]); }
+  finally { await scout.app.dispose(); }
+  const { app } = await huntApp(species);
+  try {
+    const runtime = await enterHunt(app);
+    const wild = runtime.getWildCreatures().filter((actor) => speciesIndexOf(actor) === species).sort((a, b) => a.maxHp - b.maxHp)[0];
+    assert.ok(wild);
+    assert.equal(catchWild(runtime, wild.wildId), true);
+    app.exitHunt();
+
+    let result = app.getHuntResult();
+    const card = result.rows.find((row) => row.kind === "CARD");
+    const home = result.rows.find((row) => row.id === idOf(2));
+    assert.ok(card && home);
+
+    // 1. Lock the newly caught Memory Card partner right on Hunt Result
+    const lockRes = app.toggleHuntResultLock(card.key);
+    assert.deepEqual(lockRes, { ok: true, key: card.key, locked: true });
+    result = app.getHuntResult();
+    assert.equal(result.rows.find((r) => r.key === card.key).locked, true);
+    assert.equal(result.rows.find((r) => r.key === card.key).canRelease, false, "locked catch cannot be released");
+
+    // 2. Preview & confirm feeding the Home Lv.5 partner INTO the newly caught Memory Card Base!
+    const wbCand = app.getHuntResultWorkbenchCandidates(card.key);
+    const homeCand = wbCand.candidates.find((c) => c.key === home.key);
+    assert.equal(homeCand.refusal, null);
+    assert.equal(homeCand.line, 1);
+    const preview = app.previewHuntResultWorkbench(card.key, [home.key]);
+    assert.ok(preview && preview.summary.amount > 0);
+    assert.ok(preview.summary.after.level > 1, "feeding Lv.5 Home partner carries EXP into new Memory Card catch");
+
+    const done = app.confirmHuntResultWorkbench(card.key, [home.key]);
+    assert.equal(done.ok, true);
+    assert.equal(done.fusedCount, 1);
+    result = app.getHuntResult();
+    assert.equal(result.rows.some((r) => r.key === home.key), false, "consumed Home fodder left the Home list");
+    const boostedCard = result.rows.find((r) => r.key === card.key);
+    assert.equal(boostedCard.level, preview.summary.after.level);
+    assert.equal(boostedCard.fusionGain.amount, preview.summary.amount);
+
+    // 3. Atomic Home commit: new catch arrives Home with carried level AND preserved lock; consumed Home partner is gone
+    const beforeIds = new Set(app.getRaisingInstances().map((e) => e.instanceId));
+    app.confirmHuntResult();
+    const afterIds = app.getRaisingInstances().map((e) => e.instanceId);
+    assert.equal(afterIds.includes(idOf(2)), false, "consumed Home partner left the ranch");
+    const newId = afterIds.find((id) => !beforeIds.has(id));
+    assert.ok(newId, "Memory Card base arrived Home with a new instanceId");
+    assert.equal(app.isPartnerLocked(newId), true, "lock set on Hunt Result persisted onto the allocated Home partner");
+    assert.equal(app.getSyncLevel(newId).level, preview.summary.after.level, "carried Sync level landed on the new Home partner");
+  } finally { await app.dispose(); }
+});
+
+test("Partner List Growth Compass routes Level -> Sync Tower and flips priority beacon when level capped", (t) => {
+  const prevDoc = globalThis.document;
+  const { doc, root } = makeSyntheticDocument();
+  globalThis.document = doc;
+  setLocale("zh-Hant");
+  t.after(() => { globalThis.document = prevDoc; });
+
+  let towerClicks = 0, huntClicks = 0;
+  let entries = [
+    { instanceId: "p-open", displayName: "火甲龍", grade: "S", locked: false, identity: { recordIndex: 34, generationIndex: 3 } },
+    { instanceId: "p-cap", displayName: "紅頭丸", grade: "A", locked: true, identity: { recordIndex: 79, generationIndex: 3 } }
+  ];
+  const syncMap = new Map([
+    ["p-open", { star: 2, level: 8, cap: 20, starPoints: 2, starNeed: 10, capped: false }],
+    ["p-cap", { star: 1, level: 10, cap: 10, starPoints: 2, starNeed: 6, capped: true }]
+  ]);
+  const fusion = {
+    sync: (id) => syncMap.get(id),
+    candidates: () => ({ max: 5, fodders: [] }),
+    preview: () => null,
+    fuse: () => ({ ok: false })
+  };
+
+  const view = createPartnerListView({
+    root, entries, fusion,
+    onExit() {},
+    onGoSyncTower: () => { towerClicks += 1; },
+    onGoHunt: () => { huntClicks += 1; },
+    onToggleLock: (id) => {
+      entries = entries.map((e) => e.instanceId === id ? { ...e, locked: !e.locked } : e);
+      return { ok: true, instanceId: id, locked: entries.find((e) => e.instanceId === id).locked, entries };
+    }
+  });
+
+  // Below cap (Lv.8/20): Level track (Sync Tower) gets priority="now"
+  const lvCard = root.querySelector('[data-compass="level"]');
+  const starCard = root.querySelector('[data-compass="star"]');
+  assert.equal(lvCard.dataset.priority, "now");
+  assert.equal(starCard.dataset.priority, "idle");
+  lvCard.click();
+  assert.equal(towerClicks, 1);
+
+  // Toggle lock button
+  const lockBtn = root.querySelector('[data-control="lock_button"]');
+  assert.equal(lockBtn.getAttribute("aria-pressed"), "false");
+  lockBtn.click();
+  assert.equal(lockBtn.getAttribute("aria-pressed"), "true");
+
+  // Switch to capped partner (Lv.10/10): Star track flips to priority="now" and routes to Hunt when 0 fodders
+  root.querySelectorAll(".cm-partner-item__button")[1].click();
+  assert.equal(lvCard.dataset.priority, "idle");
+  assert.equal(starCard.dataset.priority, "now");
+  starCard.click();
+  assert.equal(huntClicks, 1);
+  view.dispose();
 });
 

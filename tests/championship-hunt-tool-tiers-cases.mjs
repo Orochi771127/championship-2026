@@ -584,32 +584,34 @@ test("Batch 8 Hunt Result trophy-card view renders harvest summary, safe auto-fu
       confirmHuntResult: () => { calls.push(["confirm"]); screen = "RAISING_HOME"; },
       requestHuntResultFusion: (k) => calls.push(["reqFuse", k]),
       requestHuntResultRelease: (k) => calls.push(["reqRelease", k]),
+      toggleHuntResultLock: (k) => { calls.push(["lock", k]); return { ok: true, key: k, locked: true }; },
       autoFuseSafeHuntCatches: () => { calls.push(["autoFuse"]); return { ok: true, fusedCount: 1, totalExp: 680 }; }
     }
   };
   const afterCalls = [];
   const view = createHuntResultView({ root, source, onAfterConfirm: (target, meta) => afterCalls.push([target, meta]) });
 
-  // Harvest plate shows 3 catches, +420 bits, +185 EXP, and Safe Auto-Fuse for ONLY the 1 safe row (w-2)
+  // Harvest plate shows 3 catches, +420 bits, +185 EXP, and Safe Quick Fuse for ONLY the 1 safe row (w-2)
   assert.equal(root.querySelector(".cm-vs2-result__harvest-title").textContent, "南峽谷 · 熔岩荒原");
   assert.equal(root.querySelector(".cm-vs2-result__harvest-pill").textContent, "帶回 3 隻");
   const statVals = root.querySelectorAll(".cm-vs2-result__stat-val").map((n) => n.textContent);
   assert.deepEqual(statVals, ["3", "+420", "+185"]);
   const autoFuseBtn = root.querySelector("[data-auto-fuse-safe]");
-  assert.match(autoFuseBtn.textContent, /安全一鍵直融（1 隻 · \+680 EXP）/);
+  assert.match(autoFuseBtn.textContent, /安全速融（1）/);
 
   // Legacy data-fuse-key count MUST remain 0 before clicking footer "融合"
   assert.equal(root.querySelectorAll("[data-fuse-key]").length, 0);
 
-  // Clicking Safe Auto-Fuse invokes autoFuseSafeHuntCatches
+  // Clicking Safe Quick Fuse invokes autoFuseSafeHuntCatches
   autoFuseBtn.click();
   assert.deepEqual(calls.at(-1), ["autoFuse"]);
 
-  // Inline card "直融" triggers requestHuntResultFusion directly for that row
-  const directFuseBtns = root.querySelectorAll('[data-card-action="fuse"]');
-  assert.equal(directFuseBtns.length, 3);
-  directFuseBtns[0].click();
-  assert.deepEqual(calls.at(-1), ["reqFuse", "card:w-1"]);
+  // Streamlined Trophy Cards have 1-tap Lock buttons (no duplicate per-card fuse/release spam)
+  const lockBtns = root.querySelectorAll("[data-card-lock]");
+  assert.equal(lockBtns.length, 3);
+  lockBtns[0].click();
+  assert.deepEqual(calls.at(-1), ["lock", "card:w-1"]);
+  assert.equal(root.querySelectorAll('[data-card-action="fuse"]').length, 0);
 
   // Home roster starts collapsed when no fusionGain exists, and auto-expands when fusionGain appears
   const roster = root.querySelector(".cm-vs2-result__roster");

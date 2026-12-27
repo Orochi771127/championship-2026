@@ -727,7 +727,7 @@ export function foldPartnerDetail(detail, { open = false, onToggle = null } = {}
  * @param {(instanceId: string, name: string) => ({ok: boolean, entries?: Array<object>})} [options.onRename]
  * @param {(instanceId: string) => ({ok: boolean, reason?: string, entries?: Array<object>})} [options.onRebirth]
  */
-export function createPartnerListView({ root, entries = [], onExit, onRename = null, onRebirth = null, onBurstForm = null, onAwakening = null, onToggleEvolutionPin = null, onSetTrainingTendency = null, onOpenPracticeFor = null, fusion = null, initialInstanceId = null, arenaMoves = null, onGoBattle = null, onGoHunt = null } = {}) {
+export function createPartnerListView({ root, entries = [], onExit, onRename = null, onRebirth = null, onBurstForm = null, onAwakening = null, onToggleEvolutionPin = null, onSetTrainingTendency = null, onOpenPracticeFor = null, onToggleLock = null, fusion = null, initialInstanceId = null, arenaMoves = null, onGoSyncTower = null, onGoBattle = null, onGoHunt = null } = {}) {
   if (!root) throw new TypeError("The partner list requires a root element");
 
   root.replaceChildren();
@@ -895,6 +895,17 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
         button.dataset.bloodline = entry.bloodline.family;
       }
       button.append(thumb, nameNode);
+      if (entry.grade) button.dataset.grade = entry.grade;
+      if (entry.locked) {
+        button.dataset.locked = "true";
+        const lockDot = element("span", "cm-partner-item__lock-dot", "", false);
+        lockDot.setAttribute("aria-hidden", "true");
+        const lockImg = document.createElement("img");
+        lockImg.src = "assets/production/ui/ui-icons-r2/lock.webp";
+        lockImg.alt = "";
+        lockDot.append(lockImg);
+        button.append(lockDot);
+      }
       if(syncStar) button.append(starPips({star:syncStar,size:11}));
       if (usable > 0) {
         button.dataset.fusable = "true";
@@ -948,11 +959,62 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   rebirth.type = "button";
   rebirth.dataset.control = "rebirth_button";
   controls.append(rebirth);
+  // PARTNER_LOCK_20261227: 1-tap protection lock preventing accidental fusion fodder or release.
+  const lockBtn = element("button", "cm-partner-control cm-partner-lock", "", false);
+  lockBtn.type = "button";
+  lockBtn.dataset.control = "lock_button";
+  lockBtn.setAttribute("aria-pressed", "false");
+  const lockBtnIcon = document.createElement("img");
+  lockBtnIcon.className = "cm-partner-lock__icon";
+  lockBtnIcon.src = "assets/production/ui/ui-icons-r2/lock.webp";
+  lockBtnIcon.alt = "";
+  lockBtnIcon.setAttribute("aria-hidden", "true");
+  const lockBtnLabel = element("span", "cm-partner-lock__label", "PARTNER_LOCK_OFF");
+  lockBtn.append(lockBtnIcon, lockBtnLabel);
+  lockBtn.hidden = typeof onToggleLock !== "function";
+  controls.append(lockBtn);
   // Same-line fusion (LINE_FUSION_20261117 P2): saved partners of this partner's own line feed its Sync EXP.
   const fuse = element("button", "cm-partner-control", "FUSE");
   fuse.type = "button";
   fuse.dataset.control = "fusion_button";
   controls.append(fuse);
+  // GROWTH_COMPASS_20261227: intuitive 2-track visual compass (Level -> Sync Tower | Star -> Hunt/Fusion).
+  const compass = element("section", "cm-growth-compass", "", false);
+  compass.hidden = true;
+  compass.setAttribute("aria-label", uiText("COMPASS_HEAD_NEXT"));
+  const compassHeadRow = element("div", "cm-growth-compass__head-row", "", false);
+  const compassHead = element("strong", "cm-growth-compass__head", "COMPASS_HEAD_NEXT");
+  const compassHint = element("span", "cm-growth-compass__hint", "COMPASS_TAP_HINT");
+  compassHeadRow.append(compassHead, compassHint);
+  const compassGrid = element("div", "cm-growth-compass__grid", "", false);
+  function makeCompassCard(kind, iconSrc) {
+    const card = element("button", "cm-growth-compass__card", "", false);
+    card.type = "button";
+    card.dataset.compass = kind;
+    const beacon = element("i", "cm-fx-beacon", "", false);
+    beacon.setAttribute("aria-hidden", "true");
+    const top = element("div", "cm-growth-compass__top", "", false);
+    const icon = document.createElement("img");
+    icon.className = "cm-growth-compass__icon";
+    icon.src = iconSrc;
+    icon.alt = "";
+    icon.setAttribute("aria-hidden", "true");
+    const badge = element("span", "cm-growth-compass__badge", "", false);
+    top.append(icon, badge);
+    const title = element("span", "cm-growth-compass__title", "", false);
+    const where = element("span", "cm-growth-compass__where", "", false);
+    const bar = element("span", "cm-growth-compass__bar", "", false);
+    bar.setAttribute("aria-hidden", "true");
+    const fill = element("i", "cm-growth-compass__bar-fill", "", false);
+    bar.append(fill);
+    const effect = element("span", "cm-growth-compass__effect", "", false);
+    card.append(beacon, top, title, where, bar, effect);
+    return { card, badge, title, where, fill, effect };
+  }
+  const compassLevel = makeCompassCard("level", "assets/production/ui/talent-icons-r1/trader.tower_96.webp");
+  const compassStar = makeCompassCard("star", "assets/production/ui/tamer-emblems-r1/star-on_96.webp");
+  compassGrid.append(compassLevel.card, compassStar.card);
+  compass.append(compassHeadRow, compassGrid);
   // ROADMAP_R3_20261118: the partner's stars, its level against the cap they give, and the star meter -- drawn
   // (presentation/starEmblemArt.js), not written. The words stay as the strip's accessible name.
   const starLine = element("div", "cm-partner-star", "", false);
@@ -1228,8 +1290,18 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       const name = element("span", "cm-partner-fusion__name", "", false);
       name.textContent = fodder.displayName;
       const facts = element("span", "cm-partner-fusion__facts", "", false);
-      facts.textContent = fodder.refusal ? uiText(fodder.refusal)
-        : [fodder.grade, `Lv.${fodder.level}`, fodder.line < 1 ? "×0.6" : "×1.0"].filter(Boolean).join(" · "); // no grade: no lone "—"
+      if (fodder.refusal === "FUSION_LOCKED") {
+        row.dataset.locked = "true";
+        const lockImg = document.createElement("img");
+        lockImg.className = "cm-partner-fusion__lock-icon";
+        lockImg.src = "assets/production/ui/ui-icons-r2/lock.webp";
+        lockImg.alt = "";
+        lockImg.setAttribute("aria-hidden", "true");
+        facts.append(lockImg, element("span", "", "FUSION_LOCKED"));
+      } else {
+        facts.textContent = fodder.refusal ? uiText(fodder.refusal)
+          : [fodder.grade, `Lv.${fodder.level}`, fodder.line < 1 ? "×0.6" : "×1.0"].filter(Boolean).join(" · "); // no grade: no lone "—"
+      }
       row.append(box, thumb, name, facts);
       if (box.checked) for (const warning of fodder.warnings ?? []) {
         const note = element("span", "cm-partner-fusion__warning", "", false);
@@ -1367,6 +1439,42 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     const sync = entry && fusion?.sync ? fusion.sync(entry.instanceId) : null;
     starLine.hidden = !sync;
     if (sync) { paintStarStrip(sync, { gained: starUpGained }); starUpGained = 0; }
+    lockBtn.hidden = typeof onToggleLock !== "function" || !entry;
+    if (!lockBtn.hidden) {
+      const isLocked = entry?.locked === true;
+      lockBtn.setAttribute("aria-pressed", String(isLocked));
+      lockBtn.dataset.locked = String(isLocked);
+      lockBtnLabel.textContent = uiText(isLocked ? "PARTNER_LOCK_ON" : "PARTNER_LOCK_OFF");
+    }
+    compass.hidden = !sync;
+    if (sync) {
+      const isCapped = Boolean(sync.capped);
+      const isMaxLevel = sync.level >= 50;
+      const isMaxStar = sync.star >= 5;
+      compass.dataset.capped = String(isCapped);
+      compassHead.textContent = uiText(isCapped ? "COMPASS_HEAD_CAPPED" : "COMPASS_HEAD_NEXT");
+      const lvPct = sync.cap > 0 ? Math.min(100, Math.round((sync.level / sync.cap) * 100)) : 100;
+      const starPct = sync.starNeed > 0 ? Math.min(100, Math.round((sync.starPoints / sync.starNeed) * 100)) : 100;
+      compassLevel.card.dataset.priority = !isCapped && !isMaxLevel ? "now" : "idle";
+      compassLevel.card.disabled = typeof onGoSyncTower !== "function" && typeof onGoBattle !== "function";
+      compassLevel.badge.textContent = isCapped ? uiText("COMPASS_LEVEL_CAPPED_TAG") : `Lv.${sync.level}/${sync.cap}`;
+      compassLevel.title.textContent = uiText("COMPASS_LEVEL_TITLE");
+      compassLevel.where.textContent = uiText("COMPASS_LEVEL_WHERE");
+      compassLevel.fill.style.width = `${lvPct}%`;
+      compassLevel.effect.textContent = uiText("COMPASS_LEVEL_EFFECT");
+
+      compassStar.card.dataset.priority = isCapped && !isMaxStar ? "now" : "idle";
+      compassStar.card.disabled = isMaxStar || (usableCount === 0 && typeof onGoHunt !== "function");
+      compassStar.badge.textContent = isMaxStar ? uiText("STAR_FULL") : `★${sync.star} → ★${Math.min(5, sync.star + 1)}`;
+      compassStar.title.textContent = uiText(usableCount > 0 ? "COMPASS_STAR_TITLE_FUSE" : "COMPASS_STAR_TITLE_HUNT");
+      compassStar.where.textContent = usableCount > 0
+        ? uiText("COMPASS_STAR_WHERE_FUSE", { count: usableCount })
+        : uiText("COMPASS_STAR_WHERE_HUNT");
+      compassStar.fill.style.width = `${starPct}%`;
+      compassStar.effect.textContent = isMaxStar
+        ? uiText("COMPASS_STAR_EFFECT_MAX")
+        : uiText("COMPASS_STAR_EFFECT", { cap: Math.min(50, sync.cap + 10) });
+    }
     fuse.hidden = !fusion;
     // Allow opening the sheet at 0 fodders when onGoHunt is wired so the player sees the 1-tap Go Hunt shortcut.
     fuse.disabled = usableCount === 0 && typeof onGoHunt !== "function";
@@ -1374,6 +1482,34 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     fuse.textContent = usableCount > 0 ? uiText("FUSION_READY_COUNT", { count: usableCount }) : uiText("FUSE");
     fuse.title = fusion && usableCount === 0 ? uiText("FUSION_NO_FODDER") : "";
   }
+  lockBtn.addEventListener("click", () => {
+    const entry = entries[selectedIndex];
+    if (!entry || typeof onToggleLock !== "function") return;
+    const result = onToggleLock(entry.instanceId);
+    if (!result?.ok) return;
+    if (Array.isArray(result.entries)) entries = result.entries;
+    else entries[selectedIndex] = { ...entry, locked: Boolean(result.locked) };
+    renderList();
+    renderDetail();
+    refreshControls();
+    lockBtn.dataset.snap = "true";
+    setTimeout(() => { delete lockBtn.dataset.snap; }, 300);
+    requestArcadeFx(lockBtn, result.locked ? "snap" : "unsnap");
+  });
+  compassLevel.card.addEventListener("click", () => {
+    if (compassLevel.card.disabled) return;
+    requestArcadeFx(compassLevel.card, "toggle");
+    if (typeof onGoSyncTower === "function") onGoSyncTower();
+    else onGoBattle?.();
+  });
+  compassStar.card.addEventListener("click", () => {
+    if (compassStar.card.disabled) return;
+    const entry = entries[selectedIndex];
+    const usableCount = usableFodderCount(entry);
+    requestArcadeFx(compassStar.card, "toggle");
+    if (usableCount > 0) fuse.click();
+    else onGoHunt?.();
+  });
   fuse.addEventListener("click", () => {
     if (!entries[selectedIndex] || fuse.disabled) return;
     editor.hidden = true; closeRebirth();
@@ -1537,7 +1673,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     footer.append(goBattle);
   }
 
-  shell.append(filterBar, list, controls, controlsNote, editor, rebirthPanel, rebirthMessage, fusionPanel, fusionMessage, detail, footer);
+  shell.append(filterBar, list, controls, compass, controlsNote, editor, rebirthPanel, rebirthMessage, fusionPanel, fusionMessage, detail, footer);
   root.append(shell);
   renderList();
   renderDetail();

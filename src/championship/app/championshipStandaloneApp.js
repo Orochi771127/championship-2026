@@ -39,7 +39,7 @@ import {applyProductTrainingGains} from '../raising/nativeRaisingTraining.js';
 import {normalizeCyberGacha,inscribeGachaBloodline,grantGachaMetal} from '../gacha/cyberGacha.js';
 import {keepTrainingClock,REALTIME_TRAINING_POLICY,recommendedCages,TRAINING_KIND_OF_CONDITION} from '../raising/productTrainingPolicy.js';
 import {normalizeSyncLevels,createSyncLevelState,syncOf,syncCapForRank,syncBattleExp,grantSyncExp,reconcileSyncRebirth,
-  boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,equippedPassiveSkillIIOf,writePassiveSkillII,evolutionLevelShort,grantStarPoints,STAR_MAX} from '../contracts/productSyncLevel.js';
+  boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,equippedPassiveSkillIIOf,writePassiveSkillII,evolutionLevelShort,grantStarPoints,STAR_MAX,isPartnerLocked,setPartnerLocked} from '../contracts/productSyncLevel.js';
 import {arenaMoveRecordIndex} from '../contracts/productArenaMoves.js';
 import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
 import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance} from '../contracts/productLineFusion.js';
@@ -2618,13 +2618,18 @@ export function createChampionshipStandaloneApp({
   const fusionAncestors=index=>{try{return nativeHuntSpeciesByIndex(index).ancestors;}catch{return [];}};
   const fusionSpeciesOf=instanceId=>{const index=syncProfileOf(instanceId)?.fields?.['000'];return Number.isSafeInteger(index)?index:null;};
   /** 1 same species, 0.6 a lower stage of the base's line, 0 not its line. */
-  function fusionLineOf(baseId,fodderSpecies){
-    const base=fusionSpeciesOf(baseId);return base===null?0:fusionLineMultiplier(base,fodderSpecies,fusionAncestors,talent('fusionLowerLine'));
+  function fusionLineBetweenSpecies(baseSpecies,fodderSpecies){
+    if(!Number.isSafeInteger(baseSpecies)||!Number.isSafeInteger(fodderSpecies))return 0;
+    return fusionLineMultiplier(baseSpecies,fodderSpecies,fusionAncestors,talent('fusionLowerLine'));
   }
-  /** Why a saved partner cannot be fodder (the main partner, which is also the starter egg, never is). */
+  function fusionLineOf(baseId,fodderSpecies){
+    return fusionLineBetweenSpecies(fusionSpeciesOf(baseId),fodderSpecies);
+  }
+  /** Why a saved partner cannot be fodder (the main partner, which is also the starter egg, never is; locked partners are protected). */
   function fusionHomeFodderRefusal(instanceId){
     if(instanceId===creature?.creatureId)return 'FUSION_ACTIVE_PARTNER';
     if(!raising?.collection?.some(entry=>entry.instanceId===instanceId))return 'FUSION_UNKNOWN_PARTNER';
+    if(isPartnerLocked(syncLevels,instanceId))return 'FUSION_LOCKED';
     return null;
   }
   /** What a saved fodder takes with it, for the second confirmation. */
@@ -2637,15 +2642,22 @@ export function createChampionshipStandaloneApp({
     if(gachaBloodlineOf(cyberGacha,instanceId))warnings.push(Object.freeze({kind:'BLOODLINE'}));
     return Object.freeze(warnings);
   }
-  /** The Sync record after the fusions staged on the hunt result, and each base's summed gain. */
+  /** The Sync record after the fusions staged on the hunt result (supporting both HOME and CARD bases), and each base's summed gain. */
   function stagedHuntFusionSync(){
     let state=normalizeSyncLevels(syncState());const gains=new Map();
+    for(const card of huntRuntime?.getOnCardEntries?.()??[]){
+      const key=`card:${card.wildId}`;
+      const grade=huntGrades.get(card.wildId)??null;
+      if(grade&&!state.partners[key])state=recordPartnerGrade(state,key,grade);
+    }
     for(const fusion of huntResult?.fusions??[]){
-      const fused=fuseSyncPartners(state,fusion.baseId,[{instanceId:fusion.kind==='HOME'?fusion.id:null,grade:fusion.grade,line:fusion.line}],{bonusPercent:talent('fusionExpPercent')});
+      const baseSyncId=fusion.baseKind==='CARD'?`card:${fusion.baseId}`:fusion.baseId;
+      const fused=fuseSyncPartners(state,baseSyncId,[{instanceId:fusion.kind==='HOME'?fusion.id:null,grade:fusion.grade,line:fusion.line}],{bonusPercent:talent('fusionExpPercent')});
       if(!fused)continue;
-      const prior=gains.get(fusion.baseId);
-      gains.set(fusion.baseId,Object.freeze({amount:(prior?.amount??0)+fused.total,overflow:(prior?.overflow??0)+fused.overflow,
-        before:prior?.before??fused.summary.before,after:fused.summary.after}));
+      const prior=gains.get(baseSyncId);
+      gains.set(baseSyncId,Object.freeze({amount:(prior?.amount??0)+fused.total,overflow:(prior?.overflow??0)+fused.overflow,
+        before:prior?.before??fused.summary.before,after:fused.summary.after,
+        stars:fused.summary.stars,arenaPowerPercent:fused.summary.arenaPowerPercent,vitalPercent:fused.summary.vitalPercent}));
       state=fused.state;
     }
     return {state,gains};
@@ -4664,9 +4676,11 @@ export function createChampionshipStandaloneApp({
     getHuntResult() {
       if (!huntResult?.pendingHomeCommit) return huntResult;
       const released = new Set(huntResult.releasedHomeIds ?? []);
-      // LINE_FUSION_20261117 P2: a catch or a saved partner can be fused into a saved partner of its own line.
+      const lockedWildSet = new Set(huntResult.lockedWildIds ?? []);
+      // LINE_FUSION_20261117 P2 + HUNT_DUAL_FUSION_20261227: both Memory Card catches and saved Home partners can act as Base or Fodder.
       const homes = listRaisingInstances(instanceSources()).filter((entry) => !released.has(entry.instanceId));
-      const staged = stagedHuntFusionSync(), stagedBases = new Set((huntResult.fusions ?? []).map((fusion) => fusion.baseId));
+      const staged = stagedHuntFusionSync();
+      const stagedBaseKeys = new Set((huntResult.fusions ?? []).map((fusion) => fusion.baseKind === "CARD" ? `card:${fusion.baseId}` : `home:${fusion.baseId}`));
       const basesFor = (species, selfId = null) => Number.isSafeInteger(species)
         ? homes.filter((home) => home.instanceId !== selfId && fusionLineOf(home.instanceId, species) > 0) : [];
       function resultStats(profile){
@@ -4714,27 +4728,49 @@ export function createChampionshipStandaloneApp({
           const grade = gradeObj?.grade ?? null;
           const instinct = huntInstincts.get(entry.wildId) ?? 'NORMAL';
           const isNewSpecies = Boolean(entry.speciesId) && !registeredSet.has(entry.speciesId);
+          const key = `card:${entry.wildId}`;
+          const locked = lockedWildSet.has(entry.wildId);
+          const isStagedBase = stagedBaseKeys.has(key);
           const quickFuseBase = bestBaseFor(speciesIdx, gradeObj);
-          const canFuse = basesFor(speciesIdx).length > 0;
-          const safeAutoFuse = Boolean(quickFuseBase && !isNewSpecies && grade !== "S" && grade !== "UR" && instinct === "NORMAL");
+          const hasCardLineMate = Number.isSafeInteger(speciesIdx) && cardEntries.some((other) => other.wildId !== entry.wildId
+            && fusionLineBetweenSpecies(other.nativeProfile?.fields?.['000'], speciesIdx) > 0);
+          const canFuse = !locked && !isStagedBase && (basesFor(speciesIdx).length > 0 || hasCardLineMate);
+          const canRelease = !locked && !isStagedBase;
+          const safeAutoFuse = Boolean(quickFuseBase && !locked && !isStagedBase && !isNewSpecies && grade !== "S" && grade !== "UR" && instinct === "NORMAL");
+          const sync = syncOf(staged.state, key);
           return Object.freeze({
-            key: `card:${entry.wildId}`, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,
-            displayName: entry.displayName ?? speciesDisplayName(entry.speciesId), canRelease: true,
-            canFuse, quickFuseBase, safeAutoFuse, isNewSpecies,
+            key, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,
+            speciesIndex: Number.isSafeInteger(speciesIdx) ? speciesIdx : null,
+            displayName: entry.displayName ?? speciesDisplayName(entry.speciesId),
+            canRelease, canFuse, quickFuseBase, safeAutoFuse, isNewSpecies, locked, isStagedBase,
+            level: sync.level, star: sync.star, starPoints: sync.starPoints, starNeed: sync.starNeed, cap: sync.cap,
+            fusionGain: staged.gains.get(key) ?? null,
             comboBits: Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0,
             instinct, grade,
             selected: entry.wildId === huntResult.wildId
           });
         }),
-        ...homes.map((entry) => Object.freeze({
-          key: `home:${entry.instanceId}`, kind: "HOME", stats:resultStats(raisingNativeProfile(entry.instanceId)), weightG:partnerGOf(entry.speciesId), id: entry.instanceId, speciesId: entry.speciesId,
-          displayName: entry.displayName ?? speciesDisplayName(entry.speciesId),
-          grade: partnerGradeOf(syncLevels, entry.instanceId)?.grade ?? null,
-          level: syncOf(staged.state, entry.instanceId).level, fusionGain: staged.gains.get(entry.instanceId) ?? null,
-          // A partner already promised fused EXP stays: it can be neither released nor fused away.
-          canFuse: !stagedBases.has(entry.instanceId) && fusionHomeFodderRefusal(entry.instanceId) === null
-            && basesFor(fusionSpeciesOf(entry.instanceId), entry.instanceId).length > 0,
-          canRelease: !stagedBases.has(entry.instanceId) }))
+        ...homes.map((entry) => {
+          const key = `home:${entry.instanceId}`;
+          const speciesIdx = fusionSpeciesOf(entry.instanceId);
+          const locked = isPartnerLocked(syncLevels, entry.instanceId);
+          const isStagedBase = stagedBaseKeys.has(key);
+          const sync = syncOf(staged.state, entry.instanceId);
+          const refusal = fusionHomeFodderRefusal(entry.instanceId);
+          const hasCardLineMate = Number.isSafeInteger(speciesIdx) && cardEntries.some((card) => fusionLineBetweenSpecies(card.nativeProfile?.fields?.['000'], speciesIdx) > 0);
+          return Object.freeze({
+            key, kind: "HOME", stats:resultStats(raisingNativeProfile(entry.instanceId)), weightG:partnerGOf(entry.speciesId), id: entry.instanceId, speciesId: entry.speciesId,
+            speciesIndex: Number.isSafeInteger(speciesIdx) ? speciesIdx : null,
+            displayName: entry.displayName ?? speciesDisplayName(entry.speciesId),
+            grade: partnerGradeOf(syncLevels, entry.instanceId)?.grade ?? null,
+            level: sync.level, star: sync.star, starPoints: sync.starPoints, starNeed: sync.starNeed, cap: sync.cap,
+            locked, isStagedBase, refusal,
+            fusionGain: staged.gains.get(entry.instanceId) ?? null,
+            // A partner already promised fused EXP or locked stays: it can be neither released nor fused away.
+            canFuse: !isStagedBase && refusal === null && (basesFor(speciesIdx, entry.instanceId).length > 0 || hasCardLineMate),
+            canRelease: !isStagedBase && !locked
+          });
+        })
       ];
       const stagedFusionsList = huntResult.fusions ?? [];
       const comboBits = cardEntries.reduce((sum, entry) => sum + (Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0), 0)
@@ -5881,6 +5917,16 @@ export function createChampionshipStandaloneApp({
     /** Sync Level of one partner: { level, exp, next } (OWNER_APPROVED_ADAPTATION 2026-11-09). */
     getPartnerStar(instanceId){return syncLevels?.partners?.[instanceId]?.star ?? 1;},
     getSyncLevel(instanceId){return syncLevelOf(instanceId);},
+    /** PARTNER_LOCK_20261227: whether `instanceId` is locked against fusion fodder and release. */
+    isPartnerLocked(instanceId){return isPartnerLocked(syncLevels,instanceId);},
+    /** PARTNER_LOCK_20261227: toggle or set partner protection lock, persisted in progression.syncLevels. */
+    togglePartnerLock(instanceId,locked=null){
+      if(!session||tutorialBaseline||!syncProfileOf(instanceId))return Object.freeze({ok:false,reason:'UNKNOWN_INDIVIDUAL'});
+      const nextLocked=typeof locked==='boolean'?locked:!isPartnerLocked(syncLevels,instanceId);
+      syncLevels=setPartnerLocked(syncState(),instanceId,nextLocked);
+      savePort.markDirty();publishRaising();publishScreens();
+      return Object.freeze({ok:true,instanceId,locked:nextLocked});
+    },
     /** LINE_FUSION_20261117: the saved grade and its six q values, or null. */
     getPartnerGrade(instanceId){return partnerGradeOf(syncLevels,instanceId);},
     /** What its body wears: the foil of its grade, and the ring of a gatekeeper beaten at 巔峰 on its own species. */
@@ -7876,7 +7922,7 @@ export function createChampionshipStandaloneApp({
       if (huntResult?.pendingReleaseKey || huntResult?.pendingFusionKey) return screens.current();
       const entries = huntRuntime?.getOnCardEntries() ?? [];
       const releasedHomeIds = huntResult?.releasedHomeIds ?? [];
-      const stagedFusions = huntResult?.fusions ?? [];
+      let stagedFusions = huntResult?.fusions ?? [];
       // The day's first hunt pays the tamer 100 EXP, with a catch or without.
       const huntDay = tamerDailyExp(talentState(), journeyLocalDay(), 'HUNT');
       if (entries.length > 0 || releasedHomeIds.length > 0 || stagedFusions.length > 0) {
@@ -7901,10 +7947,9 @@ export function createChampionshipStandaloneApp({
           huntResult = Object.freeze({ ...huntResult, commitError: "RANCH_CAPACITY_FULL", ranchG: Object.freeze({ used: wouldUseG, max: ranchCapacityG() }) });
           publishScreens(); return screens.current();
         }
-        let candidateBurst = burstState(), candidateGacha = cyberGacha, candidateSync = syncLevels;
-        // LINE_FUSION_20261117 P2: the staged fusions pay their Sync EXP in this same Home save. A fused saved
-        // partner left through releasedHomeIds above; a fused catch already left the memory card.
-        if (stagedFusions.length > 0) candidateSync = stagedHuntFusionSync().state;
+        let candidateBurst = burstState(), candidateGacha = cyberGacha, candidateSync = normalizeSyncLevels(syncState());
+        const lockedWildSet = new Set(huntResult?.lockedWildIds ?? []);
+        const cardIdMap = new Map();
         // TAMER_TALENTS_20261117: each catch brought Home pays 20 x its grade, each fusion 8, in this same save.
         const tamerPaid = withTamerExp(huntDay.state, entries.reduce((sum, entry) => sum + tamerCaptureExp(huntGrades.get(entry.wildId)?.grade), 0)
           + stagedFusions.length * TAMER_EXP.FUSION + huntDay.amount);
@@ -7912,6 +7957,7 @@ export function createChampionshipStandaloneApp({
           const allocation = allocateRaisingInstanceIdentity(candidateIdentity, { ...sources, collection: candidateRaising.collection,
             assignments: candidateRaising.assignments });
           candidateIdentity = allocation.state;
+          cardIdMap.set(entry.wildId, allocation.instanceId);
           // A caught elite brings its own-race awakening points and stronger stats; an ancestral one a head start on its
           // first awakening and a natural bloodline (AWAKENING_OVERDRIVE_20261109).
           const instinct = huntInstincts.get(entry.wildId) ?? 'NORMAL', rule = wildInstinct(instinct);
@@ -7922,6 +7968,9 @@ export function createChampionshipStandaloneApp({
             // PARTNER_STATS_BUDGET_20261201: on the real-time ranch the grade lifts the bounds instead (applied when read).
             if (!partnerStatRulesOn()) nativeProfile = applyGradeHeadStart(nativeProfile, grade).profile;
             candidateSync = recordPartnerGrade(candidateSync ?? createSyncLevelState(), allocation.instanceId, grade);
+          }
+          if (lockedWildSet.has(entry.wildId)) {
+            candidateSync = setPartnerLocked(candidateSync ?? createSyncLevelState(), allocation.instanceId, true);
           }
           if (instinct === 'ELITE') {
             const condition = ownPointCondition(speciesTaxonomy(nativeProfile.fields['000']));
@@ -7940,19 +7989,18 @@ export function createChampionshipStandaloneApp({
             capturedVitals: { ...entry.sourceVitals, traceId: entry.traceId },
             nativeProfile });
         }
-        const candidateBook = retainOwnedBookSpecies(registeredSpeciesValue, creature, candidateRaising.collection);
-        // OWNER_APPROVED_ADAPTATION 2026-10-28: a lure -> disable -> rope chain
-        // (and a Clone Rope imprint) pays bonus bits in this same Home save,
-        // including combo catches staged for direct fusion on the Hunt Result screen.
-        const comboBits = entries.reduce((sum, entry) => sum + (Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0), 0)
-          + stagedFusions.reduce((sum, fusion) => sum + (Number.isSafeInteger(fusion.comboBits) ? fusion.comboBits : 0), 0);
-        const bonusShop = comboBits > 0 && shop ? createShopRuntime({ snapshot: shop.toSave(), allowRepeatedCages: playtestPolicy?.enabled === true,
-          allItemsVisible: playtestPolicy?.shopOpen === true, progression: progressionContext() }) : null;
-        bonusShop?.creditBits(comboBits, { evidence: 'OWNER_APPROVED_ADAPTATION' }); // capped at the wallet limit
-        // 傳承 (TAMER_TALENTS_T6_20261118): each staged fusion hands its base what the fodder was better at. The bases
-        // are written on the candidates only, so every refusal above and a failed save leave the partners as they were.
+        // LINE_FUSION_20261117 P2 + HUNT_DUAL_FUSION_20261227: replay all staged fusions (both HOME bases and
+        // newly allocated CARD bases) in one atomic save so carried EXP, stars and 傳承 land on the final instanceId.
+        stagedFusions = stagedFusions.map((raw) => raw.baseKind === "CARD"
+          ? Object.freeze({ ...raw, baseId: cardIdMap.get(raw.baseId) ?? null })
+          : raw);
         let candidateCreature = creature;
         for (const fusion of stagedFusions) {
+          if (!fusion.baseId) continue;
+          const fused = fuseSyncPartners(candidateSync, fusion.baseId,
+            [{ instanceId: fusion.kind === "HOME" ? fusion.id : null, grade: fusion.grade, line: fusion.line }],
+            { bonusPercent: talent('fusionExpPercent') });
+          if (fused) candidateSync = fused.state;
           const own = fusion.baseId === candidateCreature?.creatureId;
           const profile = own ? candidateCreature.nativeProfile ?? null : candidateRaising.collection.find((entry) => entry.instanceId === fusion.baseId)?.nativeProfile ?? null;
           const inherited = fusionInheritOf(fusion.baseId, profile, [fusion.grade]);
@@ -7961,6 +8009,15 @@ export function createChampionshipStandaloneApp({
           else candidateRaising = Object.freeze({ ...candidateRaising, collection: Object.freeze(candidateRaising.collection.map((entry) => entry.instanceId === fusion.baseId
             ? Object.freeze({ ...entry, nativeProfile: inherited.profile }) : entry)) });
         }
+        const candidateBook = retainOwnedBookSpecies(registeredSpeciesValue, candidateCreature, candidateRaising.collection);
+        // OWNER_APPROVED_ADAPTATION 2026-10-28: a lure -> disable -> rope chain
+        // (and a Clone Rope imprint) pays bonus bits in this same Home save,
+        // including combo catches staged for direct fusion on the Hunt Result screen.
+        const comboBits = entries.reduce((sum, entry) => sum + (Number.isSafeInteger(entry.combo?.bits) ? entry.combo.bits : 0), 0)
+          + stagedFusions.reduce((sum, fusion) => sum + (Number.isSafeInteger(fusion.comboBits) ? fusion.comboBits : 0), 0);
+        const bonusShop = comboBits > 0 && shop ? createShopRuntime({ snapshot: shop.toSave(), allowRepeatedCages: playtestPolicy?.enabled === true,
+          allItemsVisible: playtestPolicy?.shopOpen === true, progression: progressionContext() }) : null;
+        bonusShop?.creditBits(comboBits, { evidence: 'OWNER_APPROVED_ADAPTATION' }); // capped at the wallet limit
         // FIRST_STEPS_20261211 + ONBOARDING_FLOW_20261227: every partner brought home counts toward catch,
         // and every hunt-result fusion counts toward fuse in this same atomic save.
         let candidateFirstSteps = recordFirstStep(firstSteps, 'catch', entries.length);
@@ -8076,14 +8133,142 @@ export function createChampionshipStandaloneApp({
         speciesId: selected?.speciesId ?? null, speciesLabel: selected ? speciesDisplayName(selected.speciesId) : null,
         displayName: selected ? selected.displayName ?? speciesDisplayName(selected.speciesId) : null,
         releasedHomeIds: Object.freeze(releasedHomeIds), pendingFusionKey: null, commitError: null,
-        fusions: Object.freeze([...(huntResult.fusions ?? []), Object.freeze({ kind: row.kind, id: row.id, baseId,
+        fusions: Object.freeze([...(huntResult.fusions ?? []), Object.freeze({ kind: row.kind, id: row.id, baseKind: "HOME", baseId,
           line: base.line, grade, displayName: row.displayName, comboBits })]) });
       publishScreens(); return true;
     },
 
+    /** PARTNER_LOCK_20261227: lock/unlock either a Memory Card catch or a Home partner right on Hunt Result. */
+    toggleHuntResultLock(key) {
+      if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive) return Object.freeze({ ok: false });
+      const current = this.getHuntResult();
+      const row = (current?.rows ?? []).find((entry) => entry.key === key);
+      if (!row) return Object.freeze({ ok: false, reason: "UNKNOWN_ROW" });
+      if (row.kind === "HOME") {
+        const res = this.togglePartnerLock(row.id);
+        return Object.freeze({ ok: Boolean(res?.ok), key, locked: Boolean(res?.locked) });
+      }
+      const prev = new Set(huntResult.lockedWildIds ?? []);
+      const nextLocked = !prev.has(row.id);
+      if (nextLocked) prev.add(row.id); else prev.delete(row.id);
+      huntResult = Object.freeze({
+        ...huntResult,
+        lockedWildIds: Object.freeze([...prev]),
+        pendingReleaseKey: huntResult.pendingReleaseKey === key ? null : huntResult.pendingReleaseKey,
+        pendingFusionKey: huntResult.pendingFusionKey === key ? null : huntResult.pendingFusionKey
+      });
+      publishScreens();
+      return Object.freeze({ ok: true, key, locked: nextLocked });
+    },
+
+    /** HUNT_DUAL_FUSION_20261227: fodder eligibility for every Memory Card and Home row relative to `baseKey`. */
+    getHuntResultWorkbenchCandidates(baseKey) {
+      if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT) return null;
+      const current = this.getHuntResult();
+      const rows = current?.rows ?? [];
+      const base = rows.find((row) => row.key === baseKey);
+      if (!base) return null;
+      const candidates = rows.map((row) => {
+        if (row.key === base.key) return Object.freeze({ key: row.key, line: 0, refusal: "HUNT_FUSION_IS_BASE", warnings: Object.freeze([]) });
+        if (row.locked) return Object.freeze({ key: row.key, line: 0, refusal: "FUSION_LOCKED", warnings: Object.freeze([]) });
+        if (row.isStagedBase) return Object.freeze({ key: row.key, line: 0, refusal: "HUNT_FUSION_STAGED_BASE", warnings: Object.freeze([]) });
+        if (row.kind === "HOME" && row.refusal) return Object.freeze({ key: row.key, line: 0, refusal: row.refusal, warnings: Object.freeze([]) });
+        const line = fusionLineBetweenSpecies(base.speciesIndex, row.speciesIndex);
+        if (!(line > 0)) return Object.freeze({ key: row.key, line: 0, refusal: "FUSION_LINE_MISMATCH", warnings: Object.freeze([]) });
+        const warnings = row.kind === "HOME" ? fusionFodderWarnings(row.id) : Object.freeze([]);
+        return Object.freeze({ key: row.key, line, refusal: null, warnings });
+      });
+      return Object.freeze({ baseKey, max: FUSION_MAX_FODDER, candidates: Object.freeze(candidates) });
+    },
+
+    /** HUNT_DUAL_FUSION_20261227: preview fusing 1..5 Memory Card / Home fodders into a Memory Card or Home base. */
+    previewHuntResultWorkbench(baseKey, fodderKeys) {
+      if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT) return null;
+      const keys = Array.isArray(fodderKeys) ? [...fodderKeys] : [];
+      if (keys.length < 1 || keys.length > FUSION_MAX_FODDER || new Set(keys).size !== keys.length) return null;
+      const current = this.getHuntResult();
+      const rows = current?.rows ?? [];
+      const base = rows.find((row) => row.key === baseKey);
+      if (!base) return null;
+      const table = this.getHuntResultWorkbenchCandidates(baseKey);
+      const byKey = new Map((table?.candidates ?? []).map((c) => [c.key, c]));
+      const specs = [];
+      const warnings = [];
+      for (const key of keys) {
+        const row = rows.find((entry) => entry.key === key);
+        const eligibility = byKey.get(key);
+        if (!row || !eligibility || eligibility.refusal || !(eligibility.line > 0)) return null;
+        const gradeObj = row.kind === "CARD" ? huntGrades.get(row.id) ?? null : partnerGradeOf(syncLevels, row.id);
+        specs.push({ instanceId: row.kind === "HOME" ? row.id : null, grade: gradeObj, line: eligibility.line, row });
+        for (const w of eligibility.warnings) warnings.push(w);
+      }
+      const staged = stagedHuntFusionSync();
+      const baseSyncId = base.kind === "CARD" ? `card:${base.id}` : base.id;
+      const fused = fuseSyncPartners(staged.state, baseSyncId,
+        specs.map((s) => ({ instanceId: s.instanceId, grade: s.grade, line: s.line })),
+        { bonusPercent: talent('fusionExpPercent') });
+      if (!fused?.summary) return null;
+      const baseCard = base.kind === "CARD" ? (huntRuntime?.getOnCardEntries() ?? []).find((e) => e.wildId === base.id) : null;
+      const baseProfile = base.kind === "CARD" ? baseCard?.nativeProfile ?? null : syncProfileOf(base.id);
+      const inherit = base.kind === "HOME"
+        ? (fusionInheritOf(base.id, baseProfile, specs.map((s) => s.grade))?.gains ?? Object.freeze([]))
+        : Object.freeze([]);
+      return Object.freeze({
+        baseKey, fodderKeys: Object.freeze(keys),
+        summary: Object.freeze({ ...fused.summary, inherit }),
+        warnings: Object.freeze(warnings),
+        specs
+      });
+    },
+
+    /** HUNT_DUAL_FUSION_20261227: stage multi-fodder dual-source fusion (CARD <-> HOME) on Hunt Result. */
+    confirmHuntResultWorkbench(baseKey, fodderKeys) {
+      if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive || huntResult?.pendingReleaseKey || huntResult?.pendingFusionKey) {
+        return Object.freeze({ ok: false, reason: "FUSION_NOT_AVAILABLE" });
+      }
+      const plan = this.previewHuntResultWorkbench(baseKey, fodderKeys);
+      if (!plan) return Object.freeze({ ok: false, reason: "FUSION_INVALID_SELECTION" });
+      const current = this.getHuntResult();
+      const base = (current?.rows ?? []).find((row) => row.key === baseKey);
+      if (!base) return Object.freeze({ ok: false, reason: "UNKNOWN_ROW" });
+      let releasedHomeIds = [...(huntResult.releasedHomeIds ?? [])];
+      const stagedAdditions = [];
+      for (const spec of plan.specs) {
+        const row = spec.row;
+        let comboBits = 0;
+        if (row.kind === "CARD") {
+          const cardEntry = (huntRuntime?.getOnCardEntries() ?? []).find((entry) => entry.wildId === row.id);
+          comboBits = Number.isSafeInteger(cardEntry?.combo?.bits) ? cardEntry.combo.bits : 0;
+          if (!huntRuntime.releaseOnCardEntry(row.id)) continue;
+        } else {
+          releasedHomeIds.push(row.id);
+        }
+        stagedAdditions.push(Object.freeze({
+          kind: row.kind, id: row.id,
+          baseKind: base.kind, baseId: base.id,
+          line: spec.line, grade: spec.grade, displayName: row.displayName, comboBits
+        }));
+      }
+      if (!stagedAdditions.length) return Object.freeze({ ok: false, reason: "FUSION_INVALID_SELECTION" });
+      const selected = huntRuntime.getOnCardEntries()[0] ?? null;
+      huntResult = Object.freeze({
+        ...huntResult,
+        wildId: selected?.wildId ?? null,
+        speciesId: selected?.speciesId ?? null,
+        speciesLabel: selected ? speciesDisplayName(selected.speciesId) : null,
+        displayName: selected ? selected.displayName ?? speciesDisplayName(selected.speciesId) : null,
+        releasedHomeIds: Object.freeze(releasedHomeIds),
+        pendingFusionKey: null,
+        commitError: null,
+        fusions: Object.freeze([...(huntResult.fusions ?? []), ...stagedAdditions])
+      });
+      publishScreens();
+      return Object.freeze({ ok: true, baseKey, fusedCount: stagedAdditions.length, summary: plan.summary });
+    },
+
     /**
      * HUNT_RESULT_UX_20261227: safely direct-fuse all eligible non-S, registered,
-     * normal-instinct catches into their best same-line home partner in one tap.
+     * normal-instinct, unlocked catches into their best same-line home partner in one tap.
      */
     autoFuseSafeHuntCatches() {
       if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive || huntResult?.pendingReleaseKey || huntResult?.pendingFusionKey) {
@@ -8093,13 +8278,13 @@ export function createChampionshipStandaloneApp({
       const stagedAdditions = [];
       const current = this.getHuntResult();
       for (const row of (current?.rows ?? [])) {
-        if (row.kind !== "CARD" || !row.safeAutoFuse || !row.quickFuseBase?.instanceId) continue;
+        if (row.kind !== "CARD" || !row.safeAutoFuse || row.locked || !row.quickFuseBase?.instanceId) continue;
         const cardEntry = (huntRuntime?.getOnCardEntries() ?? []).find((entry) => entry.wildId === row.id);
         if (!cardEntry) continue;
         const grade = huntGrades.get(row.id) ?? null;
         const comboBits = Number.isSafeInteger(cardEntry.combo?.bits) ? cardEntry.combo.bits : 0;
         if (!huntRuntime.releaseOnCardEntry(row.id)) continue;
-        stagedAdditions.push(Object.freeze({ kind: "CARD", id: row.id, baseId: row.quickFuseBase.instanceId,
+        stagedAdditions.push(Object.freeze({ kind: "CARD", id: row.id, baseKind: "HOME", baseId: row.quickFuseBase.instanceId,
           line: row.quickFuseBase.line, grade, displayName: row.displayName, comboBits }));
         fusedCount += 1;
         totalExp += row.quickFuseBase.expGain ?? 0;
