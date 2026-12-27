@@ -1085,7 +1085,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-slot.is-queued, .da-tbtn.is-queued { box-shadow: 0 0 0 3px rgba(74, 222, 128, .9), 0 0 16px rgba(74, 222, 128, .5); }
 /* The touch keys draw their own shadows, so both states are an outline, which nothing else on a key uses in a match. */
 .da-slot.is-queued, .da-tbtn.is-queued { outline: 3px solid rgba(74, 222, 128, .95); outline-offset: 2px; }
-.da-slot.is-link, .da-tbtn.is-link { filter: none; opacity: 1; outline: 4px solid #ffd640; outline-offset: 2px; animation: da-link .36s ease-in-out infinite alternate; }
+.da-slot.is-link, .da-tbtn.is-link { filter: none; opacity: 1; outline: 4px solid #ffd640; outline-offset: 2px; animation: da-link .36s var(--ease-loop) infinite alternate; }
 .da-slot.is-link .da-slot__range, .da-tbtn.is-link .da-slot__range { color: #ffe27a; }
 @keyframes da-link { from { outline-offset: 1px; outline-color: #ffb020; } to { outline-offset: 5px; outline-color: #ffe98a; } }
 @media (prefers-reduced-motion: reduce) { .da-slot.is-link, .da-tbtn.is-link { animation: none; } }
