@@ -63144,7 +63144,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "47a1634c3f721b9e4ebe4237d0305f1bf7a8dc28f9cb02f499b2b96052407718"
+        "sha256": "38124dcc0d558bb391ed83b298df68080354b233625d9edc175dbef731a4ac16"
       },
       {
         "path": "src/championship/app/founderPurchase.js",
@@ -63988,7 +63988,7 @@
       },
       {
         "path": "src/championship/contracts/productArenaProfile.js",
-        "sha256": "e9e1ba8386bd5ba818fe17c2f5487a090fc8a5c47dcab75eef3b7653b370dc66"
+        "sha256": "631d0be174e68c4c0daf5a7c91175dff416e5dc9541103d16a3c635739d99dd1"
       },
       {
         "path": "src/championship/contracts/productAwakeningOverdrive.js",
@@ -64860,7 +64860,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
-        "sha256": "51e6ba344a32d4794213847149b981a2c4c2cf20446189870e9e8dfd1313f6a5"
+        "sha256": "13febbeb6acbc3d394dacd6aefbf248be3d42c47336b19450a7aeb470be440bd"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaFirebird.js",

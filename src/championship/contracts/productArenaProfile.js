@@ -57,7 +57,7 @@ export const ARENA_PROFILE_STATS = deepFreeze([
  * (100 points, 50 a stat) fills a third of its six stats, so a share of 0.33 is a partner trained to the end. The rival
  * of an open match stays near half of that (Owner 2026-12-28: 「AI太強」; it stood at 0.33 at rank 5 and 0.5 at the top,
  * more than any player can reach). `full` is the old curve, for the fights that were not to get easier: gatekeepers
- * (Owner, the same day: 「但王關不會難」) and fights with a stake on stronger rivals (「no easy money」, 2026-11-10).
+ * (Owner, the same day: 「但王關不會難」) and fights with a stake on them (「no easy money」, 2026-11-10).
  */
 export const ARENA_RIVAL_RAISING = deepFreeze({ base: 0.05, perRank: 0.012, max: 0.17, full: { base: 0.1, perRank: 0.045, max: 0.5 } });
 /** Resistance words in native order (070 heat, 074 cold, 078 light, 07c dark, 080 thunder). */

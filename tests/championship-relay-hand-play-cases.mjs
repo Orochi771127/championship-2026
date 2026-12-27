@@ -43,7 +43,7 @@ test('the first round of the main line is the easy one from 1-1 to 6-5, whatever
   assert.ok(screen.indexOf('{ ...campaign.rivalRules, relayAutoDifficulty: aiDifficultyPref }')>screen.indexOf('relayAiSkill: typeof relayTrial'),'the stage has the last word over the rank');
 });
 
-test('a stake on stronger rivals and a gatekeeper still meet the full rival; an open match meets one a player can reach',()=>{
+test('a fight with a stake and a gatekeeper still meet the full rival; an open match meets one a player can reach',()=>{
   const trainedToTheEnd = TRAINING_BUDGET.total/(TRAINING_BUDGET.perStat*6);
   let last = 0;
   for (let rank=0; rank<=20; rank++) {
@@ -52,8 +52,11 @@ test('a stake on stronger rivals and a gatekeeper still meet the full rival; an 
     assert.ok(open<full && open>=last && open<=trainedToTheEnd*.55,`rank ${rank}: ${open}`); last = open;
   }
   const screen = read('src/championship/app/dataArenaScreen.js');
-  assert.match(screen,/rivalRaisingOf\(rivalBoostPercent > 0 \|\| Boolean\(campaign && !campaign\.rivalRules\)\)/);
-  assert.match(screen,/\.\.\.\(rivalBoostPercent > 0 \? \{ relayRivalEase: "none" \}\s+: campaign\?\.rivalRules && /);
+  assert.match(screen,/rivalRaisingOf\(fullRival \|\| Boolean\(campaign && !campaign\.rivalRules\)\)/);
+  assert.match(screen,/\.\.\.\(fullRival \? \{ relayRivalEase: "none" \}\s+: campaign\?\.rivalRules && /);
+  assert.match(screen,/const makeConfig = \(rivalBoostPercent, fullRival = rivalBoostPercent > 0\) =>/);
+  assert.match(screen,/if \(staked\?\.ok && \(staked\.foeBoostPercent > 0 \|\| gameMode === "RELAY"\)\) \{\s+sim = makeSim\(staked\.foeBoostPercent \?\? 0, true\);/,'every contract, not only the one on stronger rivals');
+  assert.match(screen,/makeConfig\(staked\.foeBoostPercent \?\? 0, true\)/,'and its replay');
   assert.match(read('src/championship/app/main.js'),/rivalRaisingOf: \(full = false\) => arenaRivalCompletion\(app\.getTamerRank\?\.\(\) \?\? 0, full\)/);
 });
 
