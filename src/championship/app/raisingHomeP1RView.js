@@ -487,18 +487,21 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     const member = (frame?.residents ?? []).find((r) => r.creatureId === event.instanceId);
     const name = event.partnerName || member?.displayName || (Number.isInteger(event.speciesIndex) ? speciesName(event.speciesIndex) : uiText("拍檔"));
     const speciesLabel = Number.isInteger(event.speciesIndex) ? speciesName(event.speciesIndex) : "";
-    const isReborn = event.kind === "REBORN";
+    const isReborn = event.kind === "REBORN", isReturned = event.kind === "RETURNED";
     const isProtected = isReborn && event.protectedRebirth === true;
     const kept = event.firstPartner === true ? "FIRST" : "PROTECTED";
     const causeCode = event.cause || "LIFETIME_END";
-    writeData(departureCard, "kind", isProtected ? "protected" : isReborn ? "reborn" : "disappeared");
+    writeData(departureCard, "kind", isProtected || isReturned ? "protected" : isReborn ? "reborn" : "disappeared");
     writeData(departureCard, "cause", causeCode);
-    writeText(departureKicker, uiText(isProtected ? `DEPARTURE_KICKER_${kept}` : isReborn ? "DEPARTURE_KICKER_REBORN" : "DEPARTURE_KICKER_DISAPPEARED"));
-    writeText(departureTitle, uiText(isReborn ? "DEPARTURE_TITLE_REBORN" : "DEPARTURE_TITLE_DISAPPEARED", { name }));
+    writeText(departureKicker, uiText(isProtected || isReturned ? `DEPARTURE_KICKER_${kept}` : isReborn ? "DEPARTURE_KICKER_REBORN" : "DEPARTURE_KICKER_DISAPPEARED"));
+    writeText(departureTitle, uiText(isReturned ? "DEPARTURE_TITLE_RETURNED" : isReborn ? "DEPARTURE_TITLE_REBORN" : "DEPARTURE_TITLE_DISAPPEARED", { name }));
     writeText(departureSpecies, speciesLabel && speciesLabel !== name ? speciesLabel : "");
     writeHidden(departureSpecies, !departureSpecies.textContent);
-    writeText(departureCause, uiText(`DEPARTURE_CAUSE_${causeCode}`));
-    const noteText = isProtected
+    writeText(departureCause, isReturned ? "" : uiText(`DEPARTURE_CAUSE_${causeCode}`));
+    writeHidden(departureCause, isReturned);
+    const noteText = isReturned
+      ? uiText("DEPARTURE_NOTE_RETURNED", { level: event.preservedLevel ?? 1, star: event.preservedStar ?? 1 })
+      : isProtected
       ? uiText(`DEPARTURE_NOTE_${kept}`, { level: event.preservedLevel ?? 1, star: event.preservedStar ?? 1 })
       : isReborn ? uiText("DEPARTURE_NOTE_REBORN") : uiText("DEPARTURE_NOTE_DISAPPEARED");
     writeText(departureNote, noteText);
@@ -1235,7 +1238,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       // The reveal is marked once it actually plays (below), so a player who
       // leaves before it can still see it on the way back.
       if(event.kind==='EVOLVED')pendingEvolution={instanceId:event.instanceId,target:event.target,message:event};
-      if(event.kind==='REBORN'||event.kind==='DISAPPEARED')pendingDeparture=event;
+      if(event.kind==='REBORN'||event.kind==='DISAPPEARED'||event.kind==='RETURNED')pendingDeparture=event;
     }
     lastEventKey=eventKey;
     // Arcade evolution (Owner 2026-10-28): the cinematic runner lays over the

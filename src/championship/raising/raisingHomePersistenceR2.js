@@ -504,6 +504,16 @@ export function stageRaisingResidentRelease(snapshot, residentIds) {
       ? before.selectedResidentId : residents[0]?.residentId ?? null });
 }
 
+/** The snapshot with a starting resident that had left standing on the ranch again; null when it is there, or unknown. */
+export function stageRaisingResidentReturn(snapshot, residentId) {
+  const before = captureRaisingHomeSnapshotR2(snapshot);
+  if (before.residents.some((resident) => resident.residentId === residentId)) return null;
+  const resident = createRaisingHomeInitialState({ sessionId: before.sessionId }).residents.find((entry) => entry.residentId === residentId);
+  if (!resident) return null;
+  return captureRaisingHomeSnapshotR2({ ...before, revision: before.revision + 1, residents: [...before.residents, resident],
+    selectedResidentId: before.selectedResidentId ?? residentId });
+}
+
 export function createRaisingHomeSaveDocumentR2(snapshot, { revision = 0 } = {}) {
   assertSafeInteger(revision, "save revision");
   const payload = projectRaisingHomeDurableStateR2(snapshot);

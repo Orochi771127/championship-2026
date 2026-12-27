@@ -5,6 +5,7 @@ import {createChampionshipStandaloneApp} from '../src/championship/app/champions
 import {createNativeRaisingGround} from '../src/championship/raising/nativeRaisingGround.js';
 import {constructNativeIndividualForm} from '../src/championship/raising/nativeIndividualEvolution.js';
 import {getCageDefinition} from '../src/championship/cage/cageCatalog.js';
+import {deserializeRaisingHomeSaveR2,restoreRaisingHomeSnapshotR2,serializeRaisingHomeSaveR2,stageRaisingResidentRelease} from '../src/championship/raising/raisingHomePersistenceR2.js';
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)));
 const catalog=read('src/data/championship/catalogs/creature-species.r1.json');
 const cages=read('docs/contracts/championship/raising-home-presentation.v1.json').cages;
@@ -253,23 +254,23 @@ test('Batch 1: New-Player Protection converts collapse expiry into egg rebirth p
 });
 
 // A veteran's ranch (tamer level 15, two partners): New-Player Protection is off. `who` is the partner that collapsed.
-async function veteranRanch(who,patch){
+async function veteranRanch(who,patch,species=34){
   const options={catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()};
   const h=setup(),initial=createChampionshipStandaloneApp({storage:h.storage,...options});
   await initial.newGame({trainerName:'Vet',eggName:'阿火'});await hatch(initial);initial.save();await initial.dispose();
   const [key,text]=[...h.data][0],save=JSON.parse(text),first=save.creature.creatureId,buddyId='collection:buddy-1';
-  const form=()=>structuredClone(constructNativeIndividualForm(save.creature.nativeProfile,34,{next:()=>51}));
-  const own=form(),buddy=form();
+  const form=()=>structuredClone(constructNativeIndividualForm(save.creature.nativeProfile,species,{next:()=>51}));
+  const own=form(),buddy=form(),speciesId=`species-${String(species).padStart(3,'0')}`;
   for(const [k,v] of Object.entries(patch))(who==='first'?own:buddy).fields[k]=v;
-  save.creature.nativeProfile=own;save.creature.speciesId='species-034';
-  save.raising.collection=[{instanceId:buddyId,speciesId:'species-034',displayName:'小藍',origin:'HUNT',nativeProfile:buddy}];
+  save.creature.nativeProfile=own;save.creature.speciesId=speciesId;
+  save.raising.collection=[{instanceId:buddyId,speciesId,displayName:'小藍',origin:'HUNT',nativeProfile:buddy}];
   save.raising.assignments[buddyId]=save.raising.assignments[first];
   save.progression.tamerTalents={version:1,level:15,exp:0,ranks:{},overdriveLevel:0,daily:{day:null,battle:0,hunt:0,care:0}};
-  save.progression.syncLevels={version:1,crystals:0,partners:{[first]:{level:23,exp:20,rebirths:0,star:3,starPoints:0}}};
+  save.progression.syncLevels={version:1,crystals:0,partners:Object.fromEntries([first,buddyId].map(id=>[id,{level:23,exp:20,rebirths:0,star:3,starPoints:0}]))};
   h.data.set(key,JSON.stringify(save));
   const open=()=>createChampionshipStandaloneApp({storage:h.storage,...options}),app=open();
   assert.ok(await app.continueGame());
-  return {app,open,first,buddyId};
+  return {app,open,first,buddyId,data:h.data};
 }
 const COLLAPSES=[
   ['injury',{'134':1,'180':1200,'13c':1,'188':1441,'024':0},'COLLAPSE_INJURY'],
@@ -320,6 +321,61 @@ test('the level a protected egg keeps survives a save and a restart in the middl
   const msg=again.getRaisingLifecycleFrame().message;
   assert.deepEqual([msg?.kind,msg?.preservedLevel,again.getSyncLevel(first).level],['REBORN',23,23]);
   await again.dispose();
+});
+
+// The partner's own record as the save holds it.
+const stored=(h,id)=>{const save=JSON.parse([...h.data.values()][0]);return (id===save.creature.creatureId?save.creature:save.raising.collection.find(entry=>entry.instanceId===id)).nativeProfile;};
+const cycles=(h,id)=>((stored(h,id).narrowFields['03c']??0)<<24)>>24;
+const untilEgg=app=>{for(let i=0;i<360&&!['REBORN','DISAPPEARED'].includes(app.getRaisingLifecycleFrame().message?.kind);i++)frames(app,1);return app.getRaisingLifecycleFrame().message;};
+const untilShow=(app,id)=>{for(let i=0;i<120&&!app.getRaisingActorFrame(id)?.evolution;i++)frames(app,1);assert.ok(app.getRaisingActorFrame(id)?.evolution,'the show runs');};
+
+test('the first partner keeps its level however many battles it fought; another partner pays 30 % once',async()=>{
+  for(const [who,level] of [['first',23],['buddy',6]]){
+    const h=await veteranRanch(who,{...COLLAPSES[1][1],'024':40},72),id=who==='first'?h.first:h.buddyId;
+    // Closed in the middle of the show, three times over: nothing is cut and no rebirth is counted before the egg stands.
+    let app=h.app;const before=cycles(h,id);
+    for(let i=0;i<3;i++){
+      untilShow(app,id);
+      assert.equal(app.getSyncLevel(id).level,23,`${who}: read during show ${i}`);
+      assert.equal(app.save().phase,'SAVED');await app.dispose();
+      app=h.open();assert.ok(await app.continueGame());
+      assert.deepEqual([app.getSyncLevel(id).level,cycles(h,id)],[23,before],`${who}: after restart ${i}`);
+    }
+    const msg=untilEgg(app);
+    assert.deepEqual([msg?.kind,msg?.instanceId,msg?.firstPartner,msg?.protectedRebirth],['REBORN',id,who==='first',who==='first'],who);
+    assert.equal(app.save().phase,'SAVED');
+    assert.deepEqual([app.getSyncLevel(id).level,app.getSyncLevel(id).star,cycles(h,id)],[level,3,before+1],who);
+    await app.dispose();
+    const again=h.open();assert.ok(await again.continueGame());
+    assert.deepEqual([again.getSyncLevel(id).level,again.getSyncLevel(id).star,cycles(h,id)],[level,3,before+1],`${who}: stays`);
+    await again.dispose();
+  }
+});
+
+test('a first partner lost in an older version comes back once, healthy, with its level and stars',async()=>{
+  for(const [label,patch] of COLLAPSES){
+    const h=await veteranRanch('first',{...patch,'024':0});await h.app.dispose();
+    // The save an older version left behind: the partner is off the ranch, its record is still there.
+    const [key,text]=[...h.data][0],save=JSON.parse(text),{document}=deserializeRaisingHomeSaveR2(save.raisingHome);
+    const lost=stageRaisingResidentRelease(restoreRaisingHomeSnapshotR2(document,{sessionId:'lost-first'}),[h.first]);
+    save.raisingHome=serializeRaisingHomeSaveR2(lost,{revision:document.revision+1}).serialized;
+    delete save.raising.assignments[h.first];delete save.raising.interactions?.[h.first];
+    h.data.set(key,JSON.stringify(save));
+    const app=h.open();assert.ok(await app.continueGame(),label);
+    assert.deepEqual(app.getRaisingInstances().map(entry=>entry.instanceId).sort(),[h.first,h.buddyId].sort(),label);
+    const msg=app.getRaisingLifecycleFrame().message;
+    assert.deepEqual([msg?.kind,msg?.instanceId,msg?.partnerName,msg?.preservedLevel,msg?.preservedStar],['RETURNED',h.first,'阿火',23,3],label);
+    assert.equal(app.save().phase,'SAVED');const f=stored(h,h.first).fields;
+    assert.deepEqual([f['000'],f['134'],f['138'],f['13c'],f['180'],f['184'],f['188'],f['050']],[34,0,0,0,0,0,0,f['058']],label);
+    assert.ok(app.getRaisingActorFrame(h.first),`${label}: it stands on the ranch`);
+    frames(app,240);
+    assert.ok(app.resolveRaisingInstance(h.first),`${label}: it does not collapse again`);
+    assert.equal(app.getRaisingLifecycleFrame().message?.kind,'RETURNED',label);
+    assert.equal(app.save().phase,'SAVED');await app.dispose();
+    const again=h.open();assert.ok(await again.continueGame());
+    assert.deepEqual([again.getRaisingInstances().length,again.getRaisingLifecycleFrame().message,again.getSyncLevel(h.first).level],[2,null,23],`${label}: told once`);
+    await again.dispose();
+  }
 });
 
 test('Batch 1: 3v3 grantArenaSync increments battle count (024) & wins (028) and manual rebirth reports PLAYER_REBIRTH',async()=>{
