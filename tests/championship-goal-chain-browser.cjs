@@ -188,6 +188,9 @@ const server=http.createServer((req,res)=>{
     await shot('04-icon-flying');
     await page.waitForFunction(()=>!document.querySelector('.cm-goal-unlock'),null,{timeout:6000});
     assert.ok((await shopLock()).every(lock=>lock===null),'the padlock came off the Shop key');
+    // The 3-second Shop unlock briefing opens right after the icon lands; dismiss it cleanly.
+    await waitTap('.cm-briefing__close',8000);
+    await page.waitForFunction(()=>!document.querySelector('.cm-briefing'),null,{timeout:5000});
     const second=await waitLine(l=>l.goal==='FIRST_BATTLE','the second goal');
     assert.deepEqual([second.state,second.key,second.reward],['met','領取','Bits +300']);
     let now=await save();
@@ -195,9 +198,11 @@ const server=http.createServer((req,res)=>{
     assert.equal(now.shop.bits,bitsBefore+300,'300 Bits, already in the save');
     await sleep(800);
 
-    // ---- 3. The second claim (FIRST_BATTLE) pays Bits and moves to CATCH_TWO ---------------------
+    // ---- 3. The second claim (FIRST_BATTLE) pays Bits, shows Sync Tower briefing, and moves to SYNC_TOWER_ONE ----
     await waitTap('.int-rh2-goal__go');
-    const third=await waitLine(l=>l.goal==='CATCH_TWO','the third goal');
+    await waitTap('.cm-briefing__close',8000);
+    await page.waitForFunction(()=>!document.querySelector('.cm-briefing'),null,{timeout:5000});
+    const third=await waitLine(l=>l.goal==='SYNC_TOWER_ONE','the third goal');
     assert.deepEqual([third.state,third.key],['open','前往']);
     assert.equal(await page.evaluate(()=>document.querySelectorAll('.cm-goal-unlock').length),0,'the second goal opens nothing');
     now=await save();

@@ -150,6 +150,8 @@ const speciesBody = options => createActionPortrait(options).element;
 import { installArcadeFx, requestArcadeFx } from './ui/arcadeFx.js';
 import { firstStepGoalText, markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { playFirstStepUnlock } from './ui/firstStepUnlock.js';
+import { showUnlockBriefing, liveUnlockBriefing, showRookiePlaybook, liveRookiePlaybook } from './ui/unlockBriefing.js';
+import { briefingForGoalClaim } from './ui/unlockBriefingData.js';
 import { showModeCards, liveModeCards } from './ui/modeCards.js';
 import { showFirstHint, liveFirstHint } from './ui/firstHint.js';
 import { createRanchPartnerPointer } from './ui/ranchPartnerPointer.js';
@@ -1498,6 +1500,7 @@ async function mountRaisingHome() {
     getFirstStep: () => ranchGoalFrame(),
     openFirstStep: (goal) => openFirstStep(goal),
     claimFirstStep: (goal, element) => claimFirstStepFromLine(goal, element),
+    openGuide: () => openRookiePlaybookModal(),
     takeGoalWelcome: () => takeGoalWelcome(),
     openPatrol: () => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME) { app.openBattle(); void openJourney({ tab: 'FEED' }); } },
     firstRunHint: true, // UI entry guidance; its first-use preference is not calendar/save state.
@@ -2555,6 +2558,10 @@ function openFirstStep(goal) {
     pendingJourney = Object.freeze({ tab: 'ZONES', ...(zone ? { zone } : {}), ...(coachChallenge ? { coach: 'challenge' } : {}) });
     app.openBattle();
   }
+  else if (goal?.go === 'TOWER') {
+    pendingJourney = Object.freeze({ tab: 'TOWER' });
+    app.openBattle();
+  }
   else if (goal?.go === 'HUNT') expeditionSource?.intents.openGate();
   else if (goal?.go === 'STORY') {
     const focusChapter = goal.id === 'STORY_TWO' ? 'vn1-c1' : STORY_FIRST_CHAPTER_ID;
@@ -2596,6 +2603,7 @@ function offerFirstHint() {
   // A hint belongs to the screen it was shown on.
   if (shown && firstHintScreen !== app?.getScreen?.()) shown.end('left');
   if (liveFirstHint() || liveModeCards() || document.querySelector('.cm-goal-unlock')) return false;
+  if (liveUnlockBriefing() || liveRookiePlaybook()) return false;
   const hint = app?.getFirstHint?.() ?? null;
   if (!hint) return false;
   const live = showFirstHint({ id: hint.id, text: uiText(hint.text), targets: firstHintTargets(hint.light), anchor: '.cm-toolbar',
@@ -2618,17 +2626,72 @@ const TOOLBAR_ENTRY_FEATURE = Object.freeze({ shop: 'SHOP', schedule: 'SCHEDULE'
 // The key each mode is reached by from the ranch: where its icon lands when it opens.
 const FEATURE_TOOLBAR_ENTRY = Object.freeze({ SHOP: 'shop', GACHA: 'shop', CAGE_LAYOUT: 'cageEdit', LAND: 'cageEdit', STORY: 'story', ARENA: 'battle',
   TALENTS: 'tamer', SKILL_CARDS: 'battle', HUNT_MAP_2: 'hunt', WORLD_MAP: 'battle', CHAMPIONSHIP: 'battle', SCHEDULE: 'schedule' });
+function openBriefingDestination(briefId) {
+  if (!app) return;
+  if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) {
+    while (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) {
+      const before = app.getScreen();
+      app.leaveScreen();
+      if (app.getScreen() === before) break;
+    }
+  }
+  if (briefId === 'SYNC_TOWER') { pendingJourney = Object.freeze({ tab: 'TOWER' }); app.openBattle(); }
+  else if (briefId === 'FUSION') runToolbarMenuEntry({ id: 'partner', screen: CHAMPIONSHIP_SCREENS.PARTNER_LIST });
+  else if (briefId === 'SHOP' || briefId === 'GACHA') runToolbarMenuEntry({ id: 'shop', screen: CHAMPIONSHIP_SCREENS.SHOP });
+  else if (briefId === 'JOURNEY') { pendingJourney = Object.freeze({ tab: 'ZONES' }); app.openBattle(); }
+  else if (briefId === 'CAGE_LAYOUT') runToolbarMenuEntry({ id: 'cageEdit', screen: CHAMPIONSHIP_SCREENS.CAGE_EDIT });
+  else if (briefId === 'TALENTS') runToolbarMenuEntry({ id: 'tamer', screen: CHAMPIONSHIP_SCREENS.TAMER_INFO });
+  else if (briefId === 'ARENA' || briefId === 'WORLD_MAP' || briefId === 'CHAMPIONSHIP') app.openBattle();
+}
+function leadPartnerBriefingSummary() {
+  const entries = projectRoster?.() ?? [];
+  const lead = entries[0] ?? null;
+  if (!lead) return null;
+  const sync = lead.instanceId ? app.getSyncLevel?.(lead.instanceId) : null;
+  if (!sync) return null;
+  return Object.freeze({
+    name: lead.displayName || speciesName(lead.speciesIndex ?? 0),
+    level: sync.level ?? 1,
+    cap: sync.cap ?? 10,
+    stars: sync.stars ?? 1
+  });
+}
+function openRookiePlaybookModal() {
+  return showRookiePlaybook({
+    getPartnerSummary: leadPartnerBriefingSummary,
+    getFeatureLock: (feature) => app?.getFirstStepLock?.(feature) ?? null,
+    onGo: openBriefingDestination
+  });
+}
 function claimFirstStepFromLine(goal, element) {
   const receipt = app.claimFirstStep?.({ chapter1Seen: storyChapterOneSeen() }) ?? null;
   if (!receipt?.ok) { if (receipt?.reason && receipt.reason !== 'NOT_MET') requestArcadeFx(element, 'denied'); return; }
   if (receipt.bits > 0) requestArcadeFx(element, 'purchase', uiText('FIRST_STEPS_REWARD', { n: receipt.bits }));
   refreshStatusBar();
-  // The reward's float text reads first; then the card says what opened and its icon goes home.
-  setTimeout(() => {
-    playFirstStepUnlock({ unlocks: [...receipt.unlocks], entryOf: (feature) => FEATURE_TOOLBAR_ENTRY[feature] ?? null,
-      anchorOf: (feature) => toolbar?.getEntryAnchor(FEATURE_TOOLBAR_ENTRY[feature]) ?? null, onLanded: () => toolbar?.refreshEntryLocks() });
+  const briefId = briefingForGoalClaim(receipt.id, receipt.unlocks);
+  const openBriefingAfter = () => {
+    if (!briefId || liveUnlockBriefing() || liveModeCards()) return;
+    showUnlockBriefing({ id: briefId, onGo: openBriefingDestination });
+  };
+  // The reward's float text reads first; then the card says what opened, its icon goes home, and
+  // Ai-chan's 3-second briefing explains what the feature does, how to play it, and what it pays.
+  if (receipt.unlocks.length > 0) {
+    setTimeout(() => {
+      playFirstStepUnlock({
+        unlocks: [...receipt.unlocks],
+        entryOf: (feature) => FEATURE_TOOLBAR_ENTRY[feature] ?? null,
+        anchorOf: (feature) => toolbar?.getEntryAnchor(FEATURE_TOOLBAR_ENTRY[feature]) ?? null,
+        onLanded: () => {
+          toolbar?.refreshEntryLocks();
+          setTimeout(openBriefingAfter, 760);
+        }
+      });
+      if (!receipt.next) requestArcadeFx(document.body, 'notice', uiText('FIRST_STEPS_ALL_DONE'));
+    }, 650);
+  } else {
     if (!receipt.next) requestArcadeFx(document.body, 'notice', uiText('FIRST_STEPS_ALL_DONE'));
-  }, receipt.unlocks.length > 0 ? 650 : 0);
+    if (briefId) setTimeout(openBriefingAfter, 550);
+  }
 }
 // What the guided session handed over, kept until the ranch has said it. While the hunt's result card is up
 // the ranch behind it waits, so Ai-chan's line starts when the player can read it.
@@ -3710,6 +3773,7 @@ async function mountCurrentScreen() {
     else if (target === CHAMPIONSHIP_SCREENS.HELP) view = createHelpView({
       root,
       onReplayModeCards(id) { showModeCards({ id, replay: true }); },
+      onOpenPlaybook() { openRookiePlaybookModal(); },
       onExit() { app.leaveScreen(); }
     });
     else if (target === CHAMPIONSHIP_SCREENS.TAMER_INFO) {
@@ -3960,6 +4024,8 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
       // can lay a dropping where the partner lives).
       hintDue: () => app.getFirstHint()?.id ?? null,
       homeCage: () => app.getRaisingActorFrame(app.getRaisingInstances()[0]?.instanceId)?.cageDefinitionIndex ?? null,
+      openBriefing: (id) => showUnlockBriefing({ id, replay: true, onGo: openBriefingDestination }),
+      openPlaybook: () => openRookiePlaybookModal(),
       // MODE_CARDS_20261212: the modes whose first-visit cards this game still owes.
       cardsDue: () => MODE_CARD_IDS.filter((id) => app.getModeCardsDue(id)) };
   // Loopback review only (?gachaQa): top up gacha tickets so the machine, the ten-pull

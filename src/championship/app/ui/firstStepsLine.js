@@ -19,6 +19,7 @@
 import { setLabel, setText, uiText } from "../../text/uiText.js";
 import { createAiChanPortrait, getGuideAppearance, onGuideAppearanceChange } from "../../presentation/aiChanGuide.js";
 import { requestArcadeFx } from "./arcadeFx.js";
+import { BRIEFING_ICONS } from "./unlockBriefingData.js";
 
 const READ_MS = 500, WELCOME_MS = 7000, MET_MS = 1600;
 // The goal last on screen in this page and whether it was met, so a goal met in another mode still gets its
@@ -27,13 +28,14 @@ let lastShown = null;
 
 const goalText = (id) => `FIRST_STEPS_${id}`;
 
-export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo, onClaim = null, takeWelcome = null, eggRect = null } = {}) {
+export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo, onClaim = null, onOpenGuide = null, takeWelcome = null, eggRect = null } = {}) {
   const view = doc.defaultView ?? globalThis;
   const el = (tag, className) => { const node = doc.createElement(tag); node.className = className; return node; };
   const root = el("div", "int-rh2-goal");
   root.hidden = true;
   root.setAttribute("role", "region");
   setLabel(root, "aria-label", "FIRST_STEPS_LABEL");
+  const row = el("div", "int-rh2-goal__row");
   const go = el("button", "int-rh2-goal__go");
   go.type = "button";
   const face = createAiChanPortrait({ doc, mode: "avatar", appearance: getGuideAppearance() });
@@ -46,10 +48,32 @@ export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo,
   reward.hidden = true;
   const cta = el("span", "int-rh2-goal__cta");
   go.append(face.root, tag, text, count, reward, cta);
+  row.append(go);
+  let guide = null;
+  if (typeof onOpenGuide === "function") {
+    guide = el("button", "int-rh2-goal__guide");
+    guide.type = "button";
+    const guideIcon = doc.createElement("img");
+    guideIcon.className = "int-rh2-goal__guide-ic";
+    guideIcon.src = BRIEFING_ICONS.tamerBadge;
+    guideIcon.alt = "";
+    guideIcon.decoding = "async";
+    guideIcon.draggable = false;
+    const guideLbl = el("span", "int-rh2-goal__guide-lbl");
+    setText(guideLbl, "FIRST_STEPS_GUIDE_BTN");
+    setLabel(guide, "aria-label", "FIRST_STEPS_GUIDE_LABEL");
+    guide.append(guideIcon, guideLbl);
+    guide.addEventListener("click", () => {
+      if (disposed) return;
+      hideSay();
+      onOpenGuide();
+    });
+    row.append(guide);
+  }
   const say = el("p", "int-rh2-goal__say");
   say.hidden = true;
   say.setAttribute("role", "status");
-  root.append(go, say);
+  root.append(row, say);
   const cue = el("span", "int-rh2-egg-cue");
   cue.hidden = true;
   cue.setAttribute("aria-hidden", "true");
@@ -101,11 +125,17 @@ export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo,
     }
     shown = goal;
     const met = goal.met === true;
-    const key = `${goal.id}:${goal.label ?? ""}:${goal.count}/${goal.target}:${met}`;
+    const key = `${goal.id}:${goal.index ?? ""}/${goal.total ?? ""}:${goal.label ?? ""}:${goal.count}/${goal.target}:${met}`;
     if (key !== shownKey) {
       shownKey = key;
       root.dataset.goal = goal.id;
       root.dataset.state = met ? "met" : "open";
+      if (goal.id !== "HATCH_EGG" && goal.id !== "MAIN_LINE" && Number.isInteger(goal.index) && Number.isInteger(goal.total) && goal.total > 0) {
+        delete tag.dataset.i18nKey;
+        tag.textContent = uiText("FIRST_STEPS_STEP_TAG", { n: goal.index + 1, total: goal.total });
+      } else {
+        setText(tag, "FIRST_STEPS_TAG");
+      }
       if (typeof goal.label === "string" && goal.label.length > 0) {
         delete text.dataset.i18nKey;
         text.textContent = goal.label;

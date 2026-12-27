@@ -2725,6 +2725,7 @@ export function createChampionshipStandaloneApp({
     const claimed=gachaState().claimed;
     return {
       campaignStars:journey?.campaign?.stars??null,
+      towerBest:journey?.tower?.best??0,
       tamerLevel:talentState().level,
       storyRead:claimed.some(key=>key.startsWith('story:')),
       chapter1Seen:chapter1Seen===true||claimed.includes('story:chapter1-first-rift'),

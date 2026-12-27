@@ -107,7 +107,7 @@ function cageName(frame, cageId) {
  * @param {() => void} [options.openRoster] opens the Digimon roster
  */
 export async function createRaisingHomeP1RView({ root, source, mountField, hudArt=null, getRosterEntry=null,
-  renderCreatureDetail=null, openRoster=null, selectTool=null, getGlanceAction=null, markGlanceFirst=null, openPatrol=null, getFirstStep=null, openFirstStep=null, claimFirstStep=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
+  renderCreatureDetail=null, openRoster=null, selectTool=null, getGlanceAction=null, markGlanceFirst=null, openPatrol=null, getFirstStep=null, openFirstStep=null, claimFirstStep=null, openGuide=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
   evolutionCinematic=null, actionPortraits=null, mountPartnerPointer=null } = {}) {
   if (!root) throw new TypeError("INT-RH2 P1R view requires a root element");
   const presentation = assertPresentationSource(source);
@@ -371,7 +371,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   const goalLine = typeof getFirstStep === "function"
     ? createFirstStepsLine({ doc: root.ownerDocument, getGoal: goalNow, eggRect: eggBox,
         onGo: (goal) => { if (goal.go === "EGG") field.focusResident?.(ranchActors()[0]?.creatureId, { reducedMotion: reducedMotion(), center: true }); else openFirstStep?.(goal); },
-        onClaim: (goal, element) => claimFirstStep?.(goal, element), takeWelcome: takeGoalWelcome }) : null;
+        onClaim: (goal, element) => claimFirstStep?.(goal, element), onOpenGuide: openGuide, takeWelcome: takeGoalWelcome }) : null;
   if (goalLine) fieldFrame.append(goalLine.cue);
   // RANCH_PARTNER_POINTER_20261212: while no partner is in view, a key on the edge it walked past brings it back.
   // (`mountPartnerPointer` is ui/ranchPartnerPointer.js, handed in by the page like the goal line's ports.)

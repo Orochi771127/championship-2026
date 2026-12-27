@@ -137,6 +137,8 @@
     "src/championship/app/ui/modeCardMarks.js",
     "src/championship/app/ui/modeCardSets.js",
     "src/championship/app/ui/modeCards.js",
+    "src/championship/app/ui/unlockBriefing.js",
+    "src/championship/app/ui/unlockBriefingData.js",
     "src/championship/app/ui/newsGlyphs.js",
     "src/championship/app/ui/partnerCardIcon.js",
     "src/championship/app/ui/overLimitPress.js",
@@ -12144,6 +12146,8 @@
     "src/championship/app/ui/modeCardMarks.js",
     "src/championship/app/ui/modeCardSets.js",
     "src/championship/app/ui/modeCards.js",
+    "src/championship/app/ui/unlockBriefing.js",
+    "src/championship/app/ui/unlockBriefingData.js",
     "src/championship/app/ui/news.css",
     "src/championship/app/ui/newsGlyphs.js",
     "src/championship/app/ui/partnerCardIcon.js",
@@ -63567,6 +63571,14 @@
       {
         "path": "src/championship/app/ui/modeCards.js",
         "sha256": "b462446a792dc3c1ed8cd8013e86bc65612f23ae537e6204350312bf04b79ed2"
+      },
+      {
+        "path": "src/championship/app/ui/unlockBriefing.js",
+        "sha256": "1fae5f55913442c881c642cfc15dd4c40aac39feb266d148f022d6212e9442bd"
+      },
+      {
+        "path": "src/championship/app/ui/unlockBriefingData.js",
+        "sha256": "f5484036bbdf7e8ab44f2c8d9d71cea728167ef39a34f0275b85f0331a6c97b5"
       },
       {
         "path": "src/championship/app/ui/news.css",

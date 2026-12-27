@@ -50,15 +50,17 @@ const level = (facts) => (Number.isSafeInteger(facts?.tamerLevel) && facts.tamer
  * `bits` is paid once, on the claim; `unlocks` are the modes the claim opens.
  */
 export const FIRST_STEP_GOALS = Object.freeze([
-  // STORY_TIMELINE_20261223 + ONBOARDING_FLOW_20261227: Story & Rift Star Map are open from the start.
-  // Chapter 1 opens the Shop immediately so new players can stock food/medicine before entering 1-1.
-  // Training moves before 1-3 and Fusion before 1-6 so every core growth loop is taught before each boss.
+  // STORY_TIMELINE_20261223 + ONBOARDING_FLOW_20261227:
+  // Story & Rift Star Map are open from the start.
+  // Phase 1 (Core 5-min closed loop): Ch.1 (Shop) -> 1-1 -> Sync Tower 1F (Level-Up!) -> Catch 2 (Gacha) -> Fuse 1 (Star-Up & Land).
+  // Phase 2 & 3: Train 3 -> 1-3 (Cage Layout) -> Zone 1 (Arena) -> Ch.2 (Talents) -> Tamer Lv.5 -> Zone 2 -> Title Entry.
   { id: "STORY_ONE", target: 1, go: "STORY", read: (state, facts) => (state.counts.story > 0 || facts?.chapter1Seen || facts?.storyRead ? 1 : 0), bits: 300, unlocks: ["SHOP"] },
   { id: "FIRST_BATTLE", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 1), bits: 300, unlocks: [] },
+  { id: "SYNC_TOWER_ONE", target: 1, go: "TOWER", read: (state, facts) => (Number.isSafeInteger(facts?.towerBest) && facts.towerBest > 0 ? 1 : 0), bits: 400, unlocks: [] },
   { id: "CATCH_TWO", target: 2, go: "HUNT", read: (state) => state.counts.catch, bits: 500, unlocks: ["GACHA"] },
-  { id: "TRAIN_THREE", target: 3, go: "TRAIN", read: (state) => state.counts.train, bits: 500, unlocks: ["LAND"] },
+  { id: "FUSE_ONE", target: 1, go: "FUSE", read: (state) => state.counts.fuse, bits: 600, unlocks: ["LAND"] },
+  { id: "TRAIN_THREE", target: 3, go: "TRAIN", read: (state) => state.counts.train, bits: 500, unlocks: [] },
   { id: "JOURNEY_1_3", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 3), bits: 800, unlocks: ["CAGE_LAYOUT"] },
-  { id: "FUSE_ONE", target: 1, go: "FUSE", read: (state) => state.counts.fuse, bits: 800, unlocks: [] },
   { id: "ZONE_ONE", target: CAMPAIGN_STAGES, go: "JOURNEY", read: (state, facts) => zoneCleared(facts, 1), bits: 1000, unlocks: ["ARENA"] },
   { id: "STORY_TWO", target: 1, go: "STORY", read: (state, facts) => (facts?.chapter2Seen || state.counts.story >= 2 ? 1 : 0), bits: 1000, unlocks: ["TALENTS"] },
   { id: "TAMER_FIVE", target: 5, go: "JOURNEY", read: (state, facts) => level(facts), bits: 1500, unlocks: ["SKILL_CARDS", "HUNT_MAP_2"] },
