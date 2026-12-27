@@ -4738,7 +4738,8 @@ export function createChampionshipStandaloneApp({
           const gradeObj = huntGrades.get(entry.wildId) ?? null;
           const grade = gradeObj?.grade ?? null;
           const instinct = huntInstincts.get(entry.wildId) ?? 'NORMAL';
-          const isNewSpecies = Boolean(entry.speciesId) && !registeredSet.has(entry.speciesId);
+          // The Dex lists species by number. An unknown one counts as new, so the one-tap fusion keeps it.
+          const isNewSpecies = !registeredSet.has(speciesIdx);
           const key = `card:${entry.wildId}`;
           const locked = lockedWildSet.has(entry.wildId);
           const isStagedBase = stagedBaseKeys.has(key);

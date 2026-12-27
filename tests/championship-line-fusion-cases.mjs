@@ -759,6 +759,52 @@ test("Hunt Result Dual-Source Workbench: several materials in one press are paid
   } finally { await app.dispose(); }
 });
 
+test("Hunt Result one-tap safe fusion takes known plain catches only; a new species and a locked one stay", async () => {
+  const scout = await huntApp(null);
+  let species;
+  try { species = speciesIndexOf((await enterHunt(scout.app)).getWildCreatures().sort((a, b) => a.maxHp - b.maxHp)[0]); }
+  finally { await scout.app.dispose(); }
+  const higher = Array.from({ length: 232 }, (_, i) => i).find((i) => i !== species && nativeHuntSpeciesByIndex(i)?.generation && fusionLineMultiplier(i, species, ancestorsOf) > 0);
+  // The ranch keeps a higher stage of the catch's line, so owning it does not put the catch itself into the Dex.
+  for (const known of [true, false]) {
+    const { app, saved } = await huntApp(higher, (save) => {
+      if (!known) save.progression.registeredSpecies = save.progression.registeredSpecies.filter((index) => index !== species);
+    });
+    try {
+      const runtime = await enterHunt(app);
+      let caught = 0;
+      for (const wild of runtime.getWildCreatures().filter((actor) => speciesIndexOf(actor) === species).sort((a, b) => a.maxHp - b.maxHp)) {
+        if (caught < 2 && catchWild(runtime, wild.wildId)) caught += 1;
+      }
+      assert.equal(caught, 2);
+      app.exitHunt();
+      const cards = () => app.getHuntResult().rows.filter((row) => row.kind === "CARD");
+      for (const row of cards()) {
+        assert.equal(row.isNewSpecies, !known);
+        assert.equal(row.safeAutoFuse, known && !["S", "UR"].includes(row.grade) && row.instinct === "NORMAL");
+      }
+      if (!known) {
+        assert.equal(app.autoFuseSafeHuntCatches().ok, false);
+        assert.equal(cards().length, 2, "a new species is never fused away in one tap");
+        continue;
+      }
+      const [kept, plain] = cards(), before = app.getSyncLevel(idOf(2));
+      assert.equal(plain.safeAutoFuse, true);
+      app.toggleHuntResultLock(kept.key);
+      const receipt = app.autoFuseSafeHuntCatches();
+      assert.deepEqual([receipt.ok, receipt.fusedCount], [true, 1]);
+      assert.deepEqual(cards().map((row) => row.key), [kept.key], "the locked catch stays on the card");
+      const base = app.getHuntResult().rows.find((row) => row.id === plain.quickFuseBase.instanceId);
+      assert.equal(base.fusionGain.amount, receipt.totalExp);
+      app.confirmHuntResult();
+      const record = saved().progression.syncLevels.partners[plain.quickFuseBase.instanceId];
+      assert.deepEqual([record.level, record.star ?? 1], [base.level, base.star]);
+      if (plain.quickFuseBase.instanceId === idOf(2)) assert.ok(record.level > before.level || record.exp > before.exp);
+      assert.equal(app.getRaisingInstances().filter((entry) => Number(entry.speciesId.slice(8)) === species).length, 1, "only the locked catch came Home");
+    } finally { await app.dispose(); }
+  }
+});
+
 test("Partner List Growth Compass keeps a five-star partner's way into the fusion panel while there is material", (t) => {
   const prevDoc = globalThis.document, { doc, root } = makeSyntheticDocument();
   globalThis.document = doc; setLocale("zh-Hant");

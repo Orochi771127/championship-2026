@@ -157151,7 +157151,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "f777aea645765d2db243914e44fcfd5324a1a921f6a4ef469aae114aab14b326"
+      "sha256": "0112b0a27f9d3c539782c6f916eee8df9d5bc1f51212950daff43cd5241cb607"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -161015,7 +161015,7 @@
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "0d7c747ec32158a5f806b220b9201f53dd9608e8c7a12aba7657ced2ad313ede"
+      "sha256": "d8f7685523ada4b6f37c51e8d797d247ba855476b1f9006ba0f78cbaa182de5a"
     },
     {
       "path": "src/championship/text/waveRunText.js",

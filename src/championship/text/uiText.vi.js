@@ -246,7 +246,7 @@ export const UI_COPY_VI = Object.freeze({
   "COMPASS_STAR_WHERE_HUNT": "Đi săn ngay →",
   "COMPASS_STAR_EFFECT": "Mở trần Lv.{cap}",
   "COMPASS_STAR_EFFECT_MAX": "Đã mở trần tối đa",
-  "HUNT_RESULT_SAFE_QUICK_FUSE": "Dung hợp nhanh ({count})",
+  "HUNT_RESULT_SAFE_QUICK_FUSE": "Hợp nhanh ({count})",
   "HUNT_WB_TITLE": "Bàn Dung Hợp",
   "HUNT_WB_DUAL_PILL": "Thẻ ⇄ Chuồng",
   "HUNT_WB_KEEP_BASE": "Giữ làm chính",
