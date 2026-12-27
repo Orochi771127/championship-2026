@@ -1342,6 +1342,10 @@ export function createChampionshipStandaloneApp({
         if(royalSleepStep(id,actor,ageDelta))changed=true;
         if(realtime&&realtimeRecoveryStep(id,actor,before.season))changed=true;
         if(result.landed){storeNativeRaisingPositions();savePort.markDirty();}
+        // The rebirth count is written now, the egg only after the show: a protected level is settled now as well, or a
+        // save during the show (or anything that reads the level) would cut it to 30 %.
+        if(result.evolutionStarted&&actor.evolution?.protectedRebirth)syncLevels=reconcileSyncRebirth(syncState(),id,
+          Math.max(0,((raisingNativeProfile(id)?.narrowFields?.['03c']??0)<<24)>>24),{preserveLevel:true});
         if(result.evolutionStarted){publishNow=true;try{publishRaising();}finally{publishNow=false;}return;}
         frameProfiles.delete(id);
       }

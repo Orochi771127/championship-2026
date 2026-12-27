@@ -307,6 +307,21 @@ test('the first partner never disappears: a veteran\'s collapsed one turns into 
   }
 });
 
+test('the level a protected egg keeps survives a save and a restart in the middle of the show',async()=>{
+  const {app,open,first}=await veteranRanch('first',COLLAPSES[1][1]),running=(one)=>Boolean(one.getRaisingActorFrame(first)?.evolution);
+  for(let i=0;i<120&&!running(app);i++)frames(app,1);
+  assert.equal(running(app),true,'the show runs');
+  assert.equal(app.save().phase,'SAVED');
+  assert.deepEqual([app.getSyncLevel(first).level,app.getSyncLevel(first).star],[23,3],'read during the show');
+  await app.dispose();
+  const again=open();assert.ok(await again.continueGame());
+  assert.deepEqual([again.getSyncLevel(first).level,again.getSyncLevel(first).star],[23,3],'after the restart');
+  for(let i=0;i<360&&again.getRaisingLifecycleFrame().message?.kind!=='REBORN';i++)frames(again,1);
+  const msg=again.getRaisingLifecycleFrame().message;
+  assert.deepEqual([msg?.kind,msg?.preservedLevel,again.getSyncLevel(first).level],['REBORN',23,23]);
+  await again.dispose();
+});
+
 test('Batch 1: 3v3 grantArenaSync increments battle count (024) & wins (028) and manual rebirth reports PLAYER_REBIRTH',async()=>{
   const h=setup(),app=createChampionshipStandaloneApp({storage:h.storage,catalog,cages,clockPolicy:'REALTIME_V1',rngClock:()=>({hour:12,minute:0,second:0}),now:()=>new Date(2026,11,27,12,0,0).toISOString()});
   await app.newGame({trainerName:'Max',eggName:'小蛋'});const id=await hatch(app);
