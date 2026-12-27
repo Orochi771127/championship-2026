@@ -1002,7 +1002,7 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
       for (const row of choices) {
         const allowed = fusion ? row.canFuse : (row.canRelease && !row.locked);
         const identity = [uiText(row.kind === "CARD" ? "MEMORY CARD" : "HOME"), row.displayName, row.grade, row.selected ? uiText("NAMING") : null].filter(Boolean).join(" · ");
-        const blockedLabel = row.locked ? uiText("FUSION_LOCKED") : uiText(fusion ? "無合法受體" : "已保留為融合受體");
+        const blockedLabel = !fusion && row.isFirstPartner ? uiText("FIRST_PARTNER_STAYS") : row.locked ? uiText("FUSION_LOCKED") : uiText(fusion ? "無合法受體" : "已保留為融合受體");
         const select = element("button", "cm-vs2-action", identity + (allowed ? "" : " · " + blockedLabel), false);
         select.type = "button";
         select.disabled = !allowed;

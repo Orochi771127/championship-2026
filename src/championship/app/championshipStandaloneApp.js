@@ -1319,7 +1319,7 @@ export function createChampionshipStandaloneApp({
             // safe lifetime wait on capacity/rank blocks, and New-Player Protection (egg rebirth instead of vanish).
             productCollapsePolicy:realtime&&!tutorialBaseline?{
               safeLifetimeWait:true,
-              newPlayerProtected:isNewPlayerProtected({tamerRank:playtestPolicy?.enabled===true?9:tamerRank(),partnerCount:ids.length})
+              newPlayerProtected:isFirstPartner(id)||isNewPlayerProtected({tamerRank:playtestPolicy?.enabled===true?9:tamerRank(),partnerCount:ids.length})
             }:null,
             overdrive:realtime?training=>{countFirstStep('train');shapePartnerTendencyFromCage(id,actor.cageDefinitionIndex);return overdriveTraining(id,training);}:null,
             cageEffects:realtime&&REALTIME_RECOVERY_CAGES.includes(actor.cageDefinitionIndex)?[]:undefined,
@@ -2625,9 +2625,14 @@ export function createChampionshipStandaloneApp({
   function fusionLineOf(baseId,fodderSpecies){
     return fusionLineBetweenSpecies(fusionSpeciesOf(baseId),fodderSpecies);
   }
-  /** Why a saved partner cannot be fodder (the main partner, which is also the starter egg, never is; locked partners are protected). */
+  /**
+   * The partner the game began with. It never leaves the player (Owner 2026-12-27): not as fusion material, not by a
+   * release, not by age or a collapse. It may turn back into an egg; it stays the same individual.
+   */
+  function isFirstPartner(instanceId){return Boolean(instanceId)&&instanceId===creature?.creatureId;}
+  /** Why a saved partner cannot be fodder (the first partner never is; locked partners are protected). */
   function fusionHomeFodderRefusal(instanceId){
-    if(instanceId===creature?.creatureId)return 'FUSION_ACTIVE_PARTNER';
+    if(isFirstPartner(instanceId))return 'FUSION_ACTIVE_PARTNER';
     if(!raising?.collection?.some(entry=>entry.instanceId===instanceId))return 'FUSION_UNKNOWN_PARTNER';
     if(isPartnerLocked(syncLevels,instanceId))return 'FUSION_LOCKED';
     return null;
@@ -3646,7 +3651,7 @@ export function createChampionshipStandaloneApp({
             partnerName:departedName,speciesIndex:event.oldSpecies,
             speciesId:`championship:creature:species-${String(event.oldSpecies).padStart(3,'0')}`,
             cause:event.target<8?(event.departureCause??'LIFETIME_END'):null,
-            protectedRebirth:event.target<8?Boolean(event.protectedRebirth):false,
+            protectedRebirth:event.target<8?Boolean(event.protectedRebirth):false,firstPartner:isFirstPartner(id),
             preservedLevel,preservedStar,
             // Display only: the persistent stats before and after the form write, plus open-evolution causal summary.
             oldSpecies:event.oldSpecies,stats:evolutionStatChange(profileBefore,result.profile),
@@ -4780,11 +4785,11 @@ export function createChampionshipStandaloneApp({
             displayName: entry.displayName ?? speciesDisplayName(entry.speciesId),
             grade: partnerGradeOf(syncLevels, entry.instanceId)?.grade ?? null,
             level: sync.level, star: sync.star, starPoints: sync.starPoints, starNeed: sync.starNeed, cap: sync.cap,
-            locked, isStagedBase, refusal,
+            locked, isStagedBase, refusal, isFirstPartner: isFirstPartner(entry.instanceId),
             fusionGain: staged.gains.get(entry.instanceId) ?? null,
             // A partner already promised fused EXP or locked stays: it can be neither released nor fused away.
             canFuse: !isStagedBase && refusal === null && (basesFor(speciesIdx, entry.instanceId).length > 0 || hasCardLineMate),
-            canRelease: !isStagedBase && !locked
+            canRelease: !isStagedBase && !locked && !isFirstPartner(entry.instanceId)
           });
         })
       ];
