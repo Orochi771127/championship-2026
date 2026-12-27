@@ -136,10 +136,25 @@ export function normalizeSyncLevels(value) {
     // ROADMAP_R3: stars and the meter. A record from before stars gets the stars its level needs.
     const star = Math.max(starOfValue(entry.star), starForLevel(lv));
     const starPoints = star >= STAR_MAX ? 0 : Math.min(count(entry.starPoints), STAR_POINTS_NEEDED[star] - 1);
+    const locked = entry.locked === true;
     partners[id] = { level: lv, exp: lv >= starLevelCap(star) ? 0 : exp, rebirths: count(entry.rebirths), ...(grade ? { grade } : {}), ...(passiveSkillII ? { passiveSkillII } : {}),
-      ...(star > 1 ? { star } : {}), ...(starPoints > 0 ? { starPoints } : {}) };
+      ...(star > 1 ? { star } : {}), ...(starPoints > 0 ? { starPoints } : {}), ...(locked ? { locked: true } : {}) };
   }
   return { version: 1, partners, crystals: count(value.crystals) };
+}
+
+/** PARTNER_LOCK_20261227: whether `instanceId` is locked against fusion consumption and release. */
+export function isPartnerLocked(state, instanceId) {
+  return normalizeSyncLevels(state).partners[instanceId]?.locked === true;
+}
+
+/** PARTNER_LOCK_20261227: set or clear the lock flag on `instanceId`, preserving all other Sync fields. */
+export function setPartnerLocked(state, instanceId, locked) {
+  if (typeof instanceId !== "string" || !instanceId || instanceId.length > 120) return normalizeSyncLevels(state);
+  const current = normalizeSyncLevels(state);
+  const entry = current.partners[instanceId] ?? { level: 1, exp: 0, rebirths: 0 };
+  const { locked: _previous, ...rest } = entry;
+  return { ...current, partners: { ...current.partners, [instanceId]: { ...rest, ...(locked ? { locked: true } : {}) } } };
 }
 
 export function equippedPassiveSkillIIOf(state, instanceId) {

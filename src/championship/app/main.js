@@ -3665,7 +3665,13 @@ async function mountCurrentScreen() {
         if (result?.ok) autosave?.request(`awakening-${action}`);
         return { ...result, entries: projectRoster() };
       },
+      onToggleLock(instanceId) {
+        const result = app.togglePartnerLock?.(instanceId);
+        if (result?.ok) autosave?.request('partner-lock');
+        return result?.ok ? { ...result, entries: projectRoster() } : { ok: false };
+      },
       onExit() { app.leaveScreen(); },
+      onGoSyncTower() { pendingJourney = { tab: 'TOWER' }; app.leaveScreen(); app.openBattle(); },
       onGoHunt() { app.leaveScreen(); expeditionSource?.intents.openGate(); },
       onGoBattle() { app.leaveScreen(); app.openBattle(); }
     });
@@ -4247,6 +4253,8 @@ function projectRoster() {
       bloodline: app.getPartnerBloodline?.(instanceId) ?? null,
       // LINE_FUSION_20261117: S/A/B/C from the hunt; null for a partner caught before grades, hatched or from the gachapon.
       grade: app.getPartnerGrade?.(instanceId)?.grade ?? null,
+      // PARTNER_LOCK_20261227: protection lock prevents accidental fusion fodder or release.
+      locked: app.isPartnerLocked?.(instanceId) === true,
       // CORE_LOOP_CONVERGENCE_20261130: how far its six stats have come (the partner list draws it as a hexagon).
       arenaProfile: app.getArenaPartnerProfile?.(instanceId) ?? null,
       // OWNER_APPROVED_ADAPTATION 2026-11-02: the 成熟期 partner's burst forms and their progress.

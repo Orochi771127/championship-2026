@@ -691,6 +691,10 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
     requestHuntResultFusion(key) { app.requestHuntResultFusion(key); return commit(); },
     cancelHuntResultFusion() { app.cancelHuntResultFusion(); return commit(); },
     confirmHuntResultFusion(baseId, sourceKey) { app.confirmHuntResultFusion(baseId, sourceKey); return commit(); },
+    toggleHuntResultLock(key) { const res = app.toggleHuntResultLock?.(key) ?? { ok: false }; commit(); return res; },
+    getHuntResultWorkbenchCandidates(baseKey) { return app.getHuntResultWorkbenchCandidates?.(baseKey) ?? null; },
+    previewHuntResultWorkbench(baseKey, fodderKeys) { return app.previewHuntResultWorkbench?.(baseKey, fodderKeys) ?? null; },
+    confirmHuntResultWorkbench(baseKey, fodderKeys) { const res = app.confirmHuntResultWorkbench?.(baseKey, fodderKeys) ?? { ok: false }; commit(); return res; },
     autoFuseSafeHuntCatches() { const receipt = app.autoFuseSafeHuntCatches?.() ?? { ok: false, fusedCount: 0, totalExp: 0 }; commit(); return receipt; },
     useHuntChrono() {
       app.useHuntChrono?.();
