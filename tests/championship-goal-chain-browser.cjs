@@ -136,15 +136,15 @@ const server=http.createServer((req,res)=>{
     const first=await waitLine(l=>l.goal==='STORY_ONE','the first goal');
     assert.deepEqual([first.state,first.text,first.key],['open','讀完故事第 1 章','前往']);
     assert.deepEqual(await page.evaluate(()=>globalThis.__championshipGoalsQa.locks()),
-      ['SHOP','GACHA','CAGE_LAYOUT','LAND','ARENA','TALENTS','SKILL_CARDS','HUNT_MAP_2','WORLD_MAP','CHAMPIONSHIP','SCHEDULE']);
+      ['SHOP','GACHA','LAND','CAGE_LAYOUT','ARENA','TALENTS','SKILL_CARDS','HUNT_MAP_2','WORLD_MAP','CHAMPIONSHIP','SCHEDULE']);
 
     // ---- 1. A held key: padlock, the goal in a toast, and the ranch stays -------------------------
     let key=await shopKey();
-    assert.ok((await shopLock()).includes('FIRST_BATTLE'),'the Shop key wears the padlock of its goal');
+    assert.ok((await shopLock()).includes('STORY_ONE'),'the Shop key wears the padlock of its goal');
     assert.ok(await page.evaluate(()=>Boolean(document.querySelector('.cm-toolbar [data-first-step-lock] > .cm-goal-lock'))),'the padlock is drawn');
     await shot('01-locked');
     await tapAt(key.x,key.y);
-    facts.lockedToast=(await waitToast('征途 1-1 過關')).at(-1);
+    facts.lockedToast=(await waitToast('讀完故事第 1 章')).at(-1);
     await sleep(600);
     assert.equal(await screen(),'RAISING_HOME','a held key opens nothing');
 
@@ -166,7 +166,7 @@ const server=http.createServer((req,res)=>{
     }
     await waitHome();
 
-    // ---- 2. 領取: the first goal pays its Bits ---------------------------------------------------
+    // ---- 2. 領取: the first goal (STORY_ONE) pays Bits, plays the unlock card, and opens Shop ----
     const met=await waitLine(l=>l.goal==='STORY_ONE'&&l.state==='met','the first goal met');
     assert.deepEqual([met.key,met.reward,met.count],['領取','Bits +300',null]);
     const claimKey=await find('.int-rh2-goal__go');
@@ -175,16 +175,6 @@ const server=http.createServer((req,res)=>{
     await shot('02-claim-ready');
     const bitsBefore=(await save()).shop.bits;
     await tapAt(claimKey.x,claimKey.y);
-    const second=await waitLine(l=>l.goal==='FIRST_BATTLE','the second goal');
-    assert.deepEqual([second.state,second.key,second.reward],['met','領取','Bits +300']);
-    let now=await save();
-    assert.equal(now.progression.firstSteps.index,1);
-    assert.equal(now.shop.bits,bitsBefore+300,'300 Bits, already in the save');
-    assert.equal(await page.evaluate(()=>document.querySelectorAll('.cm-goal-unlock').length),0,'the first goal opens nothing');
-    await sleep(1200);
-
-    // ---- 3. The second claim plays the unlock card and the Shop key opens --------------------------
-    await waitTap('.int-rh2-goal__go');
     await page.waitForSelector('.cm-goal-unlock__card',{timeout:5000});
     facts.unlockCard=await page.evaluate(()=>document.querySelector('.cm-goal-unlock__card').innerText.replace(/\s+/g,' '));
     assert.ok(facts.unlockCard.includes('新玩法開放')&&facts.unlockCard.includes('商店'),facts.unlockCard);
@@ -198,11 +188,21 @@ const server=http.createServer((req,res)=>{
     await shot('04-icon-flying');
     await page.waitForFunction(()=>!document.querySelector('.cm-goal-unlock'),null,{timeout:6000});
     assert.ok((await shopLock()).every(lock=>lock===null),'the padlock came off the Shop key');
+    const second=await waitLine(l=>l.goal==='FIRST_BATTLE','the second goal');
+    assert.deepEqual([second.state,second.key,second.reward],['met','領取','Bits +300']);
+    let now=await save();
+    assert.equal(now.progression.firstSteps.index,1);
+    assert.equal(now.shop.bits,bitsBefore+300,'300 Bits, already in the save');
+    await sleep(800);
+
+    // ---- 3. The second claim (FIRST_BATTLE) pays Bits and moves to CATCH_TWO ---------------------
+    await waitTap('.int-rh2-goal__go');
+    const third=await waitLine(l=>l.goal==='CATCH_TWO','the third goal');
+    assert.deepEqual([third.state,third.key],['open','前往']);
+    assert.equal(await page.evaluate(()=>document.querySelectorAll('.cm-goal-unlock').length),0,'the second goal opens nothing');
     now=await save();
     assert.equal(now.progression.firstSteps.index,2);
     assert.equal(now.shop.bits,bitsBefore+600,'300 + 300 Bits');
-    const third=await waitLine(l=>l.goal==='CATCH_TWO','the third goal');
-    assert.deepEqual([third.state,third.key],['open','前往']);
     await shot('05-next-goal');
 
     // ---- The Shop opens; its gachapon tab is the next thing held ---------------------------------

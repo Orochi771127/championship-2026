@@ -347,9 +347,9 @@
    from another screen) it would show its unstyled square keys, so it keeps its box and waits out of sight. */
 body:has(#cm-root:not([data-active-screen="RAISING_HOME"])) .cm-toolbar[data-mode="1"],
 body:has(#cm-root:not([data-active-screen="RAISING_HOME"])) .cm-toolbar[data-mode="1"] * { visibility: hidden; }
-body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry :is(.cm-toolbar__entry-label,.cm-toolbar__entry-hint) { display: none; }
+body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .cm-toolbar__entry-hint { display: none; }
 body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .cm-toolbar__entry-glyph {
-  position: static; display: inline-flex; width: 30px; height: 30px; align-self: center; justify-self: center; pointer-events: none;
+  position: static; display: inline-flex; width: 26px; height: 26px; align-self: center; justify-self: center; pointer-events: none;
 }
 .cm-toolbar__quick-entry .cm-toolbar__entry-glyph svg { width: 100%; height: 100%; }
 /* ---- Screens: titles on the stage, paper cards below ------------------------------ */
@@ -720,14 +720,21 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   order: 0;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 6px;
   width: max-content;
-  min-width: 54px;
+  min-width: 96px;
   margin: 0;
   pointer-events: none;
 }
 :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] > .cm-toolbar__quick:not([hidden]) > .cm-toolbar__quick-entry {
-  min-height: 44px;
+  grid-template-columns: 26px auto;
+  justify-content: start;
+  justify-items: start;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target, 44px);
+  padding: 6px 12px 6px 8px;
   animation: none;
   opacity: 0;
   visibility: hidden;
@@ -735,6 +742,16 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   transform: translateY(18px) scale(0.8);
   transform-origin: right bottom;
   transition: transform 160ms ease-in, opacity 120ms ease-in, visibility 0s linear 160ms;
+}
+:root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] > .cm-toolbar__quick:not([hidden]) > .cm-toolbar__quick-entry .cm-toolbar__entry-label {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-heavy);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+:root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] > .cm-toolbar__quick:not([hidden]) > .cm-toolbar__quick-entry[data-quick-id="shop"][data-gacha-tickets]:not([data-gacha-tickets="0"]) {
+  grid-template-columns: 26px auto max-content;
+  padding: 6px 10px 6px 8px;
 }
 :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"][data-quick-open="true"] > .cm-toolbar__quick:not([hidden]) > .cm-toolbar__quick-entry {
   opacity: 1;

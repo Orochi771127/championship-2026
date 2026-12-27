@@ -28,7 +28,7 @@ const output=require('./browser-qa-output.cjs')('mode-cards');fs.mkdirSync(outpu
 const KEY='championshipModernSave:v1',PREFS='championshipModernSave:preferences:v1';
 const VIEW={width:Number(process.env.MODE_CARDS_WIDTH)||375,height:Number(process.env.MODE_CARDS_HEIGHT)||812};
 const PHONE=VIEW.width<768;
-const GOALS=9;
+const GOALS=11;
 const SETS={
   JOURNEY:{title:'征途',lines:['點關卡，按挑戰','三星：90 秒內無人倒下','巡航每小時送結晶']},
   GACHA:{title:'轉蛋',lines:['點單抽，機器自己轉','抽到的去晶片背包用','5 個晶片熔 1 塊金屬']},

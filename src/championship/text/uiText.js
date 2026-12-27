@@ -580,6 +580,7 @@ export const UI_COPY = Object.freeze({
   // GOAL_CHAIN_20261211: the eight goals after the first battle, the claim key, the padlocks and the unlock card.
   "FIRST_STEPS_JOURNEY_1_3": "征途 1-3 過關",
   "FIRST_STEPS_TRAIN_THREE": "拍檔訓練",
+  "FIRST_STEPS_FUSE_ONE": "拍檔融合強化",
   "FIRST_STEPS_ZONE_ONE": "征途第 1 戰區",
   "FIRST_STEPS_STORY_ONE": "讀完故事第 1 章",
   "FIRST_STEPS_STORY_TWO": "讀完故事第 2 章",
@@ -598,6 +599,7 @@ export const UI_COPY = Object.freeze({
   "FIRST_STEPS_NEED_CATCH_TWO": "抓到 2 隻拍檔",
   "FIRST_STEPS_NEED_JOURNEY_1_3": "征途 1-3 過關",
   "FIRST_STEPS_NEED_TRAIN_THREE": "訓練 3 次",
+  "FIRST_STEPS_NEED_FUSE_ONE": "融合強化 1 次",
   "FIRST_STEPS_NEED_ZONE_ONE": "征途第 1 戰區全過",
   "FIRST_STEPS_NEED_STORY_ONE": "讀完故事第 1 章",
   "FIRST_STEPS_NEED_STORY_TWO": "讀完故事第 2 章",

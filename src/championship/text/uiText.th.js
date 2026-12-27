@@ -575,6 +575,7 @@ export const UI_COPY_TH = Object.freeze({
   // GOAL_CHAIN_20261211: the eight goals after the first battle, the claim key, the padlocks and the unlock card.
   "FIRST_STEPS_JOURNEY_1_3": "ผ่านการเดินทาง 1-3",
   "FIRST_STEPS_TRAIN_THREE": "ฝึกคู่หู",
+  "FIRST_STEPS_FUSE_ONE": "หลอมรวมคู่หู",
   "FIRST_STEPS_ZONE_ONE": "การเดินทางโซน 1",
   "FIRST_STEPS_STORY_ONE": "อ่านเรื่องราวบทที่ 1",
   "FIRST_STEPS_STORY_TWO": "อ่านเรื่องราวบทที่ 2",
@@ -593,6 +594,7 @@ export const UI_COPY_TH = Object.freeze({
   "FIRST_STEPS_NEED_CATCH_TWO": "จับคู่หู 2 ตัว",
   "FIRST_STEPS_NEED_JOURNEY_1_3": "ผ่านการเดินทาง 1-3",
   "FIRST_STEPS_NEED_TRAIN_THREE": "ฝึก 3 ครั้ง",
+  "FIRST_STEPS_NEED_FUSE_ONE": "หลอมรวมคู่หู 1 ครั้ง",
   "FIRST_STEPS_NEED_ZONE_ONE": "ผ่านการเดินทางโซน 1 ทั้งหมด",
   "FIRST_STEPS_NEED_STORY_ONE": "อ่านเรื่องราวบทที่ 1",
   "FIRST_STEPS_NEED_STORY_TWO": "อ่านเรื่องราวบทที่ 2",

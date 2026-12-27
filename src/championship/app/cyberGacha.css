@@ -594,9 +594,9 @@
 .cm-toolbar [data-glyph="destination"] > .cm-gacha-dock-badge .cm-gacha-dock-badge__icon { display: none; }
 :root:root body .cm-toolbar__menu .cm-toolbar__entry[data-glyph="destination"][data-entry-id="shop"][data-gacha-tickets] { padding-inline: 4px; }
 
-body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry[data-quick-id="shop"][data-gacha-tickets]:not([data-gacha-tickets="0"]) {
-  grid-template-columns: 30px max-content; justify-content: center; align-items: center; column-gap: 2px; padding-inline: 4px;
+:root:root body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry[data-quick-id="shop"][data-gacha-tickets]:not([data-gacha-tickets="0"]) {
+  grid-template-columns: 26px auto max-content; justify-content: start; align-items: center; column-gap: 6px; padding: 6px 10px 6px 8px;
 }
-body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry[data-quick-id="shop"] > .cm-gacha-dock-badge {
-  position: static; align-self: start;
+:root:root body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry[data-quick-id="shop"] > .cm-gacha-dock-badge {
+  position: static; align-self: center; translate: none;
 }

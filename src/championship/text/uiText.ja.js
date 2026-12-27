@@ -575,6 +575,7 @@ export const UI_COPY_JA = Object.freeze({
   // GOAL_CHAIN_20261211: the eight goals after the first battle, the claim key, the padlocks and the unlock card.
   "FIRST_STEPS_JOURNEY_1_3": "遠征 1-3 をクリア",
   "FIRST_STEPS_TRAIN_THREE": "仲間の訓練",
+  "FIRST_STEPS_FUSE_ONE": "仲間を融合強化",
   "FIRST_STEPS_ZONE_ONE": "遠征 第1エリア",
   "FIRST_STEPS_STORY_ONE": "ストーリー第1章を読む",
   "FIRST_STEPS_STORY_TWO": "ストーリー第2章を読む",
@@ -593,6 +594,7 @@ export const UI_COPY_JA = Object.freeze({
   "FIRST_STEPS_NEED_CATCH_TWO": "仲間を2体捕まえる",
   "FIRST_STEPS_NEED_JOURNEY_1_3": "遠征 1-3 をクリア",
   "FIRST_STEPS_NEED_TRAIN_THREE": "訓練を3回",
+  "FIRST_STEPS_NEED_FUSE_ONE": "仲間を1回融合",
   "FIRST_STEPS_NEED_ZONE_ONE": "遠征 第1エリアを制覇",
   "FIRST_STEPS_NEED_STORY_ONE": "ストーリー第1章を読む",
   "FIRST_STEPS_NEED_STORY_TWO": "ストーリー第2章を読む",
