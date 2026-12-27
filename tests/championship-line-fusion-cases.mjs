@@ -8,8 +8,9 @@ import {createChampionshipStandaloneApp} from '../src/championship/app/champions
 import {CHAMPIONSHIP_MODERN_SAVE_KEY} from '../src/championship/app/championshipStandaloneSave.js';
 import {createFullQaSaveText} from '../scripts/lib/championshipFullQaSave.mjs';
 import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
+import {TALENT_NODES, talentOpen} from '../src/championship/contracts/productTamerTalents.js';
 import {speciesName} from '../src/championship/text/zhHant.js';
-import {fusionLineMultiplier, fusionExp, fusionGradeMultiplier, FUSION_MAX_FODDER} from '../src/championship/contracts/productLineFusion.js';
+import {applyGradeHeadStart, fusionInheritance, fusionLineMultiplier, fusionExp, fusionGradeMultiplier, FUSION_MAX_FODDER} from '../src/championship/contracts/productLineFusion.js';
 import {syncExpRequired, fuseSyncPartners, syncTotalExp, syncOf, normalizeSyncLevels, SYNC_LEVEL_MAX}
   from '../src/championship/contracts/productSyncLevel.js';
 
@@ -258,7 +259,7 @@ function catchWild(runtime, id) {
 }
 
 /** The QA ranch with partner 2 turned into `species`, so a catch of that species has a base of its line. */
-async function huntApp(species) {
+async function huntApp(species, tweak = () => {}) {
   const {data, storage, cages, make} = harness();
   const first = make();
   await first.newGame(); first.save();
@@ -269,6 +270,7 @@ async function huntApp(species) {
     entry.nativeProfile.fields['000'] = species; entry.speciesId = `species-${String(species).padStart(3, '0')}`;
   }
   save.progression.syncLevels = {version: 1, crystals: 0, partners: {[idOf(2)]: {level: 5, exp: 0, rebirths: 0}}};
+  tweak(save);
   data.set(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(save));
   const app = make();
   await app.continueGame();
@@ -710,6 +712,69 @@ test("Hunt Result Dual-Source Workbench: lock new Memory Card catch as Base and 
     assert.equal(app.isPartnerLocked(newId), true, "lock set on Hunt Result persisted onto the allocated Home partner");
     assert.equal(app.getSyncLevel(newId).level, preview.summary.after.level, "carried Sync level landed on the new Home partner");
   } finally { await app.dispose(); }
+});
+
+test("Hunt Result Dual-Source Workbench: several materials in one press are paid as the preview says, on screen and in the save", async () => {
+  const scout = await huntApp(null);
+  let species;
+  try { species = speciesIndexOf((await enterHunt(scout.app)).getWildCreatures().sort((a, b) => a.maxHp - b.maxHp)[0]); }
+  finally { await scout.app.dispose(); }
+  // Two Lv.30 three-star partners of the caught species. Paid one after the other, the first one's EXP would stop at
+  // the cap of the second one's missing stars and turn into crystals.
+  const strong = { level: 30, exp: 0, rebirths: 0, star: 3, starPoints: 0 };
+  const breeder = TALENT_NODES.filter((node) => node.line === "breeder" && talentOpen(node.id)).map((node) => [node.id, 3]);
+  const { app, saved } = await huntApp(species, (save) => {
+    const third = save.raising.collection.find((row) => row.instanceId === idOf(3));
+    third.nativeProfile.fields["000"] = species; third.speciesId = `species-${String(species).padStart(3, "0")}`;
+    save.progression.tamerTalents = { version: 1, level: 50, exp: 0, nodes: Object.fromEntries(breeder), keystones: { breeder: "breeder.inherit" }, respecs: 0 };
+    save.progression.syncLevels = { version: 1, crystals: 0, partners: { [idOf(2)]: { ...strong, grade: S_GRADE }, [idOf(3)]: { ...strong, grade: S_GRADE } } };
+  });
+  try {
+    const runtime = await enterHunt(app);
+    const wild = runtime.getWildCreatures().filter((actor) => speciesIndexOf(actor) === species).sort((a, b) => a.maxHp - b.maxHp)[0];
+    assert.equal(catchWild(runtime, wild.wildId), true);
+    const caught = runtime.getOnCardEntries()[0];
+    app.exitHunt();
+    const rows = app.getHuntResult().rows, card = rows.find((row) => row.kind === "CARD");
+    const materials = [idOf(2), idOf(3)].map((id) => rows.find((row) => row.id === id).key);
+    const preview = app.previewHuntResultWorkbench(card.key, materials).summary;
+    assert.equal(preview.after.level, 30);
+    assert.ok(preview.inherit.length > 0, "a caught base shows what it takes over");
+    assert.equal(app.confirmHuntResultWorkbench(card.key, materials).ok, true);
+    const shown = app.getHuntResult().rows.find((row) => row.key === card.key);
+    assert.equal(shown.level, preview.after.level);
+    assert.equal(shown.fusionGain.overflow, preview.overflow);
+
+    const before = new Set(app.getRaisingInstances().map((entry) => entry.instanceId));
+    app.confirmHuntResult();
+    const id = app.getRaisingInstances().map((entry) => entry.instanceId).find((entry) => !before.has(entry));
+    const { progression, raising } = saved(), record = progression.syncLevels.partners[id];
+    assert.deepEqual([record.level, record.star ?? 1, record.starPoints ?? 0], [preview.after.level, preview.after.star, preview.after.starPoints]);
+    assert.equal(progression.syncLevels.crystals, preview.overflow);
+    const fields = raising.collection.find((entry) => entry.instanceId === id).nativeProfile.fields;
+    // Home first gives a catch its grade's head start; what it takes over from the materials comes on top of that.
+    const expected = fusionInheritance(applyGradeHeadStart(caught.nativeProfile, record.grade).profile, record.grade, [S_GRADE, S_GRADE]);
+    assert.deepEqual(expected.gains.map((gain) => gain.key), preview.inherit.map((gain) => gain.key));
+    for (const gain of expected.gains) assert.equal(fields[gain.key], gain.after, gain.key);
+  } finally { await app.dispose(); }
+});
+
+test("Partner List Growth Compass keeps a five-star partner's way into the fusion panel while there is material", (t) => {
+  const prevDoc = globalThis.document, { doc, root } = makeSyntheticDocument();
+  globalThis.document = doc; setLocale("zh-Hant");
+  t.after(() => { globalThis.document = prevDoc; });
+  let fodders = [{ instanceId: "p-2", displayName: "火甲龍", grade: "B", line: 1, refusal: null, warnings: [] }];
+  const five = { star: 5, level: 44, cap: 50, starPoints: 0, starNeed: 0, capped: false };
+  const open = () => { const view = createPartnerListView({ root, onExit() {}, onGoHunt() {}, onGoSyncTower() {},
+    entries: [{ instanceId: "p-5", displayName: "火甲龍", grade: "S", identity: { recordIndex: 34, generationIndex: 3 } }],
+    fusion: { sync: () => five, candidates: () => ({ max: 5, fodders }), preview: () => null, fuse: () => ({ ok: false }) } });
+    return { view, card: root.querySelector('[data-compass="star"]') }; };
+  let page = open();
+  assert.equal(page.card.disabled, false);
+  page.view.dispose();
+  fodders = []; page = open();
+  assert.equal(page.card.disabled, true, "nothing to fuse and no star left to hunt for");
+  page.view.dispose();
 });
 
 test("Partner List Growth Compass routes Level -> Sync Tower and flips priority beacon when level capped", (t) => {
