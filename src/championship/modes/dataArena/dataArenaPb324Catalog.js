@@ -53,7 +53,14 @@ const RAW_PB324 = [{"id":"pb-001","i":1,"el":"EARTH","rel":"earth","pal":"earth"
 // on the same scale as the reference's other skills (15 + 0.13 x power: power 100 -> 28, 120 -> 31) and keep their
 // reference cooldown. The element's ultimate list is unchanged, so no own ultimate changes the damage it borrows.
 export const PB324_PROMOTED_SKILLS = Object.freeze(["pb-037", "pb-109", "pb-127", "pb-135", "pb-235", "pb-256"]);
-const PROMOTED = new Set(PB324_PROMOTED_SKILLS);
+// POWER_SKILLS_20261228 (Owner 2026-12-28 「27招 PB 強力應該要放回一般招」): the other 27 power moves are ordinary skills
+// too, on the same terms as the six above: damage and TP as a skill (at most 44 and 35), their reference cooldown up to 10 s, and
+// no weather of their own. They stay out of every draw, so no partner's default moves change; a partner learns two of
+// its element's (relayPowerMoves).
+export const PB324_POWER_SKILLS = Object.freeze(["pb-020", "pb-022", "pb-026", "pb-060", "pb-065", "pb-084", "pb-085",
+  "pb-101", "pb-115", "pb-118", "pb-121", "pb-123", "pb-138", "pb-140", "pb-143", "pb-160", "pb-194", "pb-200", "pb-209",
+  "pb-216", "pb-244", "pb-255", "pb-266", "pb-276", "pb-295", "pb-308", "pb-313"]);
+const POWER = new Set(PB324_POWER_SKILLS), PROMOTED = new Set([...PB324_PROMOTED_SKILLS, ...PB324_POWER_SKILLS]);
 
 // Original arena additions are selectable, but do not reshuffle existing partners' default kits.
 const SALVO_SKILLS = [
@@ -79,10 +86,11 @@ export const PB324_MOVES = Object.freeze([...RAW_PB324, ...SALVO_SKILLS].map((m)
   descZh: PB324_DESC_ZH[m.id] ?? m.en,
   category: m.cat,
   power: m.pwr,
-  cooldown: m.cd,
-  energy: PROMOTED.has(m.id) ? Math.round(15 + m.pwr * 0.13) : m.enCost,
+  cooldown: POWER.has(m.id) ? Math.min(m.cd, 10) : m.cd,
+  energy: PROMOTED.has(m.id) ? Math.round(15 + Math.min(m.pwr, 150) * 0.13) : m.enCost,
   ultimate: m.ult && !PROMOTED.has(m.id),
   promotedFromUltimate: PROMOTED.has(m.id),
+  powerSkill: POWER.has(m.id),
   reach: m.reach,
   range: m.rng,
   type: m.type,
@@ -131,7 +139,7 @@ const DRAW_LISTS = Object.freeze(Object.fromEntries(PB324_ELEMENTS.map((el) => {
     skills: all.filter((m) => !m.ultimate && !m.promotedFromUltimate && !salvoIds.has(m.id)),
     additional: all.filter((m) => salvoIds.has(m.id)),
     ultimates: all.filter((m) => m.ultimate || m.promotedFromUltimate),
-    promoted: all.filter((m) => m.promotedFromUltimate)
+    promoted: all.filter((m) => m.promotedFromUltimate && !m.powerSkill)
   })];
 })));
 
@@ -226,7 +234,14 @@ export function pb324FitsBody(speciesIndex, id) {
 /** Deterministic, diverse 5-skill + 1-ultimate PB-324 kit for any partner species & element.
  *  Slot 0 is ALWAYS a direct offensive projectile/beam/lunge so basic casting immediately lands! */
 export function pb324PartnerKit(speciesIndex = 0, relayElement = "fire") {
-  return settlePb324Kit(speciesIndex, drawPb324Kit(speciesIndex, relayElement));
+  const kit = drawPb324Kit(speciesIndex, relayElement);
+  return settlePb324Kit(speciesIndex, { ...kit, pool: [...kit.pool, ...pb324PowerMoves(speciesIndex, kit.element)] });
+}
+
+/** The power moves of an element a species' body can do; the sludge one only for toxic moon partners. */
+export function pb324PowerMoves(speciesIndex, element) {
+  return PB324_POWER_SKILLS.filter((id) => PB324_BY_ID[id].element === element && pb324FitsBody(speciesIndex, id)
+    && (!PB324_TOXIC_SLUDGE_IDS.includes(id) || TOXIC_MOON_SPECIES.has(Number(speciesIndex))));
 }
 
 /** The kit as drawn, before the moved moves are settled: only for builders that draw further from it. */
@@ -313,9 +328,11 @@ export function pb324ToRelayMove(id, ultimate = false) {
   const m = PB324_BY_ID[id];
   if (!m) return null;
   const isUlt = Boolean(ultimate || m.ultimate);
+  // 焚身衝撞 and 雷電猛撞 dash through twice, and as skills each of the two blows carries its share.
+  const twice = m.powerSkill && m.archetype === "MULTI_DASH" && !PB_MOVE_TUNING[id];
   const dmg = isUlt
-    ? Math.max(68, Math.min(110, Math.round(52 + m.power * 0.36)))
-    : m.power <= 0 ? 0 : Math.max(12, Math.min(44, Math.round(11 + m.power * 0.24)));
+    ? id === 'pb-216' ? 78 : Math.max(68, Math.min(110, Math.round(52 + m.power * 0.36)))
+    : m.power <= 0 ? 0 : Math.round(Math.max(12, Math.min(44, Math.round(11 + m.power * 0.24))) * (twice ? 0.67 : 1));
   const speed = m.type === "LANCE" ? 1120 : m.type === "BOLT" ? 780 : m.type === "SPREAD" ? 760 : m.type === "WAVE" ? 480 : m.type === "LUNGE" ? 940 : 0;
   const radius = m.type === "NOVA" ? (isUlt ? 245 : 145) : m.type === "ZONE" ? (isUlt ? 145 : 112) : m.type === "WAVE" ? 36 : m.type === "BARRIER" ? 64 : m.type === "LANCE" ? 18 : (isUlt ? 18 : 11); // an ultimate orb hits when its drawn orb touches (2026-11-26)
   const isShot = m.type === "BOLT" || m.type === "SPREAD" || m.type === "LANCE";
@@ -420,7 +437,7 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-071': Object.freeze({type:'ZONE', dreamSiphon:true, windup:0.36, delay:0.24, recovery:0.68,
     damage:35, range:590, radius:0, effect:'NONE', rootSeconds:0, drainShare:0.5}),
   'pb-216': Object.freeze({type:'ZONE', crownCrush:true, sureShock:true, windup:0.67, recovery:1.27,
-    damage:78, range:530, radius:0, delay:0.19, effect:'NONE',
+    range:530, radius:0, delay:0.19, effect:'NONE',
     crownBeats:Object.freeze([0.19,0.36,0.53,0.70,1.00])}),
   'pb-227': Object.freeze({type:'NOVA', windup:0.15, recovery:0.65, damage:0, radius:0, refreshAilments:true}),
   'pb-262': Object.freeze({type:'SLEEP_TALK',sleepTalk:true,damage:0,windup:0.48,recovery:0}),
@@ -450,7 +467,7 @@ export const PB_MOVE_TUNING = Object.freeze({
       {dt:0.37,share:0.18,knock:0},{dt:0.4,share:0.18,knock:0},{dt:0.38,share:0.24,knock:575}]) }),
   'pb-046': Object.freeze({type:'ZONE', windup:0.34, recovery:0.48, range:390, radius:82, telekinesisSlam:true, crushGripPower:120}),
   'pb-249': Object.freeze({type:'BOLT', windup:0.44, recovery:0.36, range:600, speed:620, radius:14, damage:1, pierce:0, noHoming:true, onHit:null, effect:'NONE', knockback:0, absoluteCold:true}),
-  'pb-276': Object.freeze({type:'BOLT', windup:0.50, recovery:0.45, range:630, speed:1650, beamSeconds:0.78, beamTick:0.78, beamHits:1, beamKnock:440, steelRecoil:0.5}),
+  'pb-276': Object.freeze({type:'BOLT', windup:0.50, recovery:0.45, range:630, speed:1650, beamSeconds:0.78, beamTick:0.78, beamHits:1, beamKnock:440, steelRecoil:0.2}),
   'pb-140': Object.freeze({ type:'BOLT', windup:0.50, range:630, speed:2000,
     beamSeconds:0.97, beamTick:0.97, beamHits:1, beamKnock:80, beamSweep:1.19 }),
   'pb-070': Object.freeze({ type:'BOLT', windup:0.22, speed:660, range:605, noHoming:true, knockback:0, drainShare:0.75 }),

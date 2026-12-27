@@ -27,11 +27,14 @@ function dealt(moveId, side, ultimate) {
   return sum;
 }
 
+// A fan of lances lands whole at this distance, and the two dashes of a skill share its blow.
+const worth = (id, ultimate) => { const move = relayMove(id, ultimate); return move.damage * (move.type === "LANCE" ? move.count : 1); };
+
 test("every power move of the roster hits by the same rule, thrown by the player or by a rival", () => {
   assert.ok(POWER_MOVES.length >= 30, `${POWER_MOVES.length} power moves`);
   const off = [];
   for (const id of POWER_MOVES) for (const side of ["player", "rival"]) {
-    const ratio = dealt(id, side, true) / dealt(id, side, false) / (relayMove(id, true).damage / relayMove(id, false).damage);
+    const ratio = dealt(id, side, true) / dealt(id, side, false) / (worth(id, true) / worth(id, false));
     if (!(Math.abs(ratio - RULE) < 0.03)) off.push(`${id} ${side} ${ratio.toFixed(2)}`);
   }
   assert.deepEqual(off, []);
