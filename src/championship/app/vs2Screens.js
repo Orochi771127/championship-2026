@@ -11,6 +11,7 @@ import { mountAmbience, ambienceTheme } from './ui/ambienceLayer.js';
 import { buildGateEntry, buildCapture } from '../presentation/ceremony/ceremonyScenes.js';
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES, developerPresentation } from './vs2PresentationAuthority.js';
 import { mountHuntTacticalDock, huntDockDeployable, HUNT_DOCK_TOOL_TAGS } from './huntTacticalDock.js';
+import { menuEntryGlyph } from './ui/menuEntryGlyphs.js';
 export { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from './vs2PresentationAuthority.js';
 // VS2-P -- Championship Modern P1R presentation for Gate Select, Hunt Loadout
 // and the Hunt HUD.
@@ -545,7 +546,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
  * is Codex's lane; a P1R loadout family replaces this without a runtime change,
  * because it consumes only the published seam.
  */
-export function createHuntLoadoutView({ root, source }) {
+export function createHuntLoadoutView({ root, source, onOpenShop = null }) {
   const initial = source.getFrame();
   if (!initial?.huntLoadout) throw new Error("CHAMPIONSHIP_HUNT_LOADOUT_NOT_ACTIVE");
   const { body, footer, mode } = screenShell(root, {
@@ -563,6 +564,16 @@ export function createHuntLoadoutView({ root, source }) {
   const gateNumber = root.querySelector?.(".cm-vs2-signal") ?? null;
   const gateFee = element("span", "cm-vs2-destination__fee");
   gatePlate.append(gateName, gateFee);
+  if (typeof onOpenShop === "function") {
+    const shopBtn = element("button", "cm-vs2-loadout__shop-btn cm-arcade-key");
+    shopBtn.type = "button";
+    shopBtn.dataset.loadoutAction = "shop";
+    const shopGlyph = menuEntryGlyph(document, "shop");
+    if (shopGlyph) shopBtn.append(shopGlyph);
+    shopBtn.append(element("span", "cm-vs2-loadout__shop-label", "去商店補貨"));
+    shopBtn.addEventListener("click", () => onOpenShop(shopBtn));
+    gatePlate.append(shopBtn);
+  }
 
   const equipmentList = element("div", "cm-vs2-loadout");
   equipmentList.setAttribute("role", "group");

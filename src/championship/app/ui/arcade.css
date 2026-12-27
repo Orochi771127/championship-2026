@@ -383,7 +383,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 :root[data-theme="arcade"] :is(
   .cm-vs2-shop__row, .cm-vs2-database__row, .cm-vs2-shop__detail, .cm-vs2-database__detail,
   .cm-schedule-fixture, .cm-tamer-fields, .cm-vs2-gate, .cm-hunt-controls-panel, .cm-vs5-practice-member,
-  .cm-setting, .cm-settings__category
+  .cm-settings__category
 ) {
   border: var(--ax-border);
   border-radius: var(--r-card);
@@ -454,6 +454,41 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 :root[data-theme="arcade"] .cm-settings {
   background: var(--ax-stage);
   color: var(--ax-ink);
+}
+/* Batch 7 (2026-12-27): De-tabularize Settings detail sections -- non-interactive section cards
+   sit borderless on --ax-paper while clickable radio choices wear Cyber Pop ink + hard slab. */
+:root[data-theme="arcade"] :is(.cm-setting, .cm-settings__params, .cm-settings__block) {
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--ax-paper);
+  box-shadow: none;
+  color: var(--ax-ink);
+}
+:root[data-theme="arcade"] .cm-setting__scope {
+  background: var(--ax-ink);
+  color: var(--ax-yellow);
+}
+:root[data-theme="arcade"] .cm-choice {
+  border: 2.5px solid var(--ax-ink);
+  background: var(--ax-white);
+  color: var(--ax-ink);
+  box-shadow: var(--ax-hl), 0 3px 0 var(--ax-white-sh);
+  transition: transform var(--ax-t-press) ease-out, box-shadow var(--ax-t-press) ease-out;
+}
+:root[data-theme="arcade"] .cm-choice:active {
+  transform: translateY(2px);
+  box-shadow: var(--ax-hl), 0 1px 0 var(--ax-white-sh);
+}
+:root[data-theme="arcade"] .cm-choice:has(.cm-choice__input:checked) {
+  border-color: var(--ax-ink);
+  background: var(--ax-yellow);
+  box-shadow: var(--ax-hl), 0 4px 0 var(--ax-yellow-sh);
+}
+:root[data-theme="arcade"] .cm-choice:has(.cm-choice__input:checked) :is(.cm-choice__name, .cm-choice__desc) {
+  color: var(--ax-ink);
+}
+:root[data-theme="arcade"] .cm-choice:has(.cm-choice__input:checked)::after {
+  background: var(--ax-ink);
 }
 :root[data-theme="arcade"] :is(.cm-dialog, .cm-sheet__panel) { border-radius: var(--r-sheet); animation: ax-pop 380ms var(--ax-spring) both; }
 :root[data-theme="arcade"] :is(.cm-dialog__scrim, .cm-sheet__scrim, .cm-sheet::before) { background: rgba(20, 20, 31, 0.5) var(--ax-dots); }
