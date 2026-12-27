@@ -34,6 +34,8 @@
 import { deepFreeze } from "./championshipContracts.js";
 
 export const WORKSHOP_LEVEL = 50;
+/** First level at which the Crystal Workshop opens (tiered offers: Lv.15 supply -> Lv.25 ticket/lure -> Lv.35 scroll -> Lv.50 alloy). */
+export const WORKSHOP_FIRST_LEVEL = 15;
 /**
  * 超頻協議: the stake is spent when the run starts. Enemies are `enemyPercent` stronger (the tower's foe boost, the
  * zone rivals' boost, the world map's HP and attack). A win pays the stake back twice (`stakeBack`) and the run's own
@@ -44,14 +46,14 @@ export const OVERCLOCK_RULES = deepFreeze({ crystals: 5000, enemyPercent: 40, re
 export const OVERCLOCK_MODES = Object.freeze(["TOWER", "ZONE", "WORLD"]);
 /** Supplements in one 補給包. */
 export const WORKSHOP_SUPPLY_PACK = 3;
-/** One shared weekly count per offer; `choices` are what one purchase may be, `pack` how many of it (one when absent). */
+/** One shared weekly count per offer; `choices` are what one purchase may be, `pack` how many of it (one when absent), `minLevel` when the tier opens. */
 export const WORKSHOP_OFFERS = deepFreeze([
-  { id: "ticket", crystals: 15000, weekly: 3, choices: ["ticket:gacha"] },
-  { id: "supply", crystals: 8000, weekly: 5, pack: WORKSHOP_SUPPLY_PACK,
+  { id: "ticket", minLevel: 25, crystals: 15000, weekly: 3, choices: ["ticket:gacha"] },
+  { id: "supply", minLevel: 15, crystals: 8000, weekly: 5, pack: WORKSHOP_SUPPLY_PACK,
     choices: ["supply:power", "supply:guard", "supply:gale", "supply:sync", "supply:growth", "supply:snack"] },
-  { id: "scroll", crystals: 20000, weekly: 1, choices: ["scroll:blank:SR"] },
-  { id: "lure", crystals: 20000, weekly: 2, choices: ["supply:grade-lure"] },
-  { id: "alloy", crystals: 60000, weekly: 1, choices: ["alloy:supernova"] }
+  { id: "scroll", minLevel: 35, crystals: 20000, weekly: 1, choices: ["scroll:blank:SR"] },
+  { id: "lure", minLevel: 25, crystals: 20000, weekly: 2, choices: ["supply:grade-lure"] },
+  { id: "alloy", minLevel: 50, crystals: 60000, weekly: 1, choices: ["alloy:supernova"] }
 ]);
 const offerById = new Map(WORKSHOP_OFFERS.map((offer) => [offer.id, offer]));
 export function getWorkshopOffer(id) { return offerById.get(id) ?? null; }
@@ -107,8 +109,9 @@ export function workshopBought(workshop, offerId, week) {
 
 /** Why `choice` of `offerId` cannot be bought now, or null. */
 export function workshopRefusal({ level = 1, crystals = 0, workshop = null, day = null } = {}, offerId, choice) {
-  if (level < WORKSHOP_LEVEL) return "WORKSHOP_LOCKED";
   const offer = offerById.get(offerId), week = isoWeekOf(day);
+  if (offer && level < (offer.minLevel ?? WORKSHOP_LEVEL)) return "WORKSHOP_LOCKED";
+  if (!offer && level < WORKSHOP_FIRST_LEVEL) return "WORKSHOP_LOCKED";
   if (!offer || !offer.choices.includes(choice) || !week) return "WORKSHOP_UNKNOWN";
   if (workshopBought(workshop, offerId, week) >= offer.weekly) return "WORKSHOP_SOLD_OUT";
   if (!Number.isSafeInteger(crystals) || crystals < offer.crystals) return "CRYSTALS_SHORT";
@@ -133,15 +136,20 @@ export function buyWorkshopOffer(context, offerId, choice) {
   return { ok: true, workshop: { ...current, week, bought }, spent: offer.crystals, grant: { id: choice, quantity: workshopPack(offer, context.packBonus) } };
 }
 
-/** Each offer with what is left this week, for the screen. */
+/** Each offer with what is left this week and its unlock level, for the screen. */
 export function workshopFrame({ level = 1, crystals = 0, workshop = null, day = null, packBonus = 0 } = {}) {
   const week = isoWeekOf(day);
   return Object.freeze({
-    open: level >= WORKSHOP_LEVEL, week, daysLeft: workshopDaysLeft(day),
+    open: level >= WORKSHOP_FIRST_LEVEL,
+    fullOpen: level >= WORKSHOP_LEVEL,
+    firstLevel: WORKSHOP_FIRST_LEVEL,
+    week, daysLeft: workshopDaysLeft(day),
     offers: Object.freeze(WORKSHOP_OFFERS.map((offer) => {
       const bought = week ? workshopBought(workshop, offer.id, week) : 0;
-      return Object.freeze({ id: offer.id, crystals: offer.crystals, weekly: offer.weekly, left: offer.weekly - bought,
-        choices: offer.choices, pack: workshopPack(offer, packBonus), affordable: crystals >= offer.crystals });
+      const minLevel = offer.minLevel ?? WORKSHOP_LEVEL;
+      const unlocked = level >= minLevel;
+      return Object.freeze({ id: offer.id, minLevel, unlocked, crystals: offer.crystals, weekly: offer.weekly, left: offer.weekly - bought,
+        choices: offer.choices, pack: workshopPack(offer, packBonus), affordable: unlocked && crystals >= offer.crystals });
     }))
   });
 }

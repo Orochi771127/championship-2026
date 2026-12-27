@@ -2364,8 +2364,56 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   font-weight: 800;
 }
 
-/* -- 3) Tamer info: a holo licence card, three progress tiles, a stats matrix. -- */
+/* -- 3) Tamer info: promotion ladder + holo licence card + borderless read-only tiles (3-theme Cyber Pop). -- */
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 3px solid var(--ax-ink);
+  border-radius: 18px;
+  background: var(--ax-paper) var(--ax-dots);
+  color: var(--ax-ink);
+  box-shadow: 0 5px 0 var(--ax-ink);
+}
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__lv {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: var(--ax-ink);
+  color: var(--ax-yellow);
+  font-size: calc(18px * var(--text-scale, 1));
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__info { display: grid; gap: 1px; min-width: 0; }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__title { font-size: calc(15px * var(--text-scale, 1)); font-weight: 900; color: var(--ax-ink); }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__sub { font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-3); overflow-wrap: anywhere; }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__bar { position: relative; height: 10px; overflow: hidden; border-radius: 999px; background: var(--ax-paper-2); }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__fill { position: absolute; inset: 0; transform-origin: left center; background: linear-gradient(90deg, var(--ax-cyan), var(--ax-green)); }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__stats { display: flex; flex-wrap: wrap; gap: 6px; }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ax-white);
+  color: var(--ax-ink);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__pill--hot { background: color-mix(in srgb, var(--ax-yellow) 45%, var(--ax-white)); color: var(--ax-ink); font-weight: 900; }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-ladder__cta.cm-arcade-key {
+  min-height: 50px;
+  width: 100%;
+  border-radius: 14px;
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 900;
+  --key-face: var(--ax-yellow);
+  --key-shade: var(--ax-yellow-sh);
+  --key-ink: var(--ax-ink);
+}
 .cm-tamer-field { display: contents; }
+.cm-tamer-field[hidden] { display: none; }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-fields {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2374,10 +2422,10 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   padding: 10px;
   border: 3px solid var(--ax-ink);
   border-radius: 18px;
-  background: var(--ax-paper) radial-gradient(rgba(20, 20, 31, 0.06) 1px, transparent 1.4px) 0 0 / 8px 8px;
+  background: var(--ax-paper) var(--ax-dots);
   box-shadow: 0 5px 0 var(--ax-ink);
 }
-:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field {
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field:where(:not([hidden])) {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -2385,20 +2433,21 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   gap: 2px;
   min-width: 0;
   padding: 8px 10px;
-  /* Read-only facts: a soft tile, not a key. The ink border and hard shadow belong to things you can press (UI audit 2026-12-07). */
-  border: 2px solid rgba(20, 20, 31, 0.14);
+  /* Read-only facts: borderless soft surface, never a fake button. */
+  border: 0;
   border-radius: 12px;
-  background: #fff;
+  background: var(--ax-white);
   box-shadow: none;
 }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[hidden] { display: none; }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field > :is(dt, dd) { margin: 0; padding: 0; border: 0; text-align: start; }
-:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field > dt { color: #6a6280; font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field > dt { color: var(--c-text-3); font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field > dd { color: var(--ax-ink); font-size: calc(17px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-/* The licence: name across the top on a holo face, rank / licence / bits below. */
+/* The licence: name across the top on a theme-aware holo face, rank / licence / bits below. */
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-group="card"] {
   grid-column: span 2;
   order: 0;
-  background: linear-gradient(135deg, #fff3c4 0%, #e6dcff 48%, #c9f6ff 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ax-yellow) 26%, var(--ax-white)) 0%, color-mix(in srgb, var(--ax-purple) 14%, var(--ax-white)) 48%, color-mix(in srgb, var(--ax-cyan) 18%, var(--ax-white)) 100%);
 }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="name"] { grid-column: 1 / -1; padding: 12px 14px; }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="name"]::after {
@@ -2414,12 +2463,13 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   font-weight: 900;
   letter-spacing: 0.12em;
 }
-:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="name"] > dd { font-size: calc(26px * var(--text-scale, 1)); text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8); }
-:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="rank"] > dd { color: #6b3df0; }
-:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="money"] > dd { color: #8a5a00; font-size: clamp(13px, calc(3.8 * var(--cm-vw, 1vw)), 17px); white-space: nowrap; overflow-wrap: normal; }
-:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="money"] > dd::before { content: "\25CF"; margin-right: 3px; color: #ffb400; font-size: 0.8em; }
-/* Completion: three tiles with a mini meter. */
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="name"] > dd { font-size: calc(26px * var(--text-scale, 1)); }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="rank"] > dd { color: var(--c-rare); }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="money"] > dd { color: var(--c-gold-strong); font-size: clamp(13px, calc(3.8 * var(--cm-vw, 1vw)), 17px); white-space: nowrap; overflow-wrap: normal; }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="money"] > dd::before { content: "\25CF"; margin-right: 3px; color: var(--ax-orange); font-size: 0.8em; }
+/* Completion: when unsourced map is hidden, title + guid fill 2 balanced halves (span 3 each). */
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-group="progress"] { grid-column: span 2; order: 1; align-items: center; text-align: center; padding-bottom: 14px; }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-fields:has(.cm-tamer-field[data-field-id="map"][hidden]) .cm-tamer-field[data-group="progress"] { grid-column: span 3; }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-group="progress"] > :is(dt, dd) { text-align: center; }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-group="progress"] > dd { font-size: calc(20px * var(--text-scale, 1)); }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-group="progress"]::after {
@@ -2430,12 +2480,13 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   bottom: 6px;
   height: 5px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #4deed6 0 calc(var(--fill, 0) * 100%), #2a2740 0);
+  background: linear-gradient(90deg, var(--ax-cyan) 0 calc(var(--fill, 0) * 100%), var(--ax-paper-2) 0);
 }
-/* Record and size: a two-column matrix. */
+/* Record and size: a two-column matrix; when unsourced time is hidden, have & cage pair cleanly side by side. */
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-group="stats"] { grid-column: span 3; order: 2; }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field[data-field-id="cage"] { grid-column: 1 / -1; }
-:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field > dd[data-state="UNSOURCED"] { color: #9a93b0; }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-fields:has(.cm-tamer-field[data-field-id="time"][hidden]) .cm-tamer-field[data-field-id="cage"] { grid-column: span 3; }
+:root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field > dd[data-state="UNSOURCED"] { color: var(--c-text-disabled); }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-note { margin: 0; padding: 4px 12px; border-radius: 12px; background: rgba(14, 16, 26, 0.7); color: #fff; font-size: calc(12px * var(--text-scale, 1)); }
 
 /* -- 4) Schedule: day cards and three ticket states. -- */

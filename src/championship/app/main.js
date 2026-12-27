@@ -3691,6 +3691,17 @@ async function mountCurrentScreen() {
       // OVL4 0210BB9C reads rank capacity/slots and lifetime completion counters.
       const shopFrame = app.getShopFrame?.() ?? null;
       const titles = titleControls();
+      const talentFrame = app.getTamerTalentFrame?.() ?? null;
+      const tamerProgress = talentFrame ? {
+        level: talentFrame.level,
+        shownLevel: talentFrame.overdrive?.open ? talentFrame.level + (talentFrame.overdrive.level ?? 0) : talentFrame.level,
+        exp: talentFrame.overdrive?.open ? talentFrame.overdrive.exp : talentFrame.exp,
+        next: talentFrame.overdrive?.open ? talentFrame.overdrive.next : talentFrame.next,
+        free: talentFrame.free ?? 0,
+        crystals: app.getSyncCrystals?.() ?? 0,
+        nextLevel: talentFrame.unlock?.nextLevel ?? null,
+        nextRank: talentFrame.unlock?.nextRank ?? null
+      } : null;
       const tamerView = createTamerInfoView({
         titles,
         root,
@@ -3704,6 +3715,8 @@ async function mountCurrentScreen() {
         tamerRank: app.getTamerRank?.() ?? null,
         trainerName:app.getOpeningState()?.trainerName??null,
         partnerSpecies: mainLineActor()?.portrait?.species ?? null,
+        tamerProgress,
+        onOpenJourneyFeed() { pendingJourney = { tab: 'FEED' }; app.leaveScreen(); app.openBattle(); },
         // Owner 2026-10-29: once the passport is linked the licence no longer reads as a guest pass.
         tamerCard:(card=>{const account=onlineService().state.account,own=onlineConfig.configured?null:card.code;return account?{...card,code:account.tamerCode??own,mode:account.linked?'LINKED':card.mode}:onlineService().state.identity?.isAnonymous===false?{...card,code:own,mode:'LINKED'}:{...card,code:own};})(futureSystems().social.getTamerCard({trainerName:app.getOpeningState()?.trainerName??''})),
         renderOnline: shell => renderTamerOnline(shell, titles),

@@ -2,7 +2,7 @@
 // crystals a weekly use (ISO week, Monday reset) and the 超頻協議 sells one hard, well-paid run for 5,000.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {WORKSHOP_LEVEL, WORKSHOP_OFFERS, isoWeekOf, workshopDaysLeft, normalizeWorkshop, workshopBought, workshopRefusal,
+import {WORKSHOP_LEVEL, WORKSHOP_FIRST_LEVEL, WORKSHOP_OFFERS, isoWeekOf, workshopDaysLeft, normalizeWorkshop, workshopBought, workshopRefusal,
   buyWorkshopOffer, workshopFrame, OVERCLOCK_RULES, OVERCLOCK_MODES, overclockUsed, overclockRefusal, startOverclock, overclockWinPay,
   overclockFrame} from '../src/championship/contracts/productCrystalWorkshop.js';
 
@@ -14,6 +14,9 @@ test('the weekly offers carry the Owner numbers, the blank scroll on its own (EN
   assert.ok(!offer('supply').choices.includes('scroll:blank:SR'), 'the 拓印卷 left the supply count');
   assert.deepEqual([...offer('scroll').choices], ['scroll:blank:SR']);
   assert.equal(WORKSHOP_LEVEL, 50);
+  assert.equal(WORKSHOP_FIRST_LEVEL, 15);
+  assert.deepEqual(WORKSHOP_OFFERS.map(entry => [entry.id, entry.minLevel]),
+    [['ticket', 25], ['supply', 15], ['scroll', 35], ['lure', 25], ['alloy', 50]]);
 });
 
 test('ISO weeks reset on Monday, and the year of a week is the year of its Thursday', () => {
@@ -50,9 +53,21 @@ test('a purchase counts this week only and the count is shared by every choice o
   assert.equal(workshopRefusal({...ctx, workshop: scroll.workshop}, 'scroll', 'scroll:blank:SR'), 'WORKSHOP_SOLD_OUT');
 });
 
-test('the workshop refuses below Lv.50, without the crystals, and for anything not on the shelf', () => {
+test('the workshop unlocks in tiers (Lv.15 supply, Lv.25 ticket/lure, Lv.35 scroll, Lv.50 alloy) and refuses below tier or without crystals', () => {
   const ctx = {level: 50, crystals: 15000, workshop: null, day: '2026-12-08'};
-  assert.equal(workshopRefusal({...ctx, level: 49}, 'ticket', 'ticket:gacha'), 'WORKSHOP_LOCKED');
+  assert.equal(workshopRefusal({...ctx, level: 14}, 'supply', 'supply:power'), 'WORKSHOP_LOCKED');
+  assert.equal(workshopRefusal({...ctx, level: 15}, 'supply', 'supply:power'), null);
+  assert.equal(workshopRefusal({...ctx, level: 24}, 'ticket', 'ticket:gacha'), 'WORKSHOP_LOCKED');
+  assert.equal(workshopRefusal({...ctx, level: 25}, 'ticket', 'ticket:gacha'), null);
+  assert.equal(workshopRefusal({...ctx, level: 24, crystals: 20000}, 'lure', 'supply:grade-lure'), 'WORKSHOP_LOCKED');
+  assert.equal(workshopRefusal({...ctx, level: 25, crystals: 20000}, 'lure', 'supply:grade-lure'), null);
+  assert.equal(workshopRefusal({...ctx, level: 34, crystals: 20000}, 'scroll', 'scroll:blank:SR'), 'WORKSHOP_LOCKED');
+  assert.equal(workshopRefusal({...ctx, level: 35, crystals: 20000}, 'scroll', 'scroll:blank:SR'), null);
+  assert.equal(workshopRefusal({...ctx, level: 49, crystals: 60000}, 'alloy', 'alloy:supernova'), 'WORKSHOP_LOCKED');
+  assert.equal(workshopFrame({...ctx, level: 14}).open, false);
+  const mid = workshopFrame({...ctx, level: 25});
+  assert.deepEqual([mid.open, mid.fullOpen], [true, false]);
+  assert.deepEqual(mid.offers.map(o => [o.id, o.unlocked]), [['ticket', true], ['supply', true], ['scroll', false], ['lure', true], ['alloy', false]]);
   assert.equal(workshopRefusal({...ctx, crystals: 14999}, 'ticket', 'ticket:gacha'), 'CRYSTALS_SHORT');
   assert.equal(workshopRefusal(ctx, 'ticket', 'supply:power'), 'WORKSHOP_UNKNOWN');
   assert.equal(workshopRefusal(ctx, 'diamonds', 'ticket:gacha'), 'WORKSHOP_UNKNOWN');

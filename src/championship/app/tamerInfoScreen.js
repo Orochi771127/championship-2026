@@ -208,7 +208,8 @@ export function tamerCompletionPercent(count,total){
  * @param {() => void} [options.onExit]
  */
 export function createTamerInfoView({ root, walletBits = null, tamerRank = null, trainerName=null, titles=null,
-  titleCount=null,registeredCount=null,battleRecord=null,tamerCard=null,partnerSpecies=null,renderOnline=null,onExit,landCells=null,ranchCapacity=null } = {}) {
+  titleCount=null,registeredCount=null,battleRecord=null,tamerCard=null,partnerSpecies=null,renderOnline=null,onExit,landCells=null,ranchCapacity=null,
+  tamerProgress=null,onOpenJourneyFeed=null } = {}) {
   if (!root) throw new TypeError("Tamer Info requires a root element");
 
   root.replaceChildren();
@@ -252,6 +253,47 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
   // Owner 2026-10-28: friends and the account panel open from the licence; the ROM field table below stays as it is.
   if (typeof renderOnline === "function") renderOnline(shell, "top");
 
+  // Batch 6: Cyber Pop Tamer Promotion Ladder + 1-tap direct jump into Journey Crystal Pour / Talent Web / Workshop.
+  if (tamerProgress || typeof onOpenJourneyFeed === "function") {
+    const ladder = element("section", "cm-tamer-ladder");
+    ladder.dataset.tamerCard = "ladder";
+    const lv = Number.isInteger(tamerProgress?.shownLevel) ? tamerProgress.shownLevel : (tamerProgress?.level ?? 1);
+    const ratio = tamerProgress?.next > 0 ? Math.max(0, Math.min(1, (tamerProgress.exp ?? 0) / tamerProgress.next)) : 1;
+    const head = element("div", "cm-tamer-ladder__head");
+    const lvBadge = element("span", "cm-tamer-ladder__lv");
+    lvBadge.textContent = `Lv.${lv}`;
+    const titleWrap = element("div", "cm-tamer-ladder__info");
+    const heading = element("strong", "cm-tamer-ladder__title", "TAMER_LADDER_TITLE");
+    const sub = element("span", "cm-tamer-ladder__sub");
+    sub.textContent = tamerProgress?.nextLevel
+      ? uiText("TAMER_LADDER_NEXT", { level: tamerProgress.nextLevel, rank: tamerRankName(tamerProgress.nextRank) ?? "" })
+      : uiText("TAMER_LADDER_MAX");
+    titleWrap.append(heading, sub);
+    head.append(lvBadge, titleWrap);
+    const bar = element("div", "cm-tamer-ladder__bar");
+    const fill = element("i", "cm-tamer-ladder__fill");
+    fill.style.transform = `scaleX(${ratio})`;
+    bar.append(fill);
+    const stats = element("div", "cm-tamer-ladder__stats");
+    const crys = element("span", "cm-tamer-ladder__pill");
+    crys.textContent = uiText("TAMER_LADDER_CRYSTALS", { count: Number(tamerProgress?.crystals ?? 0).toLocaleString("en-US") });
+    stats.append(crys);
+    if ((tamerProgress?.free ?? 0) > 0) {
+      const pts = element("span", "cm-tamer-ladder__pill cm-tamer-ladder__pill--hot");
+      pts.textContent = uiText("TAMER_LADDER_POINTS", { free: tamerProgress.free });
+      stats.append(pts);
+    }
+    ladder.append(head, bar, stats);
+    if (typeof onOpenJourneyFeed === "function") {
+      const cta = element("button", "cm-tamer-ladder__cta cm-arcade-key", "TAMER_LADDER_CTA");
+      cta.type = "button";
+      cta.dataset.tamerAction = "open-journey-feed";
+      cta.addEventListener("click", () => onOpenJourneyFeed());
+      ladder.append(cta);
+    }
+    shell.append(ladder);
+  }
+
   const table = element("dl", "cm-tamer-fields");
   let sourced = 0;
 
@@ -294,6 +336,8 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
     const group = element("div", "cm-tamer-field");
     group.dataset.fieldId = field.id;
     group.dataset.group = TAMER_FIELD_GROUPS[field.id] ?? "stats";
+    // Hide unsourced placeholder rows (map: ---, time: ---:--) for players while keeping DOM selectors and developer inspection intact.
+    if (!field.source && field.id !== "name" && !developerPresentation()) group.hidden = true;
     if (["title", "guid"].includes(field.id) && Number.isFinite(Number(value))) group.style.setProperty("--fill", String(Math.max(0, Math.min(1, Number(value) / 100))));
     group.append(label, cell);
     if (titles && field.id === "name") group.append(profileTitle(titles));
