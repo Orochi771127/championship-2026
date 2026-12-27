@@ -7922,7 +7922,7 @@ export function createChampionshipStandaloneApp({
       if (huntResult?.pendingReleaseKey || huntResult?.pendingFusionKey) return screens.current();
       const entries = huntRuntime?.getOnCardEntries() ?? [];
       const releasedHomeIds = huntResult?.releasedHomeIds ?? [];
-      const stagedFusions = huntResult?.fusions ?? [];
+      let stagedFusions = huntResult?.fusions ?? [];
       // The day's first hunt pays the tamer 100 EXP, with a catch or without.
       const huntDay = tamerDailyExp(talentState(), journeyLocalDay(), 'HUNT');
       if (entries.length > 0 || releasedHomeIds.length > 0 || stagedFusions.length > 0) {
@@ -7991,20 +7991,22 @@ export function createChampionshipStandaloneApp({
         }
         // LINE_FUSION_20261117 P2 + HUNT_DUAL_FUSION_20261227: replay all staged fusions (both HOME bases and
         // newly allocated CARD bases) in one atomic save so carried EXP, stars and 傳承 land on the final instanceId.
+        stagedFusions = stagedFusions.map((raw) => raw.baseKind === "CARD"
+          ? Object.freeze({ ...raw, baseId: cardIdMap.get(raw.baseId) ?? null })
+          : raw);
         let candidateCreature = creature;
         for (const fusion of stagedFusions) {
-          const realBaseId = fusion.baseKind === "CARD" ? cardIdMap.get(fusion.baseId) : fusion.baseId;
-          if (!realBaseId) continue;
-          const fused = fuseSyncPartners(candidateSync, realBaseId,
+          if (!fusion.baseId) continue;
+          const fused = fuseSyncPartners(candidateSync, fusion.baseId,
             [{ instanceId: fusion.kind === "HOME" ? fusion.id : null, grade: fusion.grade, line: fusion.line }],
             { bonusPercent: talent('fusionExpPercent') });
           if (fused) candidateSync = fused.state;
-          const own = realBaseId === candidateCreature?.creatureId;
-          const profile = own ? candidateCreature.nativeProfile ?? null : candidateRaising.collection.find((entry) => entry.instanceId === realBaseId)?.nativeProfile ?? null;
-          const inherited = fusionInheritOf(realBaseId, profile, [fusion.grade]);
+          const own = fusion.baseId === candidateCreature?.creatureId;
+          const profile = own ? candidateCreature.nativeProfile ?? null : candidateRaising.collection.find((entry) => entry.instanceId === fusion.baseId)?.nativeProfile ?? null;
+          const inherited = fusionInheritOf(fusion.baseId, profile, [fusion.grade]);
           if (!inherited) continue;
           if (own) candidateCreature = Object.freeze({ ...candidateCreature, nativeProfile: inherited.profile });
-          else candidateRaising = Object.freeze({ ...candidateRaising, collection: Object.freeze(candidateRaising.collection.map((entry) => entry.instanceId === realBaseId
+          else candidateRaising = Object.freeze({ ...candidateRaising, collection: Object.freeze(candidateRaising.collection.map((entry) => entry.instanceId === fusion.baseId
             ? Object.freeze({ ...entry, nativeProfile: inherited.profile }) : entry)) });
         }
         const candidateBook = retainOwnedBookSpecies(registeredSpeciesValue, candidateCreature, candidateRaising.collection);
