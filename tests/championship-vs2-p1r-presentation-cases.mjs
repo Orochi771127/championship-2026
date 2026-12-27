@@ -13,7 +13,9 @@ test("VS2-P screens consume only the injected presentation source", () => {
   // locale.js only joins partner names the way the display language does.
   assert.deepEqual(imports,["./ui/pageMotion.js","../text/locale.js","../text/uiText.js","../presentation/shopGoodsUiArt.js","../presentation/huntWeatherGlyph.js","../hunt/loadout/huntEquipmentCatalog.js","../presentation/ceremony/ceremonyRunner.js","./ui/loadingWalker.js","./ui/loadingTip.js","./ui/ambienceLayer.js","../presentation/ceremony/ceremonyScenes.js","./vs2PresentationAuthority.js",
     // Owner 2026-10-28 tactical dock: DOM gestures only; it reaches the field through the view's onDeploy.
-    "./huntTacticalDock.js"],"only existing display adapters and read-only labels are imported");
+    "./huntTacticalDock.js",
+    // Batch 7 (2026-12-27): read-only SVG icon helper so Hunt Loadout reuses the exact Shop glyph.
+    "./ui/menuEntryGlyphs.js"],"only existing display adapters and read-only labels are imported");
   assert.doesNotMatch(screens, /import\s*\(/);
   assert.equal(VS2_UI_AUTHORITY,"CHAMPIONSHIP_MODERN_UI_SYSTEM_P1R");
   assert.equal(VS2_PRESENTATION_MODES.PLAYER,"PLAYER_MODE");

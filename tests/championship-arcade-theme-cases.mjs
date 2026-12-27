@@ -303,7 +303,7 @@ test("Batch 7 UI/UX: Hunt Loadout shop shortcut reuses existing Shop SVG glyph, 
   assert.match(vs4, /initialCategory\s*=\s*null/);
   assert.match(vs4, /initialCategory\s*&&\s*categories\.includes\(initialCategory\)/);
   const mainJs = fs.readFileSync("src/championship/app/main.js", "utf8");
-  assert.match(mainJs, /pendingShopCategory\s*=\s*'HUNT_ITEMS'/);
+  assert.match(mainJs, /mountCurrentScreen\.pendingShopCategory\s*=\s*'HUNT_ITEMS'/);
   const gachaCss = fs.readFileSync("src/championship/app/cyberGacha.css", "utf8");
   for (const sel of [".cm-gacha__coin", ".cm-gacha__pity", ".cm-gacha__plate"]) {
     assert.match(gachaCss, new RegExp(`\\${sel}\\s*\\{[^}]*box-shadow:\\s*none`, "s"), `${sel} is de-tabularized`);

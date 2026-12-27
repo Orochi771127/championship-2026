@@ -624,7 +624,6 @@ let clockDriver = null;
 let dataArenaSession = null;
 // Journey (Owner 2026-11-10): the open 征途 overlay, and the floor to open on after a won/lost tower match.
 let journeyView = null, pendingJourney = null;
-let pendingShopCategory = null;
 let cyberDungeonRun = null, activeDungeonBattle = null;
 let tutorialPreview = null;
 let unsubscribeTutorialTools = null;
@@ -3576,8 +3575,8 @@ async function mountCurrentScreen() {
 
     if (target === CHAMPIONSHIP_SCREENS.RAISING_HOME) view = await mountRaisingHome();
     else if (target === CHAMPIONSHIP_SCREENS.SHOP) {
-      const initialCategory = pendingShopCategory;
-      pendingShopCategory = null;
+      const initialCategory = mountCurrentScreen.pendingShopCategory ?? null;
+      mountCurrentScreen.pendingShopCategory = null;
       view = await createShopView({ root, source: expeditionSource, onGachaOpen: () => offerModeCards('GACHA'), initialCategory });
     }
     else if (target === CHAMPIONSHIP_SCREENS.DATABASE) view = await createDatabaseView({ root, source: expeditionSource, isWideLayout: () => portraitFrame.isBrowseWide('DATABASE') });
@@ -3723,7 +3722,7 @@ async function mountCurrentScreen() {
       source: expeditionSource,
       onOpenShop(el) {
         if (refusedByGoal('SHOP', el)) return;
-        pendingShopCategory = 'HUNT_ITEMS';
+        mountCurrentScreen.pendingShopCategory = 'HUNT_ITEMS';
         for (let step = 0; step < 4 && app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME; step += 1) app.leaveScreen();
         expeditionSource?.intents?.openShop?.();
       }
