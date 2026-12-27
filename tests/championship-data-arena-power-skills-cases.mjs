@@ -62,7 +62,7 @@ test("each of the 27 is cast as an ordinary move: no banner, no weather, one str
       }
     }
     assert.ok(sum >= 28 && sum <= 52, `${id} deals ${sum}`);
-    assert.equal(Math.round((9000 - me.hp) / 9000 * 100), id === "pb-276" ? 20 : 0, `${id} own cost`);
+    assert.equal(me.hp, 9000, `${id} costs its user no health`);   // the auto partner would knock itself out with it
   }
 });
 

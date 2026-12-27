@@ -383,7 +383,9 @@ export function pb324ToRelayMove(id, ultimate = false) {
     ...(onHit ? { onHit } : {}),
     pb324: m,
     // A staged move has no dash invulnerability (the reference has none; it also drew the body as a ghost).
-    ...(PB_MOVE_TUNING[id] ? { invulnerable: false, ...PB_MOVE_TUNING[id], stagedTuning: PB_MOVE_TUNING[id] } : {})
+    ...(PB_MOVE_TUNING[id] ? { invulnerable: false, ...PB_MOVE_TUNING[id], stagedTuning: PB_MOVE_TUNING[id] } : {}),
+    // Lent as an ultimate the steel beam still costs half its user's health; as a skill it costs none (partners on auto fell by it).
+    ...(isUlt && id === 'pb-276' ? { steelRecoil: 0.5 } : {})
   };
   return calibrateBrawlerCooldown(m.id, calibrateBrawlerRange(m.id, built, m, { ultimate: isUlt }), m, { ultimate: isUlt });
 }
@@ -467,7 +469,7 @@ export const PB_MOVE_TUNING = Object.freeze({
       {dt:0.37,share:0.18,knock:0},{dt:0.4,share:0.18,knock:0},{dt:0.38,share:0.24,knock:575}]) }),
   'pb-046': Object.freeze({type:'ZONE', windup:0.34, recovery:0.48, range:390, radius:82, telekinesisSlam:true, crushGripPower:120}),
   'pb-249': Object.freeze({type:'BOLT', windup:0.44, recovery:0.36, range:600, speed:620, radius:14, damage:1, pierce:0, noHoming:true, onHit:null, effect:'NONE', knockback:0, absoluteCold:true}),
-  'pb-276': Object.freeze({type:'BOLT', windup:0.50, recovery:0.45, range:630, speed:1650, beamSeconds:0.78, beamTick:0.78, beamHits:1, beamKnock:440, steelRecoil:0.2}),
+  'pb-276': Object.freeze({type:'BOLT', windup:0.50, recovery:0.45, range:630, speed:1650, beamSeconds:0.78, beamTick:0.78, beamHits:1, beamKnock:440}),
   'pb-140': Object.freeze({ type:'BOLT', windup:0.50, range:630, speed:2000,
     beamSeconds:0.97, beamTick:0.97, beamHits:1, beamKnock:80, beamSweep:1.19 }),
   'pb-070': Object.freeze({ type:'BOLT', windup:0.22, speed:660, range:605, noHoming:true, knockback:0, drainShare:0.75 }),

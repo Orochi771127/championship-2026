@@ -296,7 +296,7 @@ export const PB324_DESC_ZH = Object.freeze({
   "pb-273": "造成的傷害 +25%，移動速度 +15%。強化每次上場限 2 次。",
   "pb-274": "射出一發攻擊。命中後讓目標睡著 2 秒。",
   "pb-275": "在對方場地布下浮石，換上場的拍檔損失 10% 生命，疊兩層是 16%。",
-  "pb-276": "射出一道光束。自己會失去 20% 的最大生命。擊退目標。",
+  "pb-276": "射出一道光束。擊退目標。",
   "pb-277": "衝過目標，途中打一擊。10% 機率讓自己之後受到的傷害 -20%。",
   "pb-278": "沿地面打出一道衝擊。擊退目標。",
   "pb-279": "衝上前連打 2 下。",
@@ -1465,11 +1465,11 @@ export const PB324_DESC_I18N = Object.freeze({
     th: "วางหินลอยฝั่งศัตรู ตัวที่เปลี่ยนลงมาเสีย HP 10% ถ้าซ้อนสองชั้นเสีย 16%",
     vi: "Đặt đá nổi bên sân địch: kẻ vào thay mất 10% HP, hai lớp thì mất 16%."
   }),
-  "射出一道光束。自己會失去 20% 的最大生命。擊退目標。": Object.freeze({
-    en: "Fires a beam. Costs 20% of its own max HP. Knocks the foe back.",
-    ja: "ビームを放つ。自分は最大HPの20%を失う。相手を吹き飛ばす。",
-    th: "ยิงลำแสง 1 สาย ตัวเองเสีย HP 20% ของ HP สูงสุด กระแทกเป้าหมายถอยหลัง",
-    vi: "Bắn một luồng sáng. Bản thân mất 20% HP tối đa. Đẩy lùi mục tiêu."
+  "射出一道光束。擊退目標。": Object.freeze({
+    en: "Fires a beam. Knocks the foe back.",
+    ja: "ビームを放つ。相手を吹き飛ばす。",
+    th: "ยิงลำแสง 1 สาย กระแทกเป้าหมายถอยหลัง",
+    vi: "Bắn một luồng sáng. Đẩy lùi mục tiêu."
   }),
   "衝過目標，途中打一擊。10% 機率讓自己之後受到的傷害 -20%。": Object.freeze({
     en: "Dashes past the foe, landing one hit. 10% chance: it then takes 20% less damage.",
