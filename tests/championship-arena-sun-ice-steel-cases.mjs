@@ -113,7 +113,7 @@ for (const [name, is, mine, theirs] of DUELS) test(`two devices see ${name} alik
     const match = await arenaDuel({ seed, teams: [mine[0], theirs[0]], cfg: [mine, theirs].map(([ids, moves]) => ({ relayLoadouts: Object.fromEntries(ids.map((id) => [id, moves])) })) });
     await match.meet(); await match.ready(); await match.play();
     const [a, b] = match.sides, met = (me) => me.events.filter((e) => e.type === "REACTION" && is(e));
-    assert.ok(a.result && b.result, `seed ${seed} ends`); assert.equal(a.result.winnerSeat, b.result.winnerSeat, `seed ${seed}: one result`);
+    assert.ok(a.result && b.result, `seed ${seed} ends`); assert.equal(b.result.winner, { me: "peer", peer: "me", draw: "draw" }[a.result.winner], `seed ${seed}: one result`);
     const others = met(b);
     for (const one of met(a)) { const i = others.findIndex((e) => e.moveId === one.moveId && Math.abs(e.wall - one.wall) < 0.8); if (i < 0) { alone++; continue; } others.splice(i, 1); both++; }
     alone += others.length;

@@ -4010,7 +4010,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           else if (event.kind === 'CHARGED') {
             if (!(state.beams ?? []).some((beam) => beam.actionId === event.bolt)) endAction(event.bolt, 'over', { x: event.x, y: event.y - BEAM_ELEVATION, footY: event.y });
-            elementFx.reaction('charged', { radius: event.radius, follow: () => { const shot = state.projectiles.find((one) => one.id === event.shotId && !one.dead); return shot ? { x: shot.x, y: shot.y - BEAM_ELEVATION, vx: shot.vx, vy: shot.vy } : null; } });
+            elementFx.reaction('charged', { radius: event.radius, long: event.moveId === 'pb-239' ? 130 : 0, follow: () => { const shot = state.projectiles.find((one) => one.id === event.shotId && !one.dead); return shot ? { x: shot.x, y: shot.y - BEAM_ELEVATION - 10, vx: shot.vx, vy: shot.vy } : null; } });
           }
           else if (event.kind === 'GROUNDED') {
             // The bolt ends at the face of the stone. A held beam already stops there by itself.

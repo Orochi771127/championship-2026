@@ -136,6 +136,8 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     ways.set(actionId, forced.get(moveId) ?? wayAt(moveId, count));
     if (ways.size > 24) ways.delete(ways.keys().next().value);
   }
+  /** Online: a cast told but not played here. The other device counts it, so the next one is shown the same way on both. */
+  function missed(caster, moveId) { if (caster && WAYS[moveId]) { const seat = seatOf(caster, moveId); casts.set(seat, (casts.get(seat) ?? 0) + 1); } }
   /** It is seen to go straight across: only then can it touch what is on the way. */
   const crosses = (shot) => shot.isBasic || (WAYS[shot.moveId]?.[ways.get(shot.actionId)] ?? 1) === 1;
   const raises = (shot) => { const row = shot.isBasic ? null : PILLARS[shot.moveId]; return Boolean(row) && (!row.way || ways.get(shot.actionId) === row.way); };
@@ -282,7 +284,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     for (const leaf of gone) leaf.dead = true;
     const thrower = [state.player, ...state.rivals].find((body) => body.id === shot.casterId), { cooldown = 0, energy = 0 } = pb324Move(shot.moveId) ?? {};
     if (thrower?.hp > 0) {
-      const share = BURNT_GIVES_BACK / (whole ? 1 : shot.burstCount ?? 1);
+      const count = shot.burstCount ?? 1, share = BURNT_GIVES_BACK * (whole ? count - (shot.burstIndex ?? 0) : 1) / count; // what has struck already is not given back
       if (thrower.cooldowns?.[shot.moveId] > 0) thrower.cooldowns[shot.moveId] = Math.max(0.3, thrower.cooldowns[shot.moveId] - cooldown * share);
       thrower.energy = Math.min(100, thrower.energy + energy * share);
       if (whole) { // nothing left to throw: its feet are free at once
@@ -298,7 +300,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
   /** Thrown water is a lump of ice in the air: it drops and breaks. */
   function chill(shot, { x, y }, by) {
     shot.dead = true;
-    emit({ type: 'REACTION', kind: 'FROZEN', x, y, vx: shot.vx, vy: shot.vy, size: shot.isBasic ? 0.6 : 1, moveId: shot.moveId, actionId: shot.actionId, by });
+    emit({ type: 'REACTION', kind: 'FROZEN', x, y, vx: shot.vx, vy: shot.vy, size: shot.isBasic ? 0.6 : clamp(shot.radius / 22, 0.9, 1.5), moveId: shot.moveId, actionId: shot.actionId, by });
   }
   /** A jet turns to ice from where the ray met it back to its mouth. The ice hangs there a moment and is in the way of the ray. */
   function freeze(jet, ice, along, told = false) {
@@ -322,7 +324,12 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
       const ray = streams.find((one) => one.team !== jet.team && !one.dead && !one.clash && !one.duel && streamOf(one.moveId) === 'ice' && !met.has(pairOf(jet, one)));
       if (ray) {
         const j = tipOf(jet), b = tipOf(ray), at = segmentGap(jet.o.x, jet.o.y, j.x, j.y, ray.o.x, ray.o.y, b.x, b.y);
-        if (at.gap <= (Math.min(jet.width, 48) + ray.width) / 2) { freeze(jet, ray, at.s * jet.len); continue; }
+        const wide = (Math.min(jet.width, 48) + ray.width) / 2;
+        if (at.gap <= wide) {
+          // Head on, the two run through each other: halfway between their tips.
+          const back = (b.x - jet.o.x) * jet.dirX + (b.y - jet.o.y) * jet.dirY, level = Math.abs((b.x - jet.o.x) * jet.dirY - (b.y - jet.o.y) * jet.dirX) <= wide && jet.dirX * ray.dirX + jet.dirY * ray.dirY < -0.5;
+          freeze(jet, ray, level ? clamp((Math.max(24, back) + jet.len) / 2, 24, jet.len) : at.s * jet.len); continue;
+        }
       }
       for (const shot of state.projectiles) {
         if (shot.dead || shot.isBasic || waiting(shot) || sideOf(shot) === jet.team || !ICE_BOLTS.includes(shot.moveId) || met.has(pairOf(jet, shot))) continue;
@@ -385,9 +392,9 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     if (!gone && run.t < run.seconds) return true;
     jet.run = null;
     if (shot && !shot.dead) {
-      // Out of the water: at the one who holds the jet, or where it went in if there is nobody left to run to.
+      // Out of the water at the one who holds the jet. Nobody left to run to: it is lost in the water.
       shot.held = 0;
-      if (!gone) { const at = mouthOf(jet), off = v * dt; Object.assign(shot, { x: at.x + jet.dirX * off, y: at.y + jet.dirY * off, vx: -jet.dirX * v, vy: -jet.dirY * v, travelled: 0 }); }
+      if (gone) shot.dead = true; else { const at = mouthOf(jet), off = v * dt; Object.assign(shot, { x: at.x + jet.dirX * off, y: at.y + jet.dirY * off, vx: -jet.dirX * v, vy: -jet.dirY * v, travelled: 0 }); }
     }
     if (gone) return false;
     jet.dead = true;
@@ -492,8 +499,11 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
   function stoneLimit(o, beam, len) {
     if (streamOf(beam.moveId) === 'ice') for (const ice of ices) {
       if (ice.team === beam.team) continue;
-      const at = segmentGap(o.x, o.y, o.x + beam.dirX * len, o.y + beam.dirY * len, ice.ax, ice.ay, ice.bx, ice.by);
-      if (at.gap <= 24 + beam.width / 2) len = Math.min(len, Math.max(20, at.s * len));
+      const near = 24 + beam.width / 2, at = segmentGap(o.x, o.y, o.x + beam.dirX * len, o.y + beam.dirY * len, ice.ax, ice.ay, ice.bx, ice.by);
+      if (at.gap > near) continue;
+      // Head on, the two lie along one line: what counts is the nearer end of the ice.
+      const ends = [[ice.ax, ice.ay], [ice.bx, ice.by]].filter(([x, y]) => Math.abs((x - o.x) * beam.dirY - (y - o.y) * beam.dirX) <= near).map(([x, y]) => (x - o.x) * beam.dirX + (y - o.y) * beam.dirY);
+      len = Math.min(len, Math.max(20, Math.min(at.s * len, ...ends)));
     }
     if (!electric(beam.moveId)) return len;
     return Math.min(len, stoneOn(beam.team, o.x, o.y, o.x + beam.dirX * len, o.y + beam.dirY * len, beam.width / 2)?.d ?? len);
@@ -590,7 +600,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     || [...jets, ...state.beams].some((stream) => !stream.dead && stream.casterId === foe.id && burning(stream)));
 
   return {
-    begun, launched, placed, waiting, heard, wasted, melts, apart, stoneLimit, shielded, crosses, struck,
+    begun, missed, launched, placed, waiting, heard, wasted, melts, apart, stoneLimit, shielded, crosses, struck,
     /** Every jet and held beam that stands now. For other rules about what meets in the air. */
     streams: () => [...jets, ...state.beams.filter((beam) => beam.o)].filter((stream) => !stream.dead),
     /** Review and tests: every later cast of this move is shown this way. */

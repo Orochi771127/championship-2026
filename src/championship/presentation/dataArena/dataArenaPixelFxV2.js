@@ -471,7 +471,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   };
   const inkLive = (life,draw) => addHero({kind:'PB_SCRIPT',life,draw});
   function addHero(h) {
-    if (reducedMotion && heroEffects.length >= 6) return;
+    if (reducedMotion && heroEffects.length >= 6) return false;
     if (heroEffects.length >= MAX_HEROES) heroEffects.splice(Math.max(0, heroEffects.findIndex(old => !old.keep)), 1); // the oldest goes, but not a decoy that still stands
     heroEffects[h.front ? 'unshift' : 'push']({ pixel: pixelMove, // painted from the last to the first: `front` lies over all the others
       age: 0,
