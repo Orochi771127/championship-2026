@@ -1,9 +1,8 @@
-// SHOW_PACE_20261229: every kind of move is shown at its own pace, the next one waits for it, and a stagger can be dashed or
-// guarded out of (Owner 2026-12-29).
+// SHOW_PACE_20261229: moves run at full speed and flow on (slowing them was tried for a day and taken back), and a stagger can
+// be dashed or guarded out of (Owner 2026-12-29).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
-import { RELAY_SHOW_PACE } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 
 function duel(moves, gap = 110, options = {}) {
   const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", relayRules: "pb", relayFilms: true, seed: 5, controlMode: "MANUAL", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard", ...options });
@@ -20,67 +19,26 @@ function duel(moves, gap = 110, options = {}) {
 }
 const aim = (R, cast) => ({ cast, aimX: R.x, aimY: R.y });
 
-test("a combo keeps its speed and slows for its last blow only; the rush and a flying shot are never slowed", () => {
-  const combo = duel(["pb-037"]);
-  combo.sim.step(aim(combo.R, 0));
-  let running = 1, last = 1, rush = 1, wall = 0, from = null, inCombo = 0;
-  for (let i = 0; i < 400; i++) {
-    combo.sim.step({});
-    if (combo.P.lunge?.combo && combo.P.lunge.combo.i < combo.P.lunge.comboHits.length - 1) { from ??= combo.s.time; wall++; inCombo = combo.s.time - from; running = Math.min(running, combo.s.relay.clock.now); }
-    else if (from !== null) last = Math.min(last, combo.s.relay.clock.now);
-    else if (combo.P.lunge && !combo.P.lunge.pending) rush = Math.min(rush, combo.s.relay.clock.now);
-  }
-  assert.ok(Math.abs(running - RELAY_SHOW_PACE.combo) < 1e-6, `${running}`); assert.equal(rush, 1);
-  assert.ok(Math.abs(last - RELAY_SHOW_PACE.accent) < 1e-6, `${last}`);
-  assert.ok(wall / 60 > inCombo * 1.1 && wall / 60 < inCombo * 1.25, `${(wall / 60).toFixed(2)} s to watch for ${inCombo.toFixed(2)} s of the fight`);
-  const shot = duel(["pb-013"], 320);
-  shot.sim.step(aim(shot.R, 0));
-  let flying = 0;
-  for (let i = 0; i < 200; i++) { shot.sim.step({}); if (shot.s.projectiles.length) { flying++; assert.equal(shot.s.relay.clock.now, 1); } }
-  assert.ok(flying > 3);
-});
-
-test("the slow moment belongs to the blow that landed: an earlier shot never slows the next rush, and one blow slows once", () => {
-  for (const shotId of ["pb-006", "pb-033", "pb-196", "pb-245"]) {
-    const { sim, s, P, R } = duel([shotId, "pb-002"], 110);
+test("no move slows the fight: combos, single blows, volleys and area moves are shown at full speed", () => {
+  for (const [id, gap] of [["pb-037", 110], ["pb-002", 110], ["pb-130", 110], ["pb-160", 300], ["pb-013", 320], ["pb-101", 110]]) {
+    const { sim, s, R } = duel([id], gap);
     sim.step(aim(R, 0));
-    let lunged = false, rush = 1;
-    for (let i = 0; i < 400; i++) {
-      const landed = P.landedAt;
-      sim.step(P.lunge || P.cast || lunged ? {} : i % 6 === 5 ? aim(R, 1) : {});
-      if (P.lunge && !P.lunge.pending && !P.lunge.combo) { lunged = true; if (landed === P.landedAt) rush = Math.min(rush, s.relay.clock.now); }
-    }
-    assert.ok(lunged, shotId); assert.ok(rush > 0.8, `${shotId}: ${rush}`);
-  }
-  for (const id of ["pb-130", "pb-248", "pb-095", "pb-101"]) {
-    const { sim, s, P, R } = duel([id], 110);
-    sim.step(aim(R, 0));
-    let slow = 0;
-    for (let i = 0; i < 300; i++) { sim.step({}); if (s.relay.clock.now < 0.75) slow++; }
-    assert.ok(slow > 2 && slow < 16, `${id}: ${slow} frames slow`);
+    let least = 1;
+    for (let i = 0; i < 260; i++) { sim.step({}); least = Math.min(least, s.relay.clock.now); }
+    assert.equal(least, 1, id);
   }
 });
 
-test("a volley of leaves takes shape in view and then flies at full speed", () => {
-  const { sim, s, P, R } = duel(["pb-160"], 300);
+test("a link of a combo goes out while the ending of the last move is still playing", () => {
+  const { sim, s, P, R } = duel(["pb-001", "pb-021"], 110);
   sim.step(aim(R, 0));
-  let shaping = 0, flying = 0;
-  for (let i = 0; i < 200; i++) { sim.step({}); if (P.cast) shaping++; else if (s.projectiles.length && !P.burstShots) { flying++; assert.equal(s.relay.clock.now, 1); } }
-  assert.ok(shaping / 60 > 0.27, `${(shaping / 60).toFixed(2)} s`); assert.ok(flying > 0);
-});
-
-test("the next move waits for the end of the last one and then goes out at once", () => {
-  const { sim, P, R } = duel(["pb-002", "pb-013"]);
-  sim.step(aim(R, 0));
-  let tapped = false, wentAt = null, homeAt = null;
-  for (let i = 0; i < 400 && wentAt === null; i++) {
-    const tap = !tapped && P.playOut > 0 && !P.lunge && !P.cast; tapped ||= tap;
-    sim.step(tap ? aim(R, 1) : {});
-    if (tapped && homeAt === null && P.playOut <= 0 && P.recovery <= 0) homeAt = i;
-    if (sim.drainEvents().some(e => e.type === "CAST" && e.casterId === P.id && e.moveId === "pb-013")) wentAt = i;
+  let opened = null, linked = null;
+  for (let i = 0; i < 200 && linked === null; i++) {
+    if (P.chain && opened === null) opened = s.time;
+    sim.step(opened !== null ? aim(R, 1) : {});
+    if (sim.drainEvents().some((e) => e.type === "CAST" && e.casterId === P.id && e.moveId === "pb-021")) linked = s.time;
   }
-  assert.ok(tapped && wentAt !== null && homeAt !== null, `${tapped} ${homeAt} ${wentAt}`);
-  assert.ok(wentAt - homeAt <= 4, `${homeAt} -> ${wentAt}`);
+  assert.ok(opened !== null && linked !== null && linked - opened < 0.2, `${opened} -> ${linked}`);
 });
 
 test("whoever is caught in a combo is staggered until it is over, unless it dashes or guards its way out", () => {
@@ -143,19 +101,10 @@ test("a move's card says what its rules do, in every language", async () => {
   assert.deepEqual([moveFacts("pb-249").power, moveFacts("pb-249").facts[0]], [0, "DOWN"]); // the frost shot that knocks out
 });
 
-test("a gatekeeper's fight keeps the beats and the chain routes it was tuned with", async () => {
+test("a gatekeeper's fight keeps the chain routes it was tuned with", async () => {
   const { chainStarterTag } = await import("../src/championship/modes/dataArena/dataArenaChain.js");
-  const { campaignMechanic, campaignRivals } = await import("../src/championship/contracts/productCampaign.js");
   assert.equal(chainStarterTag("pb-257"), "LAUNCH");
   assert.notEqual(chainStarterTag("pb-257", true), "LAUNCH");
-  const beat = (options) => {
-    const { sim, P, R } = duel(["pb-160"], 300, options);
-    sim.step(aim(R, 0));
-    for (let i = 0; i < 200 && !P.burstShots; i++) sim.step({});
-    return P.burstShots?.dt;
-  };
-  assert.equal(beat({}), 0.11);
-  assert.ok(beat({ relayMechanic: campaignMechanic(1, 6), relayRivals: campaignRivals(1, 6) }) < 0.09);
 });
 
 test("two clocks compare themselves without the line's delay, and a burst is not lost on a step the fight skips", async () => {
@@ -173,8 +122,7 @@ test("two clocks compare themselves without the line's delay, and a burst is not
   const team = readArenaLoadout(arenaLoadout({ teamIds: ["relay-species-072", "relay-species-076", "relay-species-081"], relayBurstPlans: { "relay-species-072": { form: 146, tier: 1 } } }));
   const { sim, s, P, R } = duel(["pb-037"], 90, { relayManualBurst: true, relayArenaId: "field_bm02_01", relayPlayerSide: "left", relayRemote: { team, host: true } });
   Object.assign(R.net, { x: R.x, y: R.y });
-  sim.step(aim(R, 0));
-  for (let i = 0; i < 200 && !P.lunge?.combo; i++) sim.step({});
+  sim.remote.setLead(0.2); // this device is ahead: it waits a little, so some steps are skipped
   for (let i = 0; i < 8; i++) sim.step({});
   for (let i = 0; i < 20 && s.relay.clock.share + s.relay.clock.now >= 1; i++) sim.step({});
   assert.ok(s.relay.clock.share + s.relay.clock.now < 1, "the next step is a skipped one");

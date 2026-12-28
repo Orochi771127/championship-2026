@@ -37,7 +37,7 @@ test("a long ending is told faster, never cut and never slower; moves with shows
     if (script <= PB_TAIL_PACE.free) { assert.equal(held, script, id); continue; }
     if ((row.recovery ?? 0) >= script) { assert.equal(held, script, `${id}: its own recovery holds the feet that long`); continue; }
     if (held === script) { asWritten.push(id); continue; }
-    assert.ok(held < script && held >= PB_TAIL_PACE.free && held <= Math.max((['BOLT', 'WAVE', 'SPREAD', 'LANCE'].includes(row.type) ? PB_TAIL_PACE.shot : PB_TAIL_PACE).most, row.recovery ?? 0), `${id}: ${script} -> ${held}`);
+    assert.ok(held < script && held >= PB_TAIL_PACE.free && held <= Math.max(PB_TAIL_PACE.most, row.recovery ?? 0), `${id}: ${script} -> ${held}`);
     assert.ok(Math.abs(pbMoveScriptTime(id, held) - script) < 1e-9, `${id}: the script runs out as the feet are freed`);
     assert.ok([0, 0.1, PB_TAIL_PACE.free].every((t) => pbMoveScriptTime(id, t) === t), `${id}: a blow in the first moments is drawn as it lands`);
     assert.ok([0.2, 0.5, script].every((s) => Math.abs(pbMoveScriptTime(id, pbMoveMatchTime(id, s)) - s) < 1e-9), `${id}: both ways agree`);
@@ -122,18 +122,12 @@ test("a tap on a move that is still cooling is refused at once and leaves the go
   assert.deepEqual(casts(sim, P), ["pb-003"]);
 });
 
-test("a tap waits until the move that is on has been shown, a blow taken in between ends it, and a newer tap replaces it", () => {
+test("a remembered tap has an end, and a newer tap replaces it", () => {
   const { sim, P, R } = duel(["pb-029", "pb-003", "pb-018", "pb-050"]);
-  P.playOut = DATA_ARENA_RELAY.tapMemory + 1;
+  P.recovery = DATA_ARENA_RELAY.tapMemory + 1;
   sim.step(aimAt(R, 0));
-  for (let f = 0; f < 60 * (DATA_ARENA_RELAY.tapMemory + 0.9); f++) sim.step({});
-  assert.deepEqual(casts(sim, P), [], "not before the end");
-  for (let f = 0; f < 30; f++) sim.step({});
-  assert.deepEqual(casts(sim, P), ["pb-029"], "then it goes out");
-  for (let f = 0; f < 240; f++) sim.step({});
-  P.cooldowns = {}; P.recovery = 1; sim.step(aimAt(R, 0)); P.hitstun = 0.1;
-  for (let f = 0; f < 90; f++) sim.step({});
-  assert.deepEqual(casts(sim, P), [], "struck in between");
+  for (let f = 0; f < 60 * (DATA_ARENA_RELAY.tapMemory + 1.5); f++) sim.step({});
+  assert.deepEqual(casts(sim, P), [], "too long ago");
   P.recovery = 0.5;
   sim.step(aimAt(R, 0)); sim.step(aimAt(R, 1));
   for (let f = 0; f < 60; f++) sim.step({});

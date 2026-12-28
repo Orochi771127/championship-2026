@@ -33,7 +33,7 @@ import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCirc
 
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { relayBattleMap, relayMapForSide } from './dataArenaRelayMaps.js';
-import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, RELAY_SWITCH_SHOW, RELAY_SHOW_PACE, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayHeldBeam, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
+import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, RELAY_SWITCH_SHOW, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayHeldBeam, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
 import { relayWindup, PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING, pbMovePlayOut, pbMoveScriptTail, FIRE_BREATH, PB_GRIP_COMBOS, PB_GRIP_SECONDS, streamPush } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { TEAM_METER, isOwnSpecial, ownSpecialMove, withOwnSpecial } from './dataArenaSignature.js';
@@ -2016,9 +2016,6 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   /** 鎖定光圈 marks one partner: the player's body is shared by the three, so its seat counts too. */
   const markOf = (body) => (body === player ? `player:${state.relay?.active}` : body.id);
   const facesFoe = (move) => move.damage > 0 || !['NOVA', 'BARRIER', 'SLEEP_TALK'].includes(move.type) || Boolean(move.support?.range || move.encore || move.taunt || move.soundCone);
-  /** The fighter's last move is still being shown: the next one waits for it, a link of a chain as well (Owner 2026-12-29
-   *  「每招技能都要清楚的演出，而不是好像趕時間」). Gatekeeper fights keep the rule they were tuned with. */
-  const inShow = (body) => pbRules && !bossFight && ((body.recovery ?? 0) > 0 || (body.playOut ?? 0) > 0);
   function chainCanLink(caster, moveId) {
     const c = caster?.chain;
     if (!pbRules || !c || state.time > c.until || c.count >= CHAIN_RULES.maxMoves || c.linkActionId != null) return false;
@@ -2027,19 +2024,17 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
   function chainStagger(target, tag, attacker, actionId) {
     if (target === player) tellSoon();
-    // The next link comes when this move has been shown, so whoever it caught waits for it, a second at most.
-    const show = inShow(attacker) ? Math.min(1, Math.max(attacker.recovery ?? 0, attacker.playOut ?? 0) + 0.12) : 0;
-    target.hitstun = Math.max(target.hitstun ?? 0, CHAIN_RULES.stun, show);
+    target.hitstun = Math.max(target.hitstun ?? 0, CHAIN_RULES.stun);
     // A combo or a volley throws up with its last blow: until then its foe stands staggered and can still dash or guard its way out.
     const blows = attacker?.lunge?.comboHits?.length ?? 0;
     if (tag === 'LAUNCH' && !bossFight && blows > 1 && (attacker.lunge.combo?.i ?? 0) < blows - 1) return;
     if (tag === 'LAUNCH' && !bossFight && (attacker?.burstShots?.left > 0 || state.projectiles.filter(shot => shot.actionId === actionId && !shot.dead).length > 1)) return;
     if (tag === 'LAUNCH' && !target.air) {
-      target.air = { t: 0, dur: Math.max(CHAIN_RULES.air, show && Math.min(1.2, show + 0.35)), extended: false }; // still up when the air chaser can leave
+      target.air = { t: 0, dur: CHAIN_RULES.air, extended: false };
       if (target.remote) target.airGuessUntil = state.time + ARENA_NET.airGuessSeconds; // shown at once, kept if its device agrees
       interruptAction(target, "AIR_LAUNCH", true);
       emit({ type: 'AIR_LAUNCH', side: target === player ? 'player' : 'rival', x: target.x, y: target.y });
-    } else if (tag === 'LAUNCH' && target.air && !target.air.relaunched) { target.air.t = Math.min(target.air.t, target.air.dur * 0.3, Math.max(0, target.air.dur - (show && show + 0.35))); target.air.relaunched = true; } // a multi-hit launcher's later hit keeps it up
+    } else if (tag === 'LAUNCH' && target.air && !target.air.relaunched) { target.air.t = Math.min(target.air.t, target.air.dur * 0.3); target.air.relaunched = true; } // a multi-hit launcher's later hit keeps it up
     else if (tag === 'AIR' && target.air && !target.air.extended) { target.air.dur += CHAIN_RULES.juggle; target.air.extended = true; }
     if (target.air) target.hitstun = Math.max(target.hitstun, target.air.dur - target.air.t);
   }
@@ -2111,7 +2106,6 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       // A chain lasts while its current move is still being performed (a multi-hit's later hits), then its window.
       const performing = body.chain && [body.cast?.actionId, body.lunge?.actionId, body.beam?.actionId].includes(body.chain.actionId);
       if (body.chain && performing && state.time > body.chain.until) body.chain.until = state.time + DT;
-      if (body.chain && inShow(body) && body.action?.id === body.chain.actionId) body.chain.until = Math.max(body.chain.until, state.time + 0.4); // room to link once it is over
       if (body.chain && (state.time > body.chain.until || body.hp <= 0 || (chainFoeOf(body)?.hp ?? 0) <= 0)) endChain(body);
       if (body.air) {
         body.air.t += DT;
@@ -2133,7 +2127,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // ARENA_PERSONALITY_20261201: the AI links only moves its personality will use (任性's favourites, 悠閒's TP rule).
     const willing = new Set(personaMoves(body));
     kitMoveIds(body).forEach((id, slot) => {
-      if (!(any || willing.has(id)) || !chainCanLink(body, id) || !(pbRules && !any ? personaCanCast(body, id) : canCast(body, id, false, any))) return;
+      if (!(any || willing.has(id)) || !chainCanLink(body, id) || !(pbRules && !any ? personaCanCast(body, id) : canCast(body, id))) return;
       const move = moveFor(id);
       if (!move || d > Math.max(90, computeMoveReach(move))) return;
       // Prefer a link that can be linked again (a third move is still to come) over one that ends the chain.
@@ -2196,9 +2190,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       (caster.tauntTurns > 0 && pb324Move(moveId)?.category === 'status') ||
       (caster.silencedUntil > state.time && soundArts.has(moveId)));
   }
-  function canCast(caster, moveId, fromSleepTalk = false, early = false) {
+  function canCast(caster, moveId, fromSleepTalk = false) {
     const move = moveFor(moveId);
-    if (!move || caster.cast || caster.lunge || caster.beam || ((caster.sleep ?? 0) > 0 && !(pbRules && (move.sleepTalk || fromSleepTalk))) || (relayMode && (caster.regen || (caster.root > 0 && !(move.selfThaw && caster.frozenByIce)) || (inShow(caster) ? !early && !slashFollowup(caster, moveId) : caster.recovery > 0 && !chainCanLink(caster, moveId) && !slashFollowup(caster, moveId))))) return false;
+    if (!move || caster.cast || caster.lunge || caster.beam || ((caster.sleep ?? 0) > 0 && !(pbRules && (move.sleepTalk || fromSleepTalk))) || (relayMode && (caster.regen || (caster.root > 0 && !(move.selfThaw && caster.frozenByIce)) || (caster.recovery > 0 && !chainCanLink(caster, moveId) && !slashFollowup(caster, moveId))))) return false;
     if (pbRules && (moveInPlay(caster) || caster.homeRun || caster.air || gripped(caster))) return false;
     if (artRestricted(caster, moveId) || remainingCooldown(caster, moveId) > 0) return false;
     return fromSleepTalk || caster.energy >= (move.energy ?? 0);
@@ -2210,7 +2204,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const meter = ultimate && isOwnSpecial(moveId) ? meterOf(caster) : null;
     if (!net && meter && meter.gauge < TEAM_METER.full) return false;
     if (!net && (artRestricted(caster, moveId) || (!ultimate && !canCast(caster, moveId, fromSleepTalk)))) return false;
-    if (!net && ultimate && (caster.cast || caster.lunge || inShow(caster) || (relayMode && (caster.recovery > 0 || caster.energy < move.energy || (caster.cooldowns[moveId] ?? 0) > 0)))) return false;
+    if (!net && ultimate && (caster.cast || caster.lunge || (relayMode && (caster.recovery > 0 || caster.energy < move.energy || (caster.cooldowns[moveId] ?? 0) > 0)))) return false;
     // Trial: the power move obeys the same rules as any move - not while another is being performed, not while
     // running home, not in the air, not under hit-stun or a beam (review 2026-11-30: it slipped past them all).
     if (!net && ultimate && pbRules && (caster.beam || moveInPlay(caster) || caster.homeRun || caster.air || (caster.hitstun ?? 0) > 0)) return false;
@@ -3099,7 +3093,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (move.burstShots && move.type === "BOLT") {
       const count = Math.max(2, move.burstShots.count ?? 3);
-      const dt = Math.max(0.08, (pbRules && !bossFight ? move.burstShots.shown : null) ?? move.burstShots.dt ?? 0.35);
+      const dt = Math.max(0.08, move.burstShots.dt ?? 0.35);
       const dts = Array.isArray(move.burstShots.dts) ? move.burstShots.dts : null;
       const extra = { actionId, moveId, arenaElement, attackElement, damageBonus: castBonus / count, powerShare, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: 0, knockback: move.knockback ?? 0 };
       if (move.burstShots.fanWidth || move.burstShots.fanLanes) {
@@ -3848,13 +3842,6 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (source.live) reactions?.struck(source, target); // steel that lightning has jumped to
     const tuning = PB_MOVE_TUNING[source.moveId];
-    // The blow the show slows for: a single one, or the last of a combo.
-    if (relayMode && moveFor(source.moveId)?.type === 'LUNGE' && (extra == null ? !(source.comboHits?.length > 1) : extra.meleeCombo && extra.final)) {
-      const striker = casterId === player.id ? player : state.rivals.find(r => r.id === casterId);
-      if (striker && striker.landedAct !== source.actionId && !(striker.action?.id === source.actionId && striker.action.ultimate)) {
-        striker.landedAct = source.actionId; striker.landedAt = state.time;
-      }
-    }
     if (relayMode && tuning?.poisonPerHit && target.hp > 0 && (target.guardTimer ?? 0) <= 0 && random() < tuning.poisonPerHit) {
       applyStatus(target, { poison: AILMENT_RULES.poisonSeconds, poisonStacks: 1 });
     }
@@ -4680,39 +4667,39 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   /** The player's slot 2-4 and ultimate inputs. A press made mid-dash, mid-windup or
    * mid-lunge is buffered briefly and fires on the first usable step, so no tap is lost. */
   let kitBuffer = null;
-  // In a gatekeeper fight a slot press that links the open chain goes through while the last move is still playing out.
+  // A slot press that links the open chain goes through while the last move is still playing out.
   const linkPress = (slot) => pbRules && Number.isInteger(slot) && (chainCanLink(player, kitMoveIds(player)[slot]) || slashFollowup(player, kitMoveIds(player)[slot]));
   function relayPowerReady() {
     const id = player.kit.ultimate;
     return player.hp > 0 && state.tournament.status === 'FIGHT' && !player.recall
-      && (player.state === 'NORMAL' || player.state === 'RIDING') && player.recovery <= 0 && !inShow(player)
+      && (player.state === 'NORMAL' || player.state === 'RIDING') && player.recovery <= 0
       && (!pbRules || !(player.hitstun > 0)) && burstOfBody(player)?.phase !== 'EXHAUSTED'
       && powerCharged(player) && player.energy >= (moveFor(id, true)?.energy ?? Infinity) && canCast(player, id);
   }
   function playerKitInput(input) {
-    // 3v3 (2026-12-28): a tap made while the fighter is busy with its own move is kept until that one has been shown to its
-    // end (Owner 2026-12-29); one tap, the latest. AUTO has its
+    // 3v3 (2026-12-28): a tap made while the fighter is busy with its own move is kept until that one is over. AUTO has its
     // own called move, and a gatekeeper fight keeps the rule it was tuned with.
     const keepsTaps = pbRules && !bossFight && state.controlMode !== "AUTO";
     const acting = keepsTaps && Boolean((player.beam && !player.beam.dead) || moveInPlay(player) || player.homeRun); // no move goes out now
-    const usableFor = (slot) => (player.state === "NORMAL" || player.state === "RIDING") && !player.cast && !player.lunge && !acting && (!relayMode || (inShow(player) ? Boolean(slashFollowup(player, kitMoveIds(player)[slot])) : player.recovery <= 0 || linkPress(slot)));
+    const usableFor = (slot) => (player.state === "NORMAL" || player.state === "RIDING") && !player.cast && !player.lunge && !acting && (!relayMode || player.recovery <= 0 || linkPress(slot));
     if (input.ult || Number.isInteger(input.cast)) {
       const usableNow = usableFor(input.cast);
-      const cooling = keepsTaps && !usableNow && !input.ult && remainingCooldown(player, kitMoveIds(player)[input.cast]) > Math.max(DATA_ARENA_RELAY.tapMemory, player.recovery ?? 0, player.playOut ?? 0);
+      const cooling = keepsTaps && !usableNow && !input.ult && remainingCooldown(player, kitMoveIds(player)[input.cast]) > DATA_ARENA_RELAY.tapMemory;
       // A move that will still be cooling is refused at once: it neither waits nor takes the place of a good tap.
       if (cooling) emit({ type: "CAST_REFUSED", reason: "COOLDOWN", slot: input.cast });
       else if (usableNow || state.aiSettings.inputBuffer !== false) {
         // A pointed press keeps its aim relative to the caster, so a buffered cast still goes where it was pointed.
         const pointed = !input.autoAim && input.aimX !== null ? { dx: input.aimX - player.x, dy: input.aimY - player.y } : null;
-        kitBuffer = { ult: input.ult, cast: Number.isInteger(input.cast) ? input.cast : null, autoAim: input.autoAim, pointed, left: DATA_ARENA_ENERGY.inputBuffer, struck: false };
+        kitBuffer = { ult: input.ult, cast: Number.isInteger(input.cast) ? input.cast : null, autoAim: input.autoAim, pointed, left: DATA_ARENA_ENERGY.inputBuffer, kept: 0 };
       }
     }
     if (!kitBuffer) return;
     // Being struck is not being busy: only the usual quarter second is left of a tap made before the blow.
-    if (keepsTaps && (player.hitstun ?? 0) > 0) kitBuffer.struck = true;
+    if (keepsTaps && (player.hitstun ?? 0) > 0) kitBuffer.kept = DATA_ARENA_RELAY.tapMemory;
     if (!usableFor(kitBuffer.cast)) {
       const busy = keepsTaps && (acting || moveLocked(player) || player.lunge || player.recovery > 0 || player.state === "DASH");
-      if (!busy || kitBuffer.struck) kitBuffer.left -= DT;
+      if (busy && kitBuffer.kept < DATA_ARENA_RELAY.tapMemory) kitBuffer.kept += DT;
+      else kitBuffer.left -= DT;
       if (kitBuffer.left <= 0) kitBuffer = null;
       return;
     }
@@ -7036,27 +7023,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (slow.left <= -RELAY_SWITCH_SHOW.ease) state.relay.slow = null;
     return slow.now;
   }
-  /** The pace the move of this fighter asks for while it is being shown. */
-  function showPace(body) {
-    if (!body || body.active === false || !(body.hp > 0) || body.recall) return 1;
-    if (state.time - (body.landedAt ?? -9) < RELAY_SHOW_PACE.accentSeconds) return RELAY_SHOW_PACE.accent;
-    if (body.lunge?.combo) return RELAY_SHOW_PACE.combo;
-    const { cast, action: act } = body, shot = (move) => ['BOLT', 'WAVE', 'SPREAD', 'LANCE'].includes(move?.type);
-    if (cast) return !cast.ultimate && shot(cast.move) && (cast.move.burstShots || cast.move.count > 1) ? clamp(cast.windup / RELAY_SHOW_PACE.gather, 0.5, 1) : 1;
-    if (!act || act.ultimate || act.releasedAt == null || state.time - act.releasedAt > RELAY_SHOW_PACE.longest || !pb324Move(act.moveId)) return 1;
-    const move = moveFor(act.moveId);
-    if (!(move?.damage > 0) || shot(move) || (body.beam && !body.beam.dead)) return 1;
-    if (body.lunge && !body.lunge.pending) return 1; // the way to the foe is never slowed
-    if (move.type === 'LUNGE' || moveInPlay(body)) return body.lunge || moveInPlay(body) || (body.playOut ?? 0) > 0 ? RELAY_SHOW_PACE.blow : 1;
-    return (body.playOut ?? 0) > 0 || state.zones.some(zone => zone.actionId === act.id) ? RELAY_SHOW_PACE.field : 1;
-  }
   /** One step of the clock on the wall. True: the fight takes a step too. */
   function clockTick() {
     const clock = state.relay.clock ??= { now: 1, share: 0, pace: 1, behind: 0 };
     if (relayFilmsOn && pbRules && !bossFight) {
-      let want = state.tournament?.status === 'FIGHT' ? Math.min(showPace(player), ...state.rivals.map(showPace)) : 1;
-      if (remote) want = remote.lead > 0.08 ? Math.min(want, 0.85) : remote.lead < -0.08 ? Math.max(want, 0.92) : want; // two clocks slow in turn: they keep together
-      clock.pace = clamp(want, clock.pace - RELAY_SHOW_PACE.turn, clock.pace + RELAY_SHOW_PACE.turn);
+      const want = remote?.lead > 0.08 ? 0.85 : 1; // two devices: the one ahead waits a little, so they keep together
+      clock.pace = clamp(want, clock.pace - 0.2, clock.pace + 0.2);
     }
     clock.now = Math.min(clock.pace, state.relay.slow ? slowTick(state.relay.slow) : 1);
     // `behind`: how much of its last step the picture has still to show, so a slowed fight moves on every frame.
