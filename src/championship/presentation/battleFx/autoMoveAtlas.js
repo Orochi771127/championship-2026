@@ -120,12 +120,12 @@ function prepareParts(prepare, key) {
   }
 }
 
-function charge(parts, view, bodies) {
+function charge(parts, view, bodies, played) {
   const cue = view.specialPrelude;
   if (!cue || cue.endFrame - cue.frame > 16) return;
   const key = view.nativeLifecycle?.active?.find(a => a.ownerSlot === cue.slot && a.phase === 'PRELUDE')?.moveId;
   const body = bodies?.get(cue.slot);
-  if (!body || body.down || !(body.width > 0)) return;
+  if (!body || body.down || !(body.width > 0) || played({slot:cue.slot, moveId:key})) return; // its show has the wind-up
   const t = 1 - (cue.endFrame - cue.frame) / 16;
   const side = Math.sign(body.facing) || 1;
   const x = body.x + side * body.width * (0.46 + 0.12*t*t);
@@ -672,7 +672,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
       if (clip.age >= clip.duration || !clip.draw(clip.age/clip.duration,bodies)) contactClips.delete(id);
       else if (clip.strike) mark(clip.strike);
     }
-    if (!reducedMotion) charge(parts,view,bodies);
+    if (!reducedMotion) charge(parts,view,bodies,played);
     acts.follow(view,bodies);
     for (const event of events) if (event.type === 'MOVE_CONTACT' && (crowns.contact(event.contact,bodies) || shows.contact(event.contact) || acts.contact(event.contact,bodies))) contactIds.add(event.contact.id);
     crowns.update(view,bodies,partDt,rect,scale); shows.update(view,bodies,partDt,rect,scale); acts.update(view,bodies,partDt);

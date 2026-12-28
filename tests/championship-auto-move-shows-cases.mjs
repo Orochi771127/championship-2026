@@ -1,4 +1,4 @@
-// Owner 2026-12-28: 54 moves of the normal battle whose name could not be seen are drawn from the 3v3's pixel parts. The
+// Owner 2026-12-28: the moves of the normal battle whose name could not be seen are drawn from the 3v3's pixel parts. The
 // battle keeps its launches, hits and damage; these cases hold what the player sees to what the battle reports.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -6,13 +6,17 @@ import fs from "node:fs";
 import { layersOf } from "../src/championship/presentation/dataArena/dataArenaPbReadableInk.js";
 import { AUTO_MOVE_SHOWS, AUTO_MOVE_SHOW_CASTERS } from "../src/championship/presentation/battleFx/autoMoveShowRows.js";
 import { autoMoveShowPacks, autoMoveShowPacksOf, createAutoMoveShows, isAutoMoveSheet } from "../src/championship/presentation/battleFx/autoMoveShows.js";
+import { autoMoveBindings } from "../src/championship/presentation/battleFx/autoMoveBindings.js";
+import { CROWN_WAVE_MOVE } from "../src/championship/presentation/battleFx/autoCrownWave.js";
 import { createBattleImpactEffects } from "../src/championship/battle/battleImpactEffects.js";
 import { listMoveRecordsForSpecies } from "../src/championship/battle/battleCatalogs.js";
 import { battleSpecialPreludeInputs } from "../src/championship/battle/battleSpecialPrelude.js";
 
 const IDS = Object.keys(AUTO_MOVE_SHOWS).map(Number), TICK = 1000 / 60;
+/** Most moves have one caster, one has two. */
+const casters = (id) => [AUTO_MOVE_SHOW_CASTERS[id]].flat();
 /** Launched with the pause that announces a special? The battle decides it from the move's own record. */
-const announced = (id) => Boolean(battleSpecialPreludeInputs(AUTO_MOVE_SHOW_CASTERS[id], listMoveRecordsForSpecies(AUTO_MOVE_SHOW_CASTERS[id]).find((move) => move.recordIndex === id)));
+const announced = (id) => Boolean(battleSpecialPreludeInputs(casters(id)[0], listMoveRecordsForSpecies(casters(id)[0]).find((move) => move.recordIndex === id)));
 const read = (path) => JSON.parse(fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
 
 /** A battle of two: one partner casts `moveId`, the other stands at `angle`. */
@@ -40,7 +44,7 @@ const sheets = new Map(), sheetOf = (id) => sheets.get(id) ?? sheets.set(id, rea
 test("every part these moves name is on the move's own sheet, with the pixels of the pack it comes from", () => {
   const packs = new Map(), pack = (name) => packs.get(name) ?? packs.set(name, read(`assets/production/data-arena/pb-pixel-parts/${name}.json`)).get(name);
   const missing = [], record = read("tests/fixtures/auto-move-sheets.v1.json");
-  assert.equal(IDS.length, 54); assert.equal(Object.keys(record).length, 54);
+  assert.equal(IDS.length, 150); assert.equal(Object.keys(record).length, 150);
   for (const id of IDS) {
     assert.deepEqual(autoMoveShowPacks(id), [`auto-${id}`]); assert.ok(isAutoMoveSheet(`auto-${id}`));
     const { clips, frames } = sheetOf(id), from = new Set();
@@ -69,15 +73,16 @@ test("a fielded partner costs a phone little picture memory", () => {
 test("each move is loaded with the partner that casts it", () => {
   assert.deepEqual(Object.keys(AUTO_MOVE_SHOW_CASTERS).map(Number), IDS);
   for (const id of IDS) {
-    const species = AUTO_MOVE_SHOW_CASTERS[id];
+    for (const species of casters(id)) {
     assert.ok(listMoveRecordsForSpecies(species).some((move) => move.recordIndex === id), `species ${species} casts ${id}`);
     for (const pack of autoMoveShowPacks(id)) assert.ok(autoMoveShowPacksOf(`species-${String(species).padStart(3, "0")}`).includes(pack));
+    }
   }
-  assert.deepEqual(autoMoveShowPacksOf("species-034"), []);
+  assert.deepEqual(autoMoveShowPacksOf("species-019"), []);
 });
 
 test("wind-up, flight and blow follow the battle in all eight directions, and nothing is left behind", () => {
-  assert.equal(IDS.filter((id) => !announced(id)).length, 15, "launched without the pause that announces the others");
+  assert.equal(IDS.filter((id) => !announced(id)).length, 36, "launched without the pause that announces the others");
   for (const id of IDS) for (let turn = 0; turn < 8; turn++) {
     const it = battle(id, { angle: turn * Math.PI / 4 }), name = `${id} at ${turn}/8`;
     it.step(29);
@@ -117,6 +122,25 @@ test("the same partner casts again with the same object number, and each cast ha
     }
   }
 });
+
+test("a partner that casts again while its last launch is still under way gets one picture for each cast, not one a frame", () => {
+  for (const id of IDS) {
+    const alone = battle(id); let most = 0;
+    for (const [frames, phase] of [[29, "PRELUDE"], [40, "PRIMARY"]]) { alone.launch.phase = phase; if (phase === "PRIMARY") alone.view.specialPrelude = null; for (let i = 0; i < frames; i++) { alone.step(1); most = Math.max(most, alone.shows.size()); } }
+    const it = battle(id); it.step(29); it.launch.phase = "PRIMARY"; it.view.specialPrelude = announced(id) ? { slot: 0, startFrame: 0, frame: 0, endFrame: 30 } : null;
+    const again = { ...it.launch, cast: 2, phase: "PRELUDE" };
+    for (const active of [[it.launch, again], [again, it.launch]]) {
+      it.view.nativeLifecycle.active = active;
+      for (let i = 0; i < 30; i++) { it.step(1); assert.ok(it.shows.size() <= most * 2 + 1, `${id}: ${it.shows.size()} pictures, ${most} for one cast`); }
+    }
+  }
+});
+
+test("a blow at arm's length shows its fist or blade on the partner: a flight would be over before it is seen", () => {
+  for (const id of IDS) if (autoMoveBindings.get(id)?.family === "melee") assert.equal(AUTO_MOVE_SHOWS[id].shot, undefined, String(id));
+});
+
+test("the whale's wave keeps its own show: two pictures of one move would play at once", () => assert.equal(AUTO_MOVE_SHOWS[CROWN_WAVE_MOVE], undefined));
 
 test("a sheet that came too late for one cast is there for the next", () => {
   let here = false;

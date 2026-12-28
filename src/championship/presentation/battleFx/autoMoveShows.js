@@ -27,11 +27,11 @@ export const isAutoMoveSheet = pack => OWN.has(pack);
 /** The sheets a fielded partner may need. */
 export const autoMoveShowPacksOf = species => {
   const id = Number(String(species).replace(/\D/g, ''));
-  return [...new Set(Object.entries(AUTO_MOVE_SHOW_CASTERS).filter(([, caster]) => caster === id).flatMap(([moveId]) => autoMoveShowPacks(Number(moveId))))];
+  return [...new Set(Object.entries(AUTO_MOVE_SHOW_CASTERS).filter(([, caster]) => [caster].flat().includes(id)).flatMap(([moveId]) => autoMoveShowPacks(Number(moveId))))];
 };
 
 export function createAutoMoveShows({parts, reducedMotion = false}) {
-  const live = [], casts = new Map(), shown = new Map(), late = new Map(); // caster slot -> its last cast, the move it was, a cast whose sheet came too late
+  const live = [], casts = new Map(), shown = new Map(), late = new Map(), passed = new Set(); // caster slot -> its last cast, the move it was, a cast whose sheet came too late; casts a newer one took over from
   let unit = 1, pen = 1, telling = 0, sheet = ''; // the size and the move of the script that is speaking; of the picture being drawn
   const effects = createReadableEffects((life, draw) => live.push({life, draw, unit, moveId: telling, age: 0}), AUTO_MOVE_SHOWS);
   const g = {part(pack, clip, t, x, y, {scale = 1, scaleX = scale, scaleY = scale, ...look} = {}) {
@@ -94,14 +94,16 @@ export function createAutoMoveShows({parts, reducedMotion = false}) {
   /** New casts and releases. Before the hits of the same step: a move without a wind-up strikes as it is launched. */
   function follow(view, bodies) {
     const active = view.nativeLifecycle?.active ?? [], cue = view.specialPrelude;
+    for (const id of passed) if (!active.some(a => castOf(a) === id)) passed.delete(id);
     for (const launch of active) {
-      if (!PACKS.has(launch.moveId) || launch.phase === 'DONE') continue;
+      if (!PACKS.has(launch.moveId) || launch.phase === 'DONE' || passed.has(castOf(launch))) continue; // a partner may cast again while its last launch is still under way
       const waiting = launch.phase === 'PRELUDE', left = waiting && cue?.slot === launch.ownerSlot ? cue.endFrame - cue.frame : BRIEF_TICKS;
       let cast = casts.get(launch.ownerSlot);
       if (cast?.id !== castOf(launch)) {
         // Some moves are launched without the pause that announces the others: their wind-up shows as the wait begins.
         if ((waiting && left > LEAD_TICKS && left !== BRIEF_TICKS) || late.get(launch.ownerSlot) === castOf(launch)) continue;
         shown.delete(launch.ownerSlot);
+        if (cast) passed.add(cast.id);
         cast = begin(launch, bodies);
         if (!cast) { if (!waiting) late.set(launch.ownerSlot, castOf(launch)); continue; }
         late.delete(launch.ownerSlot);
@@ -152,6 +154,6 @@ export function createAutoMoveShows({parts, reducedMotion = false}) {
     /** True for the battle's older pictures of a cast that has its show. */
     owns: origin => origin != null && shown.has(origin.slot) && shown.get(origin.slot) === origin.moveId,
     size: () => live.length,
-    clear() { live.length = 0; casts.clear(); shown.clear(); late.clear(); }
+    clear() { live.length = 0; casts.clear(); shown.clear(); late.clear(); passed.clear(); }
   };
 }
