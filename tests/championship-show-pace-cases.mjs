@@ -40,6 +40,27 @@ test("a combo keeps its speed and slows for its last blow only; the rush and a f
   assert.ok(flying > 3);
 });
 
+test("the slow moment belongs to the blow that landed: an earlier shot never slows the next rush, and one blow slows once", () => {
+  for (const shotId of ["pb-006", "pb-033", "pb-196", "pb-245"]) {
+    const { sim, s, P, R } = duel([shotId, "pb-002"], 110);
+    sim.step(aim(R, 0));
+    let lunged = false, rush = 1;
+    for (let i = 0; i < 400; i++) {
+      const landed = P.landedAt;
+      sim.step(P.lunge || P.cast || lunged ? {} : i % 6 === 5 ? aim(R, 1) : {});
+      if (P.lunge && !P.lunge.pending && !P.lunge.combo) { lunged = true; if (landed === P.landedAt) rush = Math.min(rush, s.relay.clock.now); }
+    }
+    assert.ok(lunged, shotId); assert.ok(rush > 0.8, `${shotId}: ${rush}`);
+  }
+  for (const id of ["pb-130", "pb-248", "pb-095", "pb-101"]) {
+    const { sim, s, P, R } = duel([id], 110);
+    sim.step(aim(R, 0));
+    let slow = 0;
+    for (let i = 0; i < 300; i++) { sim.step({}); if (s.relay.clock.now < 0.75) slow++; }
+    assert.ok(slow > 2 && slow < 16, `${id}: ${slow} frames slow`);
+  }
+});
+
 test("a volley of leaves takes shape in view and then flies at full speed", () => {
   const { sim, s, P, R } = duel(["pb-160"], 300);
   sim.step(aim(R, 0));

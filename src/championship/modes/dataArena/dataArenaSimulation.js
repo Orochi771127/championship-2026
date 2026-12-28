@@ -3840,9 +3840,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     const tuning = PB_MOVE_TUNING[source.moveId];
     // The blow the show slows for: a single one, or the last of a combo.
-    if (relayMode && (extra == null ? !(source.comboHits?.length > 1) : extra.meleeCombo && extra.final)) {
+    if (relayMode && moveFor(source.moveId)?.type === 'LUNGE' && (extra == null ? !(source.comboHits?.length > 1) : extra.meleeCombo && extra.final)) {
       const striker = casterId === player.id ? player : state.rivals.find(r => r.id === casterId);
-      if (striker) striker.landedAt = state.time;
+      if (striker && striker.landedAct !== source.actionId && !(striker.action?.id === source.actionId && striker.action.ultimate)) {
+        striker.landedAct = source.actionId; striker.landedAt = state.time;
+      }
     }
     if (relayMode && tuning?.poisonPerHit && target.hp > 0 && (target.guardTimer ?? 0) <= 0 && random() < tuning.poisonPerHit) {
       applyStatus(target, { poison: AILMENT_RULES.poisonSeconds, poisonStacks: 1 });
@@ -7021,8 +7023,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   /** The pace the move of this fighter asks for while it is being shown. */
   function showPace(body) {
     if (!body || body.active === false || !(body.hp > 0) || body.recall) return 1;
-    const landed = body.action && !body.action.ultimate && moveFor(body.action.moveId)?.type === 'LUNGE' && state.time - (body.landedAt ?? -9) < RELAY_SHOW_PACE.accentSeconds;
-    if (landed) return RELAY_SHOW_PACE.accent;
+    if (state.time - (body.landedAt ?? -9) < RELAY_SHOW_PACE.accentSeconds) return RELAY_SHOW_PACE.accent;
     if (body.lunge?.combo) return RELAY_SHOW_PACE.combo;
     const { cast, action: act } = body, shot = (move) => ['BOLT', 'WAVE', 'SPREAD', 'LANCE'].includes(move?.type);
     if (cast) return !cast.ultimate && shot(cast.move) && (cast.move.burstShots || cast.move.count > 1) ? clamp(cast.windup / RELAY_SHOW_PACE.gather, 0.5, 1) : 1;
