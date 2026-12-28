@@ -244,7 +244,8 @@ const server=http.createServer((req,res)=>{
       await page.waitForFunction(([KEY,index])=>JSON.parse(localStorage.getItem(KEY)||'null')?.progression?.firstSteps?.index===index,[KEY,index],{timeout:15000});
       assert.equal((await save()).shop.bits,before.shop.bits+300,`${next} follows a claim of 300 Bits`);
       await page.waitForFunction(()=>!document.querySelector('.cm-goal-unlock'),null,{timeout:10000});
-      await waitTap('.cm-briefing__close',null,8000);await page.waitForFunction(()=>!document.querySelector('.cm-briefing'),null,{timeout:5000});
+      await waitTap('.cm-briefing__close',null,45000); // a first hint (the night one, after 22:00) goes first
+      await page.waitForFunction(()=>!document.querySelector('.cm-briefing'),null,{timeout:5000});
       await sleep(500);
     };
 
