@@ -471,8 +471,9 @@ export function createMoveActEffects(live, moveShow) {
       casts = casts.filter((other) => !named || other.owner !== at.casterId).slice(-5); rec.owner = at.casterId; casts.push(rec);
       return rec;
     };
-    // The cast a release, a shot or a hit belongs to: the one whose body stands nearest.
-    const nearest = (x, y, reach) => { let best = null, gap = reach; for (const rec of casts) { const at = bodyOf(rec.follow?.()) ?? rec.from, d = Math.hypot(at.x - x, at.y - y); if (d < gap) { gap = d; best = rec; } } return best; };
+    // The cast a release, a shot or a hit belongs to: the one whose body stands nearest, the newest of two from one body
+    // (an older one without a name stays in the list; taking it left every later storm of leaves undrawn).
+    const nearest = (x, y, reach) => { let best = null, gap = reach; for (const rec of casts) { const at = bodyOf(rec.follow?.()) ?? rec.from, d = Math.hypot(at.x - x, at.y - y); if (best ? d <= gap : d < gap) { gap = d; best = rec; } } return best; };
     const script = {
       plus: act.ownHit ? [] : ["hit"],
       cast(event) {

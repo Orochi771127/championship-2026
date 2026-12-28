@@ -9,6 +9,8 @@ import { campaignMechanic, campaignRivals } from "../src/championship/contracts/
 import { NO_INK, STREAM_CLOCK, burnTint, createReactionShow, meetClock } from "../src/championship/presentation/dataArena/dataArenaReactionShow.js";
 import { fightSoundOf } from "../src/championship/presentation/dataArena/dataArenaFightSounds.js";
 import { arenaDuel } from "./lib/arenaDuel.mjs";
+import { createMoveActEffects } from "../src/championship/presentation/dataArena/dataArenaMoveActs.js";
+import { moveShow } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
 
 /** Two fighters on open floor cast at each other; `late`: how many steps the second one waits. */
 function meet({ mine, theirs, gap = 210, angle = 0, late = 0, by = "player", frames = 240, setup = null, at = [600, 480] }) {
@@ -71,7 +73,7 @@ test("a reaction adds no damage: the winner deals what the same move deals alone
 });
 
 test("moves of about the same power put each other out", () => {
-  const r = meet({ mine: "pb-241", theirs: "pb-066" }), [end] = r.of("DUEL_END");
+  const r = meet({ mine: "pb-241", theirs: "pb-066", late: -15 }), [end] = r.of("DUEL_END");
   assert.equal(end.winner, null);
   assert.equal([...r.mineTook, ...r.theirsTook].filter((e) => e.f > end.f).length, 0);
   assert.equal(r.st.projectiles.length + r.st.beams.length, 0);
@@ -212,4 +214,15 @@ test("a stream keeps running on the spot while it is held; the beaten one runs d
 
 test("steam and fire are heard with the sounds the fight already has", () => {
   assert.deepEqual([{ kind: "DUEL_START" }, { kind: "DUEL_END" }, { kind: "STEAM" }, { kind: "LEAF_BURN" }, { kind: "LEAF_BURN", whole: true }].map((e) => fightSoundOf({ type: "REACTION", ...e })), ["steam", "steam", "steam", "burn", "boom"]);
+});
+
+test("every storm of leaves is drawn, also after one whose caster had no name yet", () => {
+  const heroes = [], storm = createMoveActEffects((life, draw) => heroes.push({ life, draw, age: 0 }), moveShow)["pb-160"];
+  const at = (named) => () => ({ x: 100, y: 100, footY: 130, ...named }), foe = () => ({ x: 300, y: 100, footY: 130 });
+  for (const [i, named] of [null, { casterId: 3, actionId: 11 }, { casterId: 3, actionId: 12 }].entries()) {
+    if (named) storm.cast({ follow: at(named), foe, angle: 0, windup: 0.3 });
+    const before = heroes.length;
+    storm.release({ follow: at(null), foe, angle: 0 });
+    assert.equal(heroes.length - before, 1, `storm ${i + 1}`);
+  }
 });

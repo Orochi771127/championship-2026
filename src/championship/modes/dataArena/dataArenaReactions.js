@@ -5,10 +5,11 @@
 // online match see the same winner.
 import { pb324Move } from './dataArenaPb324Catalog.js';
 
-/** Jets of water: shots in the rules, drawn as one held column. The value is how long that column stands (seconds). */
-export const WATER_STREAM = Object.freeze({ 'pb-138': 1.1, 'pb-139': 0.7, 'pb-241': 0.52, 'pb-309': 0.6 });
+/** Jets of water: shots in the rules, drawn as one held column. The value is how long that column
+ *  can meet a flame (seconds): a little less than it is seen, for the picture runs on through the stop of a hit. */
+export const WATER_STREAM = Object.freeze({ 'pb-138': 1, 'pb-139': 0.6, 'pb-241': 0.4, 'pb-309': 0.5 });
 /** Streams of fire. 0: a held beam that keeps its own time; else a shot drawn as a stream for so many seconds. */
-export const FIRE_STREAM = Object.freeze({ 'pb-061': 0, 'pb-067': 0, 'pb-100': 0, 'pb-066': 0.6 });
+export const FIRE_STREAM = Object.freeze({ 'pb-061': 0, 'pb-067': 0, 'pb-100': 0, 'pb-066': 0.48 });
 /** What burns. A STORM or PETALS is one whirl: it catches fire as a whole. */
 export const LEAVES = Object.freeze({ 'pb-171': 'LEAF', 'pb-223': 'LEAF', 'pb-160': 'STORM', 'pb-199': 'PETALS', 'pb-115': 'VINE', 'pb-307': 'VINE' });
 

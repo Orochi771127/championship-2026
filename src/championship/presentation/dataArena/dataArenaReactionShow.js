@@ -79,10 +79,10 @@ export function createReactionShow(live, { still = false } = {}) {
       const age = h.age, fall = clamp((age - 0.5) / 0.5);
       if (age < 1) g.part?.(PACK, "scorch", clamp(age * 1.6, 0, 0.999), x, floor, { scale: 1.1, layer: "under", alpha: clamp((1 - age) * 4) });
       for (let i = 0; i < count; i++) {
-        const u = (i + 0.5) / count, own = clamp((age - u * 0.2) / 0.72), a = i * TAU * 0.381 + age * 9 * (1 - fall * 0.6), r = (15 + 36 * u) * (1 - 0.25 * own + 0.55 * fall);
+        const u = (i + 0.5) / count, own = clamp((age - u * 0.2) / 0.72), a = i * TAU * 0.381 + age * 9 * (1 - fall * 0.6), r = (20 + 42 * u) * (1 - 0.25 * own + 0.5 * fall);
         const px = x + Math.cos(a) * r, py = floor - 8 - 116 * u * (1 - 0.18 * fall) + Math.sin(a) * r * 0.26 + 70 * fall * fall * (0.4 + spread(i)), behind = Math.sin(a) < 0;
-        if (own < 0.95) g.part?.(sheet, clip, (age * 3 + i * 0.3) % 1, px, py, { rotation: a + 0.6, scale: (petals ? 0.95 : 0.85) * (1 - 0.3 * own), tint: burnTint(own), alpha: 1 - clamp((own - 0.7) / 0.25), layer: behind ? "under" : "top" });
-        if (own > 0.03 && own < 0.6 && i % 2) tongue(g, px, py + 5, 0.34 + 0.3 * Math.sin(own / 0.6 * Math.PI), age * 4 + i * 0.3, still ? 0 : 0.2 * Math.sin(age * 15 + i));
+        if (own < 0.95) g.part?.(sheet, clip, (age * 3 + i * 0.3) % 1, px, py, { rotation: a + 0.6, scale: 1.25 * (1 - 0.3 * own), tint: burnTint(own), alpha: 1 - clamp((own - 0.7) / 0.25), layer: behind ? "under" : "top" });
+        if (own > 0.03 && own < 0.6 && i % 2) tongue(g, px, py + 5, 0.46 + 0.4 * Math.sin(own / 0.6 * Math.PI), age * 4 + i * 0.3, still ? 0 : 0.2 * Math.sin(age * 15 + i));
       }
       // The core of the fire climbs inside it.
       for (let i = 0; i < (still ? 2 : 6); i++) {
@@ -91,7 +91,7 @@ export function createReactionShow(live, { still = false } = {}) {
       }
       if (still) return;
       for (let i = 0; i < 9; i++) { const w = (age - 0.1 - spread(i) * 0.5) / 0.55; if (w > 0 && w < 1) ember(g, x + (spread(i, 3) - 0.5) * 84 + Math.sin(w * 8 + i) * 8, floor - 40 - 100 * spread(i, 2) - 52 * w, w, i, 2); }
-      for (let i = 0; i < 5; i++) { const w = (age - 0.36 - i * 0.05) / 0.62; if (w > 0 && w < 1) g.part?.(PACK, i % 2 ? "puff-m" : "puff-m-b", 0.2 + w * 0.79, x + (i - 2) * 17, floor - 66 - 44 * w, { scale: 1.5, tint: 0x6a625e, alpha: 0.5 * (1 - w) }); }
+      for (let i = 0; i < 5; i++) { const w = (age - 0.36 - i * 0.05) / 0.62; if (w > 0 && w < 1) g.part?.(PACK, i % 2 ? "puff-m" : "puff-m-b", 0.2 + w * 0.79, x + (i - 2) * 17, floor - 66 - 44 * w, { scale: 1.35, tint: 0x8d8581, alpha: 0.9 * (1 - w ** 3) }); }
     });
   }
 
@@ -125,7 +125,7 @@ export function createReactionShow(live, { still = false } = {}) {
         if (!last || (!at && !puffs.length)) { h.age = h.life; return; }
         while (at && h.age >= next) {
           const i = born++; next += every;
-          puffs.push({ i, at: h.age, x: at.x + (spread(i) - 0.5) * 26, y: at.y - 4 - spread(i, 2) * 10, life: 0.72 + 0.3 * spread(i, 3), size: 0.5 + 0.34 * spread(i, 2), drift: (i % 2 ? 1 : -1) * (12 + 40 * spread(i, 3)), rise: 58 + 52 * spread(i) });
+          puffs.push({ i, at: h.age, x: at.x + (spread(i) - 0.5) * 38, y: at.y - 8 - spread(i, 2) * 12, life: 0.8 + 0.3 * spread(i, 3), size: 0.78 + 0.42 * spread(i, 2), drift: (i % 2 ? 1 : -1) * (12 + 40 * spread(i, 3)), rise: 58 + 52 * spread(i) });
         }
         for (let k = puffs.length - 1; k >= 0; k--) if (h.age - puffs[k].at >= puffs[k].life) puffs.splice(k, 1);
         for (const p of puffs) billow(g, p.x, p.y, (h.age - p.at) / p.life, p.size, p.i, { rise: p.rise, drift: p.drift, alpha: 0.94 });
@@ -134,12 +134,12 @@ export function createReactionShow(live, { still = false } = {}) {
         if (h.age < 0.1) g.part?.(PACK, "flash-l", h.age / 0.1, x, y, { scale: still ? 0.6 : 0.85, tint: 0xf4fbff }); // the instant they touch
         // The water is thrown back on its side and the flame on the other; between them it is white.
         for (let i = 0; i < (still ? 1 : 3); i++) {
-          const off = (i - 1) * 0.85 + 0.16 * Math.sin(h.age * 23 + i * 2);
-          g.part?.(PACK, "flame", (beat + i * 0.31) % 1, x + at.ax * 6, y + at.ay * 6, { rotation: a + Math.PI + off, scaleX: 0.62 + 0.14 * Math.sin(beat * 3 + i), scaleY: 0.95 });
+          const off = (i - 1) * 0.72 + 0.16 * Math.sin(h.age * 23 + i * 2);
+          g.part?.(PACK, "flame", (beat + i * 0.31) % 1, x + at.ax * 10, y + at.ay * 10, { rotation: a + Math.PI + off, scaleX: 1.05 + 0.2 * Math.sin(beat * 3 + i), scaleY: 1.5 });
         }
-        g.part?.("estuary", "impact-spray", (h.age * 5) % 1, x - at.ax * 4, y - at.ay * 4, { rotation: a - Math.PI / 2, scale: 1.2 });
-        for (let i = 0; i < 4; i++) g.part?.(PACK, "puff-m", 0.26 + 0.16 * ((beat * 0.8 + i * 0.27) % 1), x + Math.cos(i * TAU / 4 + beat) * 9, y + Math.sin(i * TAU / 4 + beat) * 7, { scale: 0.95, tint: STEAM[i % 2] });
-        g.part?.(PACK, "burst", 0.12 + 0.2 * (beat % 1), x, y, { scale: 0.5 + 0.12 * Math.sin(h.age * 47), rotation: beat * 0.7, tint: 0xffffff });
+        g.part?.("estuary", "impact-spray", (h.age * 5) % 1, x - at.ax * 6, y - at.ay * 6, { rotation: a - Math.PI / 2, scale: 1.5 });
+        for (let i = 0; i < 4; i++) g.part?.(PACK, "puff-m", 0.26 + 0.16 * ((beat * 0.8 + i * 0.27) % 1), x + Math.cos(i * TAU / 4 + beat) * 11, y + Math.sin(i * TAU / 4 + beat) * 9, { scale: 1.2, tint: STEAM[i % 2] });
+        g.part?.(PACK, "burst", 0.12 + 0.2 * (beat % 1), x, y, { scale: 0.68 + 0.14 * Math.sin(h.age * 47), rotation: beat * 0.7, tint: 0xffffff });
         if (still) return;
         for (let i = 0; i < 8; i++) {
           const q = (h.age * 2.6 + spread(i)) % 1, wet = i % 2, way = a + (wet ? Math.PI : 0) + (spread(i, 3) - 0.5) * 2.3, far = 12 + 50 * q;
