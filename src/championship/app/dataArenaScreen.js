@@ -2046,6 +2046,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           break;
         }
         case 'CLASH': fightSound(event, () => audio?.playImpact({ clash: true })); break;
+        case 'REACTION':
+          fightSound(event, () => audio?.play(event.kind === 'LEAF_BURN' ? 'ignite' : 'splash'));
+          // The beaten stream runs dry: its own roar stops with it.
+          if (event.kind === 'DUEL_END') for (const side of ['water', 'fire']) if (event.winner !== side) audio?.moves?.interrupt({ actionId: event[side] });
+          break;
         case 'WEATHER_START': if (!ownSupport() && !audio?.moves?.spokeNow()) audio?.playMove({ archetype: 'VORTEX_PULL', element: event.kind === 'SUN' ? 'fire' : event.kind === 'RAIN' ? 'water' : event.kind === 'HAIL' ? 'ice' : 'earth' }); break;
         case 'DECOY_SPAWN': if (!ownSupport()) audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'light', phase: 'cage' }); break;
         case 'DECOY_BREAK': fightSound(event, () => audio?.playImpact({ guardBreak: true })); break;

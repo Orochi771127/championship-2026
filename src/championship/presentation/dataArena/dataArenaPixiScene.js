@@ -70,6 +70,7 @@ import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
 import { switchBody } from './dataArenaSwitchShow.js';
+import { STREAM_CLOCK } from './dataArenaReactionShow.js';
 import {createStarBacklights,createStarSparks,positionStarLight,paintStarHealth} from '../starBattleLook.js';
 import {lookAura} from '../../contracts/championshipContracts.js';
 import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
@@ -1179,7 +1180,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               state.projectiles.some(p => p.actionId === event.actionId && !p.dead) ? event.actionId : null),
               attack:!boss && seq===DATA_ARENA_SEQUENCES.ATTACK && !pbMoveBody(body.action?.moveId ?? event?.moveId)?.stationaryPose,castId:pose??body.cast?.actionId??null,sourceCastId:body.action?.id??null,angle:body.cast?.angle??null,
             moveRate:reviewedMoveRate(vx,vy),victory:seq===DATA_ARENA_SEQUENCES.WIN,
-            hold:(state.relayRules==='pb'&&Boolean(body.beam))||Boolean(stage.cue?.pose?.holdKey&&stage.endAt!=null&&sinceBlow(stage, state.time)<stage.cue.pose.holdKey&&Math.hypot(vx,vy)<1)}; // a partner that walks off lets the pose go
+            hold:(state.relayRules==='pb'&&(Boolean(body.beam)||Boolean(inDuel(body.action?.id))))||Boolean(stage.cue?.pose?.holdKey&&stage.endAt!=null&&sinceBlow(stage, state.time)<stage.cue.pose.holdKey&&Math.hypot(vx,vy)<1)}; // a partner that walks off lets the pose go
           if (body.zoneBoss && standingScale==null) {
             const standing=reviewedArena.sample({...playbackInput,hp:1,frontGesture:{pose:'idle',phase:0,direction:reviewedDirection(0,1),actionId:-1}});
             if (standing && !standing.missing) {
@@ -1713,6 +1714,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               // The dash is over (or was too quick to see): hold the strike where the body now stands.
               stage.endAt = state.time; stage.liftEnd = stage.lift; stage.lift = 0; stage.ax = body.x; stage.ay = body.y;
             }
+            // It braces in the pose it shoots with for as long as its stream is held (dataArenaReactions.js).
+            if (stage.endAt !== null && inDuel(stage.id)) stage.endAt += Math.max(0, state.time - (stage.seen ?? state.time));
+            stage.seen = state.time;
             if (stage.endAt !== null) {
               const t = sinceBlow(stage, state.time), st = cue.strike ?? {}, af = cue.after ?? {};
               const hold = st.hold ?? 0, hopTime = af.time ?? 0;
@@ -2301,7 +2305,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       || elementFx?.fairyReady?.(projectile.moveId)
       || (projectile.moveId !== 'pb-079' && projectile.moveId !== 'pb-196' && elementFx?.normalReady?.(projectile.moveId));
     const followShot = () => {
-      if (projectile.dead || !state.projectiles.includes(projectile)) return null;
+      if (projectile.dead || projectile.held || !state.projectiles.includes(projectile)) return null; // held: it is in the push of two streams
       const up = shotRise(rise, projectile);
       if (shotOrigin && !shotFrom) shotFrom = [shotOrigin.x - projectile.x, shotOrigin.y - (projectile.y - BEAM_ELEVATION - up)];
       const [ox, oy] = shotFrom ? releaseOffset(shotFrom, elapsed - shotOrigin.born, 0.16) : [0, 0];
@@ -3035,6 +3039,18 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // released last - a missed power move used to turn the next small hit into a power-move freeze (review 2026-11-30).
   // Hits with no attack behind them (burns, weather, terrain) get the plain dressing.
   const releasedActions = new Map();
+  // Moves that met another one in the air (rules: dataArenaReactions.js): an action is "held" while the two streams push,
+  // then "over" if it lost, or "burnt". Its pictures end where the two met, not at the foe.
+  const metActions = new Map();
+  const endAction = (actionId, now, at = null) => { metActions.set(actionId, { now, at }); if (metActions.size > 24) metActions.delete(metActions.keys().next().value); };
+  function duelHead(duel) {
+    const rise = flightRise(duel.water.casterId) * (1 - duel.s) + flightRise(duel.fire.casterId) * duel.s, dx = duel.fire.o.x - duel.water.o.x, dy = duel.fire.o.y - duel.water.o.y, d = Math.hypot(dx, dy) || 1;
+    return { x: duel.x, y: duel.y - BEAM_ELEVATION - rise, floor: duel.y, footY: duel.y, ax: dx / d, ay: dy / d };
+  }
+  const inDuel = (actionId) => { const { duel } = state; return duel && actionId != null && (duel.water.actionId === actionId || duel.fire.actionId === actionId) ? duel : null; };
+  const metNow = (actionId) => (inDuel(actionId) ? 'held' : metActions.get(actionId)?.now ?? null);
+  const metAt = (actionId) => { const duel = inDuel(actionId); return duel ? duelHead(duel) : metActions.get(actionId)?.at ?? null; };
+  let lastHead = null;
   const hitSource = (event, side) => {
     if (state.relayRules !== 'pb') return lastRelease[side];
     const id = event.contact?.actionId;
@@ -3272,8 +3288,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const flight = shot && (hopBody?.solarFlight
                 ? foeBody && approachingTorso(shot, foeBody)?.flight
                 : waterFlight(shot, foeBody));
-              const aim = flight ? () => { const at = foe(); return at && { ...at, flight }; } : foe;
+              const free = flight ? () => { const at = foe(); return at && { ...at, flight }; } : foe;
+              const aim = () => { const met = metAt(event.actionId); return met ? { ...met, ...(flight ? { flight } : {}) } : free(); };
               elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE',
+                meet: { now: () => metNow(event.actionId), hold: Infinity, ...STREAM_CLOCK[event.moveId] },
                 foe: hopBody?.solarFlight ? (now = false) => (now ? null : releasedActions.get(event.actionId)?.solarContact) ?? aim() : aim,
                 zones: event.moveId === 'pb-060' ? state.zones.filter(z => z.actionId === event.actionId) : undefined,
                 zone: (hopBody?.zoneFlight || ['pb-050','pb-071','pb-216'].includes(event.moveId))
@@ -3668,6 +3686,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               // The far end stays level with the caster, and meets a fighter in the air at its own height.
               const level = flightRise(beam.contact?.targetId ?? beam.casterId);
               beamRise = beamRise == null ? level : beamRise + (level - beamRise) * 0.2;
+              if (beam.duel) return duelHead(beam.duel);
               const end = { x: beam.o.x + beam.dirX * beam.len, y: beam.o.y + beam.dirY * beam.len - BEAM_ELEVATION - beamRise };
               // Only the centre lance pins on a confirmed steel hit. Free travel
               // and beam clashes retain the simulation's endpoint.
@@ -3681,7 +3700,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               }
               return storm ? storm(end) : end;
             };
-            beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,
+            beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, meet: { now: () => (alive() ? metNow(beam.actionId) : null), hold: beam.duration - 0.1 }, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,
               followStart: () => (alive() ? releaseAt({ casterId: beam.casterId, x: beam.caster.x, y: beam.caster.y, angle: beam.angle, moveId: beam.moveId }) : null),
               followEnd: tip }) !== false;
           }
@@ -3953,7 +3972,25 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "APPROACH_START":
           puff(event.x, event.y, 0xc8bfae, 3, 0.9);
           break;
+        case "REACTION": {
+          if (!purePixelFx) { if (event.kind !== 'DUEL_START') puff(event.x, event.y - 14, event.kind === 'LEAF_BURN' ? 0x5a504c : 0xeef7ff, 5, 1.4); break; }
+          if (event.kind === 'DUEL_START') {
+            elementFx.reaction('duel', { head: () => { const { duel } = state; if (duel?.id !== event.duelId) return null; return (lastHead = duelHead(duel)); } });
+            camera.addTrauma(0.12);
+          } else if (event.kind === 'DUEL_END') {
+            const at = lastHead ?? { x: event.x, y: event.y - BEAM_ELEVATION, floor: event.y, ax: 1, ay: 0 }; lastHead = null;
+            for (const side of ['water', 'fire']) if (event.winner !== side) endAction(event[side], 'over', { x: at.x, y: at.y, footY: at.floor });
+            elementFx.reaction('over', { ...at, winner: event.winner });
+            camera.addTrauma(event.winner ? 0.24 : 0.3);
+          } else if (event.kind === 'STEAM') elementFx.reaction('steam', { x: event.x, y: event.y - BEAM_ELEVATION, size: event.size });
+          else if (event.kind === 'LEAF_BURN') {
+            if (event.whole) endAction(event.actionId, 'burnt', { x: event.x, y: event.y - BEAM_ELEVATION, footY: event.y });
+            elementFx.reaction('burn', { ...event, y: event.y - BEAM_ELEVATION - 10, floor: event.y });
+          }
+          break;
+        }
         case "CLASH":
+          if (event.kind === 'STEAM_CLASH' && purePixelFx) break; // the steam says it (CANCEL below)
           elementFx?.clash?.({ x: event.x, y: event.y - 16, tint: 0xffe97a });
           if (!purePixelFx) {
             ring(event.x, event.y - 16, 62, 0xfff0a0, 0.34);
@@ -4055,6 +4092,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "POD_BURST": ring(event.x, event.y, 120, 0xd8f6ff, 0.45); burst(event.x, event.y - 20, { count: 16, speed: 300, tint: 0xd8f6ff, texture: textures.shard, scale: 1.8 }); camera.addTrauma(0.15); break;
         case "CANCEL": {
           // Stage four clashes: steam where water or frost meets fire, sparks where shots meet.
+          if (event.rule === 'STEAM_CLASH' && purePixelFx) { elementFx.reaction('steam', { x: event.x, y: event.y - BEAM_ELEVATION, size: 1 }); break; }
           if (event.rule === 'STEAM_CLASH') { puff(event.x, event.y - 12, 0xeef7ff, 5, 1.4); ring(event.x, event.y - 12, 34, 0xeef7ff, 0.3); break; }
           if (['WAVE_SWALLOWS_SHOT', 'HEAVY_SHOT_WINS', 'SHOTS_TRADE'].includes(event.rule)) {
             burst(event.x, event.y - 12, { count: event.rule === 'SHOTS_TRADE' ? 10 : 6, speed: 260, tint: 0xffffff, life: 0.3 });

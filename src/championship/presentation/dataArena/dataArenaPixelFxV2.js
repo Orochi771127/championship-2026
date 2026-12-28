@@ -1,5 +1,6 @@
 import { createBeamDress } from "./dataArenaBeamDress.js";
 import { createSwitchShow } from "./dataArenaSwitchShow.js";
+import { createReactionShow, meetClock, NO_INK } from './dataArenaReactionShow.js';
 import { createReadableEffects, mergeReadable, readablePart, readableSlow } from "./dataArenaPbReadableInk.js";
 import { bindTarget, characterAccent, createDarkEffects, createDragonEffects, createFairyEffects, createGhostEffects, createInsectEffects, createNormalEffects, createPoisonEffects, createPsionicEffects, createSteelEffects, signatureStyle, slamInk } from './dataArenaPbCombatInk.js';
 // Data Arena V2 Unified PB-Rank Hero Procedural Pixel-Art VFX Engine (Wave 9, 2026-11-25).
@@ -456,7 +457,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   }
 
   // Whose event is being drawn: its older script's parts take the sizes of the readable table, and its contact pictures stay longer.
-  let fxMove = null, fxPhase = null;
+  let fxMove = null, fxPhase = null, fxMeet = null;
   const CONTACTS = new Set(["hit", "burst", "area", "slam", "contact", "poisonStatus", "poisonPlacement"]), boosted = new Map();
   function forMove(id, phase, draw) {
     const move = fxMove, before = fxPhase;
@@ -479,7 +480,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       move: fxMove,
       ...h,
       life: h.kind === "PB_SCRIPT" && fxMove && !h.plain && CONTACTS.has(fxPhase) && parts.readableReady(fxMove) ? h.life * readableSlow(fxMove) : h.life,
-      fxTag: h.fxTag ?? fxTag
+      fxTag: h.fxTag ?? fxTag, meet: fxMeet
     });
     stats.heroes++;
   }
@@ -526,6 +527,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const readyGhostEffect = moveId => parts.ready(moveId) ? ghostEffects[moveId] : null;
   // The four beats of a beam round the move's own picture; left out when the player asked for less motion.
   const switchShow = createSwitchShow((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true}), { still: reducedMotion });
+  // Moves that meet: steam where water holds fire, leaves that burn (dataArenaReactionShow.js).
+  const reactionShow = createReactionShow((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true}), { still: reducedMotion });
   const beamDress = reducedMotion ? {} : createBeamDress((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}));
   // What a move's name promises, drawn large, in place of the same phases of its older script.
   const readableEffects = createReadableEffects((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}), undefined, reducedMotion), readableMerged = new Map();
@@ -811,6 +814,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // Draw one active Hero Showpiece frame across depthGfx / topGfx / topAddGfx
   function drawHeroEffect(h, dtStep, { groundGfx, depthGfx, topGfx, topAddGfx }) {
     const t = clamp(h.age / h.life, 0, 1);
+    if (h.mute) { h.draw?.(h, t, dtStep, { top: NO_INK, add: NO_INK, under: NO_INK, part: NO_INK }); return; } // its move has burnt
     if (h.kind === "PB_SCRIPT") { if (topGfx && topAddGfx) h.draw(h, t, dtStep, { top: topGfx, add: topAddGfx, under: groundGfx ?? topGfx, part: h.plain ? parts.draw : partFor(h.move) }); return; }
     const stops = h.stops ?? paletteStops(h.palKey);
     const hex = paletteHex(h.palKey);
@@ -1554,6 +1558,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const hex = paletteHex(normalizePalKey(paletteKey));
       switchShow[beat]({ ...event, hex });
     },
+
+    /** Two moves that met in the air (dataArenaReactionShow.js). */
+    reaction(beat, event) { reactionShow[beat](event); },
 
     deployShield({ x, y, paletteKey = "light", duration = 0.35 }) {
       if (reducedMotion) return false;
@@ -2355,6 +2362,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       for (let i = heroEffects.length - 1; i >= 0; i--) {
         const h = heroEffects[i];
         h.age += stepDt;
+        if (h.meet) meetClock(h, h.meet.now(), h.meet);
         if (h.age >= h.life) { heroEffects.splice(i, 1); continue; }
         // Pieces a windup throws while it plays belong to the same cast.
         const prevTag = fxTag; fxTag = h.fxTag ?? null;
@@ -2505,7 +2513,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         if (signatureStyle(args[0]?.speciesId,id)) parts.prepare('pb-074');
       }
       // Volt Tackle already draws its ink on this grid, including the timed paralysis callbacks.
-      return inMoveStyle(id !== "pb-308" && Boolean(pbMoveBody(id) || ghostEffects[id] || darkEffects[id] || steelEffects[id] || dragonEffects[id] || parts.poisonReady(id) || parts.normalReady(id)), () => forMove(own, key, () => original.apply(this, args)));
+      const draw = () => inMoveStyle(id !== "pb-308" && Boolean(pbMoveBody(id) || ghostEffects[id] || darkEffects[id] || steelEffects[id] || dragonEffects[id] || parts.poisonReady(id) || parts.normalReady(id)), () => forMove(own, key, () => original.apply(this, args)));
+      // `meet`: this move may be held by another one, beaten or burnt while its pictures play.
+      const before = fxMeet; fxMeet = args[0]?.meet ?? before;
+      try { return draw(); } finally { fxMeet = before; }
     };
   }
   for (const key of ["darkEvent", "dragonEvent", "fairyEvent", "normalEvent", "ghostEvent", "metalSoundContact", "insectGain", "poisonStatus", "poisonPlacement"]) {
