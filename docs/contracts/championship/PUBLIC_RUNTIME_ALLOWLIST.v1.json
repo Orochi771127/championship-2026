@@ -160579,7 +160579,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleVfxThreeOverlay.js",
-      "sha256": "46f6dab3d98bf7528f62295b44f30e356ff2592db037b8d92814e8263f71c741"
+      "sha256": "35326b18113bb502be26c55e35b4a9ad0c4513a4fff1bcd66e55583fcf08341a"
     },
     {
       "path": "src/championship/presentation/vs5/prepareBattleVfxGpu.js",
