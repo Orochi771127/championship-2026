@@ -162038,7 +162038,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-      "sha256": "6d849a9cb9b8a68e30264425a45f395d2ef4c325562830fdae341f0e25c29de4"
+      "sha256": "03055f0c0137b3aa52aca994f29566a0c69aadaf77cff1fd312e4866f340c000"
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -162282,7 +162282,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "75f93fd8758de49c3b07dac3e4d88baac6d3550e6246a2846cf546d5aa9971c4"
+      "sha256": "cc4a96434575d7034986c17db094cae362c3446db692771862ccab9221b9d899"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -163154,7 +163154,7 @@
     },
     {
       "path": "src/championship/presentation/signatureShows/phoenixEgg.js",
-      "sha256": "f7e2afcfd58a64c17750c07a75f28d31f71603de433c542bcbb42255f73bb4fc"
+      "sha256": "fc8b093382ecfb91b43de4828d9272a99524ebbac9b9027768a9705dda4bf49c"
     },
     {
       "path": "src/championship/presentation/signatureShows/pinballTable.js",

@@ -741,7 +741,7 @@ test("quartet: wind-up squash, 35 % dim and a closing ring for a special; a caps
   assert.equal(d.quartet.implodes, 1);
   layer.update(view, ctx, 60, []);
   const squash = layer.actorFx(0);
-  assert.ok(squash.squashX > 1.05 && squash.squashY < 0.95, "1.12 x 0.88 around the middle of the wind-up");
+  assert.ok(squash.squashX > 1.03 && squash.squashX < 1.07 && squash.squashY < 0.97 && squash.squashY > 0.93, "about 1.05 x 0.95 around the middle of the wind-up: moves are acted by drawings, not by pressing them (Owner 2026-12-29)");
   layer.update(view, ctx, 600, [{ type: "LAUNCH", slot: 0, moveId: 3 }]);
   d = layer.getDiagnostics();
   assert.equal(d.quartet.capsules, 1);

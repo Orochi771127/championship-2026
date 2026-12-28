@@ -62,7 +62,7 @@ export function drawPhoenixEgg(parts, show) {
 /** Up in flames, out of sight, and back inside the egg, small, before it opens. */
 export function phoenixEggBody({from, tick, reducedMotion = false}) {
   if (reducedMotion || tick < UP || tick >= 76) return null;
-  if (tick < BACK) return {offsetX: 0, offsetY: 0, lift: from.height * 5 * clamp((tick - UP) / 10) ** 1.6, squashX: 1 - 0.3 * clamp((tick - UP) / 6), squashY: 1 + 0.3 * clamp((tick - UP) / 6)};
+  if (tick < BACK) return {offsetX: 0, offsetY: 0, lift: from.height * 5 * clamp((tick - UP) / 10) ** 1.6, squashX: 1 - 0.1 * clamp((tick - UP) / 6), squashY: 1 + 0.1 * clamp((tick - UP) / 6)};
   const k = mix(0.55, 1, smooth((tick - BACK) / 14)); return {offsetX: 0, offsetY: 0, lift: from.height * 0.12 * Math.sin(Math.PI * clamp((tick - BACK) / 16)), squashX: k, squashY: k};
 }
 
