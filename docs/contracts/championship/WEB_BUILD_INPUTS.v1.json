@@ -227,6 +227,7 @@
     "src/championship/cage/royalCageMigration.js",
     "src/championship/config/socialLinksConfig.js",
     "src/championship/contracts/championshipContracts.js",
+    "src/championship/contracts/moveShowTurn.js",
     "src/championship/contracts/evidenceAdapter.js",
     "src/championship/contracts/evidenceIngest.js",
     "src/championship/contracts/evidencePolicy.js",
@@ -12709,6 +12710,7 @@
     "src/championship/cage/royalCageMigration.js",
     "src/championship/config/socialLinksConfig.js",
     "src/championship/contracts/championshipContracts.js",
+    "src/championship/contracts/moveShowTurn.js",
     "src/championship/contracts/evidenceAdapter.js",
     "src/championship/contracts/evidenceIngest.js",
     "src/championship/contracts/evidencePolicy.js",
@@ -66282,6 +66284,10 @@
         "sha256": "0b70bf9f465d3df437c51afbb791ccf9be2f090460a8201064186f5cc0d73f94"
       },
       {
+        "path": "src/championship/contracts/moveShowTurn.js",
+        "sha256": "0f54fda032f532d9f77a1bcc78a98c2a8031df7cdd161a8605aa8fb8906aaaa9"
+      },
+      {
         "path": "src/championship/contracts/evidenceAdapter.js",
         "sha256": "5b122340bd870217e6e130d0a45fa82368c197978558dd780ffd2ba43f591425"
       },
@@ -67151,7 +67157,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveVariants.js",
-        "sha256": "964b4505e4ac59d1d6a975bf6488a8cae288cd964bca8e700feb315be0cf4b0e"
+        "sha256": "943ff273b553579cc9437a409a67729ccd61be030a7ad25a60c051b519432556"
       },
       {
         "path": "src/championship/presentation/vs5/burstEvolutionShow.js",
@@ -69739,7 +69745,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaReactions.js",
-        "sha256": "7157695c110e94c51c700cef28fb3e94916ad8741c4fae3bdf2a27e585f87564"
+        "sha256": "ba70df3ca47d4d4fdf2ee17df464930915c5187d06ad0fbed0054004b46cc8c6"
       },
       {
         "path": "src/championship/text/dataArenaMoveFactText.js",
