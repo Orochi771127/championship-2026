@@ -24,7 +24,7 @@ export function createArenaMatchSync({ link, sim, now = () => Date.now(),
     if (!peer?.online || peer.away) return "PEER";
     return now() - peerHeardAt > ARENA_SYNC.quietMs ? "QUIET" : null;
   }
-  const offFrame = link.onFrame(frame => { if (!over) line.receive(frame, sim.getState().time, { still: filming() || waitingFor() !== null }); });
+  const offFrame = link.onFrame(frame => { if (!over) line.receive(frame, sim.getState().time, { still: filming() || Boolean(sim.getState().relay?.slow) || waitingFor() !== null }); });
   return Object.freeze({
     waitingFor,
     get over() { return over; },

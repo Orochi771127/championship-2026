@@ -1,8 +1,6 @@
 /* Data Arena (OWNER_APPROVED_ADAPTATION 2026-10-15). Loaded only when the
    arena opens. Full-viewport, landscape and portrait, touch and mouse. */
 
-.da-card__preview:where(:not([hidden])) { display:grid; gap:5px; border-top:1px solid var(--da-edge); padding-top:10px; font-variant-numeric:tabular-nums; font-size:calc(13px * var(--text-scale-hud, 1)); line-height:1.5; text-align:left; }
-.da-card__preview small { color:var(--da-dim); font-size:calc(11px * var(--text-scale-hud, 1)); }
 .da-next-goal { padding:10px 12px; border-left:3px solid var(--da-accent); background:#10283d; color:var(--da-ink); line-height:1.6; }
 .da-root :is(.da-btn,.da-card,.da-mode,.da-partner) { transition:transform 120ms ease-out,box-shadow 120ms ease-out; }
 .da-root :is(.da-btn,.da-card,.da-mode,.da-partner):not(:disabled):active { transform:translateY(2px) scale(.99); }
@@ -274,14 +272,6 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   display: grid; gap: 6px; align-content: start; text-align: left; padding: 14px; border-radius: 16px; min-height: 150px; cursor: pointer; color: var(--da-ink);
   border: 2px solid rgba(255, 255, 255, 0.14); background: rgba(16, 28, 48, 0.95); position: relative;
 }
-.da-card--laser { border-color: rgba(111, 247, 255, 0.55); }
-.da-card--dash { border-color: rgba(255, 211, 77, 0.55); }
-.da-card--tide { border-color: rgba(141, 255, 176, 0.55); }
-.da-card__key { position: absolute; top: 8px; right: 10px; font-size: calc(12px * var(--text-scale-hud, 1)); color: var(--da-dim); }
-.da-card__track { font-size: calc(12px * var(--text-scale-hud, 1)); font-weight: 800; color: var(--da-dim); letter-spacing: 1px; }
-.da-card__name { font-size: calc(18px * var(--text-scale-hud, 1)); }
-.da-card__effect { font-size: calc(14px * var(--text-scale-hud, 1)); line-height: 1.45; }
-.da-card__rank { font-size: calc(12px * var(--text-scale-hud, 1)); color: var(--da-gold); }
 .da-result__score { display: flex; gap: 12px; align-items: baseline; justify-content: center; margin: 8px 0; }
 .da-result__score strong { font-size: calc(40px * var(--text-scale-hud, 1)); line-height: 1.1; font-variant-numeric: tabular-nums; }
 .da-panel--result .da-title, .da-panel--level .da-title { line-height: 1.25; margin-bottom: 12px; }
@@ -950,18 +940,12 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) :is(.da-note, .da-tips, .da-fineprint, .da-result__label, .da-card__track, .da-card__key) { color:#4a4458; font-weight:700; }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) :is(.da-goal, .da-card__rank) { color:#8c5a00; }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) :is(.da-controls, .da-result__line, .da-card__effect, .da-card__preview) { color:var(--ink); }
-.da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-card__preview small { color:#5a5468; }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) :is(.da-btn, .da-card) {
   border:var(--line); background:var(--face, var(--paper)); color:var(--key-ink, var(--ink)); box-shadow:var(--hl), 0 5px 0 var(--shade, var(--lip)); }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) :is(.da-btn, .da-card):not(:disabled):active { transform:translateY(4px); box-shadow:var(--hl), 0 1px 0 var(--shade, var(--lip)); }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-btn { border-radius:14px; font-weight:900; }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-btn--primary { --face:var(--ax-red, #ff4d5e); --shade:var(--ax-red-sh, #a3192a); --key-ink:#fff; text-shadow:0 2px 0 rgba(20,20,31,.55); }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-btn--quiet { --face:#ece6d6; }
-.da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-card { border-radius:8px 20px 8px 20px; }
-.da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-card--laser { --face:#e3f7ff; --shade:var(--ax-cyan-sh, #10739a); }
-.da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-card--dash { --face:#fff1c7; --shade:var(--ax-yellow-sh, #a98400); }
-.da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-card--tide { --face:#e5fbe9; --shade:var(--ax-green-sh, #188a49); }
-.da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-card__preview { border-top:2px dashed #d8c99f; }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-bracket__step { border:2px solid var(--ink); background:var(--paper); color:var(--ink); }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-bracket__step.is-done { background:#c8f7da; color:var(--ink); }
 .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) .da-bracket__step.is-next { background:var(--ax-yellow, #ffd23f); color:var(--ink); box-shadow:0 3px 0 var(--ink); }
@@ -999,45 +983,77 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-result__campaign { color: #b9fbff; text-align: center; }
 .da-modes[hidden], .da-maps[hidden] { display: none; }
 
-/* Owner 2026-11-10: the level-up pick is a bottom sheet over the paused field, not a
-   full-screen page. Three compact cards share one row on every screen; the field stays
-   visible above, so the player still sees the fight they are choosing for. */
-.da-root[data-state="LEVEL"] .da-overlay.da-overlay {
-  place-items: end center; overflow: hidden;
-  padding: 10px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-  background: linear-gradient(180deg, transparent 0 30%, rgba(14, 8, 32, 0.38) 58%, rgba(14, 8, 32, 0.72) 100%);
+/* UPGRADE_PICK_20261229: the pick after a win, built like the select page (dotted stage, outlined title, ticket cards). */
+.da-root[data-state="LEVEL"] .da-overlay.da-overlay:where(:not([hidden])) {
+  display: grid; place-items: stretch; overflow: hidden; padding: 0; --wipe-1: var(--ax-yellow, #ffd23f); --wipe-2: var(--ax-red, #ff4d5e);
+  background: radial-gradient(rgba(255, 255, 255, .12) 1.2px, transparent 1.6px) 0 0 / 8px 8px,
+    linear-gradient(180deg, rgba(59, 36, 104, .93) 0%, rgba(74, 47, 127, .9) 42%, rgba(47, 90, 134, .88) 78%, rgba(42, 138, 143, .9) 100%);
 }
-.da-root[data-state="LEVEL"] .da-panel--level {
-  width: min(780px, 100%); max-height: min(calc(62 * var(--cm-dvh, 1dvh)), 460px); overflow-y: auto; overscroll-behavior: contain;
-  padding: 12px 14px 14px; animation: da-sheet-up 200ms cubic-bezier(.2, .9, .3, 1.15) both;
+/* The fight's own readings step back while a card is chosen; the field stays. */
+.da-root.da-root[data-state="LEVEL"] :is(.da-hud, .da-touch, .da-tactical) { opacity: 0; pointer-events: none; }
+.da-root.da-root.da-root .da-overlay .da-panel.da-panel--level {
+  --ink: var(--ax-ink, #14141f);
+  width: 100%; height: 100%; max-width: none; max-height: none; box-sizing: border-box; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: auto; overscroll-behavior: contain;
+  display: grid; align-content: center; justify-items: center; gap: clamp(20px, calc(7 * var(--cm-vh, 1vh)), 44px);
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  & .da-pick__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 22px; width: min(760px, 100%); }
+  & .da-title { margin: 0; color: #fff; font-weight: 900; line-height: 1.1; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
+  & .da-title::after { content: ""; display: block; width: 64px; height: 7px; margin-top: 6px; border: 2px solid var(--ink); border-radius: 2px 8px 2px 8px; background: var(--ax-yellow, #ffd23f); box-shadow: 0 3px 0 var(--ink); }
+  & .da-pick__shout { font-size: calc(32px * var(--text-scale-hud, 1)); color: var(--ax-yellow, #ffd23f); }
+  & .da-pick__ask { font-size: calc(17px * var(--text-scale-hud, 1)); -webkit-text-stroke-width: 5px; }
+  & .da-bracket { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0; padding: 0; }
+  & .da-bracket__step { display: flex; align-items: center; gap: 5px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; font-size: calc(13px * var(--text-scale-hud, 1)); font-weight: 900; }
+  & .da-pick__who { -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+  & .da-bracket__step:not(.is-next):has(.da-pick__face) .da-pick__who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  & .da-pick__face { position: relative; flex: none; display: block; box-sizing: border-box; width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 50%; background: #e9e6dd; }
+  & .da-pick__face > * { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+  & .is-next .da-pick__face { width: 44px; height: 44px; background: #ffe3df; box-shadow: 0 0 0 3px var(--ax-red, #ff4d5e); margin-inline: 3px; }
+  & .is-done .da-pick__face { background: #8b8f9c; }
+  & .is-done .da-pick__face > * { filter: grayscale(1) brightness(.6); opacity: .7; }
+  & .is-done .da-pick__face::after { content: "×"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 900 calc(26px * var(--text-scale-hud, 1))/1 system-ui; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
+  & .da-cards:where(:not([hidden])) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, calc(2 * var(--cm-vw, 1vw)), 20px); width: min(760px, 100%); margin: 0; }
+  & .da-card {
+    --band: var(--ax-red, #ff4d5e); --band-sh: var(--ax-red-sh, #a3192a); --tint: #ffe0dc; --band-ink: #fff;
+    position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; min-height: 0; padding: 26px 8px 12px; text-align: center; color: var(--ink);
+    border: 4px solid var(--ink); border-radius: 18px; background: linear-gradient(180deg, var(--tint), #fffdf6 62%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .7), 0 7px 0 var(--band-sh), 0 11px 0 var(--ink);
+    transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms cubic-bezier(0.23, 1, 0.32, 1); touch-action: manipulation;
+    &[data-look="time"] { --band: var(--ax-cyan, #2ec4f1); --band-sh: var(--ax-cyan-sh, #10739a); --tint: #d8f4ff; --band-ink: var(--ink); }
+    &[data-look="speed"] { --band: var(--ax-green, #3ddc84); --band-sh: var(--ax-green-sh, #188a49); --tint: #dbfae7; --band-ink: var(--ink); }
+    &[data-look="thunder"] { --band: var(--ax-yellow, #ffd23f); --band-sh: var(--ax-yellow-sh, #a98400); --tint: #fff0bd; --band-ink: var(--ink); }
+    &[data-look="heal"], &[data-look="tide"] { --band: var(--ax-purple, #a259ff); --band-sh: #5b22a8; --tint: #eeddff; }
+    &:not(:disabled):active { transform: translateY(6px); box-shadow: inset 0 3px 0 rgba(0, 0, 0, .06), 0 1px 0 var(--band-sh), 0 5px 0 var(--ink); }
+    &:focus-visible { outline: 4px solid #fff; outline-offset: 5px; }
+    &.is-picked { z-index: 2; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .7), 0 7px 0 var(--band-sh), 0 11px 0 var(--ink), 0 4px 0 8px var(--ax-yellow, #ffd23f); }
+  }
+  /* The pill sits on the upper edge, as the seats' do. */
+  & .da-card__track { position: absolute; top: 0; left: 50%; z-index: 1; translate: -50% -52%; box-sizing: border-box; width: max-content; max-width: calc(100% - 8px); padding: 4px 12px; border: 3px solid var(--ink); border-radius: 999px;
+    background: var(--band); color: var(--band-ink); font-size: calc(15px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1.15; letter-spacing: 0; overflow-wrap: anywhere; }
+  & .da-pick__art { display: grid; place-items: center; width: 72px; height: 72px; }
+  & .da-pick__icon { display: block; width: 66px; height: 66px; object-fit: contain; }
+  & .da-card__figure { color: var(--band); font-size: calc(32px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
+  & .da-card__effect { color: var(--ink); font-size: calc(15px * var(--text-scale-hud, 1)); font-weight: 800; line-height: 1.25; }
+  & .da-card:not(.has-figure) { align-content: center; gap: 8px; }
+  & .da-card:not(.has-figure) .da-card__effect { font-size: calc(18px * var(--text-scale-hud, 1)); font-weight: 900; text-wrap: balance; }
+  & .da-card__rank:where(:not([hidden])) { display: flex; justify-content: center; gap: 5px; min-height: 12px; margin-top: 5px; }
+  & .da-card__rank i { box-sizing: border-box; width: 20px; height: 10px; border: 2px solid var(--ink); border-radius: 999px; background: #d9d4c6; }
+  & .da-card__rank i.is-on { background: var(--band); }
+  & .da-card__rank i.is-new { background: var(--band); animation: da-pick-new 1s var(--ease-loop) infinite; }
+  & .da-card__key:where(:not([hidden])) { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; min-width: 22px; height: 22px; top: auto; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); font-size: calc(12px * var(--text-scale-hud, 1)); font-weight: 900; }
 }
-@keyframes da-sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-.da-root[data-state="LEVEL"] .da-panel--level .da-title { margin: 0 0 6px; font-size: calc(18px * var(--text-scale-hud, 1)); line-height: 1.2; }
-.da-root[data-state="LEVEL"] .da-panel--level .da-note { margin: 0 0 4px; font-size: calc(12px * var(--text-scale-hud, 1)); }
-.da-root[data-state="LEVEL"] .da-panel--level .da-bracket { margin: 0 0 4px; gap: 5px; justify-content: flex-start; }
-.da-root[data-state="LEVEL"] .da-panel--level .da-bracket__step { padding: 2px 9px; font-size: calc(11px * var(--text-scale-hud, 1)); }
-.da-root[data-state="LEVEL"] .da-panel--level .da-bracket__tag { font-size: calc(10px * var(--text-scale-hud, 1)); padding: 0 5px; }
-.da-root[data-state="LEVEL"] .da-panel--level .da-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
-.da-root[data-state="LEVEL"] .da-panel--level .da-card { min-height: 0; padding: 9px 9px 10px; gap: 3px; }
-.da-root[data-state="LEVEL"] .da-panel--level .da-card__key { top: 6px; right: 8px; font-size: calc(11px * var(--text-scale-hud, 1)); }
-.da-root[data-state="LEVEL"] .da-panel--level .da-card__track { font-size: calc(10px * var(--text-scale-hud, 1)); letter-spacing: 0; }
-.da-root[data-state="LEVEL"] .da-panel--level .da-card__name { font-size: calc(15px * var(--text-scale-hud, 1)); line-height: 1.2; }
-.da-root[data-state="LEVEL"] .da-panel--level .da-card__effect { font-size: calc(12px * var(--text-scale-hud, 1)); line-height: 1.35; }
-.da-root[data-state="LEVEL"] .da-panel--level .da-card__rank { font-size: calc(11px * var(--text-scale-hud, 1)); }
-/* The running-total line only where there is room for it; the fine print never. */
-.da-root[data-state="LEVEL"] .da-panel--level .da-card__preview { gap: 2px; padding-top: 5px; font-size: calc(11px * var(--text-scale-hud, 1)); line-height: 1.35; }
-.da-root[data-state="LEVEL"] .da-panel--level .da-card__preview small { display: none; }
-@media (max-width: 699px), (max-height: 520px) {
-  .da-root[data-state="LEVEL"] .da-panel--level .da-card__preview { display: none; }
+@keyframes da-pick-new { 50% { opacity: .3; } }
+@media (hover: hover) and (pointer: fine) { .da-root.da-root.da-root .da-overlay .da-panel--level .da-card:not(:disabled):hover { transform: translateY(-4px); } }
+@media (min-height: 600px) and (min-width: 900px) {
+  .da-root.da-root.da-root .da-overlay .da-panel.da-panel--level {
+    & :is(.da-pick__head, .da-cards) { width: min(900px, 100%); }
+    & .da-pick__shout { font-size: calc(44px * var(--text-scale-hud, 1)); }
+    & .da-pick__ask { font-size: calc(22px * var(--text-scale-hud, 1)); }
+    & .da-card { padding: 40px 14px 22px; gap: 8px; }
+    & .da-pick__art { width: 118px; height: 118px; } & .da-pick__icon { width: 108px; height: 108px; }
+    & .da-card__figure { font-size: calc(46px * var(--text-scale-hud, 1)); }
+    & .da-card__effect { font-size: calc(18px * var(--text-scale-hud, 1)); }
+  }
 }
-@media (max-width: 420px) {
-  .da-root[data-state="LEVEL"] .da-panel--level { padding: 10px 10px 12px; }
-  .da-root[data-state="LEVEL"] .da-panel--level .da-cards { gap: 6px; }
-  .da-root[data-state="LEVEL"] .da-panel--level .da-card { padding: 8px 7px 9px; }
-  .da-root[data-state="LEVEL"] .da-panel--level .da-card__name { font-size: calc(14px * var(--text-scale-hud, 1)); }
-  .da-root[data-state="LEVEL"] .da-panel--level .da-card__effect { font-size: calc(11.5px * var(--text-scale-hud, 1)); }
-}
-@media (prefers-reduced-motion: reduce) { .da-root[data-state="LEVEL"] .da-panel--level { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .da-root .da-panel--level .da-card__rank i.is-new { animation: none; } }
 :root[data-motion="reduced"] .da-root[data-state="LEVEL"] .da-panel--level { animation: none; }
 /* Over-limit burst (AWAKENING_OVERDRIVE_20261109): the held burst key heats red; a badge counts the over-limit
    seconds down, then the exhaustion. */
@@ -1096,6 +1112,12 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-combo__then { opacity: .8; font-size: calc(15px * var(--text-scale-hud, 1)); }
 .da-btn.da-combo__set { min-height: 44px; padding: 4px 14px; font-size: calc(13px * var(--text-scale-hud, 1)); }
 .da-slot.is-blocked, .da-tbtn.is-blocked { filter: saturate(.55) brightness(.9); }
+@keyframes da-burst-key { from { filter: brightness(.9); transform: scale(1); } to { filter: brightness(1.15); transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .da-root.da-root .da-touch__buttons .da-tbtn.da-tbtn--burst.da-tbtn--burst.da-tbtn--burst { animation: none; } }
+/* A switch pressed now slips the blow (Owner 2026-12-29): a gold ring on the bench keys for as long as that is so.
+   A partner waiting in its burst keeps an orange one. */
+.da-root.da-root.da-root[data-mode="RELAY"] :is(.da-tbtn--switch, .da-tbtn--switch2).is-burst { outline: 3px solid #ff8a1f; outline-offset: 1px; }
+.da-root.da-root.da-root[data-mode="RELAY"] :is(.da-tbtn--switch, .da-tbtn--switch2).is-perfect { outline: 4px solid #ffd84a; outline-offset: 2px; }
 .da-tbtn.is-choose, .da-relay-switch.is-choose { box-shadow: 0 0 0 3px rgba(250, 204, 21, .95), 0 0 18px rgba(250, 204, 21, .55); filter: none; }
 
 .da-panel--select[data-mode="RELAY"] .da-skill__head > .da-move-icon { width: 32px; height: 32px; flex: none; }
@@ -2091,20 +2113,11 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
          reaching into the fighter sightline, and Ult sits cleanly at the outer-top crown. */
     & .da-tbtn--basic { --across: 46; --up: 44; --diameter: 72; }
     & .da-tbtn--dash { --across: 120; --up: 36; --diameter: 52; }
-    & .da-tbtn--guard { --across: 182; --up: 36; --diameter: 52;
-      isolation: isolate; border: 0; background: transparent; box-shadow: none; color: #201708; }
+    & .da-tbtn--guard { --across: 182; --up: 36; --diameter: 52; }
     & .da-tbtn--s1 { --across: 204; --up: 96; --diameter: 50; }
     & .da-tbtn--s2 { --across: 146; --up: 120; --diameter: 50; }
     & .da-tbtn--s3 { --across: 91; --up: 146; --diameter: 50; }
     & .da-tbtn--s4 { --across: 30; --up: 148; --diameter: 50; }
-    & .da-tbtn--guard::before, & .da-tbtn--guard::after {
-      content: ""; display: block; width: auto; height: auto; opacity: 1; position: absolute; inset: 0; z-index: -1; border-radius: 0;
-      transform: scale(.94);
-      clip-path: polygon(50% 0, 96% 12%, 92% 60%, 79% 80%, 50% 100%, 21% 80%, 8% 60%, 4% 12%);
-      background: #231a17;
-    }
-    & .da-tbtn--guard::after { inset: 3px 4px 5px; background: #ffd252; }
-    & .da-tbtn--guard.is-cooling::after { background: #b1ac9c; }
     & .da-tbtn--ult { --across: 208; --up: 160; --diameter: 56; }
 
     /* Compact horizontal top-right Pause + Auto utility row (Owner 2026-12-23):
@@ -2138,12 +2151,27 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     }
     & :is(.da-hud__pause, .da-hud__mode):active::before { transform: translateY(2px); }
     & :is(.da-hud__pause, .da-hud__mode) .da-control-glyph { width: 17px; height: 17px; color: var(--ax-ink); }
-    & .da-touch__buttons .da-tbtn.da-tbtn--burst {
-      --across: 158; --up: 136; --diameter: 56;
-      right: auto; left: calc(var(--da-control-left) + var(--across) * var(--unit) - var(--size) / 2);
+    /* The burst key of the auto battle, right above the stick (Owner 2026-12-29), where the left thumb already is:
+       56 px on every phone, some 20 px clear of the stick's ring. Out of sight until a burst can be called. */
+    & .da-touch__buttons .da-tbtn.da-tbtn--burst.da-tbtn--burst {
+      --size: 56px;
+      left: calc(var(--da-control-left) + 46px); right: auto; bottom: calc(var(--da-control-bottom) + 116px);
+      padding: 0; border: 0; border-radius: 0; box-shadow: none; color: #fff; opacity: 1;
+      clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+      background: var(--ax-ink);
+      animation: da-burst-key .5s var(--ease-loop) infinite alternate;
     }
-    &[data-touch-layout="leftHand"] .da-touch__buttons .da-tbtn.da-tbtn--burst {
-      left: auto; right: calc(var(--da-control-right) + var(--across) * var(--unit) - var(--size) / 2);
+    & .da-touch__buttons .da-tbtn.da-tbtn--burst.da-tbtn--burst::before {
+      content: ""; display: block; position: absolute; inset: 4px; width: auto; height: auto; opacity: 1; border: 0; border-radius: 0; transform: none;
+      clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+      background: linear-gradient(#ffd23f 0 10%, #ff8a1f 10% 80%, #a8400b 80%);
+    }
+    & .da-tbtn__burst { position: relative; max-width: 44px; font-size: calc(12px * var(--text-scale-hud, 1)); line-height: 1.05; font-weight: 900;
+      text-align: center; overflow-wrap: anywhere; text-shadow: 0 1px 0 #7c2d12, 0 0 6px #fde68a; }
+    & .da-touch__buttons .da-tbtn.da-tbtn--burst.da-tbtn--burst.is-charging { animation: none; transform: scale(1.1); filter: none; box-shadow: none; }
+    & .da-touch__buttons .da-tbtn.da-tbtn--burst.da-tbtn--burst.is-charging::before { background: radial-gradient(circle at 50% 35%, #fff4f0, #ff2d2d 55%, #7f1d1d); }
+    &[data-touch-layout="leftHand"] .da-touch__buttons .da-tbtn.da-tbtn--burst.da-tbtn--burst {
+      left: auto; right: calc(var(--da-control-right) + 46px);
     }
     & .da-touch__buttons .da-tbtn.is-cooling { transform: none; }
     & .da-touch__buttons .da-tbtn[hidden] { display: none; }
@@ -2158,9 +2186,6 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     & .da-boss__name, & .da-power-notice { text-align: left; }
     & .da-boss__name { text-shadow: 0 1px 0 #14141f, 0 0 3px #14141f; }
     & .da-boss__shield:empty { display: none; }
-    & .da-touch__buttons .da-tbtn--burst.is-ready:not([hidden]) {
-      color: #24142f; background: #efbdff; box-shadow: inset 0 2px #fff, 0 3px #91569e, 0 0 0 3px #33243b;
-    }
     &[data-state="PLAY"] .da-over-fighter { opacity: .16; }
   }
 }
@@ -2273,13 +2298,41 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-root.da-standalone[data-mode="RELAY"][data-input="mouse"] { --deck-key: 44px; }
 }
 
+/* The words of the fight, one line per side beside the clock: ours on the left, the rival's on the right. Never over a fighter,
+   and no box behind them (Owner 2026-12-29): the ink outline alone keeps them readable on any ground. */
+.da-hud__clock { position: relative; width: max-content; margin-inline: auto; }
+.da-call {
+  position: absolute; top: 50%; translate: 0 -50%; pointer-events: none; color: #fff6e6; white-space: nowrap;
+  font: 900 calc(16px * var(--text-scale-hud, 1))/1.15 "Cyber Partner Rounded", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  letter-spacing: .02em; -webkit-text-stroke: 4px #05060d; paint-order: stroke fill; text-shadow: 0 2px 0 #05060d;
+  opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s;
+}
+.da-call.is-shown { opacity: 1; visibility: visible; transition: none; }
+.da-call--own { right: calc(100% + 10px); }
+.da-call--foe { left: calc(100% + 10px); }
+.da-call[data-tone="crit"] { color: #ffd34d; }
+.da-call:is([data-tone="good"], [data-tone="heal"], [data-tone="statUp"], [data-tone="statSpeed"]) { color: #8dffb0; }
+.da-call:is([data-tone="warn"], [data-tone="statDown"], [data-tone="debuff"]) { color: #ffb48c; }
+@media (orientation: landscape) {
+  /* The rival's words stop short of its faces, however narrow the screen. */
+  .da-root.da-standalone[data-mode="RELAY"][data-input="touch"]:not(.da-gatekeeper) .da-call--foe {
+    max-width: max(74px, calc(50 * var(--cm-vw, 1vw) - var(--da-control-right) - 262px)); white-space: normal; text-wrap: balance;
+  }
+  /* On a phone the clock hung lower, where fighters walk: clock and words take the free strip at the very top. */
+  .da-root.da-root.da-standalone[data-mode="RELAY"][data-input="touch"]:not(.da-gatekeeper) .da-hud__center { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+}
+
+/* A gatekeeper's fight on a tablet: the clock stood behind the pause key; it goes just under it. */
+@media (orientation: landscape) and (min-height: 521px) {
+  .da-root.da-root.da-standalone.da-gatekeeper[data-mode="RELAY"][data-input="touch"] .da-hud__center { position: absolute; top: 56px; right: 0; left: auto; transform: none; }
+}
+
 /* Relay scoreboard: allied reserves, clock, rival reserves, pause. */
 .da-root.da-standalone[data-mode="RELAY"] .da-hud__resonance { display: none; }
 .da-root.da-standalone[data-mode="RELAY"] .da-hud__timer {
-  width: max-content; margin-inline: auto; padding: 3px 7px;
-  border: 1px solid #81765f; border-radius: 4px; background: #18202b; color: #fff4da;
-  font: 700 calc(12px * var(--text-scale-hud, 1))/1.1 system-ui;
-  font-variant-numeric: tabular-nums; letter-spacing: .04em; text-shadow: none; -webkit-text-stroke: 0;
+  width: max-content; margin-inline: auto; padding: 0; color: #fff4da;
+  font: 800 calc(16px * var(--text-scale-hud, 1))/1.1 system-ui;
+  font-variant-numeric: tabular-nums; letter-spacing: .04em; -webkit-text-stroke: 4px #05060d; paint-order: stroke fill; text-shadow: 0 2px 0 #05060d;
 }
 @media (orientation: landscape) {
   .da-root.da-standalone[data-mode="RELAY"][data-input="mouse"] {
@@ -2509,3 +2562,94 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-rescue__box[data-voice="LORD"] { border-color:#c789ff; }
 .da-rescue__box[data-voice="LORD"] strong { color:#e2acff; }
 .da-rescue__box[data-beat^="REPLY"] { color:#251a36; background:#ffdc75; border-color:white; }
+
+/* ONE_SET_20261229 (Owner: "the HUD does not belong together"). Everything on the 3v3 screen is one family:
+   a key is a round face, one ink rim and one slab; a waiting key greys under one sweep with its seconds in the middle;
+   information has no plate, only ink-outlined figures. Ours stands top left, the rival top right. */
+.da-boss__pip-face { display: none; }
+.da-root.da-root.da-root.da-standalone[data-mode="RELAY"]:not(.da-gatekeeper) {
+  & .da-boss:not([hidden]) { display: block; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+  & .da-boss :is(.da-boss__element, .da-boss__shield, .da-boss__pip-no, .da-boss__pip-hp) { display: none !important; }
+  /* Who it is stays for a screen reader; on screen its picture and its body say so. */
+  & .da-boss__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  & .da-power-notice:not([hidden]) { position: absolute; top: calc(100% + 4px); right: 0; width: max-content; }
+  & .da-boss__team { display: flex; align-items: center; justify-content: flex-end; gap: 5px; height: 36px; }
+  & .da-boss__pip {
+    position: relative; display: block; flex: none; box-sizing: border-box; width: 26px; height: 26px; padding: 0; border-radius: 50%;
+    border: 2px solid var(--ax-ink); background: #e9e6dd; filter: none; opacity: 1; overflow: visible;
+  }
+  & .da-boss__pip.is-active { width: 36px; height: 36px; border-width: 3px; background: #ffe3df; box-shadow: 0 0 0 2px var(--ax-red); margin-inline: 2px; }
+  /* Drawn once at one size; the one on the field is shown larger. */
+  & .da-boss__pip-face { display: block; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; overflow: hidden; }
+  & .da-boss__pip.is-active .da-boss__pip-face { transform: scale(1.36); }
+  & .da-boss__pip-face > * { display: block; width: 100%; height: 100%; }
+  & .da-boss__pip.is-down { background: #8b8f9c; }
+  & .da-boss__pip.is-down .da-boss__pip-face { filter: grayscale(1) brightness(.6); opacity: .7; }
+  & .da-boss__pip.is-down::after {
+    content: "×"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 900 calc(20px * var(--text-scale-hud, 1))/1 system-ui;
+    -webkit-text-stroke: 4px var(--ax-ink); paint-order: stroke fill;
+  }
+}
+@media (orientation: landscape) {
+  .da-root.da-root.da-root.da-standalone[data-mode="RELAY"][data-input="touch"] {
+    --ax-white-sh: #aab0c4;
+    /* Our two on the bench: the free corner, level with the pause key. */
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2) {
+      top: max(6px, env(safe-area-inset-top)); left: calc(var(--da-control-left) + 2px); right: auto; bottom: auto;
+    }
+    & .da-touch__buttons .da-tbtn.da-tbtn--switch2 { left: calc(var(--da-control-left) + 56px); }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2, .da-tbtn--guard, .da-tbtn--dash, .da-tbtn--skill) {
+      box-shadow: var(--ax-hl), 0 4px 0 var(--shade), 0 4px 0 3px var(--ax-ink);
+    }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--guard, .da-tbtn--dash, .da-tbtn--skill, .da-tbtn--switch, .da-tbtn--switch2):is(.is-pressed, :active) {
+      box-shadow: inset 0 2px 0 rgba(0, 0, 0, .12), 0 1px 0 var(--shade), 0 1px 0 3px var(--ax-ink);
+    }
+    /* The element is a ring inside the rim, not a bar across the picture. */
+    & .da-touch__buttons .da-tbtn--skill { background: var(--ax-white); }
+    & .da-touch__buttons .da-tbtn--skill:not(.is-cooling) { box-shadow: inset 0 0 0 4px var(--el, var(--ax-cyan)), 0 4px 0 var(--shade), 0 4px 0 3px var(--ax-ink); }
+    & .da-touch__buttons .da-tbtn--skill.is-noenergy:not(.is-cooling) { background: #c9ccd6; box-shadow: inset 0 0 0 4px #9aa0ad, 0 4px 0 var(--shade), 0 4px 0 3px var(--ax-ink); }
+    & .da-touch__buttons .da-tbtn--skill.has-icon .da-tbtn__icon { top: 50%; width: 70%; height: 70%; }
+    /* One size of picture on guard and dash, in the middle of the key. */
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--guard, .da-tbtn--dash) .da-control-glyph { top: 50%; width: 54%; height: 54%; color: var(--ax-ink); }
+    & .da-touch__buttons .da-tbtn--dash.has-pips .da-control-glyph { top: 40%; width: 46%; height: 46%; }
+    & .da-touch__buttons .da-tbtn--dash:not(.has-pips) .da-tbtn__meta { bottom: auto; }
+    /* Waiting: the same grey, the same sweep, the same seconds on every key. */
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--guard, .da-tbtn--dash, .da-tbtn--skill, .da-tbtn--switch, .da-tbtn--switch2).is-cooling {
+      background: #6b7083; transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .2), 0 1px 0 #2c2f3a, 0 1px 0 3px var(--ax-ink);
+    }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--guard, .da-tbtn--dash:not(.has-pips), .da-tbtn--skill).is-cooling .da-tbtn__meta {
+      position: absolute; inset: 0; display: grid; place-items: center; z-index: 5; background: none; color: #fff;
+      font-size: calc(18px * var(--text-scale-hud, 1)); line-height: 1; letter-spacing: 0; -webkit-text-stroke: 4px var(--ax-ink); paint-order: stroke fill; text-shadow: none;
+    }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--guard, .da-tbtn--dash).is-cooling .da-control-glyph { opacity: .3; }
+    & .da-touch__buttons .da-tbtn--dash:not(.has-pips).is-cooling .da-tbtn__cooldown { background: none; clip-path: inset(0 0 0 50%); }
+    & .da-touch__buttons .da-tbtn--dash:not(.has-pips).is-cooling.is-cool-late .da-tbtn__cooldown { clip-path: none; }
+    & .da-touch__buttons .da-tbtn--dash:not(.has-pips).is-cooling .da-tbtn__cooldown::before { opacity: 1; }
+    & .da-touch__buttons .da-tbtn__cooldown::before, & .da-touch__buttons .da-tbtn__cooldown::after { background: rgba(20, 20, 31, .42); }
+    /* A waiting friend keeps its colours: the picture lies over the sweep. */
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__avatar { width: 42px; height: 42px; z-index: 2; transform: translate(-50%, -50%); }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2):not(.is-down).is-cooling { background: #b9bdca; filter: none; opacity: 1; }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__cooldown { z-index: 1; }
+    /* Its seconds sit on the lower rim, off the face. */
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__meta:not(:empty) {
+      position: absolute; inset: auto 0 -7px; display: block; z-index: 5; padding: 0; background: none; border-radius: 0; color: #fff; text-align: center;
+      font-size: calc(17px * var(--text-scale-hud, 1)); line-height: 1; -webkit-text-stroke: 4px var(--ax-ink); paint-order: stroke fill; text-shadow: none;
+    }
+    /* Automatic and pause: round like the rest. */
+    & :is(.da-hud__pause, .da-hud__mode)::before { inset: 4px; border-width: 3px; border-radius: 50%; }
+    & .da-hud__pause::before, & .da-hud__mode:not([data-control-mode="AUTO"], [data-control-mode="COMMANDER"])::before { box-shadow: var(--ax-hl), 0 3px 0 var(--ax-white-sh), 0 3px 0 3px var(--ax-ink); }
+    & .da-hud__top { top: max(6px, env(safe-area-inset-top)); }
+    /* The stick: the same rim and the same white thumb. */
+    & .da-move-hint, & .da-stick { border: 3px solid rgba(20, 20, 31, .5); background: rgba(20, 20, 31, .22); }
+    & .da-stick__knob { background: var(--ax-white); border: 3px solid var(--ax-ink); box-sizing: border-box; box-shadow: 0 3px 0 var(--ax-white-sh), 0 3px 0 3px var(--ax-ink); }
+    & .da-move-hint .da-control-glyph { color: #fff; opacity: .9; }
+  }
+  .da-root.da-root.da-root.da-standalone[data-mode="RELAY"][data-input="touch"]:not(.da-gatekeeper) {
+    & .da-boss:not([hidden]) { top: max(10px, calc(env(safe-area-inset-top) + 4px)); left: auto; right: calc(var(--da-control-right) + 98px); width: max-content; max-width: none; }
+  }
+  .da-root.da-root.da-root.da-standalone[data-mode="RELAY"][data-state="PLAY"] {
+    & .da-tactical { top: calc(max(6px, env(safe-area-inset-top)) + 50px); right: max(12px, env(safe-area-inset-right)); width: min(calc(34 * var(--cm-vw, 1vw)), 300px); }
+    & .da-tactical__line { padding: 0; background: none; font-size: calc(12px * var(--text-scale-hud, 1)); color: #fff6e6; -webkit-text-stroke: 3px var(--ax-ink); paint-order: stroke fill; text-shadow: none; }
+    & .da-tactical__mark { display: none; }
+  }
+}

@@ -1,3 +1,4 @@
+import { createCallLine } from "./dataArenaCallLine.js";
 import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
 import { drawHoneycombGuardDome } from './dataArenaPbVfxPrimitives.js';
 import { drawnShotSocket, projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
@@ -28,7 +29,7 @@ import { wingedPartner } from '../../contracts/wingedPartners.js';
 import { getLocale } from '../../text/locale.js';
 import { canvasFonts } from '../../text/zhHans.js';
 import { voltInkRays } from "./dataArenaVoltPixelArt.js";
-import { DATA_ARENA_TERRAIN, DATA_ARENA_SCAN, DATA_ARENA_BEACON, DATA_ARENA_GRID_RULES } from "../../modes/dataArena/dataArenaConfig.js";
+import { DATA_ARENA_TERRAIN, DATA_ARENA_SCAN, DATA_ARENA_BEACON, DATA_ARENA_GRID_RULES, DATA_ARENA_STEP_SECONDS } from "../../modes/dataArena/dataArenaConfig.js";
 import { mixColor } from "../battleFx/battleFxLayer.js";
 import { oathField, oathGesture, shieldFront } from './dataArenaBossOath.js';
 import { bossWarning, LAMP_RISE } from '../../modes/dataArena/dataArenaBossFight.js';
@@ -68,6 +69,7 @@ import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '
 import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
+import { switchBody } from './dataArenaSwitchShow.js';
 import {createStarBacklights,createStarSparks,positionStarLight,paintStarHealth} from '../starBattleLook.js';
 import {lookAura} from '../../contracts/championshipContracts.js';
 import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
@@ -822,6 +824,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     flashSprite.blendMode = "add";
     flashSprite.tint = 0xffffff;
     flashSprite.visible = false;
+    let shell = null; // the edge of an armoured charge
     container.addChild(shadow, sprite, flashSprite);
     const edge=body.zoneBoss && createTierEdge(PIXI,container,sprite,state.relay.boss.tier,reducedMotion);
     if(edge) gradeAuras.add(edge);
@@ -938,6 +941,28 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       launchMuzzles(moveId=null){
         const direction = reviewedSample?.direction ?? motion?.direction ?? null;
         return projectSpeciesSalvoMuzzles(member?.speciesId, { sprite, container, moveId, direction, facing: body.facing });
+      },
+      /** The body as light: laid over the picture of this frame. */
+      whiten(share) {
+        flashSprite.visible = share > 0 && sprite.visible;
+        if (!flashSprite.visible) return;
+        flashSprite.texture = sprite.texture; flashSprite.anchor.copyFrom(sprite.anchor); flashSprite.position.copyFrom(sprite.position);
+        flashSprite.scale.copyFrom(sprite.scale); flashSprite.rotation = sprite.rotation; flashSprite.alpha = share;
+      },
+      /** A golden edge round the body while its charge has armour. */
+      armour(on, pulse = 0) {
+        if (!on) { if (shell) shell.visible = false; return; }
+        if (!shell) {
+          shell = new PIXI.Container();
+          for (let i = 0; i < 4; i++) { const part = new PIXI.Sprite(sprite.texture); part.blendMode = "add"; part.tint = 0xffc22e; shell.addChild(part); }
+          container.addChildAt(shell, container.getChildIndex(sprite));
+        }
+        shell.visible = sprite.visible; shell.alpha = .75 + .25 * pulse;
+        const wide = 3 + pulse;
+        shell.children.forEach((part, i) => {
+          part.texture = sprite.texture; part.anchor.copyFrom(sprite.anchor); part.scale.copyFrom(sprite.scale); part.rotation = sprite.rotation;
+          part.position.set(sprite.x + [wide, -wide, 0, 0][i], sprite.y + [0, 0, wide, -wide][i]);
+        });
       },
       setSequence(id, request = null) {
         if (!controller || (sequence === id && actionRequest === request)) return;
@@ -2237,7 +2262,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const up = shotRise(rise, projectile);
       if (shotOrigin && !shotFrom) shotFrom = [shotOrigin.x - projectile.x, shotOrigin.y - (projectile.y - BEAM_ELEVATION - up)];
       const [ox, oy] = shotFrom ? releaseOffset(shotFrom, elapsed - shotOrigin.born, 0.16) : [0, 0];
-      return { x: projectile.x + ox, y: projectile.y - BEAM_ELEVATION - up + oy, angle: Math.atan2(projectile.vy, projectile.vx) };
+      const now = shotAt(projectile);
+      return { x: now.x + ox, y: now.y - BEAM_ELEVATION - up + oy, angle: Math.atan2(projectile.vy, projectile.vx) };
     };
     // The move's own flying cell (a lion head, a missile, a thrown spear) is the shot itself.
     if (!entry.atlasDrawn && state.gameMode === 'RELAY' && projectile.moveId && !usesCandidateShot(projectile.moveId) && originalFx?.hasShot(projectile.moveId)
@@ -2265,7 +2291,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if (projectile.dead || !state.projectiles.includes(projectile)) return null;
         if (shotOrigin && !torsoFrom) torsoFrom = [shotOrigin.x - projectile.x, shotOrigin.y - (projectile.y - lift)];
         const [ox, oy] = torsoFrom ? releaseOffset(torsoFrom, elapsed - shotOrigin.born, 0.14) : [0, 0];
-        const point = { x: projectile.x + ox, y: projectile.y - lift + oy, angle: Math.atan2(projectile.vy, projectile.vx) };
+        const now = shotAt(projectile);
+        const point = { x: now.x + ox, y: now.y - lift + oy, angle: Math.atan2(projectile.vy, projectile.vx) };
         if (gearShot) {
           const hit = releasedActions.get(projectile.actionId)?.metalContact;
           if (hit) return gearContactPoint(point, hit);
@@ -2287,7 +2314,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const up = shotRise(rise, projectile);
         if (shotOrigin && !defaultFrom) defaultFrom = [shotOrigin.x - projectile.x, shotOrigin.y - (projectile.y - 12 - up)];
         const [ox, oy] = defaultFrom ? releaseOffset(defaultFrom, elapsed - shotOrigin.born, 0.14) : [0, 0];
-        return { x: projectile.x + ox, y: projectile.y - 12 - up + oy, launchLift, footY: projectile.y,
+        const now = shotAt(projectile);
+        return { x: now.x + ox, y: now.y - 12 - up + oy, launchLift, footY: now.y,
           waterArc: aim ? approachingTorso(projectile, aim) : null,
           gold: projectile.gold, actionId: projectile.actionId, casterId: projectile.casterId, burstIndex: projectile.burstIndex, angle: Math.atan2(projectile.vy, projectile.vx) };
       };
@@ -2456,9 +2484,23 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       makeText, numberLayer, recycle, bossCourt: Boolean(bossArt)
     });
   }
+  // 3v3 under the PB rules: words stand beside the clock, and a number pops out beside its body, on the side away from the other one.
+  const callLine = landscapeRelay && state.relayRules === 'pb' && !bossArt ? createCallLine(t) : null;
+  let callClock = 0; // the player's own time: it runs on at full speed while the fight is slowed
+  const callNow = () => callClock;
+  const foeNow = () => (state.rivals ?? []).find((r) => r.active && r.hp > 0) ?? state.rivals?.[0] ?? null;
+  function sideNear(x, y) {
+    const foe = foeNow();
+    return foe && Math.hypot(foe.x - x, foe.y - y) < Math.hypot(state.player.x - x, state.player.y - y) ? 'rival' : 'player';
+  }
+  function besideBody(x, y) {
+    const foe = foeNow(), other = sideNear(x, y) === 'rival' ? state.player : foe;
+    return (other && other.x > x ? -1 : 1) * 44;
+  }
   function damageNumber(x, y, amount, tint, key = null, blocked = false) {
     if (!(amount >= 1)) return;
-    y -= 34;
+    if (callLine) x += besideBody(x, y);
+    y -= callLine ? 4 : 34;
     const rounded = Math.round(amount);
     // 3v3 trial: every hit of one attack on one body counts up a single number (PB style), however far the number
     // has floated or the body has been pushed; it re-pops over the body on each hit.
@@ -2501,8 +2543,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const target = event.team === 'player' ? state.rivals[0] : state.player;
     if (target && !target.zoneBoss) floatText(target.x, target.y - 74, t(event.lockOn === 'homing' ? 'v2.arch.HOMING_ORB' : 'fct.lockOn'), 'warn');
   }
-  function floatText(x, y, message, tone = "info", delay = 0) {
+  function floatText(x, y, message, tone = "info", delay = 0, side = null) {
     if (!message || /HIT!$|^Clash!$|^Launch!$/.test(message)) return;
+    if (callLine) {
+      if (!/^[+−-]?\d+$/.test(message)) { callLine.say(side ?? sideNear(x, y + 70), message, tone, callNow()); return; }
+      x += besideBody(x, y); y += 30;
+    }
     // One word at a time over a body: the newest takes the place of the one shown before it. Words sent together or waiting for
     // their turn (attack up, then defense up) are one message and all stay. The combo counter already counts the hits.
     y -= 22;
@@ -2959,7 +3005,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     targets.add(contact.targetId);
     return repeat ? 1 : 0;
   }
-  const bodyCenter = (target, useWaist = false, gold = null) => () => {
+  // The player's slot stays one body through a switch: what was aimed at the one called back stays on the spot it left.
+  let playerSwitches = 0;
+  const bodyCenter = (target, useWaist = false, gold = null) => {
+    const read = readCenter(target, useWaist, gold);
+    if (target !== state.player) return read;
+    const met = playerSwitches;
+    let last = null;
+    return () => { if (met === playerSwitches || !last) last = read(); return last; };
+  };
+  const readCenter = (target, useWaist, gold) => () => {
     if (!target || target.hp <= 0) return null;
     const cv = casterView(target.id);
     const waist = useWaist && cv ? cv.waistPoint() : null;
@@ -3031,6 +3086,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
   /** Which cast a drawn windup belongs to: the caster and its action. */
   const castTagOf = (event) => event?.casterId != null && event?.actionId != null ? `${event.casterId}:${event.actionId}` : null;
+  const bodyOf = side => side === 'rival' ? (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0] : state.player;
+  const paletteOf = body => elementFx?.look?.(body?.kit?.moves?.[0])?.paletteKey ?? 'light';
   function handleEvents(events) {
     for (const event of events) {
       if (landscapeRelay && event.framing) areaActions.set(event.actionId, { event });
@@ -3391,7 +3448,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           ring(event.x, event.y - 18, isPunish ? 76 : 64, tint, 0.34);
           camera.addTrauma(isPunish ? 0.46 : 0.36);
           camera.impactPunch?.(isPunish ? 1.065 : 1.05, 0.22);
-          floatText(event.x, event.y - 84, t("fct.counter"), "crit");
+          floatText(event.x, event.y - 84, t("fct.counter"), "crit", 0, event.side);
           break;
         }
         case "ENERGY_ORB_PICKUP":
@@ -3691,7 +3748,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "COUNTER_RIPOSTE":
           if (purePixelFx) elementFx.hit?.({ x: event.x, y: event.y - 22, groundY: event.y, moveId: "dawnLance", heavy: true });
           else { ring(event.x, event.y - 20, 108, 0xc79bff, 0.42); ring(event.x, event.y - 20, 74, 0xffe066, 0.3); burst(event.x, event.y - 22, { count: 22, speed: 360, tint: 0xc79bff, life: 0.45 }); }
-          floatText(event.x, event.y - 76, t("fct.counter"), "crit");
+          floatText(event.x, event.y - 76, t("fct.counter"), "crit", 0, event.side);
           camera.addTrauma(0.38);
           triggerImpactFrame(event.x, event.y - 22, 0.068);
           break;
@@ -4031,8 +4088,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const fx = relayLook(tagger?.kit?.moves?.[0] ?? 'waterShot', event.side === 'rival' ? 'rival' : 'player');
           const tint = event.perfect ? 0xffe066 : fx.tint;
           // A filmed send-in has its own landing burst; the dash trail and hit spark would bury the newcomer.
-          const sentIn = event.sentIn === true;
-          if (tagView?.sprite && !sentIn) {
+          const sentIn = event.sentIn === true, away = Boolean(tagger?.recall?.arriving);
+          if (away && purePixelFx) elementFx.switchBeat('wave', { ...event, paletteKey: paletteOf(tagger) });
+          if (tagView?.sprite && !sentIn && !away) {
             afterimage(event.x - (tagger.facing || 1) * 44, event.y, tagger.facing, tagView.sprite, tint);
             afterimage(event.x - (tagger.facing || 1) * 22, event.y, tagger.facing, tagView.sprite, tint);
           }
@@ -4040,17 +4098,44 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             for (let i = 0; i < 3; i++) ring(event.x, event.y - 12, (event.radius ?? 135) * (0.55 + i * 0.22), tint, 0.36 + i * 0.08);
             burst(event.x, event.y - 16, { count: event.perfect ? 22 : 14, speed: event.perfect ? 340 : 250, tint, life: 0.48 });
           }
-          if (!sentIn) elementFx?.hit({ x: event.x, y: event.y - 20, groundY: event.y, moveId: tagger?.kit?.moves?.[0] ?? 'waterShot', speciesId: tagger?.speciesId, heavy: true });
+          if (!sentIn && !away) elementFx?.hit({ x: event.x, y: event.y - 20, groundY: event.y, moveId: tagger?.kit?.moves?.[0] ?? 'waterShot', speciesId: tagger?.speciesId, heavy: true });
           camera.focusBoost?.(event.perfect ? 1.22 : 1.14, 0.38);
           camera.addTrauma(event.perfect ? 0.42 : 0.25);
           hitStop = Math.max(hitStop, reducedMotion ? 0 : event.perfect ? 0.075 : 0.045);
           // In a send-in close-up the screen's switch caption already sits there; two labels would overlap.
-          if (!sentIn) floatText(event.x, event.y - 64, event.perfect ? t("relay.perfectSwitchShort") : t("relay.tagShockwave"), "crit");
+          // One line for a perfect switch: the screen's own caption already says so, with the TP it gives.
+          if (!sentIn && !(away && event.perfect)) floatText(event.x, event.y - 64, event.perfect ? t("relay.perfectSwitchShort") : t("relay.tagShockwave"), "crit", 0, event.side === 'rival' ? 'rival' : 'player');
           break;
         }
+        case "RELAY_RECALL":
+          if (purePixelFx) elementFx.switchBeat('recall', { ...event, paletteKey: paletteOf(bodyOf(event.side)) });
+          break;
+        case "RELAY_ARRIVE":
+          if (event.side === 'player') playerSwitches++;
+          if (!purePixelFx) break;
+          elementFx.switchBeat('flight', { ...event, paletteKey: paletteOf(bodyOf(event.side)) });
+          elementFx.sendIn?.({ ...event.to, paletteKey: paletteOf(bodyOf(event.side)), life: event.seconds + 0.35, landAt: event.seconds });
+          break;
+        case "RELAY_LANDED":
+          camera.addTrauma(0.24);
+          if (!purePixelFx) ring(event.x, event.y - 10, 70, 0xffffff, 0.4);
+          break;
+        case "SWITCH_DODGE":
+          if (!bodyOf(event.side)?.recall?.perfect) floatText(event.x, event.y - 78, t("fct.dodge"), "dodge", 0, event.side);
+          break;
+        case "ARMOUR_HELD":
+          if (purePixelFx) elementFx.switchBeat('held', event);
+          break;
+        case "CHARGE_BREAK":
+          if (purePixelFx) elementFx.switchBeat('broken', { ...event, paletteKey: elementFx.look?.(event.moveId)?.paletteKey ?? 'light' });
+          else ring(event.x, event.y - 20, 70, 0xffd84a, 0.3);
+          camera.addTrauma(0.3);
+          if (!reducedMotion) hitStop = Math.max(hitStop, 0.09);
+          floatText(event.x, event.y - 88, t("fct.chargeBreak"), "crit", 0, event.side);
+          break;
         case "RELAY_PERFECT_SWITCH":
           if (!purePixelFx) ring(event.x, event.y - 24, 96, 0xffe066, 0.4);
-          floatText(event.x, event.y - 84, "+25 TP", "dodge");
+          if (!purePixelFx) floatText(event.x, event.y - 84, "+25 TP", "dodge");
           break;
         case "TRI_LINK_RUSH": {
           const coreClaim = state.relay?.arena?.superCore?.claimed &&
@@ -4628,6 +4713,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
   }
 
+  /** While a switch slows the fight a shot is drawn on its way between two steps; the rules stay in steps. */
+  function shotAt(projectile) {
+    const ahead = (state.relay?.slow?.share ?? 0) * DATA_ARENA_STEP_SECONDS;
+    return ahead > 0 ? { x: projectile.x + projectile.vx * ahead, y: projectile.y + projectile.vy * ahead } : projectile;
+  }
   function relayDeployment(view, body) {
     if (!relayMode || state.relayRules !== 'pb') return;
     const opening = state.tournament?.status === 'INTRO';
@@ -4640,8 +4730,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const side = body === state.player ? 'player' : 'rival';
     const swap = film?.cues.find(c => c.kind === 'SWAP' && c.side === side);
     // A send-in: the body forms inside the light column and is whole on the landing beat.
+    if (body.recall && !swap) {
+      const ahead = (state.relay?.slow?.share ?? 0) * DATA_ARENA_STEP_SECONDS;
+      const shown = switchBody(body.recall, state.time + ahead);
+      view.container.scale.set(shown.scaleX, shown.scaleY);
+      view.container.alpha = shown.alpha;
+      view.whiten(shown.light);
+      return;
+    }
     const progress = swap ? (film.elapsed - 0.2) / (RELAY_SWAP_LAND_SECONDS - 0.2)
-      : body.recall ? 1 - (state.time - body.recall.start) / (body.recall.end - body.recall.start)
       : opening ? state.time / 0.25 : body.deployedAt != null ? (state.time - body.deployedAt) / 0.25 : 1;
     const t = clamp(progress, 0, 1);
     view.container.scale.set(0.35 + 0.65*t);
@@ -4703,13 +4800,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const performanceMs = ambientPaused ? 0 : dtMs;
     // Camera trauma decays on the display clock even as the contact cel holds.
     if (bossArt && hitStop > 0 && state.relay.boss.action !== 'DOWN') dtMs=0;
+    // A switch slows the fight (relay.slow): everything in the picture keeps its pace with it.
+    const slowed = film ? 1 : state.relay?.slow?.now ?? 1;
     // A send-in film holds the fight but its own light column (and any smoke already in the air) keeps playing.
     const swapOnly = Boolean(film?.cues.length) && film.cues.every(c => c.kind === 'SWAP');
-    const fxDt = Math.min(0.1, (film ? (swapOnly ? performanceMs : 0) : ambientPaused ? 0 : dtMs) / 1000);
+    const fxDt = Math.min(0.1, (film ? (swapOnly ? performanceMs : 0) : ambientPaused ? 0 : dtMs * slowed) / 1000);
     stepSendIns(film);
     prepareFieldedKits();
     if (film) dtMs = 0;
     if(ambientPaused)dtMs=0;
+    callClock += dtMs / 1000;
+    dtMs *= slowed;
     const realDt = Math.min(0.1, observedFrameMs / 1000);
     if (koSlowMo > 0) {
       koSlowMo = Math.max(0, koSlowMo - realDt);
@@ -4885,7 +4986,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       : state.laser.firing || player.cast || player.lunge || player.recovery > 0 ? DATA_ARENA_SEQUENCES.ATTACK
       : Math.hypot(player.vx, player.vy) > 30 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
     // No shield blink while a film holds the clock: it would freeze half-faded over the whole close-up.
-    const blink = !reducedMotion && player.invulnerable > 0 && player.state !== "DASH" && !isOwnSpecial(player.cast?.moveId) && !film?.cues.some(c => c.side === "player") && Math.floor(elapsed * 14) % 2 === 0;
+    const blink = !reducedMotion && player.invulnerable > 0 && !player.recall && player.state !== "DASH" && !isOwnSpecial(player.cast?.moveId) && !film?.cues.some(c => c.side === "player") && Math.floor(elapsed * 14) % 2 === 0;
     const sink = player.state === "FALLING" ? clamp(player.stateTime / 0.7, 0, 1) : 0;
     const rivalNow = state.rivals.find((rival) => rival.active !== false && rival.hp > 0) ?? null;
     const playerFlight = updateFlight('player', player, playerView, rivalNow, Boolean(rescue || riding));
@@ -4904,6 +5005,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       sprite.y=-rescue.lift-k*(box.y+box.height-sprite.anchor.y*tex.orig.height)*sprite.scale.y;
     }
     else relayDeployment(playerView, player);
+    playerView.armour(Boolean(player.cast?.armour), reducedMotion ? 0 : .5 + .5 * Math.sin(elapsed * 9));
     if (landscapeRelay) {
       placeVitals(vitals[0], playerView, rescue ? null : player, viewport, realDt);
       vitals[1].rect = null;
@@ -4972,6 +5074,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { flight: rivalFlight, x: rescue?.bx ?? rival.x, y: rescue?.by ?? rival.y, facing: rescue ? -1 : rival.facing, flash: rival.zoneBoss && rival.hp<=0 ? 0 : rival.hitFlash, alpha: rival.invulnerable > 0 && !isOwnSpecial(rival.cast?.moveId) && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
       carryBody(actorView, rival);
       relayDeployment(actorView, rival);
+      actorView.armour(Boolean(rival.cast?.armour), reducedMotion ? 0 : .5 + .5 * Math.sin(elapsed * 9));
       if (!rescue && rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<GATEKEEPER_HEIGHT*.41 &&
           state.player.y<rival.y && state.player.y>rival.y-GATEKEEPER_HEIGHT) actorView.container.alpha=.64;
       if (landscapeRelay && !rival.zoneBoss && rival.active !== false && rival.hp > 0) placeVitals(vitals[1], actorView, rival, viewport, realDt);
@@ -5097,9 +5200,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const lift = (projectile.kind === "TIDE" ? 18 : 12) + up;
       if (entry.origin) { entry.from = [entry.origin.x - projectile.x, entry.origin.y - (projectile.y - lift)]; entry.fromBorn = entry.origin.born; entry.origin = null; }
       const [ox, oy] = releaseOffset(entry.from, elapsed - entry.fromBorn);
-      entry.sprite.position.set(projectile.x + ox, projectile.y - lift + oy);
-      entry.glow.position.set(projectile.x + ox, projectile.y - lift + oy);
-      entry.shadow.position.set(projectile.x + ox, projectile.y);
+      const now = shotAt(projectile);
+      entry.sprite.position.set(now.x + ox, now.y - lift + oy);
+      entry.glow.position.set(now.x + ox, now.y - lift + oy);
+      entry.shadow.position.set(now.x + ox, now.y);
       if (projectile.kind === "SHARD") entry.sprite.alpha = 0.55 + 0.45 * clamp(projectile.hp / 26, 0, 1);
       else entry.sprite.alpha = 1;
       if (projectile.kind !== "ORB") entry.sprite.rotation = Math.atan2(projectile.vy, projectile.vx);
@@ -5839,6 +5943,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       return bounds;
     },
     floatText,
+    /** The word a side has beside the clock now; undefined where words still stand over the fighters. */
+    callWord: (side) => callLine ? callLine.read(side, callNow()) : undefined,
     damageNumber,
     setShake(enabled) { camera.setShake(enabled); },
     setAimGuide(guide) { aimGuide = guide; },

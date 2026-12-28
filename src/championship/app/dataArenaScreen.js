@@ -70,6 +70,7 @@ import { loadOriginalVfxCellArt } from '../presentation/vfx/originalVfxCellArt.j
 import { dataArenaEntries, dataArenaEntryUsable, dataArenaPartnerPower } from '../modes/dataArena/dataArenaEligibility.js';
 import { partnerTendencyText } from '../contracts/productPartnerTendency.js';
 import { createResultCard } from "./ui/resultCard.js";
+import { createPageMotion } from "./ui/pageMotion.js";
 import { newsText } from "../text/newsText.js";
 import { ACTION_PORTRAIT_SEQUENCES, createActionPortrait, setActionPortrait, warmActionPortraits } from "../presentation/juicy/actionPortrait.js";
 import { loadReviewedDomFrames } from "../presentation/reviewedSelection.js";
@@ -121,6 +122,20 @@ const MODE_GLYPHS = Object.freeze({
   RELAY: "M13 2 5 13h6l-2 9 9-12h-6l1-8z",
   // SURVIVAL: the closing storm ring around a safe circle, with four inward ticks.
   SURVIVAL: "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7M12 0v4M12 20v4M0 12h4M20 12h4"
+});
+// The pictures on the upgrade cards: the game's own item, talent and skill card icons, and how each one moves.
+const PICK_ART = "assets/production/ui/";
+const PICK_ICON = `${PICK_ART}skill-cards-r1/basic.focus_128.webp`;
+const PICK_LOOKS = Object.freeze({
+  skillAmp: { look: "power", icon: `${PICK_ART}skill-cards-r1/commander.critDrill_128.webp` },
+  relayBarrage: { look: "power", icon: `${PICK_ART}ui-icons-r2/campfire.webp` },
+  coolingChip: { look: "time", icon: `${PICK_ART}ui-icons-r2/snow.webp` },
+  relayRapid: { look: "time", icon: `${PICK_ART}ui-icons-r1/waiting.webp` },
+  relayThunder: { look: "thunder", icon: `${PICK_ART}ui-icons-r2/lightning.webp` },
+  phaseDash: { look: "speed", icon: `${PICK_ART}skill-cards-r1/commander.charge_128.webp` },
+  relayGale: { look: "speed", icon: `${PICK_ART}talent-icons-r1/hunter.swift_96.webp` },
+  swiftStep: { look: "speed", icon: `${PICK_ART}talent-icons-r1/hunter.swift_96.webp` },
+  patch: { look: "heal", icon: `${PICK_ART}skill-cards-r1/basic.firstAid_128.webp` }
 });
 function glyph(path, className = "da-glyph") {
   const svg = svgElement("svg");
@@ -778,7 +793,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const switchButton = button("da-tbtn da-tbtn--switch", t("relay.switch"), () => {}, signal);
   const switchButton2 = button("da-tbtn da-tbtn--switch2", t("relay.switch"), () => {}, signal);
   // The player's call for a full burst gauge, beside the switch (awakening raising, 2026-11-02).
-  const burstButton = button("da-tbtn da-tbtn--burst", t("relay.touch.burst"), () => {}, signal);
+  const burstButton = button("da-tbtn da-tbtn--burst", '', () => {}, signal);
+  burstButton.append(el('span', 'da-tbtn__burst', t('relay.touch.burst')));
+  // It comes up over the stick: a thumb already there must not set it off.
+  let burstShownAt = 0, burstShown = false;
+  const burstCanBePressed = () => performance.now() - burstShownAt >= 300;
   const ultButton = button("da-tbtn da-tbtn--ult", t("touch.ult"), () => {}, signal);
   const skillButtons = [0, 1, 2, 3].map((slot) => button(`da-tbtn da-tbtn--skill da-tbtn--s${slot + 1}`, String(slot + 2), () => {}, signal));
   // A tapped skill auto-aims at the nearest visible rival; a held one is pointed by hand (see aimGuide).
@@ -795,7 +814,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // The burst key: a tap bursts, a long press or a double tap goes over the limit (AWAKENING_OVERDRIVE_20261109).
     if (key === "burst") signal.addEventListener("abort", bindOverLimitPress(node, { holdMs: OVER_LIMIT_RULES.holdMs, doubleTapMs: OVER_LIMIT_RULES.doubleTapMs,
       tapSlop: e => gameMode === "RELAY" && e.pointerType === "touch" && !isPortrait() ? 12 : null,
-      ready: () => root.dataset.state === "PLAY", onStandard: () => { latch.burst = true; tick(); }, onOverLimit: () => { latch.overLimit = true; tick(); } }), { once: true });
+      ready: () => root.dataset.state === "PLAY" && burstCanBePressed(), onStandard: () => { latch.burst = true; tick(); }, onOverLimit: () => { latch.overLimit = true; tick(); } }), { once: true });
     else node.addEventListener("pointerdown", (event) => { event.preventDefault(); event.stopPropagation(); if (root.dataset.state === "PLAY") {
       if (aimed) holds.set(event.pointerId, { key, ox: event.clientX, oy: event.clientY, aim: null }); else { fire(); tick(); }
       node.setPointerCapture?.(event.pointerId); node.classList.add("is-pressed"); } }, { signal });
@@ -946,7 +965,23 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const s=safeProbe.getBoundingClientRect(), over=value=>Math.max(0,value);
     scene.setControls(boxes, s.width ? {left:over(s.left-rect.left)*sx,right:over(rect.right-s.right)*sx,top:over(s.top-rect.top)*sy,bottom:over(rect.bottom-s.bottom)*sy} : null);
   }
+  /** The words of the fight: ours on the left of the clock, the rival's on the right, one line each. */
+  function showCalls() {
+    for (const side of ['player', 'rival']) {
+      const node = hudRefs.calls?.[side];
+      if (!node) continue;
+      const word = root.dataset.state === "PLAY" ? scene?.callWord?.(side) : null, id = word ? String(word.id) : "";
+      if (node.dataset.word === id) continue;
+      node.dataset.word = id;
+      if (!word) { node.classList.remove("is-shown"); continue; }
+      node.textContent = word.message;
+      node.dataset.tone = word.tone;
+      node.classList.add("is-shown");
+      if (!reducedMotion) node.animate?.([{ transform: `translateX(${side === 'player' ? -14 : 14}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 120, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+  }
   function revealFightersUnderHud() {
+    showCalls();
     if (gameMode !== "RELAY" || root.dataset.state !== "PLAY" || isPortrait()) return;
     const now = performance.now();
     if (now >= measureControlsAt) {
@@ -997,7 +1032,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.objective = el("div", "da-hud__objective");
     hudRefs.hitTelemetry = el("div", "da-hud__hit");
     hudRefs.hitTelemetry.hidden = true;
-    center.append(hudRefs.timer, hudRefs.suddenDeath, hudRefs.phase, hudRefs.objective);
+    hudRefs.calls = { player: el("div", "da-call da-call--own"), rival: el("div", "da-call da-call--foe") };
+    const clock = el("div", "da-hud__clock");
+    clock.append(hudRefs.calls.player, hudRefs.timer, hudRefs.calls.rival);
+    center.append(clock, hudRefs.suddenDeath, hudRefs.phase, hudRefs.objective);
     // STAGE_MECHANICS_20261215: the stage's rule stays named on the HUD for the whole fight.
     if (campaign?.mechanic && campaign.mechanicLabel) {
       hudRefs.mechanic = el("div", "da-hud__weather da-hud__mechanic");
@@ -1035,7 +1073,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.bossTeam = el("span", "da-boss__team");
     hudRefs.bossTeamRows = [0, 1, 2].map((index) => {
       const pip = el("span", "da-boss__pip");
-      pip.append(el("span", "da-boss__pip-no", String(index + 1)), el("span", "da-boss__pip-hp"));
+      pip.append(el("span", "da-boss__pip-no", String(index + 1)), el("span", "da-boss__pip-hp"), el("span", "da-boss__pip-face"));
       return pip;
     });
     hudRefs.bossTeam.append(...hudRefs.bossTeamRows);
@@ -1382,6 +1420,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             node.classList.toggle('is-down', Number(hpShare) <= 0);
             node.children[1].style.setProperty('--hp', hpShare);
           }, `${rm.active ? 1 : 0}|${rShare}`);
+          if (!bossStage) put(`bossFace${idx}`, hudRefs.bossTeamRows[idx], (node, speciesId) => {
+            if (speciesId) setActionPortrait(node.children[2], speciesId, { still: true, lazy: false, snug: true, centred: true, crop: 1.12 });
+          }, rm.speciesId ?? '');
         });
       }
       // The stage's rule stands in full under the clock as the fight opens, then folds to its name.
@@ -1395,6 +1436,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         put(key, node, (n, value) => { const [phase, fill] = value.split('|'); n.dataset.burst = phase; n.hidden = phase === 'none'; n.style.setProperty('--burst', fill);
           n.classList.toggle('is-ready', phase === 'READY'); }, `${burstState}|${burstFill}`);
       burstButton.hidden = !snap.kit.burstReady;
+      if (burstShown !== snap.kit.burstReady) { burstShown = snap.kit.burstReady; burstShownAt = performance.now(); }
       hudRefs.burst.classList.toggle('da-unavailable', !snap.kit.burstReady);
       // The over-limit countdown, then the exhaustion it may end in.
       const overState = own?.phase === 'BURST' && own.overLimit ? 'over' : own?.phase === 'EXHAUSTED' ? 'exhausted' : 'none';
@@ -1433,11 +1475,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const down = member.hp <= 0;
         const counters = !down && Boolean(rivalElement && ((memberTaxElement && elementMultiplierPercent(memberTaxElement, rivalElement) > 100) || (elKey === 'nature' && rivalElement === 'WATER')));
         // Owner 2026-11-30 (portrait declutter): a bench key shows only what stops a switch - KO or the wait.
-        const metaText = down ? 'KO' : cooldown > 0 ? `${Math.ceil(cooldown)}s` : '';
+        // A burst waits on the bench: its seconds stand still there and are shown between two switches.
+        const waiting = !down && member.burst?.phase === 'BURST' && member.burst.left != null ? Math.ceil(member.burst.left) : 0;
+        const metaText = down ? 'KO' : cooldown > 0 ? `${Math.ceil(cooldown)}s` : waiting ? `${waiting}s` : '';
         const coolShare = down ? 1 : Math.round(cooldown / DATA_ARENA_RELAY.switchCooldown * 40) / 40;
         put(`tswitch_${btnIdx}`, btn, (node, value) => {
           const [slotStr, nameStr, metaStr, hpStr, downStr, advStr, elStr, artUrl, chooseStr] = value.split('|');
           node.dataset.targetSlot = slotStr;
+          node.classList.toggle('is-burst', waiting > 0);
+          node.classList.toggle('is-perfect', snap.kit.perfectSwitch && !down);
           node.dataset.element = elStr;
           node.dataset.advantage = advStr;
           node.classList.toggle('is-down', downStr === '1');
@@ -1449,8 +1495,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           node.querySelector('.da-tbtn__reserve')?.style.setProperty('--reserve-hp', hpStr);
           // The switch key's round avatar: the partner's own body (artUrl carries its species).
           const avatar = node.querySelector('.da-tbtn__avatar');
-          if (avatar && artUrl) setActionPortrait(avatar, artUrl, { still: true, lazy: false, floor: 0 });
-        }, `${slotNo}|${pName}|${metaText}|${hpShare}|${down ? 1 : 0}|${counters ? 1 : 0}|${elKey}|${pArt}|${choosing ? 1 : 0}`);
+          if (avatar && artUrl) setActionPortrait(avatar, artUrl, { still: true, lazy: false, snug: true, centred: true, crop: 1.12 });
+        }, `${slotNo}|${pName}|${metaText}|${hpShare}|${down ? 1 : 0}|${counters ? 1 : 0}|${elKey}|${pArt}|${choosing ? 1 : 0}|${waiting ? 1 : 0}${snap.kit.perfectSwitch ? 1 : 0}`);
         put(`tswitchCool_${btnIdx}`, btn, (node, value) => setCool(node, value), coolShare);
       });
     } else if (objective.id === "SURVIVAL") {
@@ -1491,7 +1537,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     put("ride", hudRefs.ride, (node, v) => { node.textContent = t(v[0] === "1" ? "hud.dismount" : "hud.ride"); node.classList.toggle("is-cooling", v[2] === "0"); }, riding ? "1|1" : `0|${rideReady ? 1 : 0}`);
     if (touchActive) {
       put("tdash", dashButton, (node, v) => node.classList.toggle("is-cooling", !v), dashReady);
-      if (gameMode === 'RELAY') put('tdashPips', dashButton.querySelector('.da-tbtn__meta'), text, pips);
+      if (gameMode === 'RELAY') {
+        // One dash reads like the guard: a sweep and its seconds. Dots only when there is more than one to count.
+        const counted = p.dashMax > 1, wait = dashReady ? 0 : Math.max(0, p.dashRecharge);
+        put('tdashCount', dashButton, (node, v) => node.classList.toggle('has-pips', v), counted);
+        put('tdashCool', dashButton, (node, v) => setCool(node, v), Math.round(wait / Math.max(.1, p.dashWait) * 40) / 40);
+        put('tdashPips', dashButton.querySelector('.da-tbtn__meta'), text, counted ? pips : wait > 0 ? String(Math.ceil(wait)) : '');
+      }
       put("tsurge", surgeButton, (node, v) => { node.classList.toggle("is-cooling", v > 0); setCool(node, v.toFixed(2)); }, Math.round(surgeShare * 50) / 50);
       put("tride", rideButton, (node, v) => { node.firstChild.textContent = t(v[0] === "1" ? "hud.dismount" : "touch.ride"); node.classList.toggle("is-cooling", v[2] === "0"); }, riding ? "1|1" : `0|${rideReady ? 1 : 0}`);
     }
@@ -1613,11 +1665,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   //  3. one tactical line under the rival strip: at most one at a time, a
   //     repeat within 1.8 s counts up (×2) instead of stacking a second line.
   const toastThrottle = new Map();
-  function toast(message, { x = null, y = null, tone = "info", key = message, gap = 900 } = {}) {
+  function toast(message, { x = null, y = null, tone = "info", key = message, gap = 900, side = null } = {}) {
     const now = performance.now();
     if (now - (toastThrottle.get(key) ?? -1e9) < gap) return;
     toastThrottle.set(key, now);
-    if (x !== null && scene?.floatText) scene.floatText(x, y, message, tone);
+    if (x !== null && scene?.floatText) scene.floatText(x, y, message, tone, 0, side);
     else tactical(message, { tone, key });
   }
   const TACTICAL_MERGE_MS = 1800;
@@ -1893,7 +1945,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     for (const event of events) {
       switch (event.type) {
         // A filmed send-in (public 3v3) chimes and booms on its own landing beat in the scene.
-        case 'RELAY_SWITCH': dropCommands(); buildHud(); if (!relayFilmed()) fightSound(event, () => audio?.play('capture')); toast(t('relay.switched'), { x: event.x, y: event.y - 70, tone: 'good', key: 'relay-switch' }); break;
+        case 'RELAY_SWITCH': dropCommands(); buildHud(); if (!relayFilmed() && sim.getState().relayRules !== 'pb') fightSound(event, () => audio?.play('capture')); toast(t('relay.switched'), { x: event.x, y: event.y - 70, tone: 'good', key: 'relay-switch' }); break;
+        case 'RELAY_RECALL': fightSound(event, () => audio?.play('dash')); if (sim.getState().relay?.slow) audio?.fight?.play('slowin', { gain: .8 }); break;
+        case 'RELAY_ARRIVE': case 'RELAY_LANDED': fightSound(event, () => audio?.play('capture')); break;
+        case 'CHARGE_BREAK': fightSound(event, () => audio?.play('warn')); break;
         case 'RELAY_TAG_BURST': if (!relayFilmed()) fightSound(event, () => audio?.playMove({ archetype: 'SHOCKWAVE_RING', element: 'light' })); break;
         case 'GUARD_START': fightSound(event, () => audio?.playMove({ archetype: 'PROTECT_COUNTER', element: 'light' })); break;
         case 'GUARD_BLOCK': fightSound(event, () => audio?.playImpact({ guarded: true })); break;
@@ -2024,7 +2079,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           break;
         case 'RELAY_CHOOSE': fightSound(event, () => audio?.play('warn')); banner(t('relay.choose', { seconds: event.seconds ?? 3 }), 'warn', 2400); break;
         case 'TRAINER_CALLOUT': if (relayTrial && event.ultimate) break; tactical(t('relay.callout', { move: moveName(event.moveId) }), { tone: 'good', key: `callout-${event.moveId}`, ms: 1300 }); break;
-        case 'RELAY_PERFECT_SWITCH': fightSound(event, () => audio?.play('perfect')); toast(t('relay.perfectSwitch'), { x: event.x, y: event.y - 84, tone: 'crit', key: 'perfect-switch', gap: 400 }); break;
+        case 'RELAY_PERFECT_SWITCH': fightSound(event, () => audio?.play('perfect')); toast(t('relay.perfectSwitchShort'), { x: event.x, y: event.y - 84, tone: 'crit', key: 'perfect-switch', gap: 400, side: event.side === 'rival' ? 'rival' : 'player' }); break;
         case 'TRI_LINK_RUSH': fightSound(event, () => audio?.play('roar')); banner(t('relay.triLink'), 'good', 1800); break;
         case 'SUPER_CORE_WARNING': fightSound(event, () => audio?.play('warn')); tactical(t('arena.SUPER_CORE.warn'), { tone: 'warn', ms: 2400 }); break;
         case 'SUPER_CORE_ACTIVE': fightSound(event, () => audio?.play('level')); tactical(t('arena.SUPER_CORE.active'), { tone: 'good', ms: 2400 }); break;
@@ -2048,7 +2103,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           banner(who ? t('relay.rivalIntro', { name: who }) : style ? t(`relay.style.${style}`) : t('relay.ready'), 'phase', 2200); rivalTemper(); break;
         }
         // 3v3 trial move chains: the count over the caster, numbers first.
-        case 'CHAIN': toast(t('fct.chain', { count: event.count }), { x: event.x, y: event.y - 96, tone: event.side === 'player' ? 'crit' : 'warn', key: `chain-${event.side}`, gap: 120 });
+        case 'CHAIN': toast(t('fct.chain', { count: event.count }), { x: event.x, y: event.y - 96, tone: event.side === 'player' ? 'crit' : 'warn', key: `chain-${event.side}`, gap: 120, side: event.side });
           fightSound(event, () => audio?.playImpact?.({ amount: 18 + 6 * (event.count ?? 2), effectiveness: 'super', element: null, pan: 0 })); break;
         case 'RELAY_RIVAL': fightSound(event, () => audio?.play('warn')); tactical(t('relay.rival'), { tone: 'warn', key: 'relay-rival' }); rivalTemper(); break;
         // A rival swapping mid-fight names the incoming temper too (ARENA_PERSONALITY_20261201).
@@ -2963,17 +3018,17 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // The room key's painter holds the whole list of the lobby: kept through a match it was some 100 MB of pictures.
   function leaveSelect() { selectLife?.abort(); selectLife = null; paintRoomKey = null; }
   signal.addEventListener("abort", leaveSelect, { once: true });
-  function showOverlay(panel, life = null) {
+  function showOverlay(panel, life = null, rise = true) {
     if (life !== selectLife) leaveSelect();
     overlay.replaceChildren(panel);
     overlay.hidden = false;
-    if (!reducedMotion && quality !== 'low') panel.animate?.(
+    if (rise && !reducedMotion && quality !== 'low') panel.animate?.(
       [{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'translateY(0)'}],
       {duration:180, easing:'cubic-bezier(.2,.8,.2,1)'});
     const first = panel.querySelector("[data-autofocus]") ?? panel.querySelector("button");
     first?.focus({ preventScroll: true });
   }
-  function hideOverlay() { leaveSelect(); overlay.hidden = true; overlay.replaceChildren(); dropResultCard(); }
+  function hideOverlay() { leaveSelect(); endPick(); overlay.hidden = true; overlay.replaceChildren(); dropResultCard(); }
 
   // Select (Owner 2026-11-02, one page since 2026-12-24): a fixed head and the three seats, a scrolling body (the
   // chosen seat's moves, every usable partner) and a fixed action bar. No native <select>: the stage tabs and the
@@ -4069,65 +4124,102 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     showOverlay(panel);
   }
 
+  // UPGRADE_PICK_20261229 (Owner: the pick after a win was still the first version and looked like another game). It is
+  // built like every other page now: the dotted purple stage, the outlined page title, ticket cards with a pill on the
+  // upper edge, the game's own icons and pageMotion.js. The field stays in sight behind it.
+  let pickMotion = null;
+  function endPick() { pickMotion?.dispose(); pickMotion = null; }
+  signal.addEventListener("abort", endPick, { once: true });
   function showLevelUp(options) {
     root.dataset.state = "LEVEL";
     releaseInputs();
-    const panel = el("div", "da-panel da-panel--level");
-    const tournament = sim.getSnapshot().tournament;
-    if (campaign) {
-      // A Journey zone stage: its own guards and lead, the next one up after this pick.
-      panel.append(el("h2", "da-title", t("bracket.heading")));
-      const bracket = el("ol", "da-bracket"), current = sim.getState().relay?.enemyIndex ?? 0;
-      campaignTeam.forEach((rival, index) => {
-        const name = campaignCast[index]?.name ?? "";
-        const item = el("li", `da-bracket__step${index < current ? " is-done" : ""}${index === current ? " is-next" : ""}`,
-          index < current ? t("bracket.done", { name }) : index === current ? t("bracket.next", { name }) : name);
-        if (index === campaignTeam.length - 1) item.appendChild(el("span", "da-bracket__tag", t("bracket.final")));
-        bracket.appendChild(item);
-      });
-      panel.appendChild(bracket);
-    } else if (tournament) {
-      panel.append(el("h2", "da-title", t("bracket.heading")));
+    endPick();
+    const motion = pickMotion = createPageMotion({ reduced: reducedMotion });
+    const panel = el("div", "da-panel da-panel--level"), openedAt = performance.now();
+    const snap = sim.getSnapshot(), tournament = snap.tournament;
+    const head = el("div", "da-pick__head"), title = el("h2", "da-title");
+    // "You advance! Choose an upgrade": the shout is the title, the rest stands beside it.
+    const [, shout, ask] = /^(.*?[！!])\s*(.+)$/.exec(t(campaign || tournament ? "bracket.heading" : "level.heading")) ?? [null, t("level.heading"), ""];
+    title.append(el("span", "da-pick__shout", shout), document.createTextNode(" "), el("span", "da-pick__ask", ask));
+    head.append(title);
+    if (campaign || tournament) {
+      const steps = campaign
+        ? campaignTeam.map((rival, index) => ({ name: campaignCast[index]?.name ?? "", speciesId: rival.speciesId, done: index < (snap.relay?.enemyIndex ?? 0), next: index === (snap.relay?.enemyIndex ?? 0) }))
+        : tournament.order.map((rivalId, index) => ({ name: rivalName(rivalId), speciesId: null, done: tournament.results.some((entry) => entry.round === index && entry.won), next: index === tournament.round + 1 }));
+      const team = snap.relay?.rivalTeam;
       const bracket = el("ol", "da-bracket");
-      tournament.order.forEach((rivalId, index) => {
-        const done = tournament.results.some((entry) => entry.round === index && entry.won);
-        const next = index === tournament.round + 1;
-        const item = el("li", `da-bracket__step${done ? " is-done" : ""}${next ? " is-next" : ""}`,
-          done ? t("bracket.done", { name: rivalName(rivalId) }) : next ? t("bracket.next", { name: rivalName(rivalId) }) : rivalName(rivalId));
-        if (index === tournament.order.length - 1) item.appendChild(el("span", "da-bracket__tag", t("bracket.final")));
+      steps.forEach((step, index) => {
+        // Who fell is what the fight says: the rival also swaps, so the order alone does not tell.
+        const down = team?.[index] ? team[index].hp <= 0 : step.done;
+        const item = el("li", `da-bracket__step${down ? " is-done" : ""}${step.next ? " is-next" : ""}`);
+        if (step.speciesId) {
+          const face = el("span", "da-pick__face");
+          setActionPortrait(face, step.speciesId, { still: true, lazy: false, snug: true, centred: true, crop: 1.12 });
+          item.append(face);
+        }
+        item.append(el("span", "da-pick__who", down ? t("bracket.done", { name: step.name }) : step.next ? t("bracket.next", { name: step.name }) : step.name));
         bracket.appendChild(item);
       });
-      panel.appendChild(bracket);
-    } else panel.append(el("h2", "da-title", t("level.heading")), el("p", "da-note", t("level.hint")));
+      head.append(bracket);
+    }
+    panel.append(head);
     const cards = el("div", "da-cards");
+    let picked = false;
     options.forEach((id, index) => {
       const upgrade = dataArenaUpgrade(id);
-      const [name, effect] = t(`up.${id}`).split(/\s*[｜|]\s*/);
+      const [name, effect = ""] = t(`up.${id}`).split(/\s*[｜|]\s*/);
       const preview = previewDataArenaUpgrade(sim.getState().upgrades, id);
       const card = button(`da-card da-card--${upgrade.track.toLowerCase()}`, "", () => {
-        if (root.dataset.state !== 'LEVEL' || !sim.choose(id)) return;
+        // A tap still meant for the fight must not pick a card.
+        if (picked || performance.now() - openedAt < 350 || root.dataset.state !== "LEVEL" || !sim.choose(id)) return;
         replayRecorder?.pick(id);
+        picked = true;
         for (const control of cards.children) control.disabled = true;
         audio?.play("ui");
-        if (sim.getState().mode === "PLAY") { hideOverlay(); root.dataset.state = "PLAY"; }
+        card.classList.add("is-picked");
+        const close = () => {
+          if (signal.aborted || pickMotion !== motion) return;
+          endPick();
+          if (sim.getState().mode === "PLAY") { hideOverlay(); root.dataset.state = "PLAY"; if (document.hidden) togglePause(true); }
+        };
+        // The chosen card comes forward, the others fall away, then the fight goes on.
+        if (motion.reduced) { close(); return; }
+        motion.take(card, [...cards.children].filter((other) => other !== card), panel).then(close);
       }, signal);
-      card.append(el("span", "da-card__key", String(index + 1)), el("span", "da-card__track", t(`level.track.${upgrade.track}`)),
-        el("strong", "da-card__name", name), el("span", "da-card__effect", effect ?? ""),
-        el("span", "da-card__rank", Number.isFinite(upgrade.max) ? t('level.change', {before:preview.before, after:preview.after, max:upgrade.max}) : ""));
       card.dataset.upgrade = id;
-      const values = el('span', 'da-card__preview');
-      for (const effect of preview.effects) {
-        const format = value => effect.kind === 'toggle' ? t(value ? 'pause.on' : 'pause.off')
-          : `${value > 0 ? '+' : ''}${Number((value * (effect.kind === 'percent' ? 100 : 1)).toFixed(2))}${effect.kind === 'percent' ? '%' : ''}`;
-        values.append(el('span', '', `${t(`effect.${effect.key}`)}: ${format(effect.before)} → ${format(effect.after)}`));
+      card.dataset.look = PICK_LOOKS[id]?.look ?? upgrade.track.toLowerCase();
+      const art = el("span", "da-pick__art"), picture = el("img", "da-pick__icon");
+      picture.src = PICK_LOOKS[id]?.icon ?? PICK_ICON; picture.alt = ""; picture.addEventListener("error", () => picture.remove(), { once: true });
+      art.append(picture);
+      // "+20%" large, what it is for in small.
+      const figure = /[+−×-]?\s?\d+(?:\.\d+)?%?/.exec(effect)?.[0]?.trim() ?? "";
+      const what = figure ? effect.replace(figure, " ").replace(/\s+/g, " ").trim() : effect;
+      card.classList.toggle("has-figure", Boolean(figure));
+      card.append(el("span", "da-card__track", name), art);
+      if (figure) card.append(el("strong", "da-card__figure", figure));
+      card.append(el("span", "da-card__effect", what));
+      const rank = el("span", "da-card__rank");
+      if (Number.isFinite(upgrade.max)) {
+        for (let level = 1; level <= upgrade.max; level++) rank.append(el("i", level <= preview.before ? "is-on" : level === preview.after ? "is-new" : ""));
       }
-      values.append(el('small', '', t(id === 'patch' ? 'level.healNow' : 'level.bonusNote')));
-      card.append(values);
+      card.append(rank);
+      card.setAttribute("aria-label", [`${name}: ${effect}`, Number.isFinite(upgrade.max) ? t("level.change", { before: preview.before, after: preview.after, max: upgrade.max }) : t("level.healNow")].join(", "));
+      if (!touchActive) card.append(el("span", "da-card__key", String(index + 1)));
       if (index === 0) card.dataset.autofocus = "1";
       cards.appendChild(card);
     });
     panel.appendChild(cards);
-    showOverlay(panel);
+    showOverlay(panel, null, false);
+    motion.sweep(overlay);
+    motion.title(title);
+    motion.deal(head.querySelectorAll(".da-bracket__step"), { delay: 120, step: 60 });
+    motion.deal(cards.children, { delay: 180, step: 80 });
+    [...cards.children].forEach((card, index) => {
+      const icon = card.querySelector(".da-pick__icon");
+      motion.slam(card.querySelector(".da-card__figure"), { delay: 520 + index * 80 });
+      motion.idle(icon, card.dataset.look, { delay: 700 + index * 160 });
+      motion.shine(card, { delay: 900 + index * 420 });
+    });
   }
 
   function togglePause(force = null) {
@@ -4562,7 +4654,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           /** 3v3 trial check: knock the active fighter out (the choose window and bench keys can be looked at). */
           faint() { const st = sim?.getState(); if (!st?.player) return false; st.player.hp = 0; return true; },
           /** Burst filming: make the active fighter's planned burst ready (false when it has no plan). */
-          burstReady() { const st = sim?.getState(); const burst = st?.relay?.team?.[st.relay.active]?.burst; if (!burst) return false; burst.gauge = 100; burst.phase = "READY"; return true; },
+          burstReady() { const st = sim?.getState(); const burst = st?.relay?.team?.[st.relay.active]?.burst; if (!burst) return false; burst.gauge = 100; burst.phase = "READY"; if (st.relay.meters) st.relay.meters.player.gauge = 100; return true; },
           /** Film state: the running performance cues (EVOLVE, SWAP, POWER) and how far in. */
           film() { const film = sim?.getState()?.relay?.performance; return film ? { elapsed: film.elapsed, cues: film.cues.map(({ kind, side, duration }) => ({ kind, side, duration })) } : null; },
           /** Hand the player's fighter an input for the next step (walk, dash or guard answers). */

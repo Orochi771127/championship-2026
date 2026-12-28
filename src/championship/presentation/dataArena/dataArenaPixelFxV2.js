@@ -1,4 +1,5 @@
 import { createBeamDress } from "./dataArenaBeamDress.js";
+import { createSwitchShow } from "./dataArenaSwitchShow.js";
 import { createReadableEffects, mergeReadable, readablePart, readableSlow } from "./dataArenaPbReadableInk.js";
 import { bindTarget, characterAccent, createDarkEffects, createDragonEffects, createFairyEffects, createGhostEffects, createInsectEffects, createNormalEffects, createPoisonEffects, createPsionicEffects, createSteelEffects, signatureStyle, slamInk } from './dataArenaPbCombatInk.js';
 // Data Arena V2 Unified PB-Rank Hero Procedural Pixel-Art VFX Engine (Wave 9, 2026-11-25).
@@ -524,6 +525,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const normalEffects = createNormalEffects(inkLive);
   const readyGhostEffect = moveId => parts.ready(moveId) ? ghostEffects[moveId] : null;
   // The four beats of a beam round the move's own picture; left out when the player asked for less motion.
+  const switchShow = createSwitchShow((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true}), { still: reducedMotion });
   const beamDress = reducedMotion ? {} : createBeamDress((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}));
   // What a move's name promises, drawn large, in place of the same phases of its older script.
   const readableEffects = createReadableEffects((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}), undefined, reducedMotion), readableMerged = new Map();
@@ -1545,6 +1547,12 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const hex = paletteHex(pk);
       addHero({ kind: "HERO_SEND_IN", x, y, palKey: pk, mainHex: hex.main, coreHex: hex.core, life: Math.max(0.4, life), landAt });
       return true;
+    },
+
+    /** The beats of a 3v3 switch and of a broken charge (dataArenaSwitchShow.js). */
+    switchBeat(beat, { paletteKey = "light", ...event }) {
+      const hex = paletteHex(normalizePalKey(paletteKey));
+      switchShow[beat]({ ...event, hex });
     },
 
     deployShield({ x, y, paletteKey = "light", duration = 0.35 }) {

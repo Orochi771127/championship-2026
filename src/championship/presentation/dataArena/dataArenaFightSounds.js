@@ -8,8 +8,8 @@ import { createGameSfxSampleBank } from "../gameSfxSampleBank.js";
 const ROOT = "assets/production/original-fight-sfx-r3/";
 // The bank of one fight goes with the fight and never holds more than this. A fight asks for about as much (48 kHz
 // stereo is 0.37 MB a second); what is unused for longest leaves first and comes back from the browser's own cache.
-// 15 MB since the power moves are ordinary ones (2026-12-28): a fight has more kinds of sounds, and at 14 MB it fetched some twice.
-export const FIGHT_SFX_CACHE_BYTES = 15 * 1024 * 1024;
+// 15 MB since the power moves are ordinary ones (2026-12-28), 16 since a switch has its own sounds (2026-12-29): below that it fetched some twice.
+export const FIGHT_SFX_CACHE_BYTES = 16 * 1024 * 1024;
 const MAX_VOICES = 12;
 const GAIN = 0.7;
 
@@ -20,6 +20,7 @@ export const FIGHT_SOUNDS = Object.freeze({
   // Bodies and walls.
   clash: [3, 2, 0.08], wallslam: [3, 2, 0.08], wallbreak: [3, 1, 0.08], chain2: [2, 2, 0.08], chain3: [2, 2, 0.08], chain4: [2, 2, 0.08], ko: [3, 1, 0.08], down: [2, 1, 0.08],
   // Swap, burst, second-tier burst.
+  recall: [3, 1, 0.08], slowin: [2, 1, 0.3], perfectswitch: [3, 1, 0.08], chargebreak: [3, 1, 0.08],
   throwin: [3, 2, 0.08], landin: [3, 2, 0.15], rivalnew: [2, 1, 0.08], choose: [2, 1, 0.08], burstready: [2, 1, 0.08], burstgo: [2, 1, 0.08], burstfoe: [2, 1, 0.08], burstboom: [2, 1, 0.08],
   halo1: [1, 1, 0.05], halo2: [1, 1, 0.05], halo3: [1, 1, 0.05], halo4: [1, 1, 0.05], halo5: [1, 1, 0.05], pillar: [1, 1, 0.08],
   // Calls.
@@ -32,7 +33,7 @@ export const FIGHT_SOUNDS = Object.freeze({
 
 /** Loaded behind the start, most needed first. The burst's own come when a burst is near, the rest when first asked for. */
 export const FIGHT_START_KEYS = Object.freeze(["fight", "dash", "chain2", "slow", "ultimate", "ultimatefoe", "guard", "block", "burn", "paralyze", "perfect", "chain3", "cheer",
-  "ready", "throwin", "landin", "clash", "ko", "down", "choose", "rivalnew", "pickup", "refused", "warn", "wallslam", "chain4", "burstready", "parry", "poison", "freeze", "steam"]);
+  "ready", "recall", "slowin", "perfectswitch", "chargebreak", "throwin", "landin", "clash", "ko", "down", "choose", "rivalnew", "pickup", "refused", "warn", "wallslam", "chain4", "burstready", "parry", "poison", "freeze", "steam"]);
 /** The second tier's own beats: they follow the shell, more than a second after the burst begins. */
 export const FIGHT_HALO_KEYS = Object.freeze(["halo1", "halo2", "halo3", "halo4", "halo5", "pillar"]);
 
@@ -47,8 +48,8 @@ const REACTIONS = Object.freeze({
 const AILMENTS = Object.freeze({ SLEEP: "sleep", POISON: "poison", PARALYZE: "paralyze", FREEZE: "freeze", ROOT: "root", BURN: "burn", SLOW: "slow" });
 const EVENTS = Object.freeze({
   GUARD_START: "guard", GUARD_BLOCK: "block", GUARD_PARRY: "parry", GUARD_BROKEN: "guardbreak", DECOY_BREAK: "guardbreak", COUNTER_RIPOSTE: "riposte",
-  DASH: "dash", PERFECT_DODGE: "perfect", RELAY_PERFECT_SWITCH: "perfect", CLASH: "clash", WALL_SLAM: "wallslam", SLAM: "wallslam", WALL_SHATTER: "wallbreak",
-  RIVAL_KO: "ko", PLAYER_DOWN: "down", RELAY_SWITCH: "landin", RELAY_TAG_BURST: "landin", RELAY_RIVAL: "rivalnew", RELAY_CHOOSE: "choose",
+  DASH: "dash", PERFECT_DODGE: "perfect", RELAY_PERFECT_SWITCH: "perfectswitch", CLASH: "clash", WALL_SLAM: "wallslam", SLAM: "wallslam", WALL_SHATTER: "wallbreak",
+  RIVAL_KO: "ko", PLAYER_DOWN: "down", RELAY_RECALL: "recall", RELAY_SWITCH: "landin", RELAY_TAG_BURST: "wallslam", RELAY_ARRIVE: "throwin", RELAY_LANDED: "landin", CHARGE_BREAK: "chargebreak", RELAY_RIVAL: "rivalnew", RELAY_CHOOSE: "choose",
   ULT_READY: "ready", SUPER_CORE_ACTIVE: "ready", ROUND_START: "fight", TRI_LINK_RUSH: "fight", SUDDEN_DEATH: "sudden",
   ARENA_WARNING: "warn", SUPER_CORE_WARNING: "warn", ROUND_INTRO: "warn", STAGE_MECHANIC: "warn", TACTICAL_REFUSED: "refused", CAST_REFUSED: "refused",
   PICKUP: "pickup", ENERGY_ORB_PICKUP: "pickup", ARENA_CLAIM: "pickup", CHEER: "cheer", CROWD: "cheer",

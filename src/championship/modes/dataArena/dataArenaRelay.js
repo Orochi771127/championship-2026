@@ -20,12 +20,22 @@ export const relayBurstPerformanceSeconds = burst => burstShowFrames({ chained: 
 // hands back over the last 0.4 s of RELAY_SWAP_SECONDS.
 export const RELAY_SWAP_SECONDS = 0.90;
 export const RELAY_SWAP_LAND_SECONDS = 0.40;
+/**
+ * A partner called back in the middle of a fight (Owner 2026-12-29 「換人的時候不會停止戰鬥…對戰會有子彈時間不會完全暫停」): the
+ * fight goes on at `rate` while the one on the field turns to light (`recall`), its light flies to the starting end and
+ * the next one lands there (`arrive`), both in fight seconds; about 1.4 s to watch in all. A knock-out keeps the paused film.
+ */
+export const RELAY_SWITCH_SHOW = Object.freeze({
+  normal: Object.freeze({ rate: 0.25, recall: 0.125, arrive: 0.175 }),
+  perfect: Object.freeze({ rate: 0.16, recall: 0.08, arrive: 0.112 }),
+  ease: 0.2 // back to full speed over this long
+});
 
 export const DATA_ARENA_RELAY = Object.freeze({
   seconds: 180, teamSize: 3, switchCooldown: 6, knockoutSeconds: 1.1,
   tpMax: 100, tpRegen: 12, tpDelay: 0.8, basicTpGain: 9,
   ultimateTp: 80, ultimateCooldown: 12,
-  tagShockwaveRadius: 145, tagShockwaveDamage: 30, tagShieldSeconds: 1.2,
+  tagShockwaveRadius: 145, perfectShockwaveRadius: 240, tagShockwaveDamage: 30, tagShieldSeconds: 1.2,
   perfectSwitchTp: 30, perfectSwitchWindow: 0.45,
   tapMemory: 1.2, // seconds a tapped move waits for the fighter's own last one to end (3v3 only)
   triLinkDamage: 92, triLinkTpGain: 30, triLinkTimes: Object.freeze([60, 120]),
