@@ -5,11 +5,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { layersOf } from "../src/championship/presentation/dataArena/dataArenaPbReadableInk.js";
 import { AUTO_MOVE_SHOWS, AUTO_MOVE_SHOW_CASTERS } from "../src/championship/presentation/battleFx/autoMoveShowRows.js";
-import { autoMoveShowPacks, autoMoveShowPacksOf, createAutoMoveShows } from "../src/championship/presentation/battleFx/autoMoveShows.js";
+import { autoMoveShowPacks, autoMoveShowPacksOf, createAutoMoveShows, isAutoMoveSheet } from "../src/championship/presentation/battleFx/autoMoveShows.js";
 import { createBattleImpactEffects } from "../src/championship/battle/battleImpactEffects.js";
 import { listMoveRecordsForSpecies } from "../src/championship/battle/battleCatalogs.js";
+import { battleSpecialPreludeInputs } from "../src/championship/battle/battleSpecialPrelude.js";
 
 const IDS = Object.keys(AUTO_MOVE_SHOWS).map(Number), TICK = 1000 / 60;
+/** Launched with the pause that announces a special? The battle decides it from the move's own record. */
+const announced = (id) => Boolean(battleSpecialPreludeInputs(AUTO_MOVE_SHOW_CASTERS[id], listMoveRecordsForSpecies(AUTO_MOVE_SHOW_CASTERS[id]).find((move) => move.recordIndex === id)));
 const read = (path) => JSON.parse(fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
 
 /** A battle of two: one partner casts `moveId`, the other stands at `angle`. */
@@ -17,8 +20,8 @@ function battle(moveId, { angle = 0, loaded = () => true, reducedMotion = false 
   const drawn = [], body = (slot, team, x, y) => ({ slot, team, x, drawnX: x, groundY: y, top: y - 80, height: 80, width: 80, down: false });
   const bodies = new Map([[0, body(0, 0, 400, 400)], [3, body(3, 1, 400 + 170 * Math.cos(angle), 400 + 170 * Math.sin(angle))]]);
   const parts = { ready: (pack) => loaded(pack), draw: (pack, clip, t, x, y, o) => { drawn.push({ pack, clip, t, x, y, ...o }); return true; } };
-  const shows = createAutoMoveShows({ parts, reducedMotion }), launch = { object: 7, ownerSlot: 0, targetSlot: 3, moveId, phase: "PRELUDE" };
-  const view = { nativeLifecycle: { active: [launch] }, specialPrelude: { slot: 0, startFrame: 0, frame: 0, endFrame: 30 } };
+  const shows = createAutoMoveShows({ parts, reducedMotion }), launch = { object: 7, cast: 1, ownerSlot: 0, targetSlot: 3, moveId, phase: "PRELUDE" };
+  const view = { nativeLifecycle: { active: [launch] }, specialPrelude: announced(moveId) ? { slot: 0, startFrame: 0, frame: 0, endFrame: 30 } : null };
   const step = (frames, contact = null) => {
     drawn.length = 0; let taken = false;
     for (let i = 0; i < frames; i++) {
@@ -32,19 +35,35 @@ function battle(moveId, { angle = 0, loaded = () => true, reducedMotion = false 
   return { shows, view, launch, bodies, drawn, step };
 }
 
-test("every part these moves name is drawn, and is a clip of a sheet the game ships", () => {
-  const manifests = new Map(), missing = [];
+const sheets = new Map(), sheetOf = (id) => sheets.get(id) ?? sheets.set(id, read(`assets/production/data-arena/pb-pixel-parts/auto-${id}.json`)).get(id);
+
+test("every part these moves name is on the move's own sheet, with the pixels of the pack it comes from", () => {
+  const packs = new Map(), pack = (name) => packs.get(name) ?? packs.set(name, read(`assets/production/data-arena/pb-pixel-parts/${name}.json`)).get(name);
+  const missing = [], record = read("tests/fixtures/auto-move-sheets.v1.json");
+  assert.equal(IDS.length, 54); assert.equal(Object.keys(record).length, 54);
   for (const id of IDS) {
+    assert.deepEqual(autoMoveShowPacks(id), [`auto-${id}`]); assert.ok(isAutoMoveSheet(`auto-${id}`));
+    const { clips, frames } = sheetOf(id), from = new Set();
     for (const [part, size] of layersOf(AUTO_MOVE_SHOWS[id])) {
-      const [pack, name] = part.split("/");
-      if (pack === "shared-ink") continue;
-      if (!manifests.has(pack)) manifests.set(pack, read(`assets/production/data-arena/pb-pixel-parts/${pack}.json`));
-      for (const clip of name.includes("*") ? ["start", "loop", "end"].map((stage) => name.replace("*", stage)) : [name]) if (!manifests.get(pack).clips[clip]) missing.push(`${id} ${pack}/${clip}`);
-      assert.ok(size > 0 && autoMoveShowPacks(id).includes(pack), `${id} loads ${pack}`);
+      assert.ok(size > 0);
+      if (!part.startsWith("shared-ink/")) for (const clip of part.includes("*") ? ["start", "loop", "end"].map((stage) => part.replace("*", stage)) : [part]) if (!clips[clip]) missing.push(`${id} ${clip}`);
     }
+    for (const [part, cels] of Object.entries(clips)) {
+      const [name, clip] = part.split("/"), source = pack(name); from.add(name);
+      assert.deepEqual(cels.map((n) => frames[n].slice(2)), source.clips[clip].map((n) => source.frames[n].slice(2)), `${id} ${part}: run build_auto_move_sheets.py again`);
+    }
+    assert.deepEqual(record[`auto-${id}`], [...from].sort());
   }
   assert.deepEqual(missing, []);
-  assert.equal(IDS.length, 54);
+});
+
+test("a fielded partner costs a phone little picture memory", () => {
+  let all = 0;
+  for (const id of IDS) {
+    const png = fs.readFileSync(new URL(`../assets/production/data-arena/pb-pixel-parts/auto-${id}.png`, import.meta.url)), mb = png.readUInt32BE(16) * png.readUInt32BE(20) * 4 / 1e6;
+    all += mb; assert.ok(mb < 10, `${id}: ${mb.toFixed(1)} MB`);
+  }
+  assert.ok(all / IDS.length < 4, `${(all / IDS.length).toFixed(1)} MB each`);
 });
 
 test("each move is loaded with the partner that casts it", () => {
@@ -58,6 +77,7 @@ test("each move is loaded with the partner that casts it", () => {
 });
 
 test("wind-up, flight and blow follow the battle in all eight directions, and nothing is left behind", () => {
+  assert.equal(IDS.filter((id) => !announced(id)).length, 15, "launched without the pause that announces the others");
   for (const id of IDS) for (let turn = 0; turn < 8; turn++) {
     const it = battle(id, { angle: turn * Math.PI / 4 }), name = `${id} at ${turn}/8`;
     it.step(29);
@@ -67,6 +87,7 @@ test("wind-up, flight and blow follow the battle in all eight directions, and no
     assert.equal(it.step(20, {}), true, `${name}: the blow is this show's`);
     const foe = it.bodies.get(3), near = it.drawn.filter((part) => Math.hypot(part.x - foe.x, part.y - (foe.top + 40)) < 230);
     assert.ok(near.length, `${name}: the blow is on the foe`);
+    assert.ok(it.drawn.every((part) => part.pack === "shared-ink" || (part.pack === `auto-${id}` && (sheetOf(id).clips[part.clip] || part.clip.endsWith("-shine")))), `${name}: only from its own sheet`);
     assert.ok(it.drawn.every((part) => [part.x, part.y, part.scaleX, part.scaleY, part.rotation].every(Number.isFinite)), `${name}: every part has a place`);
     it.view.nativeLifecycle.active = []; it.step(150);
     assert.equal(it.shows.size(), 0, `${name}: nothing stays on the field`);
@@ -79,8 +100,34 @@ test("a move without a wind-up strikes with its own picture in the very step it 
   assert.ok(it.shows.owns({ slot: 0, moveId: 364 }));
 });
 
+test("the same partner casts again with the same object number, and each cast has its picture", () => {
+  for (const id of IDS) for (const pause of [0, 1, 40]) {
+    const it = battle(id), first = {};
+    for (const turn of [1, 2, 3]) {
+      const name = `${id}, cast ${turn}, ${pause} frames apart`;
+      Object.assign(it.launch, { cast: turn, phase: "PRELUDE" });
+      it.view.specialPrelude = announced(id) ? { slot: 0, startFrame: 0, frame: 0, endFrame: 30 } : null;
+      it.view.nativeLifecycle.active = [it.launch]; it.step(29); first[turn] = [it.drawn.length];
+      it.launch.phase = "PRIMARY"; it.view.specialPrelude = null; it.step(12); first[turn].push(it.drawn.length);
+      assert.equal(it.step(4, {}), true); first[turn].push(it.drawn.length);
+      if (AUTO_MOVE_SHOWS[id].cast) assert.ok(first[turn][0] > 0, `${name}: wind-up`);
+      if (AUTO_MOVE_SHOWS[id].release || AUTO_MOVE_SHOWS[id].shot) assert.ok(first[turn][1] >= first[1][1] * .8, `${name}: release`);
+      assert.ok(first[turn][2] > 0, `${name}: blow`);
+      it.view.nativeLifecycle.active = []; it.step(pause);
+    }
+  }
+});
+
+test("a sheet that came too late for one cast is there for the next", () => {
+  let here = false;
+  const it = battle(364, { loaded: () => here }); it.launch.phase = "PRIMARY"; it.step(2); here = true; it.step(5);
+  assert.equal(it.shows.owns({ slot: 0, moveId: 364 }), false);
+  Object.assign(it.launch, { cast: 2, phase: "PRELUDE" }); it.step(3);
+  assert.ok(it.shows.owns({ slot: 0, moveId: 364 }) && it.drawn.length);
+});
+
 test("a shot ends at its hit and never hangs still while it waits for one", () => {
-  const it = battle(562), waves = () => it.drawn.filter((part) => part.clip === "roll-r");
+  const it = battle(562), waves = () => it.drawn.filter((part) => part.clip.endsWith("/roll-r"));
   it.step(29); it.launch.phase = "PRIMARY"; it.view.specialPrelude = null;
   it.step(30); const early = waves().at(-1).x; it.step(30); assert.ok(waves().at(-1).x > early, "it creeps on");
   assert.ok(waves().at(-1).x < it.bodies.get(3).x, "but not past the foe");
@@ -88,7 +135,7 @@ test("a shot ends at its hit and never hangs still while it waits for one", () =
 });
 
 test("a picture rises and turns with a partner that leaves the ground, and keeps its way once it struck", () => {
-  const it = battle(251), me = it.bodies.get(0), wing = () => it.drawn.findLast((part) => part.clip === "pinion");
+  const it = battle(251), me = it.bodies.get(0), wing = () => it.drawn.findLast((part) => part.clip.endsWith("/pinion"));
   it.step(29); it.launch.phase = "PRIMARY"; it.view.specialPrelude = null; it.step(2);
   const before = wing(); me.top -= 120; it.step(1); const after = wing();
   assert.ok(before.y - after.y > 80, "the wings go up with the body");
@@ -109,7 +156,7 @@ test("less motion: the blow is one still picture", () => {
   for (const id of IDS) {
     const it = battle(id, { reducedMotion: true }); it.launch.phase = "PRIMARY"; it.view.specialPrelude = null; it.step(2); it.step(1, {});
     const first = JSON.stringify(it.drawn.filter((part) => part.x > 480)); it.step(1);
-    if (!AUTO_MOVE_SHOWS[id].shot) assert.equal(JSON.stringify(it.drawn.filter((part) => part.x > 480)), first, `${id} holds still`);
+    assert.equal(JSON.stringify(it.drawn.filter((part) => part.x > 480)), first, `${id} holds still`);
   }
 });
 

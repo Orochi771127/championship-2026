@@ -243,7 +243,8 @@ export function createBattleRuntime(options = {}) {
   const damageRecord = { damage: new Map(), knockouts: new Map(), lastHitter: new Map(), down: new Set() };
   const neutralReleases = [];
   let nativeActors=null,effectActors=null;
-  const nativeLaunches=new Set(), nativeHistory=[];
+  const nativeLaunches=new Set(), nativeHistory=[], launchNumbers=new WeakMap(); // object numbers are used again; `cast` never is
+  let launchCount=0;
   const impactEffects=createBattleImpactEffects();
   const soundEvents=createBattleSoundEvents();
   let impactFlashFrame=-1;
@@ -370,7 +371,7 @@ export function createBattleRuntime(options = {}) {
         if(routine===0x020431d4)return rng.next(args[0]);
         return undefined;
       }});
-      nativeLaunches.add(state.launch);
+      nativeLaunches.add(state.launch);launchNumbers.set(state.launch,++launchCount);
     }
     const run=state.launch.step({preludeOnly});
     state.lastRun = run;
@@ -980,7 +981,7 @@ export function createBattleRuntime(options = {}) {
         getNativeActor:slot=>nativeActors.project(slot),getImpactEffects:()=>impactEffects.snapshot({
           exclusiveOwner:session.slots.find(c=>c?.field94)?.field94??0}),getNativeLifecycle:()=>({
           // Whom it aims at, for the picture: a special can be staged round its target before it strikes.
-          active:[...nativeLaunches].map(v=>{const s=v.snapshot();return {...s,targetSlot:session.slots.findIndex((c,i)=>c&&nativeActors.address(i)===s.target)};}),recent:[...nativeHistory],impacts:impactEffects.diagnostics(),sound:soundEvents.snapshot(),
+          active:[...nativeLaunches].map(v=>{const s=v.snapshot();return {...s,cast:launchNumbers.get(v),targetSlot:session.slots.findIndex((c,i)=>c&&nativeActors.address(i)===s.target)};}),recent:[...nativeHistory],impacts:impactEffects.diagnostics(),sound:soundEvents.snapshot(),
           timing:{pause:nativeActors.memory.readU32(nativeActors.worldAddress,0x1f134),slowdown:nativeActors.memory.readU32(nativeActors.worldAddress,0x1f138),issues:[...timingIssues]},
           // No impact has flashed before the first frame (-1 === 0-1 is not a flash).
           flash:{active:!session.ended&&impactFlashFrame>=0&&impactFlashFrame===session.frame-1,frame:impactFlashFrame,source:'0210FC68'},

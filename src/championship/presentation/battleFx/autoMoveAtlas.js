@@ -6,7 +6,7 @@ import {BATTLE_FX_PALETTES} from './battleFxPalettes.js';
 import {autoMoveBindings} from './autoMoveBindings.js';
 import {CROWN_WAVE_MOVE, CROWN_WAVE_PACK, createCrownWaves} from './autoCrownWave.js';
 import {createSignatureShows} from './autoSignatureShow.js';
-import {autoMoveShowPacks, autoMoveShowPacksOf, createAutoMoveShows} from './autoMoveShows.js';
+import {autoMoveShowPacks, autoMoveShowPacksOf, createAutoMoveShows, isAutoMoveSheet} from './autoMoveShows.js';
 import {loadSignatureShows, SIGNATURE_SHOW_MOVES, signatureShowMovesOf, signatureShowPacks} from '../signatureShows/index.js';
 import {CLEAR_HIT, createClearHits} from './clearHits.js';
 
@@ -519,12 +519,12 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     assetRoot:'assets/production/vfx/auto-moves/', labelPrefix:'auto-move'});
   const flights = new Map(), owned = new Set(), contactIds = new Set();
   const attachedContacts = new Map(), ownedTaunts = new Set();
-  const parts = createPbPartLibrary(PIXI, ground, front, null, pack => showPacks.has(pack));
+  const parts = createPbPartLibrary(PIXI, ground, front, null, pack => showPacks.has(pack) || isAutoMoveSheet(pack));
   const crowns = createCrownWaves({parts, reducedMotion}), shows = createSignatureShows({parts, reducedMotion});
   const acts = createAutoMoveShows({parts, reducedMotion});
   const played = origin => shows.owns(origin) || acts.owns(origin); // a show carries this cast, its flying art and its blow too
   const hits = createClearHits({parts, reducedMotion, enabled: plainHits});
-  const takesHit = moveId => !acts.ready(moveId) && hits.takes(moveId); // a paid blow with a show of its own is more than the plain mark
+  const takesHit = (moveId, slot) => hits.takes(moveId) && !acts.owns({slot, moveId}); // a paid blow with a show of its own is more than the plain mark
   const falls = [], fielded = new Set();
   let settled = false;
   const strokes = new Map(), impacts = new Map(), loading = new Set(), contactClips = new Map();
@@ -677,7 +677,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     for (const event of events) if (event.type === 'MOVE_CONTACT' && (crowns.contact(event.contact,bodies) || shows.contact(event.contact) || acts.contact(event.contact,bodies))) contactIds.add(event.contact.id);
     crowns.update(view,bodies,partDt,rect,scale); shows.update(view,bodies,partDt,rect,scale); acts.update(view,bodies,partDt);
     // An ordinary attack shows its one mark (clearHits) and none of the sheets below.
-    for (const event of events) if (event.type === 'MOVE_CONTACT' && takesHit(event.contact.moveId)) contactIds.add(event.contact.id);
+    for (const event of events) if (event.type === 'MOVE_CONTACT' && takesHit(event.contact.moveId,event.contact.slot)) contactIds.add(event.contact.id);
     hits.update(partDt,bodies);
     drawFalls(partDt,bodies);
     for (const [slot,accent] of impacts) {
@@ -946,7 +946,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     for (const id of replaced.keys()) if (!actors.some(a=>a.id===id)) replaced.delete(id);
     for (const actor of actors) {
       const o=actor.origin;
-      if (crowns.owns(o) || played(o) || (o && o.selector !== BLOCKED && takesHit(o.moveId))) owned.add(actor.id);
+      if (crowns.owns(o) || played(o) || (o && o.selector !== BLOCKED && takesHit(o.moveId,o.slot))) owned.add(actor.id);
       if (o?.moveId === 38 && o.selector === 0x5101 && !o.contactProbe) ramLead.set(actor.id,o);
       const lead = played(o) ? null : leadArt.get(o?.moveId);
       if (lead && !o.contactProbe && impactDiscs.has(o.selector) && !showing(o) && !replaced.has(actor.id)
