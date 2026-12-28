@@ -22,10 +22,14 @@
 // a lit key the first time they happen (droppings, illness or injury, the first night, food about to spoil, a
 // bait or a sleep shot taken on a hunt, a partner that can grow, a talent point). The slice remembers which
 // were shown (`hints`), so each is said once and an older game is told none.
+//
+// GOAL_ORDER_20261228 (version 2): the tower goal is new and fusion moved in front of training. A version 1 slice
+// is read by which goals it had claimed, never by its bare number. `early` names the goals claimed before the
+// line gets to them in today's order: they stay paid, what they opened stays open, and the line steps over them.
 
 import { CAMPAIGN_STAGES, stageKey } from "./productCampaign.js";
 
-export const FIRST_STEPS_VERSION = 1;
+export const FIRST_STEPS_VERSION = 2;
 const COUNT_LIMIT = 9999;
 // catch: partners brought home from a hunt. train: training sessions a partner started on the ranch.
 // fuse: partner fusions completed in the roster or on a hunt result.
@@ -94,6 +98,24 @@ export const FIRST_HINT_FOOD_FRESHNESS = 360;
 // The goal that opens each mode, by its place in the chain.
 const HOLDER = Object.freeze(Object.fromEntries(FIRST_STEP_GOALS.flatMap((goal, index) => goal.unlocks.map((feature) => [feature, index]))));
 
+// The order version 1 was claimed in (live 2026-12-27 to 12-28), and what its training goal opened.
+const V1_ORDER = Object.freeze(["STORY_ONE", "FIRST_BATTLE", "CATCH_TWO", "TRAIN_THREE", "JOURNEY_1_3", "FUSE_ONE", "ZONE_ONE",
+  "STORY_TWO", "TAMER_FIVE", "ZONE_TWO", "TITLE_ENTRY"]);
+const EARLY_OPENS = Object.freeze({ TRAIN_THREE: Object.freeze(["LAND"]) });
+const GOAL_IDS = Object.freeze(FIRST_STEP_GOALS.map((goal) => goal.id));
+
+/** Past every goal already claimed: {index, early} with only the claims still ahead of the line kept. */
+function stepOver(index, early) {
+  let next = Math.min(index, GOAL_IDS.length);
+  while (next < GOAL_IDS.length && early.includes(GOAL_IDS[next])) next += 1;
+  return { index: next, early: GOAL_IDS.filter((id, at) => at > next && early.includes(id)) };
+}
+/** A version 1 number in today's order. The tower goal is asked only of a player who had not got past its place. */
+function fromV1(index) {
+  const claimed = V1_ORDER.slice(0, index);
+  return stepOver(0, claimed.includes("CATCH_TWO") ? [...claimed, "SYNC_TOWER_ONE"] : claimed);
+}
+
 const count = (value) => (Number.isSafeInteger(value) && value > 0 ? Math.min(value, COUNT_LIMIT) : 0);
 const counts = (value) => Object.freeze(Object.fromEntries(COUNT_KEYS.map((key) => [key, count(value?.[key])])));
 // The cards already shown, in the list's own order; unknown names and repeats drop out.
@@ -101,6 +123,7 @@ const shownCards = (value) => (Array.isArray(value) ? MODE_CARD_IDS.filter((id) 
 const shownHints = (value) => (Array.isArray(value) ? FIRST_HINT_IDS.filter((id) => value.includes(id)) : []);
 // The slice as it is saved: the two lists are kept only once they hold something.
 const slice = (base, cards, hints) => Object.freeze({ version: base.version, index: base.index, counts: base.counts,
+  ...(base.early?.length > 0 ? { early: Object.freeze([...base.early]) } : null),
   ...(cards.length > 0 ? { cards: Object.freeze(cards) } : null), ...(hints.length > 0 ? { hints: Object.freeze(hints) } : null) });
 
 /** A new game's line: the first goal, nothing counted. */
@@ -110,9 +133,10 @@ export function createFirstSteps() {
 
 /** The saved slice, or null when there is none (an older game) or it cannot be read. */
 export function normalizeFirstSteps(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value) || value.version !== FIRST_STEPS_VERSION) return null;
+  if (!value || typeof value !== "object" || Array.isArray(value) || (value.version !== FIRST_STEPS_VERSION && value.version !== 1)) return null;
   if (!Number.isSafeInteger(value.index) || value.index < 0) return null;
-  return slice({ version: FIRST_STEPS_VERSION, index: Math.min(value.index, FIRST_STEP_GOALS.length), counts: counts(value.counts) },
+  const place = value.version === 1 ? fromV1(value.index) : stepOver(value.index, Array.isArray(value.early) ? value.early : []);
+  return slice({ version: FIRST_STEPS_VERSION, ...place, counts: counts(value.counts) },
     shownCards(value.cards), shownHints(value.hints));
 }
 
@@ -131,7 +155,13 @@ export function firstStepFrame(state, facts = null) {
   const goal = FIRST_STEP_GOALS[state.index];
   const done = Math.min(goal.read(state, facts), goal.target);
   return Object.freeze({ index: state.index, total: FIRST_STEP_GOALS.length, id: goal.id, go: goal.go,
-    count: done, target: goal.target, met: done >= goal.target, bits: goal.bits, unlocks: goal.unlocks });
+    count: done, target: goal.target, met: done >= goal.target, bits: goal.bits, unlocks: stillShut(state, goal) });
+}
+
+/** What a claim of `goal` opens now: a mode an earlier claim already opened is not announced again. */
+function stillShut(state, goal) {
+  return goal.unlocks.every((feature) => firstStepLock(state, feature)) ? goal.unlocks
+    : Object.freeze(goal.unlocks.filter((feature) => firstStepLock(state, feature)));
 }
 
 /** What an egg needs: three taps (nativeRaisingActor.js hatches it on the third; the new game's own egg also hatches by itself). */
@@ -154,13 +184,15 @@ export function eggStepFrame(frame, actors = []) {
 }
 
 /**
- * Claim the goal in play. Returns {state, goal} with the line moved on, or null when there is nothing to
+ * Claim the goal in play. Returns {state, goal, index} with the line moved on, or null when there is nothing to
  * claim (no line, or the goal is not met yet). The caller pays `goal.bits` in the same save.
  */
 export function claimFirstStep(state, facts = null) {
   const frame = firstStepFrame(state, facts);
   if (!frame?.met) return null;
-  return Object.freeze({ state: Object.freeze({ ...state, index: state.index + 1 }), goal: FIRST_STEP_GOALS[frame.index] });
+  const goal = FIRST_STEP_GOALS[frame.index];
+  return Object.freeze({ state: slice({ ...state, ...stepOver(state.index + 1, state.early ?? []) }, shownCards(state.cards), shownHints(state.hints)),
+    goal: frame.unlocks === goal.unlocks ? goal : Object.freeze({ ...goal, unlocks: frame.unlocks }), index: frame.index });
 }
 
 /**
@@ -169,7 +201,8 @@ export function claimFirstStep(state, facts = null) {
  */
 export function firstStepLock(state, feature) {
   if (!state || !Object.hasOwn(HOLDER, feature)) return null;
-  const index = HOLDER[feature];
+  const index = HOLDER[feature], early = state.early ?? [];
+  if (early.some((id) => EARLY_OPENS[id]?.includes(feature) || FIRST_STEP_GOALS[index].id === id)) return null;
   return state.index > index ? null : Object.freeze({ feature, id: FIRST_STEP_GOALS[index].id, index });
 }
 

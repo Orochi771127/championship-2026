@@ -1,8 +1,7 @@
 // ONBOARDING_UNLOCK_BRIEFING_20261227:
-//   1. showUnlockBriefing(): Ai-chan 3-second feature unlock explanation modal
-//      ("What is it for? / 3-step How to play / What do you get? + Try it now!").
-//   2. showRookiePlaybook(): Anytime-accessible closed-loop playbook featuring the
-//      4-node Core Loop diagram, live Level-Up vs Star-Up tracker, and 10-mode catalog.
+//   1. showUnlockBriefing(): one feature on one card: what it is in a line, a picture, three steps, three gains.
+//   2. showRookiePlaybook(): the way a partner grows (four stops), what to do next, and the ten cards again.
+// Words stay few (Owner: numbers first, no long sentences); the pictures and icons carry the rest.
 import { uiText } from "../../text/uiText.js";
 import { createAiChanPortrait, getGuideAppearance, onGuideAppearanceChange } from "../../presentation/aiChanGuide.js";
 import { requestArcadeFx } from "./arcadeFx.js";
@@ -11,6 +10,22 @@ import { UNLOCK_BRIEFING_IDS, UNLOCK_BRIEFINGS, BRIEFING_ICONS, CORE_LOOP_NODES 
 
 let liveBriefing = null;
 let livePlaybook = null;
+const MAX_STAR = 5;
+
+/** Tab and Shift+Tab go round the dialog's own keys, also when the focus was left outside it. */
+function keepFocusIn(layer, doc, event) {
+  if (event.key !== "Tab") return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const keys = [...layer.querySelectorAll("button:not([disabled])")];
+  if (keys.length === 0) return;
+  const at = keys.indexOf(doc.activeElement), step = event.shiftKey ? -1 : 1;
+  keys[at < 0 ? (event.shiftKey ? keys.length - 1 : 0) : (at + step + keys.length) % keys.length].focus({ preventScroll: true });
+}
+/** Enter and Space never reach a key that lies under the dialog. */
+function holdPress(layer, doc, event) {
+  if ((event.key === "Enter" || event.key === " ") && !layer.contains(doc.activeElement)) { event.preventDefault(); event.stopImmediatePropagation(); }
+}
 
 function el(doc, tag, className, text) {
   const node = doc.createElement(tag);
@@ -30,7 +45,7 @@ function imgNode(doc, src, className) {
 }
 
 /**
- * Show the 3-second Ai-chan Unlock Briefing modal for any core or unlocked feature.
+ * Show the card of one feature.
  *
  * @param {object} options
  * @param {string} options.id            key of UNLOCK_BRIEFINGS
@@ -75,33 +90,19 @@ export function showUnlockBriefing({
   iconWrap.append(imgNode(doc, spec.icon, "cm-briefing__icon"));
 
   const titles = el(doc, "div", "cm-briefing__titles");
-  const kickerKey = locked ? "BRIEF_KICKER_PREVIEW" : replay ? "BRIEF_KICKER_GUIDE" : `BRIEF_${id}_KICKER`;
-  titles.append(
-    el(doc, "span", "cm-briefing__kicker", uiText(kickerKey)),
-    el(doc, "h2", "cm-briefing__name", uiText(`BRIEF_${id}_NAME`)),
-    el(doc, "p", "cm-briefing__sub", uiText(`BRIEF_${id}_SUB`))
-  );
+  if (locked || !replay) titles.append(el(doc, "span", "cm-briefing__kicker", uiText(locked ? "BRIEF_KICKER_PREVIEW" : "BRIEF_KICKER_NEW")));
+  titles.append(el(doc, "h2", "cm-briefing__name", uiText(`BRIEF_${id}_NAME`)));
   heroTop.append(iconWrap, titles);
 
   const quoteBar = el(doc, "div", "cm-briefing__quote");
   const aiPortrait = createAiChanPortrait({ doc, mode: "half", appearance: getGuideAppearance() });
   aiPortrait.root.classList.add("cm-briefing__ai");
   const stopAppearance = onGuideAppearanceChange((next) => aiPortrait.setAppearance(next));
-  const bubble = el(doc, "p", "cm-briefing__bubble");
-  bubble.append(
-    el(doc, "b", "cm-briefing__ai-name", uiText("BRIEF_AICHAN_NAME")),
-    doc.createTextNode(" " + uiText(`BRIEF_${id}_QUOTE`))
-  );
+  const bubble = el(doc, "p", "cm-briefing__bubble", uiText(`BRIEF_${id}_QUOTE`));
   quoteBar.append(aiPortrait.root, bubble);
   hero.append(rays, heroTop, quoteBar);
 
-  // ---- 1. What is it for? ----
-  const whatBlock = el(doc, "div", "cm-briefing__block");
-  const whatLbl = el(doc, "div", "cm-briefing__label");
-  whatLbl.append(el(doc, "i", "cm-briefing__dot cm-briefing__dot--cyan"), doc.createTextNode(uiText("BRIEF_SEC_WHAT")));
-  whatBlock.append(whatLbl, el(doc, "p", "cm-briefing__what", uiText(`BRIEF_${id}_WHAT`)));
-
-  // ---- 2. How to play? (3 visual step chips) ----
+  // ---- How to play: three steps ----
   const howBlock = el(doc, "div", "cm-briefing__block");
   const howLbl = el(doc, "div", "cm-briefing__label");
   howLbl.append(el(doc, "i", "cm-briefing__dot cm-briefing__dot--amber"), doc.createTextNode(uiText("BRIEF_SEC_HOW")));
@@ -118,30 +119,22 @@ export function showUnlockBriefing({
   });
   howBlock.append(howLbl, stepGrid);
 
-  // ---- Visual Delta / Screenshot Strip ----
-  const demo = el(doc, "div", "cm-briefing__demo");
-  if (spec.demoKind === "level" || spec.demoKind === "star") {
-    const ic = imgNode(doc, spec.demoKind === "level" ? BRIEFING_ICONS.exp : BRIEFING_ICONS.starBurst, "cm-briefing__demo-emblem");
-    const copy = el(doc, "div", "cm-briefing__demo-copy");
-    const row = el(doc, "div", "cm-briefing__demo-row");
-    row.append(
+  // ---- What changes, or what the mode looks like ----
+  let demo = null;
+  if (spec.demoKind) {
+    demo = el(doc, "div", "cm-briefing__demo");
+    demo.append(
+      imgNode(doc, spec.demoKind === "level" ? BRIEFING_ICONS.exp : BRIEFING_ICONS.starBurst, "cm-briefing__demo-emblem"),
       el(doc, "span", "cm-briefing__demo-main", uiText(`BRIEF_${id}_DEMO_MAIN`)),
       el(doc, "span", "cm-briefing__demo-up", uiText(`BRIEF_${id}_DEMO_UP`))
     );
-    copy.append(row, el(doc, "p", "cm-briefing__demo-note", uiText(`BRIEF_${id}_DEMO_NOTE`)));
-    demo.append(ic, copy);
   } else if (spec.shot) {
-    const shot = imgNode(doc, spec.shot, "cm-briefing__demo-shot");
-    shot.addEventListener("error", () => { shot.hidden = true; }, { once: true });
-    const copy = el(doc, "div", "cm-briefing__demo-copy");
-    copy.append(
-      el(doc, "div", "cm-briefing__demo-main", uiText(`BRIEF_${id}_DEMO_MAIN`)),
-      el(doc, "p", "cm-briefing__demo-note", uiText(`BRIEF_${id}_DEMO_NOTE`))
-    );
-    demo.append(shot, copy);
+    demo = imgNode(doc, spec.shot, "cm-briefing__shot");
+    const picture = demo;
+    picture.addEventListener("error", () => { picture.hidden = true; }, { once: true });
   }
 
-  // ---- 3. What do you get? ----
+  // ---- What it pays ----
   const rewBlock = el(doc, "div", "cm-briefing__block");
   const rewLbl = el(doc, "div", "cm-briefing__label");
   rewLbl.append(el(doc, "i", "cm-briefing__dot cm-briefing__dot--green"), doc.createTextNode(uiText("BRIEF_SEC_REWARD")));
@@ -164,7 +157,7 @@ export function showUnlockBriefing({
 
   let goBtn = null;
   if (!locked && typeof onGo === "function") {
-    goBtn = el(doc, "button", "cm-briefing__go cm-arcade-key", uiText(`BRIEF_${id}_GO`));
+    goBtn = el(doc, "button", "cm-briefing__go cm-arcade-key", uiText("BRIEF_BTN_GO"));
     goBtn.type = "button";
     goBtn.addEventListener("click", () => {
       close("go");
@@ -176,7 +169,7 @@ export function showUnlockBriefing({
     actions.append(closeBtn);
   }
 
-  card.append(hero, whatBlock, howBlock, demo, rewBlock, ...(lockBanner ? [lockBanner] : []), actions);
+  card.append(hero, ...(demo ? [demo] : []), howBlock, rewBlock, ...(lockBanner ? [lockBanner] : []), actions);
   layer.append(card);
 
   function close(how = "dismiss") {
@@ -192,10 +185,8 @@ export function showUnlockBriefing({
 
   function onKey(event) {
     if (event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); close("escape"); return; }
-    if (event.key === "Tab" && goBtn) {
-      event.preventDefault();
-      (doc.activeElement === goBtn ? closeBtn : goBtn).focus({ preventScroll: true });
-    }
+    keepFocusIn(layer, doc, event);
+    holdPress(layer, doc, event);
   }
 
   closeBtn.addEventListener("click", () => close("dismiss"));
@@ -213,10 +204,7 @@ export function showUnlockBriefing({
 export const liveUnlockBriefing = () => liveBriefing;
 
 /**
- * Show the anytime-accessible Rookie Playbook:
- *  - 4-node Core Loop interactive diagram
- *  - Live Level-Up vs Star-Up tracker for the player's lead partner
- *  - All 10 Feature Unlock Briefing cards (unlocked = replay/go, locked = preview + unlock goal)
+ * Show the playbook. An open mode's card can go there; a held one is a preview that says which goal opens it.
  */
 export function showRookiePlaybook({
   getPartnerSummary = null,
@@ -246,10 +234,7 @@ export function showRookiePlaybook({
   aiFace.root.classList.add("cm-playbook__face");
   const stopAppearance = onGuideAppearanceChange((next) => aiFace.setAppearance(next));
   const headTxt = el(doc, "div", "cm-playbook__head-txt");
-  headTxt.append(
-    el(doc, "h2", "cm-playbook__title", uiText("PLAYBOOK_TITLE")),
-    el(doc, "p", "cm-playbook__sub", uiText("PLAYBOOK_SUB"))
-  );
+  headTxt.append(el(doc, "h2", "cm-playbook__title", uiText("PLAYBOOK_TITLE")));
   headLeft.append(aiFace.root, headTxt);
   const closeTop = el(doc, "button", "cm-playbook__x cm-arcade-key", "×");
   closeTop.type = "button";
@@ -259,22 +244,10 @@ export function showRookiePlaybook({
 
   const body = el(doc, "div", "cm-playbook__body");
 
-  // ---- Section 1: 4-Node Core Loop Diagram ----
+  // ---- The way a partner grows: four stops in a ring, each opens its card ----
   const loopBox = el(doc, "section", "cm-playbook__loop");
-  const loopHead = el(doc, "div", "cm-playbook__loop-head");
-  loopHead.append(
-    el(doc, "span", "cm-playbook__loop-title", uiText("PLAYBOOK_LOOP_TITLE")),
-    el(doc, "span", "cm-playbook__loop-hint", uiText("PLAYBOOK_LOOP_HINT"))
-  );
+  loopBox.append(el(doc, "h3", "cm-playbook__loop-title", uiText("PLAYBOOK_LOOP_TITLE")));
   const loopGrid = el(doc, "div", "cm-playbook__loop-grid");
-  const callout = el(doc, "div", "cm-playbook__callout");
-  const calloutTxt = el(doc, "p", "cm-playbook__callout-txt");
-  const calloutBtn = el(doc, "button", "cm-playbook__callout-btn cm-arcade-key", uiText("PLAYBOOK_VIEW_BRIEF"));
-  calloutBtn.type = "button";
-  callout.append(calloutTxt, calloutBtn);
-
-  let selectedLoop = CORE_LOOP_NODES[1]; // default to Level-Up node!
-  const loopBtns = new Map();
 
   function makeLoopNode(nodeSpec) {
     const btn = el(doc, "button", "cm-playbook__node cm-arcade-key");
@@ -286,8 +259,7 @@ export function showRookiePlaybook({
       el(doc, "span", "", uiText(`PLAYBOOK_NODE_${nodeSpec.id.toUpperCase()}_SUB`))
     );
     btn.append(imgNode(doc, nodeSpec.icon, "cm-playbook__node-ic"), textWrap);
-    btn.addEventListener("click", () => selectLoop(nodeSpec));
-    loopBtns.set(nodeSpec.id, btn);
+    btn.addEventListener("click", () => openCard(nodeSpec.briefId));
     return btn;
   }
   const arrow = (glyph, delay) => {
@@ -302,60 +274,26 @@ export function showRookiePlaybook({
     makeLoopNode(CORE_LOOP_NODES[3]), arrow("←", 3), makeLoopNode(CORE_LOOP_NODES[2])
   );
 
-  function selectLoop(nodeSpec) {
-    selectedLoop = nodeSpec;
-    for (const [id, btn] of loopBtns) btn.setAttribute("aria-pressed", String(id === nodeSpec.id));
-    calloutTxt.textContent = uiText(`PLAYBOOK_NODE_${nodeSpec.id.toUpperCase()}_DESC`);
-  }
-  selectLoop(selectedLoop);
-  calloutBtn.addEventListener("click", () => openCard(selectedLoop.briefId));
-  loopBox.append(loopHead, loopGrid, callout);
+  loopBox.append(loopGrid);
 
-  // ---- Section 2: Level-Up vs Star-Up Quick Tracker ----
+  // ---- The lead partner now, and the one thing that raises it next ----
   const partner = typeof getPartnerSummary === "function" ? getPartnerSummary() : null;
-  const duet = el(doc, "section", "cm-playbook__duet");
   const capped = Boolean(partner && partner.level >= partner.cap);
-  const duetHead = el(doc, "div", "cm-playbook__sec-head");
-  duetHead.append(
-    el(doc, "h3", "cm-playbook__sec-title", uiText("PLAYBOOK_DUET_TITLE")),
-    el(doc, "span", "cm-playbook__sec-pill", partner
-      ? uiText("PLAYBOOK_DUET_STATUS", { name: partner.name, lv: partner.level, cap: partner.cap, stars: partner.stars })
-      : uiText("PLAYBOOK_DUET_HINT"))
-  );
-  const duetGrid = el(doc, "div", "cm-playbook__duet-grid");
-  const makeDuetCard = ({ briefId, icon, titleKey, descKey, focus, ctaKey }) => {
-    const box = el(doc, "div", "cm-playbook__track");
-    box.dataset.focus = String(focus);
-    const top = el(doc, "div", "cm-playbook__track-top");
-    top.append(imgNode(doc, icon, "cm-playbook__track-ic"), el(doc, "b", "cm-playbook__track-title", uiText(titleKey)));
-    const btn = el(doc, "button", "cm-playbook__track-btn cm-arcade-key", uiText(ctaKey));
-    btn.type = "button";
-    btn.dataset.focus = String(focus);
-    btn.addEventListener("click", () => openCard(briefId));
-    box.append(top, el(doc, "p", "cm-playbook__track-desc", uiText(descKey)), btn);
-    return box;
-  };
-  duetGrid.append(
-    makeDuetCard({
-      briefId: "SYNC_TOWER",
-      icon: BRIEFING_ICONS.tower,
-      titleKey: "PLAYBOOK_TRACK_LV_TITLE",
-      descKey: "PLAYBOOK_TRACK_LV_DESC",
-      focus: !capped,
-      ctaKey: "PLAYBOOK_TRACK_LV_BTN"
-    }),
-    makeDuetCard({
-      briefId: "FUSION",
-      icon: BRIEFING_ICONS.starBurst,
-      titleKey: "PLAYBOOK_TRACK_STAR_TITLE",
-      descKey: "PLAYBOOK_TRACK_STAR_DESC",
-      focus: capped,
-      ctaKey: "PLAYBOOK_TRACK_STAR_BTN"
-    })
-  );
-  duet.append(duetHead, duetGrid);
+  let next = null;
+  if (partner && !(capped && partner.stars >= MAX_STAR)) {
+    next = el(doc, "button", "cm-playbook__next cm-arcade-key");
+    next.type = "button";
+    const copy = el(doc, "span", "cm-playbook__next-txt");
+    copy.append(
+      el(doc, "b", "", uiText("PLAYBOOK_DUET_STATUS", { name: partner.name, lv: partner.level, cap: partner.cap, stars: partner.stars })),
+      el(doc, "span", "", uiText(capped ? "PLAYBOOK_NEXT_STAR" : "PLAYBOOK_NEXT_LEVEL"))
+    );
+    next.append(imgNode(doc, capped ? BRIEFING_ICONS.starBurst : BRIEFING_ICONS.exp, "cm-playbook__next-ic"), copy,
+      el(doc, "span", "cm-playbook__next-cta", uiText("PLAYBOOK_VIEW_BRIEF")));
+    next.addEventListener("click", () => openCard(capped ? "FUSION" : "SYNC_TOWER"));
+  }
 
-  // ---- Section 3: All 10 Feature Briefings Encyclopedia ----
+  // ---- Every card ----
   const ency = el(doc, "section", "cm-playbook__ency");
   let openCount = 0;
   const grid = el(doc, "div", "cm-playbook__grid");
@@ -373,8 +311,7 @@ export function showRookiePlaybook({
       el(doc, "span", "cm-playbook__card-name", uiText(`BRIEF_${id}_SHORT`))
     );
     const sub = el(doc, "span", "cm-playbook__card-sub", lock ? firstStepLockText(lock) : uiText(`BRIEF_${id}_SUB`));
-    const badge = el(doc, "span", "cm-playbook__card-badge", uiText(lock ? "PLAYBOOK_CARD_PREVIEW" : "PLAYBOOK_CARD_REPLAY"));
-    cardBtn.append(top, sub, badge);
+    cardBtn.append(top, sub);
     cardBtn.addEventListener("click", () => openCard(id, lock));
     grid.append(cardBtn);
   }
@@ -385,7 +322,7 @@ export function showRookiePlaybook({
   );
   ency.append(encyHead, grid);
 
-  body.append(loopBox, duet, ency);
+  body.append(loopBox, ...(next ? [next] : []), ency);
   sheet.append(head, body);
   layer.append(sheet);
 
@@ -419,11 +356,10 @@ export function showRookiePlaybook({
   }
 
   function onKey(event) {
-    if (event.key === "Escape" && !liveBriefing) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      close("escape");
-    }
+    if (liveBriefing) return; // the card over the playbook answers the keys
+    if (event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); close("escape"); return; }
+    keepFocusIn(layer, doc, event);
+    holdPress(layer, doc, event);
   }
   closeTop.addEventListener("click", () => close("dismiss"));
   layer.addEventListener("click", (event) => { if (event.target === layer) close("scrim"); });
@@ -438,3 +374,47 @@ export function showRookiePlaybook({
 }
 
 export const liveRookiePlaybook = () => livePlaybook;
+
+/**
+ * The unlock card and the briefing a claimed goal leads to, one after the other. They belong to the screen they
+ * began on: `moved()` (every screen publication) and `drop()` (back to the title) end what waits and what is up.
+ *
+ * @param {object} options
+ * @param {() => string} options.screen     the screen the game is on
+ * @param {() => boolean} [options.blocked] another layer is up: the briefing waits for it
+ * @param {(id: string) => void} [options.onGo]
+ */
+export function createBriefingRun({ screen, blocked = () => false, onGo = null, show = showUnlockBriefing, openPlaybook = showRookiePlaybook,
+  later = (run, ms) => setTimeout(run, ms), forget = (id) => clearTimeout(id) } = {}) {
+  const timers = new Set();
+  let run = 0, home = null, card = null;
+  const wait = (ms, next) => { const id = later(() => { timers.delete(id); next(); }, ms); timers.add(id); };
+  function drop() {
+    run += 1; home = null;
+    for (const id of timers) forget(id);
+    timers.clear();
+    const held = card; card = null;
+    held?.dispose?.();
+    liveBriefing?.dispose();
+    livePlaybook?.dispose();
+  }
+  return Object.freeze({
+    claim({ unlocks = [], briefId = null, playCard = null } = {}) {
+      drop();
+      home = screen();
+      const mine = run;
+      const brief = () => {
+        if (mine !== run || !briefId || screen() !== home) return;
+        if (blocked()) { wait(BRIEF_RETRY_MS, brief); return; }
+        show({ id: briefId, onGo });
+      };
+      // The reward's float text reads first, then the card says what opened and its icon goes home.
+      if (unlocks.length > 0 && playCard) wait(REWARD_READ_MS, () => { card = playCard(() => { if (mine === run) wait(CARD_LEAVE_MS, brief); }); });
+      else wait(REWARD_READ_MS, brief);
+    },
+    playbook(options = {}) { drop(); home = screen(); return openPlaybook({ ...options, onGo }); },
+    moved() { if (home !== null && screen() !== home) drop(); },
+    drop
+  });
+}
+const REWARD_READ_MS = 650, CARD_LEAVE_MS = 960, BRIEF_RETRY_MS = 1500;

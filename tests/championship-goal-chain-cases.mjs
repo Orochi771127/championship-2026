@@ -29,7 +29,7 @@ async function started(t,edit=null,options={}){
   const text=saved(first.storage);edit(text);await first.app.dispose();first.storage.setItem(KEY,JSON.stringify(text));
   const next=open(t,first.storage,options);await next.app.continueGame();return next;
 }
-const steps=(index,counts={})=>({version:1,index,counts});
+const steps=(index,counts={})=>({version:2,index,counts});
 
 test('a new game: every held mode is shut and says which goal opens it',async t=>{
   const {app}=await started(t);

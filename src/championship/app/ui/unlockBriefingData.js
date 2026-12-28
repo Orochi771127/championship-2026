@@ -1,6 +1,5 @@
-// ONBOARDING_UNLOCK_BRIEFING_20261227: structured data for the 3-second Ai-chan
-// Feature Unlock Briefing cards and the anytime-accessible Rookie Playbook.
-// Every icon & screenshot points strictly to existing allowlisted production art.
+// ONBOARDING_UNLOCK_BRIEFING_20261227: what each feature card and the playbook show.
+// Every icon and picture is existing, allowlisted production art; a feature without a picture of its own shows none.
 
 export const UNLOCK_BRIEFING_IDS = Object.freeze([
   "SYNC_TOWER",
@@ -49,7 +48,6 @@ const SHOTS = Object.freeze({
   journey: "assets/production/ui/mode-cards-r1/journey-1.webp",
   gacha: "assets/production/ui/mode-cards-r1/gacha-1.webp",
   cage: "assets/production/ui/mode-cards-r1/cage-1.webp",
-  story: "assets/production/ui/mode-cards-r1/story-1.webp",
   talents: "assets/production/ui/mode-cards-r1/talents-1.webp",
   world: "assets/production/ui/mode-cards-r1/world-1.webp",
   title: "assets/production/ui/mode-cards-r1/title-1.webp"
@@ -100,8 +98,8 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     id: "SHOP",
     featureLock: "SHOP",
     icon: BRIEFING_ICONS.cardPlus,
-    demoKind: "shot",
-    shot: SHOTS.story,
+    demoKind: null,
+    shot: null,
     steps: [
       { icon: BRIEFING_ICONS.bits, textKey: "BRIEF_SHOP_STEP_1" },
       { icon: BRIEFING_ICONS.cardPlus, textKey: "BRIEF_SHOP_STEP_2" },
@@ -117,7 +115,7 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     id: "JOURNEY",
     featureLock: null,
     icon: BRIEFING_ICONS.battle,
-    demoKind: "shot",
+    demoKind: null,
     shot: SHOTS.journey,
     steps: [
       { icon: BRIEFING_ICONS.battle, textKey: "BRIEF_JOURNEY_STEP_1" },
@@ -134,7 +132,7 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     id: "GACHA",
     featureLock: "GACHA",
     icon: BRIEFING_ICONS.gacha,
-    demoKind: "shot",
+    demoKind: null,
     shot: SHOTS.gacha,
     steps: [
       { icon: BRIEFING_ICONS.gacha, textKey: "BRIEF_GACHA_STEP_1" },
@@ -151,7 +149,7 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     id: "CAGE_LAYOUT",
     featureLock: "CAGE_LAYOUT",
     icon: BRIEFING_ICONS.home,
-    demoKind: "shot",
+    demoKind: null,
     shot: SHOTS.cage,
     steps: [
       { icon: BRIEFING_ICONS.home, textKey: "BRIEF_CAGE_LAYOUT_STEP_1" },
@@ -168,8 +166,8 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     id: "ARENA",
     featureLock: "ARENA",
     icon: BRIEFING_ICONS.arena,
-    demoKind: "shot",
-    shot: SHOTS.journey,
+    demoKind: null,
+    shot: null,
     steps: [
       { icon: BRIEFING_ICONS.arena, textKey: "BRIEF_ARENA_STEP_1" },
       { icon: BRIEFING_ICONS.battle, textKey: "BRIEF_ARENA_STEP_2" },
@@ -185,7 +183,7 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     id: "TALENTS",
     featureLock: "TALENTS",
     icon: BRIEFING_ICONS.skillCard,
-    demoKind: "shot",
+    demoKind: null,
     shot: SHOTS.talents,
     steps: [
       { icon: BRIEFING_ICONS.tamerBadge, textKey: "BRIEF_TALENTS_STEP_1" },
@@ -202,7 +200,7 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     id: "WORLD_MAP",
     featureLock: "WORLD_MAP",
     icon: BRIEFING_ICONS.lootBag,
-    demoKind: "shot",
+    demoKind: null,
     shot: SHOTS.world,
     steps: [
       { icon: BRIEFING_ICONS.lootBag, textKey: "BRIEF_WORLD_MAP_STEP_1" },
@@ -219,7 +217,7 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     id: "CHAMPIONSHIP",
     featureLock: "CHAMPIONSHIP",
     icon: BRIEFING_ICONS.trophy,
-    demoKind: "shot",
+    demoKind: null,
     shot: SHOTS.title,
     steps: [
       { icon: BRIEFING_ICONS.titles, textKey: "BRIEF_CHAMPIONSHIP_STEP_1" },
@@ -261,7 +259,7 @@ const GOAL_TO_BRIEFING = Object.freeze({
   FUSE_ONE: "FUSION"
 });
 
-/** Pick the most helpful 3-second briefing card after claiming a goal, or null. */
+/** The card that follows a claimed goal, or null. */
 export function briefingForGoalClaim(goalId, unlocks = []) {
   for (const feature of unlocks ?? []) {
     if (Object.hasOwn(FEATURE_TO_BRIEFING, feature)) return FEATURE_TO_BRIEFING[feature];

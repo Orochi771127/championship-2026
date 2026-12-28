@@ -5659,7 +5659,7 @@ export function createChampionshipStandaloneApp({
       for(const listener of [...shopListeners])try{listener(frame);}catch{/* observers never break the shop */}
       publishScreens();
       if(claim.goal.id==='FIRST_BATTLE')notifyMilestone({type:'core_loop_complete',hasCapture:(raising.collection?.length??0)>0,hasHatch:(creature?.nativeProfile?.fields?.['000']??0)>=8});
-      return Object.freeze({ok:true,id:claim.goal.id,index:claim.state.index-1,bits,unlocks:claim.goal.unlocks,
+      return Object.freeze({ok:true,id:claim.goal.id,index:claim.index,bits,unlocks:claim.goal.unlocks,
         next:firstStepFrame(firstSteps,firstStepFacts(seen))});
     },
     /** Null when `feature` is open, else the goal that opens it ({feature, id, index}). */

@@ -213,7 +213,7 @@ export function createHelpView({ root, entryIndex = null, onReplayModeCards = nu
     ic.draggable = false;
     const copy = element("span", "cm-help-playbook__copy");
     copy.append(
-      element("b", "cm-help-playbook__title", "PLAYBOOK_HELP_BTN"),
+      element("b", "cm-help-playbook__title", "PLAYBOOK_TITLE"),
       element("span", "cm-help-playbook__sub", "PLAYBOOK_HELP_SUB")
     );
     const arrow = element("span", "cm-help-playbook__cta", "PLAYBOOK_VIEW_BRIEF");

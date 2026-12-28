@@ -30,14 +30,14 @@ const zone=(n,stages=6)=>Object.fromEntries(Array.from({length:stages},(_,i)=>[`
 
 test('a new line starts on story chapter 1 before 1-1; a goal that is met waits for its claim',()=>{
   const fresh=createFirstSteps();
-  assert.deepEqual(fresh,{version:1,index:0,counts:ZERO});
+  assert.deepEqual(fresh,{version:2,index:0,counts:ZERO});
   assert.deepEqual(firstStepFrame(fresh,null),frameOf(0));
   assert.equal(claimFirstStep(fresh,{campaignStars:{}}),null,'nothing met: nothing to claim');
   const readCh1={chapter1Seen:true};
   assert.deepEqual(firstStepFrame(fresh,readCh1),frameOf(0,{count:1,met:true}),'met, and still the goal in play');
   const claim=claimFirstStep(fresh,readCh1);
   assert.equal(claim.goal.id,'STORY_ONE');assert.equal(claim.goal.bits,300);
-  assert.deepEqual(claim.state,{version:1,index:1,counts:ZERO});
+  assert.deepEqual(claim.state,{version:2,index:1,counts:ZERO});
   assert.equal(firstStepFrame(claim.state,readCh1).id,'FIRST_BATTLE');
   // A lost first battle (no star) is not a win.
   assert.equal(firstStepFrame(claim.state,{campaignStars:{'1-1':0}}).met,false);
@@ -105,7 +105,7 @@ test('the whole chain: each claim pays once and opens exactly what its goal hold
 });
 
 test('the story goals read chapters ended in this game or sealed before; a zone needs all six stages',()=>{
-  const at=index=>({version:1,index,counts:ZERO});
+  const at=index=>({version:2,index,counts:ZERO});
   assert.equal(firstStepFrame(at(0),null).met,false);
   assert.equal(firstStepFrame(at(0),{storyRead:true}).met,true);
   assert.equal(firstStepFrame(recordFirstStep(at(0),'story',1),null).met,true);
@@ -123,12 +123,12 @@ test('an absent slice is an older game: nothing is shown, counted, locked or inv
   assert.equal(claimFirstStep(null,{campaignStars:{'1-1':3}}),null);
   assert.deepEqual(firstStepLocks(null),[]);
   for(const feature of FIRST_STEP_FEATURES)assert.equal(firstStepLock(null,feature),null);
-  for(const bad of [undefined,null,[],'x',{},{version:2,index:0},{version:1,index:-1},{version:1,index:1.5},{version:1}])
+  for(const bad of [undefined,null,[],'x',{},{version:3,index:0},{version:2,index:-1},{version:2,index:1.5},{version:2}])
     assert.equal(normalizeFirstSteps(bad),null,JSON.stringify(bad));
-  assert.deepEqual(normalizeFirstSteps({version:1,index:99,counts:{catch:-3,other:7}}),{version:1,index:TOTAL,counts:ZERO});
-  assert.deepEqual(normalizeFirstSteps({version:1,index:1,counts:{catch:1e12,train:2}}).counts,{...ZERO,catch:9999,train:2});
+  assert.deepEqual(normalizeFirstSteps({version:2,index:99,counts:{catch:-3,other:7}}),{version:2,index:TOTAL,counts:ZERO});
+  assert.deepEqual(normalizeFirstSteps({version:2,index:1,counts:{catch:1e12,train:2}}).counts,{...ZERO,catch:9999,train:2});
   // A slice from the first batch (one count) reads on with the new counts at zero.
-  assert.deepEqual(normalizeFirstSteps({version:1,index:1,counts:{catch:1}}),{version:1,index:1,counts:{...ZERO,catch:1}});
+  assert.deepEqual(normalizeFirstSteps({version:2,index:1,counts:{catch:1}}),{version:2,index:1,counts:{...ZERO,catch:1}});
   const state=createFirstSteps();
   assert.equal(recordFirstStep(state,'battle',1),state,'an unknown kind changes nothing');
   assert.equal(recordFirstStep(state,'catch',0),state);
@@ -137,16 +137,16 @@ test('an absent slice is an older game: nothing is shown, counted, locked or inv
 test('only a game a player started carries the line; it waits out the guided session and survives a reload',async t=>{
   const {app,storage}=fixture(t);
   await app.newGame({trainerName:'Test',eggName:'Egg'});app.save();
-  assert.deepEqual(saved(storage).progression.firstSteps,{version:1,index:0,counts:ZERO});
+  assert.deepEqual(saved(storage).progression.firstSteps,{version:2,index:0,counts:ZERO});
   assert.equal(app.getFirstSteps().id,'STORY_ONE','before the guide is offered the ranch may show it');
   app.offerInteractiveTutorial();
   assert.equal(app.getFirstSteps(),null,'the invitation is up');
   await app.chooseInteractiveTutorial(true);
   assert.equal(app.getFirstSteps(),null,'the guided session is on');
-  assert.deepEqual(saved(storage).progression.firstSteps,{version:1,index:0,counts:ZERO},'the session keeps the slice');
+  assert.deepEqual(saved(storage).progression.firstSteps,{version:2,index:0,counts:ZERO},'the session keeps the slice');
   await app.exitInteractiveTutorial(app.getInteractiveTutorial().checkpoint);
   assert.deepEqual(app.getFirstSteps(),frameOf(0));
-  assert.deepEqual(saved(storage).progression.firstSteps,{version:1,index:0,counts:ZERO});
+  assert.deepEqual(saved(storage).progression.firstSteps,{version:2,index:0,counts:ZERO});
   await app.dispose();
   const again=fixture(t,storage).app;await again.continueGame();
   assert.equal(again.getFirstSteps().id,'STORY_ONE');

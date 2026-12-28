@@ -2992,7 +2992,6 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   .cm-briefing__rays,
   .cm-briefing__icon,
   .cm-briefing__go,
-  .cm-playbook__track-btn[data-focus="true"],
   .cm-playbook__arrow {
     animation: none !important;
   }
@@ -3006,17 +3005,14 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 :root[data-motion="reduced"] .cm-briefing__rays,
 :root[data-motion="reduced"] .cm-briefing__icon,
 :root[data-motion="reduced"] .cm-briefing__go,
-:root[data-motion="reduced"] .cm-playbook__track-btn[data-focus="true"],
 :root[data-motion="reduced"] .cm-playbook__arrow {
   animation: none !important;
 }
 
 /* ============================================================================
    ONBOARDING_UNLOCK_BRIEFING_20261227:
-   3-Second Feature Unlock Briefing Modal (.cm-briefing),
-   Rookie Closed-Loop Playbook (.cm-playbook),
-   and Help Screen Playbook Entry (.cm-help-playbook).
-   100% Cyber Pop tokens, zero backdrop-filter, zero fake borders on stats.
+   the card of one feature (.cm-briefing), the playbook (.cm-playbook)
+   and its key on the Help screen (.cm-help-playbook).
    ============================================================================ */
 
 @keyframes cmBriefSpin {
@@ -3095,7 +3091,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   white-space: nowrap;
 }
 
-/* ---- 3-Second Feature Unlock Briefing Modal ---- */
+/* ---- The card of one feature ---- */
 .cm-briefing:where(:not([hidden])) {
   position: fixed;
   inset: 0;
@@ -3198,13 +3194,6 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   line-height: 1.18;
   color: #ffffff;
 }
-.cm-briefing__sub {
-  margin: 0;
-  font-size: clamp(11px, calc(11.5px * var(--text-scale, 1)), 14px);
-  font-weight: 700;
-  color: #b7f4ff;
-  line-height: 1.25;
-}
 .cm-briefing__quote {
   position: relative;
   z-index: 1;
@@ -3230,12 +3219,6 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   line-height: 1.38;
   color: #fff8e2;
 }
-.cm-briefing__ai-name {
-  display: inline-block;
-  font-size: clamp(10px, calc(10.5px * var(--text-scale, 1)), 13px);
-  font-weight: 900;
-  color: #ffd23f;
-}
 .cm-briefing__block {
   flex: none;
   display: flex;
@@ -3258,16 +3241,8 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   border-radius: 999px;
   flex: none;
 }
-.cm-briefing__dot--cyan { background: #19a7ce; }
 .cm-briefing__dot--amber { background: #d97706; }
 .cm-briefing__dot--green { background: #16a34a; }
-.cm-briefing__what {
-  margin: 0;
-  font-size: clamp(13.5px, calc(14.5px * var(--text-scale, 1)), 18px);
-  font-weight: 900;
-  line-height: 1.32;
-  color: var(--ax-ink, #14141f);
-}
 .cm-briefing__steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3309,6 +3284,14 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   line-height: 1.22;
   color: var(--ax-ink, #14141f);
 }
+.cm-briefing__shot:where(:not([hidden])) {
+  flex: none;
+  width: 100%;
+  height: clamp(96px, calc(17 * var(--cm-vh, 1vh)), 150px);
+  border-radius: 13px;
+  border: 2.5px solid #14141f;
+  object-fit: cover;
+}
 .cm-briefing__demo {
   flex: none;
   border-radius: 13px;
@@ -3325,27 +3308,6 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   object-fit: contain;
   flex: none;
 }
-.cm-briefing__demo-shot {
-  width: 84px;
-  height: 52px;
-  border-radius: 8px;
-  border: 2px solid var(--ax-ink, #14141f);
-  object-fit: cover;
-  flex: none;
-}
-.cm-briefing__demo-copy {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.cm-briefing__demo-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-}
 .cm-briefing__demo-main {
   font-size: clamp(11.5px, calc(12px * var(--text-scale, 1)), 15px);
   font-weight: 900;
@@ -3359,14 +3321,6 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   color: #ffffff;
   font-size: clamp(10px, calc(10.5px * var(--text-scale, 1)), 13px);
   font-weight: 900;
-}
-.cm-briefing__demo-note {
-  margin: 0;
-  font-size: clamp(10.5px, calc(11px * var(--text-scale, 1)), 13.5px);
-  font-weight: 700;
-  color: var(--ax-ink-2, #3a3642);
-  opacity: 0.85;
-  line-height: 1.28;
 }
 .cm-briefing__rewards {
   display: flex;
@@ -3448,7 +3402,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   box-shadow: 0 1px 0 var(--ax-ink, #14141f);
 }
 
-/* ---- Anytime Rookie Closed-Loop Playbook Modal ---- */
+/* ---- The playbook ---- */
 .cm-playbook:where(:not([hidden])) {
   position: fixed;
   inset: 0;
@@ -3513,13 +3467,6 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   line-height: 1.15;
   color: #ffd23f;
 }
-.cm-playbook__sub {
-  margin: 0;
-  font-size: clamp(10.5px, calc(11px * var(--text-scale, 1)), 13.5px);
-  font-weight: 700;
-  color: #d4f4ff;
-  line-height: 1.2;
-}
 .cm-playbook__x {
   flex: none;
   min-width: 44px;
@@ -3558,21 +3505,10 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 :root[data-theme-tone="breeze"] .cm-playbook__loop {
   background: linear-gradient(135deg, #27375e 0%, #2b5474 58%, #266b64 100%);
 }
-.cm-playbook__loop-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
 .cm-playbook__loop-title {
   font-size: clamp(12px, calc(12.5px * var(--text-scale, 1)), 15px);
   font-weight: 900;
   color: #ffd23f;
-}
-.cm-playbook__loop-hint {
-  font-size: clamp(10px, calc(10.5px * var(--text-scale, 1)), 13px);
-  font-weight: 700;
-  color: #b7f4ff;
 }
 .cm-playbook__loop-grid {
   display: grid;
@@ -3597,13 +3533,6 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   text-align: left;
   cursor: pointer;
   min-width: 0;
-}
-:root[data-theme="arcade"] .cm-playbook__node[aria-pressed="true"],
-.cm-playbook__node[aria-pressed="true"] {
-  --key-face: var(--ax-yellow, #ffd23f);
-  --key-shade: var(--ax-yellow-sh, #b38600);
-  background: var(--ax-yellow, #ffd23f);
-  box-shadow: 0 3px 0 var(--ax-yellow-sh, #b38600);
 }
 .cm-playbook__node-ic {
   width: 24px;
@@ -3637,41 +3566,30 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 .cm-playbook__arrow--d2 { animation-delay: 0.4s; }
 .cm-playbook__arrow--d3 { animation-delay: 0.8s; }
 .cm-playbook__arrow--d4 { animation-delay: 1.2s; }
-.cm-playbook__callout {
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.13);
-  padding: 7px 9px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.cm-playbook__callout-txt {
-  margin: 0;
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: clamp(11px, calc(11.5px * var(--text-scale, 1)), 14px);
-  font-weight: 800;
-  line-height: 1.32;
-  color: #fff8e2;
-}
-:root[data-theme="arcade"] .cm-playbook__callout-btn,
-.cm-playbook__callout-btn {
+:root[data-theme="arcade"] .cm-playbook__next,
+.cm-playbook__next {
   --key-face: var(--ax-yellow, #ffd23f);
   --key-shade: var(--ax-yellow-sh, #b38600);
   flex: none;
-  min-height: 38px;
-  padding: 5px 10px;
-  border-radius: 11px;
+  min-height: 56px;
+  padding: 7px 10px;
+  border-radius: 14px;
   border: 2.5px solid #14141f;
   background: var(--ax-yellow, #ffd23f);
-  color: var(--ax-ink, #14141f);
+  color: #14141f;
   box-shadow: 0 3px 0 var(--ax-yellow-sh, #b38600);
-  font-size: clamp(11px, calc(11.5px * var(--text-scale, 1)), 14px);
-  font-weight: 900;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
   cursor: pointer;
+  min-width: 0;
 }
+.cm-playbook__next-ic { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.cm-playbook__next-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cm-playbook__next-txt b { font-size: clamp(12px, calc(12.5px * var(--text-scale, 1)), 16px); font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cm-playbook__next-txt span { font-size: clamp(12px, calc(12.5px * var(--text-scale, 1)), 16px); font-weight: 800; line-height: 1.2; }
+.cm-playbook__next-cta { flex: none; padding: 5px 10px; border-radius: 999px; background: #14141f; color: #ffd23f; font-size: clamp(11px, calc(11.5px * var(--text-scale, 1)), 14px); font-weight: 900; }
 .cm-playbook__sec-head {
   display: flex;
   align-items: center;
@@ -3693,73 +3611,6 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   font-size: clamp(10px, calc(10.5px * var(--text-scale, 1)), 13px);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
-}
-.cm-playbook__duet {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.cm-playbook__duet-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-}
-.cm-playbook__track {
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.72);
-  padding: 9px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-.cm-playbook__track[data-focus="true"] {
-  background: rgba(255, 218, 120, 0.36);
-}
-.cm-playbook__track-top {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-}
-.cm-playbook__track-ic {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  flex: none;
-}
-.cm-playbook__track-title {
-  font-size: clamp(11.5px, calc(12px * var(--text-scale, 1)), 14.5px);
-  font-weight: 900;
-  line-height: 1.2;
-}
-.cm-playbook__track-desc {
-  margin: 0;
-  flex: 1 1 auto;
-  font-size: clamp(10.5px, calc(11px * var(--text-scale, 1)), 13.5px);
-  font-weight: 700;
-  color: var(--ax-ink-2, #3a3642);
-  line-height: 1.3;
-}
-.cm-playbook__track-btn {
-  min-height: 44px;
-  padding: 6px 8px;
-  border-radius: 12px;
-  border: 2.5px solid var(--ax-ink, #14141f);
-  background: var(--ax-white, #fffdf7);
-  color: var(--ax-ink, #14141f);
-  box-shadow: 0 3px 0 var(--ax-white-sh, #c4b596);
-  font-size: clamp(11px, calc(11.5px * var(--text-scale, 1)), 14px);
-  font-weight: 900;
-  cursor: pointer;
-}
-:root[data-theme="arcade"] .cm-playbook__track-btn[data-focus="true"],
-.cm-playbook__track-btn[data-focus="true"] {
-  --key-face: var(--ax-yellow, #ffd23f);
-  --key-shade: var(--ax-yellow-sh, #b38600);
-  background: var(--ax-yellow, #ffd23f);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 4px 0 var(--ax-yellow-sh, #b38600);
-  animation: cmBriefBeacon 1.65s var(--ease-loop) infinite;
 }
 .cm-playbook__ency {
   display: flex;
@@ -3817,18 +3668,4 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   color: var(--ax-ink-2, #3a3642);
   opacity: 0.82;
   line-height: 1.25;
-}
-.cm-playbook__card-badge {
-  align-self: flex-start;
-  margin-top: auto;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: rgba(68, 216, 152, 0.28);
-  color: #064e3b;
-  font-size: clamp(9.5px, calc(10px * var(--text-scale, 1)), 12px);
-  font-weight: 900;
-}
-.cm-playbook__card[data-locked="true"] .cm-playbook__card-badge {
-  background: rgba(20, 20, 31, 0.12);
-  color: var(--ax-ink-2, #3a3642);
 }
