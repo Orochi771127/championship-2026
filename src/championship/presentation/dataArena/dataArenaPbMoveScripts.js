@@ -23,6 +23,8 @@ import { createPbFoliageScripts } from './dataArenaPbFoliage.js';
 import { createPbElectricContactScripts } from './dataArenaPbElectricContact.js';
 import { drawFireJet, drawStream, drawWaterJet } from './dataArenaPixelJets.js';
 import { drawTaperedPixelRibbon } from './dataArenaPbVfxPrimitives.js';
+import { castTurn } from './dataArenaMoveVariants.js';
+import { BEAM_DRESS, followStream } from './dataArenaBeamDress.js';
 
 const FIRE = Object.freeze({ white: 0xfff6d8, hot: 0xffe05c, main: 0xff8a1c, deep: 0xd8360f, dark: 0x7a2412, ash: 0x4a3a34 });
 const SCORCH_STOPS = Object.freeze([[0, [58, 40, 34], 0.78], [0.7, [58, 40, 34], 0.6], [1, [58, 40, 34], 0]]);
@@ -143,13 +145,13 @@ export const PB_MOVE_BODY = Object.freeze({
   // Low Kick: drops almost flat, slides in along the ground, sweeps and rises slowly.
   'pb-167': { key: 'lowKick', windup: { crouch: 0.38, lean: -0.5 }, dash: { low: 0.45, lean: 0.5 }, strike: { low: 0.36, lean: 0.3, hold: 0.2 }, target: { topple: 0.5 } },
   // Close Combat: one big step in, feet planted, arms jab in turn seven times, then one heavy blow.
-  'pb-037': { key: 'closeCombat', windup: { crouch: 0.06 }, combo: { jab: 13, lean: 0.16 }, strike: { lean: -0.12, hold: 0.16 }, impactFrame: 'final' },
+  'pb-037': { key: 'closeCombat', windup: { crouch: 0.06 }, combo: { brawl: true, jab: 13, lean: 0.16 }, strike: { lean: -0.12, hold: 0.16 }, impactFrame: 'final' },
   // Double Kick: springs straight up, dives foot first onto the target, crouches and kicks again from the ground.
   'pb-057': { key: 'doubleKick', windup: { crouch: 0.1, hop: 110 }, dash: { lean: 0.5 }, combo: { jab: 16, low: 0.2 }, strike: { low: 0.22, hold: 0.2 }, impactFrame: 'first' },
   // High Jump Kick: crouch, straight up three bodies, dives knee first, stays pressed in the air, bounces back.
   'pb-135': { key: 'highJumpKick', windup: { crouch: 0.15, hop: 210, tint: 0xffb050 }, dash: { lean: 0.6, tint: 0xffa040 }, strike: { lift: 34, lean: 0.5, tint: 0xffa040, hold: 0.35 }, after: { hop: 40, time: 0.25 } },
   // Sky Uppercut: low run, crouch, then spins straight up three bodies with the target carried on the fist.
-  'pb-257': { key: 'skyUppercut', windup: { crouch: 0.3 }, dash: { low: 0.3 }, after: { hop: 200, time: 0.75, spin: 2 }, target: { lift: { height: 160, up: 0.4, hang: 0.1, down: 0.25 } }, impactFrame: true, impactStyle: 'black' },
+  'pb-257': { key: 'skyUppercut', windup: { crouch: 0.3 }, dash: { low: 0.3 }, after: { hop: 200, time: 0.75 }, target: { lift: { height: 160, up: 0.4, hang: 0.1, down: 0.25 } }, impactFrame: true, impactStyle: 'black' },
   // Thunderous Kick: runs in, hops with the leg drawn back, stomps and pins, then shoves with the same leg.
   'pb-301': { key: 'thunderousKick', ready: { lean: 0.25, hop: 26 }, combo: { jab: 22, lean: 0.3 }, strike: { hold: 0.12 }, impactFrame: 'first' },
   // Dynamic Punch: walks in with the fist burning, one punch, stands in the blast.
@@ -175,7 +177,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // Sacred Sword: stands back, dims scene and lifts camera for the colossal golden sword, then cleaves down.
   'pb-239': { key: 'sacredSword', windup: { camLift: 130 }, strike: { lean: 0.22, hold: 0.44 }, dim: 0.45, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
   // Flying Press: hops onto ring ropes, springs into a front-flip arc, dives vertically and squashes onto target.
-  'pb-106': { key: 'flyingPress', windup: { hop: 54, crouch: 0.2, camLift: 60 }, dash: { arc: 185, flip: 1 }, strike: { squash: 0.36, lean: 0.3, hold: 0.32 }, impactFrame: true, impactStyle: ['white', 'black'] },
+  'pb-106': { key: 'flyingPress', windup: { hop: 54, crouch: 0.2, camLift: 60 }, dash: { arc: 185, lean: 0.42 }, strike: { squash: 0.36, lean: 0.3, hold: 0.32 }, impactFrame: true, impactStyle: ['white', 'black'] },
   // Seismic Toss: short grab dash, carries target straight up spinning 2 turns, plunges straight down into rubble.
   'pb-243': { key: 'seismicToss', dash: { low: 0.2 }, combo: { lift: { height: 205, up: 0.34, hang: 0.66, down: 0.15, turns: 2, spinDelay: 0.16 } }, strike: { hold: 0.12 }, after: { hop: 112, time: 0.55 }, target: { lift: { height: 192, up: 0.34, hang: 0.66, down: 0.15, orbit: { radius: 28, turns: 2, delay: 0.16 } } }, impactFrame: 'final', impactStyle: ['white', 'black'] },
   // Superpower: dimmed crouch with battle aura, flame-jet high leap slam into blue-purple crystal pillars.
@@ -269,7 +271,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // Quick Attack: blinks onto the target along a white line, then pops round it (right, upper left) for three quick hits.
   'pb-218': { key: 'quickAttack', dash: { hide: true }, combo: { popupSpots: [{ ox: 58, oy: -74 }, { ox: 46, oy: -62 }] }, strike: { hold: 0.2 }, after: { hop: 30, time: 0.4 } },
   // Headbutt: hops up a body high, floats across, curls head first and dives onto the target, bounces up and lands beside it.
-  'pb-128': { key: 'headbutt', windup: { crouch: 0.1, hop: 60 }, dash: { lean: 0.3, bob: { count: 3, height: 12 }, flip: 1 }, strike: { lean: 0.85, low: 0.08, hold: 0.55 }, impactFrame: true, impactStyle: 'white' },
+  'pb-128': { key: 'headbutt', windup: { crouch: 0.1, hop: 60 }, dash: { lean: 0.3, bob: { count: 3, height: 12 } }, strike: { lean: 0.85, low: 0.08, hold: 0.55 }, impactFrame: true, impactStyle: 'white' },
   // Take Down: low reckless charge with a cream bat-shaped wake and scratches along the ground, rebounds off the target.
   'pb-291': { key: 'takeDown', stationaryPose: true, pose: { windup: 'move', release: 'melee' }, dash: { reach: 58, low: 0.17, lean: 0.52 }, strike: { offX: 47, lean: 0.25, hold: 0.2 }, after: { hop: 64, time: 0.3 }, impactFrame: true, impactStyle: 'black' },
   // Double-Edge: glows white inside 3 concentric rings, straight-line charge, huge feathered white blast, recoils back.
@@ -292,7 +294,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // Fake Out: quick run pulling up cleanly short of foe, sits upright while sculpted green palms hover & clap, crouches then hops back.
   'pb-089': { key: 'fakeOut', pose: { windup: 'charge', release: 'melee', holdKey: 0.46 }, dash: { low: 0.14, lean: 0.30 }, ready: { lean: -0.18 }, strike: { low: 0.32, lean: 0.36, hold: 0.34 }, after: { hop: 28, time: 0.20 } },
   // Fury Attack: low dash with a blue-violet afterimage, a yellow horn over the head, five head-first jabs.
-  'pb-116': { key: 'furyAttack', windup: { crouch: 0.1 }, dash: { low: 0.15, lean: 0.4, tint: 0xb8acff }, combo: { jab: 15, lean: 0.25 }, strike: { lean: 0.2, hold: 0.4 } },
+  'pb-116': { key: 'furyAttack', windup: { crouch: 0.1 }, dash: { low: 0.15, lean: 0.4, tint: 0xb8acff }, combo: { brawl: true, jab: 15, lean: 0.25 }, strike: { lean: 0.2, hold: 0.4 } },
   // Crush Claw: leans back under a giant dark-outlined 3-talon rose-white claw, slams down pinning foe, hops back leaving 3 gouges.
   'pb-045': { key: 'crushClaw', pose: { windup: 'charge', release: 'melee', holdKey: 0.45 }, windup: { lean: -0.34, crouch: 0.10 }, dash: { lean: 0.26, low: 0.08 }, strike: { lean: 0.56, low: 0.26, hold: 0.34 }, after: { hop: 66, time: 0.24 }, target: { topple: 0.85 } },
   // Slash: a short dash with a sand-coloured band behind, claws swipe, cream claw marks.
@@ -432,7 +434,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // ---- Grass Batch G3 (pb-242, pb-261, pb-266, pb-270, pb-274, pb-288, pb-307, pb-321) ----
   'pb-242': { key: 'seedBomb', pose: { windup: 'charge', release: 'cast' }, windup: { lean: 0.18 }, strike: { hold: 0.78, beat: { every: 0.15, amount: 0.10 } }, hideShotShadow: true },
   'pb-261': { key: 'sleepPowder', pose: { windup: 'cast', release: 'cast' }, windup: { lean: -0.06 }, strike: { lean: 0.08, hold: 0.72 }, hideShotShadow: true },
-  'pb-266': { key: 'solarBeam', solarFlight: true, attachToSprite: true, pose: { windup: 'charge', release: 'special', holdKey: 0.70 }, windup: { crouch: 0.10 }, strike: { lean: 0.22, hold: 0.68 }, hideShotShadow: true },
+  'pb-266': { key: 'solarBeam', solarFlight: true, attachToSprite: true, pose: { windup: 'charge', release: 'special', holdKey: 0.95 }, windup: { crouch: 0.10 }, strike: { lean: 0.22, hold: 0.95 }, hideShotShadow: true },
   'pb-270': { key: 'spikyShield', pose: { windup: 'charge', release: 'charge', holdKey: 0.90 }, windup: { crouch: 0.12, lean: -0.08 }, strike: { crouch: 0.10, lean: -0.06, hold: 0.88 } },
   'pb-274': { key: 'spore', pose: { windup: 'cast', release: 'cast' }, windup: { lean: -0.10 }, strike: { lean: -0.12, hold: 0.72 }, hideShotShadow: true },
   'pb-288': { key: 'synthesis', pose: { windup: 'charge', release: 'cast' }, windup: { crouch: 0.14 }, strike: { hop: 64, hold: 0.68 } },
@@ -10914,6 +10916,8 @@ export function createPbMoveScripts(api) {
     // ------------------------------------------------------------------ Solar Beam (pb-266, Grass G3)
     // Draw the charge at the actor's waist. The bright ray crosses the torso before
     // sweeping upward. Its eight trailing burns and the real contact stay on the floor.
+    // Owner 2026-12-29 (「陽光巨炮本來就是他有一個弧度的掃射，然後也可以往對方身上塞兩種都可以」): every other cast is poured
+    // straight into the foe instead, and keeps pouring while the foe slides back.
     solarBeam: {
       projectile() {},
       cast({ follow, windup = 0.34, angle = 0 }) {
@@ -10945,10 +10949,12 @@ export function createPbMoveScripts(api) {
       },
       release({ follow, foe, angle = 0 }) {
         const side = Math.cos(angle) >= 0 ? 1 : -1;
-        const burns = [];
+        const burns = [], first = follow?.();
+        const pour = castTurn('pb-266', first?.casterId, first?.actionId) === 1;
+        let line = null;
         live(2.8, (h, t, dt, g) => {
           const age = h.age;
-          const at = age < 0.68 && follow?.();
+          const at = age < 0.95 && follow?.();
           if (!h.ray) {
             if (!at) return;
             const target = foe?.();
@@ -10959,7 +10965,7 @@ export function createPbMoveScripts(api) {
               lift: target?.flight ? (target.footY ?? target.y + 30) - target.y : (at.footY ?? y + 30) - y };
           }
           const o = h.ray;
-          if (age < 0.68) {
+          if (age < 0.95) {
             // The scene replaces the forecast with this action's immutable impact.
             // Lock it once, even when the hit displaced the target or ended its life.
             const contact = !o.locked && foe?.();
@@ -10969,21 +10975,37 @@ export function createPbMoveScripts(api) {
               o.lift = contact.groundY - contact.y;
               o.arrival = age;
               o.locked = true;
+            } else if (pour && o.locked && age < 0.62) {
+              // A foe pushed back stays in the ray; one that gets away to the side does not take the ray along.
+              const body = foe?.(true), dx = body ? body.x - o.x : 0, dy = body ? body.y - o.y : 0;
+              if (body && Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - o.aim), Math.cos(Math.atan2(dy, dx) - o.aim))) < 0.35)
+                o.distance += (Math.hypot(dx, dy) - o.distance) * Math.min(1, dt * 14);
             }
             const front = Math.min(1, age / Math.max(1 / 60, o.arrival));
-            const sweep = Math.min(1, Math.max(0, (age - o.arrival - 0.055) / Math.max(0.08, 0.56 - o.arrival - 0.055)));
-            const turn = side * (0.52 * (1 - front) ** 2 - 0.46 * sweep);
-            const thin = Math.min(1, (0.68 - age) / 0.12);
-            const reach = o.distance * (0.25 + 0.75 * front) + 40 * sweep;
+            const sweep = Math.min(1, Math.max(0, (age - o.arrival - 0.055) / Math.max(0.08, 0.80 - o.arrival - 0.055)));
+            const turn = pour ? 0 : side * (0.52 * (1 - front) ** 2 - 0.46 * sweep);
+            // A caster that falls or is broken off takes its light with it.
+            if (!at && o.gone == null) o.gone = age;
+            const thin = Math.min(1, (0.95 - age) / 0.12, o.gone == null ? 1 : Math.max(0, 1 - (age - o.gone) / 0.1)) * (pour ? 1.18 + 0.08 * Math.sin(age * 44) : 1);
+            const reach = o.distance * (0.25 + 0.75 * front) + (pour ? 0 : 40 * sweep);
             const ex = o.x + Math.cos(o.aim + turn) * reach, ey = o.y + Math.sin(o.aim + turn) * reach;
             // Let the source follow the animation without dragging the distal end with it.
             const x = at ? (at.waistX ?? at.x) + side * 8 : o.x;
             const y = at ? (at.waistY ?? at.y) - 6 : o.y;
             const ang = Math.atan2(ey - y, ex - x);
             solarRay(brush(g.top, { x, y }, ang), Math.hypot(ex - x, ey - y), age, 2.45 * thin);
+            if (o.gone == null) line = { from: { x, y }, to: { x: ex, y: ey } };
             g.part?.('grove', 'sap', 0, ex, ey, { rotation: ang, scale: 1.35 * thin, alpha: thin });
             // Sample by swept distance so a slow frame cannot skip a mark.
-            while (burns.length < Math.floor(sweep * 8)) {
+            if (pour && front >= 1) {
+              pixelImpact(brush(g.top, { x: ex, y: ey }, 0, 1.9), (age * 5) % 1, "sun");
+              for (let i = 0; i < 3; i++) {
+                const q = (age * 3.4 + i / 3) % 1, a = o.aim + Math.PI + (i - 1) * 0.8;
+                g.part?.('grove', 'sap', 0, ex + Math.cos(a) * 46 * q, ey + Math.sin(a) * 34 * q - 22 * Math.sin(Math.PI * q),
+                  { rotation: a, scale: 0.95 - 0.4 * q, alpha: thin * (1 - q * q) });
+              }
+            }
+            while (!pour && burns.length < Math.floor(sweep * 8)) {
               const u = (burns.length + 1) / 8;
               const dir = o.aim - side * 0.46 * u;
               burns.push([o.x + Math.cos(dir) * (o.distance + 40 * u),
@@ -10997,6 +11019,7 @@ export function createPbMoveScripts(api) {
             if (smoke < 0.22) px.puff(ground, x, y - smoke * 26, 9 + smoke * 18, 0xc8d2bc, 0.45 * (1 - smoke / 0.22));
           });
         });
+        if (!api.reducedMotion) followStream(live, BEAM_DRESS['pb-266'], () => { const drawn = line; line = null; return drawn; }, 0.95);
       },
       hit({ x, y, groundY = y + 30 }) {
         live(0.28, (h, t, dt, g) => {
@@ -12737,15 +12760,15 @@ export function createPbMoveScripts(api) {
             const u = i / segs;
             const wob = Math.sin(u * 10 - h.age * 36) * 4.5 * Math.sin(u * Math.PI);
             const px0 = sx + dx * u + nx * wob, py0 = sy + dy * u + ny * wob;
-            const hw = (5.5 + 2.5 * Math.sin(u * Math.PI * 0.8)) * (1 - retract * 0.35);
+            const hw = (11 + 4 * Math.sin(u * Math.PI * 0.8)) * (1 - retract * 0.35);
             topPts.push(px0 + nx * hw, py0 + ny * hw);
             botPts.unshift(px0 - nx * hw, py0 - ny * hw);
             corePts.push([px0, py0]);
           }
           g.top.poly([...topPts, ...botPts]).fill({ color: 0x165aa8, alpha: 0.92 });
           for (let i = 1; i < corePts.length; i++) {
-            g.top.moveTo(corePts[i - 1][0], corePts[i - 1][1]).lineTo(corePts[i][0], corePts[i][1]).stroke({ color: 0x72dcff, width: 7.5 * (1 - retract * 0.3), alpha: 0.96 });
-            g.top.moveTo(corePts[i - 1][0], corePts[i - 1][1]).lineTo(corePts[i][0], corePts[i][1]).stroke({ color: 0xffffff, width: 3.5 * (1 - retract * 0.3), alpha: 0.98 });
+            g.top.moveTo(corePts[i - 1][0], corePts[i - 1][1]).lineTo(corePts[i][0], corePts[i][1]).stroke({ color: 0x72dcff, width: 15 * (1 - retract * 0.3), alpha: 0.96 });
+            g.top.moveTo(corePts[i - 1][0], corePts[i - 1][1]).lineTo(corePts[i][0], corePts[i][1]).stroke({ color: 0xffffff, width: 7 * (1 - retract * 0.3), alpha: 0.98 });
           }
           if (retract < 0.05) px.disc(g.top, sx, sy, 9, 0xe8faff, 0.95);
           // Boiling white steam wisps billowing upward from the target!

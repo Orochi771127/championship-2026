@@ -194,7 +194,7 @@ test("the shot does not jump when the hold ends before the blow, and lets go aft
     const target = { x: 900, y: 600 }, opponent = { x: 900 + gap * side, y: 640 }, cue = { kind: "POWER", side: "player", x: target.x, y: target.y, duration: 2, show: { x: opponent.x, y: opponent.y } };
     const at = (elapsed) => { const c = camera.update({ dtMs: 1000 / 60, viewport: { width, height }, target, opponent, performanceFocus: elapsed == null ? null : relayPerformanceShot({ elapsed, duration: 2, cues: [cue] }) });
       return [c.x + target.x * c.zoom, c.y + target.y * c.zoom, c.zoom]; };
-    for (let i = 0; i < 90; i++) at(null);
+    for (let i = 0; i < 420; i++) at(null); // two fighters this near are brought closer slowly: start from the settled shot
     const free = at(null);
     let last = free, most = 0, held = null;
     const step = (now) => { most = Math.max(most, Math.hypot(now[0] - last[0], now[1] - last[1])); last = now; };

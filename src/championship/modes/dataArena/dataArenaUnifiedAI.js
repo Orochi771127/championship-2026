@@ -130,7 +130,14 @@ export function threatOfShot(shot, body, horizon = 0.45) {
 }
 
 /** Scan hostile projectiles, lunges, soon-detonating zones, and imminent AoE/beam windup telegraphs for an immediate threat. */
-export function detectIncomingThreat({ body, hostileOwner, hostileTeam, hostileBody = null, projectiles, zones, telegraphs = [], threatSeen, horizon = 0.45 }) {
+export function detectIncomingThreat({ body, hostileOwner, hostileTeam, hostileBody = null, projectiles, zones, telegraphs = [], flames = [], threatSeen, horizon = 0.45 }) {
+  // Standing in a flame that goes on burning: out of it, to the side.
+  for (const flame of flames) {
+    if (body.cast || body.lunge || body.beam) break; // busy with its own move: it looks again when that is over
+    if (flame.dead || flame.contact?.targetId !== body.id || threatSeen?.has(`flame:${flame.id}`)) continue;
+    threatSeen?.add(`flame:${flame.id}`);
+    return { t: 0.05, dirX: flame.dirX, dirY: flame.dirY, kind: "FLAME" };
+  }
   if (hostileBody && hostileBody.lunge && hostileBody.hp > 0) {
     const l = hostileBody.lunge;
     const key = `lunge:${l.actionId ?? ""}`;

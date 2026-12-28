@@ -1,3 +1,4 @@
+import { createBeamDress } from "./dataArenaBeamDress.js";
 import { createReadableEffects, mergeReadable, readablePart, readableSlow } from "./dataArenaPbReadableInk.js";
 import { bindTarget, characterAccent, createDarkEffects, createDragonEffects, createFairyEffects, createGhostEffects, createInsectEffects, createNormalEffects, createPoisonEffects, createPsionicEffects, createSteelEffects, signatureStyle, slamInk } from './dataArenaPbCombatInk.js';
 // Data Arena V2 Unified PB-Rank Hero Procedural Pixel-Art VFX Engine (Wave 9, 2026-11-25).
@@ -500,12 +501,12 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   }
 
   // PB Ranked 10-elemental volumetric hit-burst preset (ZERO empty wireframe rings!)
-  let fxClock = 0, pendingUlt = null;
+  let fxClock = 0, pendingUlt = null, gearHit = null;
   // Move-by-move scripts + pixel-snapped brush kit + 14 declarative PB templates (2026-11-27).
   const px = createPixelBrushKit({ spawnP, addHero, addDecal, rand, sharedInk });
   // How bright a flash of the whole screen may get: the 閃光強度 setting, or none with reduced motion.
   const flashPeak = reducedMotion ? 0 : flashScale();
-  const pbScripts = createPbMoveScripts({ spawnP, addHero, addDecal, rand, puff: drawPixelPuff, px, sharedInk, flashPeak });
+  const pbScripts = createPbMoveScripts({ spawnP, addHero, addDecal, rand, puff: drawPixelPuff, px, sharedInk, flashPeak, reducedMotion });
   const pbTemplateEngine = createPbTemplateEngine({ spawnP, addHero, addDecal, rand, reducedMotion, sharedInk, flashPeak }, px);
   const pbTemplateScripts = pbTemplateEngine.compileAll(PB_DECLARATIVE_MOVES);
   const firebirdEffect = createFirebirdEffect(inkLive);
@@ -522,8 +523,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const fairyEffects = createFairyEffects(inkLive);
   const normalEffects = createNormalEffects(inkLive);
   const readyGhostEffect = moveId => parts.ready(moveId) ? ghostEffects[moveId] : null;
+  // The four beats of a beam round the move's own picture; left out when the player asked for less motion.
+  const beamDress = reducedMotion ? {} : createBeamDress((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}));
   // What a move's name promises, drawn large, in place of the same phases of its older script.
-  const readableEffects = createReadableEffects((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true})), readableMerged = new Map();
+  const readableEffects = createReadableEffects((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}), undefined, reducedMotion), readableMerged = new Map();
   const scriptFor = (moveId, speciesId) => {
     const base = olderScriptFor(moveId, speciesId);
     if (base === firebirdEffect || !readableEffects[moveId] || !parts.readableReady(moveId)) return base;
@@ -1493,6 +1496,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
             emitCastAnticipation({ live: inkLive, sharedInk, spawnP, follow, x, y, angle, windup, element: pb.element, ultimate: pb.ultimate, reducedMotion });
           }
         }
+        beamDress[moveId]?.cast({ x, y, follow, angle, windup });
         stats.casts++;
         return;
       }
@@ -1578,6 +1582,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     release({ x, y, angle = 0, moveId, speciesId=null, melee = false, follow = null, foe = null, beamHeld = false, zone = null, zones }) {
       const accent=signatureStyle(speciesId,moveId);
       if(accent) characterAccent(inkLive,accent,follow,x,y,angle);
+      beamDress[moveId]?.release({ x, y, follow, angle });
       const script = scriptFor(moveId,speciesId);
       // 3v3 trial: a held beam draws its own conduit (beamStream); the move's script release would add a shot that
       // travels along it, so a held beam gets the muzzle flash only.
@@ -1655,6 +1660,21 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       const pal = paletteHex(pk);
+      if (moveId === 'pb-293') {
+        // The cannon's charge pours on into the foe for a moment after its gear has struck (it was gone within a quarter second),
+        // and its light leaves the breech, not the air in front of it.
+        const liveEnd = followEnd, liveStart = followStart, began = fxClock; let struck = null, since = null, foe = null;
+        followEnd = () => {
+          const from = !foe && gearHit && gearHit.at >= began && struck && liveStart(struck); // nearer to the caster than to the gear: another cannon's hit
+          if (from && Math.hypot(gearHit.x - struck.x, gearHit.y - struck.y) < Math.min(130, Math.hypot(gearHit.x - from.x, gearHit.y - from.y))) { foe = gearHit.follow; struck = { x: gearHit.x, y: gearHit.y }; since = fxClock; }
+          const end = since === null ? liveEnd() : foe?.();
+          if (end) struck = { x: end.waistX ?? end.x, y: end.waistY ?? end.y };
+          else since ??= fxClock;
+          return struck && (since === null || fxClock - since < 0.36) ? struck : null;
+        };
+        followStart = (end) => { const start = liveStart(end); if (!start || !end) return start; const a = Math.atan2(end.y - start.y, end.x - start.x); return { ...start, x: start.x - Math.cos(a) * 16, y: start.y - Math.sin(a) * 16 }; };
+      }
+      beamDress[moveId]?.beam({ followStart, followEnd, durationSec });
       const custom = scriptFor(moveId)?.beam;
       if (custom) return custom({ followStart, followEnd, durationSec });
       const s0 = followStart();
@@ -1697,6 +1717,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     hit({ x, y, groundY = y, moveId, speciesId=null, heavy = false, angle = 0, hitIndex = null, final = null, caster = null, follow = null }) {
+      if (moveId === 'pb-293') gearHit = { x, y, follow, at: fxClock };
       const script = scriptFor(moveId,speciesId);
       if (script?.requiresForge && !reducedMotion) {
         const spec = resolveMoveSpecV2(moveId), pb = spec.pb324;

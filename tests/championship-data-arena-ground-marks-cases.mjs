@@ -1,6 +1,7 @@
 // 3v3 floor marks (Owner 2026-12-13 「3v3 data arena的要確認地坑都正確」): a crack or a pit sits where the blow
 // landed, under the struck body (not on the empty floor between the two partners), stays there while the body is
 // knocked back, and lies on the floor layer below the bodies instead of being painted over their feet.
+import { resetMoveShows } from '../src/championship/presentation/dataArena/dataArenaMoveVariants.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPbMoveScripts, pbMoveBody } from '../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js';
@@ -415,12 +416,37 @@ test('Solar Beam reaches a moving torso on the actual hit frame in either direct
     draws.length = 0;
     run(0.10);
     assert.ok(tip(), 'ray is still visible late in the sweep');
-    run(0.18);
+    run(0.52);
     draws.length = 0;
     run(0.20);
-    assert.ok(draws.every(d => d[0] === 'under'), 'only the floor burns outlast the held pose');
+    // Its last light hangs on the line for a moment (dataArenaBeamDress.js); the ray itself is gone.
+    assert.ok(draws.every(d => d[0] === 'under' || d[1] === 'mote' || d[1] === 'twinkle'), 'only the floor burns and the embers outlast the held pose');
     assert.ok(pbMoveBody('pb-266').pose.holdKey >= 0.68);
   }
+});
+
+test('Solar Beam is poured straight into the foe every second time, and stays on a foe it pushes back', () => {
+  resetMoveShows();
+  const draws = [], { scripts, run } = harness(draws, true);
+  const follow = (actionId) => () => ({ x: 500, y: 320, waistX: 502, waistY: 326, footY: 352, casterId: 'a1', actionId });
+  const tips = () => draws.filter(d => d[1] === 'sap');
+  const cast = (actionId) => {
+    let foe = { x: 700, y: 326, footY: 360, groundY: 360 };
+    draws.length = 0;
+    scripts.solarBeam.release({ follow: follow(actionId), foe: () => foe, angle: 0 });
+    run(0.3, undefined, 1 / 60);
+    foe = { x: 740, y: 326, footY: 360, groundY: 360 };
+    draws.length = 0;
+    run(0.25, undefined, 1 / 60);
+    const end = tips().at(actionId === 2 ? -4 : -1); // the poured ray's tip comes before its three flying leaves
+    run(2.6);
+    return end;
+  };
+  const sweep = cast(1), pour = cast(2);
+  assert.ok(sweep[3] < 316, `the first cast sweeps up past the foe: ${sweep[3]}`);
+  assert.ok(Math.abs(pour[3] - 326) < 8 && pour[2] > 725, `the second stays in the foe: ${pour[2]}, ${pour[3]}`);
+  assert.ok(cast(3)[3] < 316, 'and the third sweeps again');
+  resetMoveShows();
 });
 
 test('Solar Beam plants one fixed mark below the real hit and releases every part', () => {

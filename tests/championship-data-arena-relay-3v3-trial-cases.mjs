@@ -368,7 +368,7 @@ test("trial: a beam hits on a beat, pushes along its line, and a guard holds for
   rivalCasts(open, "pb-100");
   const hit = run(open, 60);
   assert.ok(hit.count("BEAM_START") === 1 && hit.count("PLAYER_HIT") >= 3, "several ticks land");
-  assert.ok(open.P.x < 500, "the target is pushed back along the beam");
+  assert.ok(Math.abs(open.P.x - 520) < 2, `a breath of fire pushes nobody (Owner 2026-12-29): ${open.P.x}`);
 
   const guarded = fight({ partnerId: "ember-lizard" }); stage(guarded, 150);
   rivalCasts(guarded, "pb-100");

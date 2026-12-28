@@ -31,7 +31,7 @@ const SHAPES = Object.freeze({ MULTI_DASH: 'streak', STREAM_BEAM: 'streak', VOLL
   DRAG_WAVE: 'band', FLURRY_COMBO: 'slash', SHADOW_BACKSTAB: 'slash', VORTEX_PULL: 'swirl', SHOCKWAVE_RING: 'rays' });
 /** Shots whose picture swings round while the simulation flies straight: the burn follows the picture. The ray comes in `lead` rad low,
  * meets the target, and swings on up by `sweep` rad, all within `seconds` of the shot. */
-const SWUNG = Object.freeze({ 'pb-266': { look: 'burnt', r: 15, lead: 0.62, sweep: 0.62, seconds: 0.56 } });
+const SWUNG = Object.freeze({ 'pb-266': { look: 'burnt', r: 15, lead: 0.62, sweep: 0.62, seconds: 0.80 } });
 /** A storm beam that is swung round tears the ground open along its way. */
 const TEARS = Object.freeze({ 'pb-140': { look: 'broken', r: 15 } });
 const QUIET_KINDS = new Set(['SELF_BUFF', 'RECOVERY_SUPPORT', 'PROTECT_COUNTER']);

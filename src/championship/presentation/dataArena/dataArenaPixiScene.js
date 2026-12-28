@@ -1,6 +1,7 @@
 import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
 import { drawHoneycombGuardDome } from './dataArenaPbVfxPrimitives.js';
 import { drawnShotSocket, projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
+import { brawlPose, followAngle } from './dataArenaBrawl.js';
 import { actionToFinish, holdsIdle, samplePbMoveChoreography, showsShooting, standingRelease } from './dataArenaMoveChoreography.js';
 import { openMoveShows, resetMoveShows, showsOwnBody } from './dataArenaMoveVariants.js';
 import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
@@ -21,7 +22,7 @@ import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 
 import { firebirdPose, usesFirebird } from './dataArenaFirebird.js';
 import { pb324MoveName } from '../../modes/dataArena/dataArenaPb324Catalog.js';
-import { PB324_BODY_NEEDS, PB_GROUND_MOVE_IDS, pbMoveScriptTime } from '../../modes/dataArena/dataArenaPb324Catalog.js';
+import { FIRE_BREATH, PB324_BODY_NEEDS, PB_GROUND_MOVE_IDS, pbMoveScriptTime } from '../../modes/dataArena/dataArenaPb324Catalog.js';
 import { createArenaFlightView } from '../../modes/dataArena/dataArenaFlight.js';
 import { wingedPartner } from '../../contracts/wingedPartners.js';
 import { getLocale } from '../../text/locale.js';
@@ -252,12 +253,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     ? createBattleStatusAilmentFx({ PIXI, layer: objects, reducedMotion, quality: quality === 'low' ? 'saver' : 'balanced' }) : null;
   if (statusFx) rollback.push(() => statusFx.dispose());
   const statusShown = new Set();
+  // A breath of fire pushes nobody: the struck body is seen burning while the breath is on it and a moment after.
+  const scorchedUntil = new Map();
   // Loopback review only: ?statusFxQa=frozen,burning shows those looks on the player, then each rival (display only).
   const statusQa = statusFx && ['localhost', '127.0.0.1', '[::1]'].includes(globalThis.location?.hostname)
     ? (new URLSearchParams(String(globalThis.location?.search ?? '')).get('statusFxQa') ?? '').split(',') : [];
   /** One fighter's condition: the loop round its body, its tint, and an additive glow copy of its frame. */
   function drawArenaStatus(key, body, view, role, qaIndex = -1) {
-    const look = statusFx && body && body.hp > 0 ? (statusQa[qaIndex] || dataArenaStatusLook(body)) : null;
+    const look = statusFx && body && body.hp > 0 ? (statusQa[qaIndex] || dataArenaStatusLook(body) || (scorchedUntil.get(body.id) > state.time ? 'burning' : null)) : null;
     if (look) {
       const grain = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, feet = body.y - floorOffset(body.x, body.y) + view.stand.y - flightRise(body.id);
       // The box is the body as drawn (Owner 2026-12-12: no misplaced looks); the grain keeps the battle's ratio: one texel
@@ -1551,6 +1554,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const combo = body.lunge.combo, cc = cue.combo;
               if (combo && cc) {
                 const beat = body.lunge.comboHits?.[combo.i]?.dt ?? 0.15, ph = clamp(1 - combo.timer / Math.max(0.01, beat), 0, 1);
+                // A foe beaten up into the air is followed there: both fight at one height, over their shadows on the ground.
+                const beaten = combo.target, up = reducedMotion || beaten?.zoneBoss ? 0 : (beaten?.airZ ?? 0) * 0.9;
+                stage.comboUp = (stage.comboUp ?? 0) + (up - (stage.comboUp ?? 0)) * Math.min(1, dtMs / 70);
                 // A body that strikes unseen (only its blows are drawn) through the whole flurry.
                 if (cc.hide) { actionAlphaMult = 0; stage.alpha = 0; }
                 if (cc.lift) {
@@ -1562,6 +1568,21 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (L.turns && tt >= (L.spinDelay ?? 0) && tt < L.up + L.hang) {
                     const st = (tt - (L.spinDelay ?? 0)) / Math.max(0.05, L.up + L.hang - (L.spinDelay ?? 0));
                     sprite.scale.x *= Math.cos(st * Math.PI * 2 * L.turns) >= 0 ? 1 : -1;
+                  }
+                } else if (cc.brawl && !reducedMotion) {
+                  const foe = body.lunge.combo?.target ?? null;
+                  const bx = foe ? foe.x - body.x : sCos * 60, by = foe ? foe.y - body.y : 0;
+                  stage.brawlBase = followAngle(stage.brawlBase, bx, by);
+                  const pose = brawlPose({ index: combo.i, count: body.lunge.comboHits?.length ?? 8, ph, beat,
+                    bx, by, facing, base: stage.brawlBase, way: sCos >= 0 ? 1 : -1 });
+                  pose.lift += stage.comboUp;
+                  stage.offX = pose.x; stage.offY = pose.y; stage.lift = pose.lift; stage.brawlEnd = { x: pose.x, y: pose.y };
+                  sprite.x += pose.x; sprite.y += pose.y - pose.lift; actionHop += pose.lift;
+                  sprite.scale.x *= pose.scaleX * pose.scale; sprite.scale.y *= pose.scale; actionTilt = pose.tilt;
+                  container.zIndex = body.y + pose.y; // behind the foe it is hidden by it, in front it covers it
+                  if (pose.moving && state.time >= (stage.nextBrawlEcho ?? 0)) {
+                    afterimage(container.x + sprite.x, container.y + sprite.y, facing, sprite, 0xffffff, "normal");
+                    stage.nextBrawlEcho = state.time + 0.028;
                   }
                 } else if (cc.sideCut) {
                   const sweep = clamp((ph - 0.14) / 0.60, 0, 1);
@@ -1629,6 +1650,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   }
                 } else {
                   const jab = Math.sin(Math.PI * Math.min(1, ph * 1.6)) * (cc.jab ?? 10) * (combo.i % 2 ? 1 : 0.7);
+                  stage.lift = stage.comboUp; sprite.y -= stage.lift; actionHop += stage.lift;
                   sprite.x += sCos * jab; if (cc.lean) actionTilt = sDir * cc.lean * (0.5 + 0.5 * Math.sin(Math.PI * ph)); if (cc.low) low(cc.low);
                 }
               }
@@ -1646,6 +1668,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 const sepShift = Math.hypot(stage.ax - body.x, stage.ay - body.y);
                 const pinKeep = st.free ? 0 : sepShift > 26 && !af.hop ? Math.max(0, 1 - t / Math.max(0.08, Math.min(0.16, hold || 0.12))) : (1 - ke);
                 sprite.x += (stage.ax - body.x) * pinKeep; sprite.y += (stage.ay - body.y) * pinKeep;
+                // Out of a brawl the drawing steps back to its own feet instead of jumping there.
+                if (stage.brawlEnd && t < 0.14) { const left = (1 - t / 0.14) ** 2; sprite.x += stage.brawlEnd.x * left; sprite.y += stage.brawlEnd.y * left; }
                 const held = (st.lift ?? 0) * (1 - ke);
                 if (held) { stage.lift = held; sprite.y -= held; actionHop += held; }
                 if (st.emergeFromTarget) {
@@ -1721,9 +1745,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                     body._clones ??= [];
                     for (let i = 0; i < n; i++) {
                       let cs = body._clones[i];
-                      if (!cs) { cs = new PIXI.Sprite(sprite.texture); particles.addChild(cs); body._clones[i] = cs; }
-                      cs.texture = sprite.texture; cs.anchor.copyFrom(sprite.anchor); cs.scale.copyFrom(sprite.scale);
-                      const ang = (i / n) * Math.PI * 2 + t * (C.spin ?? 6);
+                      if (!cs) { cs = new PIXI.Sprite(sprite.texture); objects.addChild(cs); body._clones[i] = cs; }
+                      cs.texture = sprite.texture; cs.anchor.copyFrom(sprite.anchor); const ang = (i / n) * Math.PI * 2 + t * (C.spin ?? 6), big = 1 + 0.13 * Math.sin(ang) * spread;
+                      cs.scale.set(sprite.scale.x * big, sprite.scale.y * big); cs.zIndex = container.zIndex + Math.sin(ang) * 8;
                       cs.position.set(container.position.x + sprite.x + Math.cos(ang) * R, container.position.y + sprite.y + Math.sin(ang) * R * 0.45);
                       cs.alpha = 0.92; cs.tint = 0xffffff; cs.visible = true;
                     }
@@ -1768,11 +1792,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             sprite.y -= Math.max(0, h); actionHop += Math.max(0, h);
             // Carried back over the caster's head while it is up (shiftX world px toward the caster).
             if (L.shiftX) sprite.x -= reaction.dir * L.shiftX * clamp(h / Math.max(1, L.height), 0, 1);
-            if (L.orbit && t >= (L.orbit.delay ?? 0) && t < L.up + L.hang) {
+            if (L.orbit && !L.grip && t >= (L.orbit.delay ?? 0) && t < L.up + L.hang) {
               const ot = (t - (L.orbit.delay ?? 0)) / Math.max(0.05, L.up + L.hang - (L.orbit.delay ?? 0));
               const ang = ot * Math.PI * 2 * (L.orbit.turns ?? 2);
+              // Swung round on a real circle: nearer is larger and in front of the thrower, farther is smaller and behind it.
+              const depth = Math.sin(ang), big = 1 + 0.13 * depth;
               sprite.x += Math.cos(ang) * (L.orbit.radius ?? 26);
-              sprite.y += Math.sin(ang) * (L.orbit.radius ?? 26) * 0.45;
+              sprite.y += depth * (L.orbit.radius ?? 26) * 0.45;
+              sprite.scale.x *= big; sprite.scale.y *= big;
+              container.zIndex = y + depth * 8;
               poseTilt = Math.sin(ang) * 0.85;
             }
             // A gatekeeper is not carried: its picture has to stay where its body and its warnings are.
@@ -1781,8 +1809,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               if (hand) {
                 const own = this.waistPoint(), stretch = clamp(t/.10,0,1)*clamp((reaction.until-state.time)/L.down,0,1);
                 const turn = clamp((t-L.up)/L.hang,0,1)*TAU*2;
-                sprite.x += (hand.waistX + reaction.dir*12*Math.cos(turn) - own.waistX)*stretch;
-                sprite.y += (hand.waistY - 18 - 6*Math.sin(turn) - own.waistY)*stretch;
+                // Swung round the one that holds it, on a circle that lies on the ground: nearer is larger and in front.
+                const depth = Math.sin(turn), big = 1 + 0.13 * depth * stretch;
+                sprite.scale.x *= big; sprite.scale.y *= big;
+                container.zIndex = (casterView(reaction.casterId).container?.zIndex ?? y) + (depth >= 0 ? 1 : -1);
+                poseTilt = reaction.dir * 0.7 * Math.cos(turn) * stretch;
+                sprite.x += (hand.waistX + reaction.dir*42*Math.cos(turn) - own.waistX)*stretch;
+                sprite.y += (hand.waistY - 12 + 19*depth - own.waistY)*stretch;
               }
             }
           } else {
@@ -2425,6 +2458,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
   function damageNumber(x, y, amount, tint, key = null, blocked = false) {
     if (!(amount >= 1)) return;
+    y -= 34;
     const rounded = Math.round(amount);
     // 3v3 trial: every hit of one attack on one body counts up a single number (PB style), however far the number
     // has floated or the body has been pushed; it re-pops over the body on each hit.
@@ -2468,7 +2502,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (target && !target.zoneBoss) floatText(target.x, target.y - 74, t(event.lockOn === 'homing' ? 'v2.arch.HOMING_ORB' : 'fct.lockOn'), 'warn');
   }
   function floatText(x, y, message, tone = "info", delay = 0) {
-    if (!message) return;
+    if (!message || /HIT!$|^Clash!$|^Launch!$/.test(message)) return;
+    // One word at a time over a body: the newest takes the place of the one shown before it. Words sent together or waiting for
+    // their turn (attack up, then defense up) are one message and all stay. The combo counter already counts the hits.
+    y -= 22;
+    for (let i = numbers.length - 1; i >= 0; i--) {
+      const n = numbers[i];
+      if (n.word && !n.opening && n.age > 0.05 && Math.abs(n.x - x) < 44 && Math.abs(n.y - y) < 96) { recycle(n); numbers.splice(i, 1); }
+    }
     if (numbers.length >= 10) recycle(numbers.shift());
     const dodge = tone === "dodge";
     const text = wordPool.pop() ?? makeText(true);
@@ -2850,7 +2891,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       lastSingleImpact.set(side, key);
     }
     const frameNow = frameCue === 'once' || frameCue === true ? hitIndex == null || final !== false : frameCue === 'final' ? final === true : frameCue === 'first' ? hitIndex === 0 : typeof frameCue === 'number' ? hitIndex === frameCue : false;
-    if (relayMode && !guarded && wx !== null && wy !== null && frameNow) {
+    // The full-screen black or white frame belongs to the big blows (Owner 2026-12-29: 「黑白閃光很密」): specials, criticals, 45
+    // damage and up, the last blow of a combo. Small blows between two of them keep their stop, shake and white body flash.
+    const frameGap = ultimate || critical || amount >= 45 ? 0 : final === true && hitIndex >= 1 ? 0.7 : 1.4;
+    if (relayMode && !guarded && wx !== null && wy !== null && frameNow && elapsed - lastImpactAt >= frameGap) {
       const style = gold != null ? (gold ? 'black' : 'white') : pbMoveBody(moveId)?.impactStyle ?? 'white';
       triggerImpactFrame(wx, wy, 0.085, Array.isArray(style) ? style[0] : style, { angle, side, moveId });
       if (Array.isArray(style) && style[1]) impactQueued = { style: style[1], at: elapsed + 0.085, wx, wy, angle, side, moveId };
@@ -3004,6 +3048,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       else if (['CAST', 'ULT_CAST', 'CAST_RELEASE', 'CAST_INTERRUPTED'].includes(event.type)) actionEvents.set(event.casterId, event);
       if (state.relayRules === 'pb') {
         if (event.type === 'RELAY_SWITCH' || event.type === 'PLAYER_RESPAWN') {
+          scorchedUntil.clear(); // the partner that comes in was not in the fire
           hitTimes.delete(state.player.id);
           comboBeats.delete(state.player.id);
         }
@@ -3129,7 +3174,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 : waterFlight(shot, foeBody));
               const aim = flight ? () => { const at = foe(); return at && { ...at, flight }; } : foe;
               elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE',
-                foe: hopBody?.solarFlight ? () => releasedActions.get(event.actionId)?.solarContact ?? aim() : aim,
+                foe: hopBody?.solarFlight ? (now = false) => (now ? null : releasedActions.get(event.actionId)?.solarContact) ?? aim() : aim,
                 zones: event.moveId === 'pb-060' ? state.zones.filter(z => z.actionId === event.actionId) : undefined,
                 zone: (hopBody?.zoneFlight || ['pb-050','pb-071','pb-216'].includes(event.moveId))
                   ? state.zones.find(z => z.actionId === event.actionId && z.moveId === event.moveId) : null,
@@ -3145,6 +3190,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                     }
                   }
                   if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && (hopBody?.axialTurnHz || hopBody?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0),
+                    ...(hopBody?.solarFlight ? {actionId:event.actionId, casterId:dasher.id} : {}),
                     ...(event.moveId === 'pb-098' ? {firebirdDashing:Boolean(dasher.lunge)} : {}),
                     ...(event.moveId === 'pb-099' ? {wheelTravelling:Boolean(dasher.lunge)} : {}),
                     ...(hopBody?.axelCross ? {axelIndex:dasher.lunge?.combo?.i ?? 0, axelLeft:dasher.lunge?.combo?.timer ?? 0,
@@ -3234,6 +3280,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             elementFx.hit({ x: event.x, y: event.y - 14, groundY: event.y, moveId: confirmed.moveId, speciesId: casterSpecies(confirmed) });
           }
         } else if (event.type === 'RIVAL_HIT' || event.type === 'PLAYER_HIT') {
+          if (FIRE_BREATH.has(event.contact?.moveId)) scorchedUntil.set(event.contact.targetId, state.time + 0.7);
           if (purePixelFx) {
             const actorHit = hitSource(event, event.type === 'RIVAL_HIT' ? 'player' : 'rival');
             const hitBy = actorHit ?? (event.contact?.moveId === 'pb-123' && elementFx.poisonReady?.('pb-123') ? event.contact : null);

@@ -34,7 +34,7 @@ export const MOVE_SHOWS = Object.freeze({
 });
 
 // ---------------------------------------------------------------- which show
-const counts = new Map(), playing = new Map();
+const counts = new Map(), playing = new Map(), turns = new Map();
 let nextShow = null, seatOf = null;
 const noise = (text) => { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ (h >>> 13)) >>> 0; };
 
@@ -60,11 +60,22 @@ export function moveShow(moveId, casterId, actionId) {
   if (playing.size > 12) playing.delete(playing.keys().next().value);
   return show;
 }
+/** For a move whose own script tells it in `total` ways, one after the other: which one this cast is (0 first). Counted like
+ *  the shows, so both devices of an online match agree. Without a named cast it is the first. */
+export function castTurn(moveId, casterId, actionId, total = 2) {
+  if (casterId == null || actionId == null) return 0;
+  const key = `${casterId}:${actionId}:${moveId}`;
+  if (turns.has(key)) return turns.get(key);
+  const who = `turn:${seatOf?.(casterId) ?? casterId}:${moveId}`, count = (counts.get(who) ?? -1) + 1;
+  counts.set(who, count); turns.set(key, count % total);
+  if (turns.size > 12) turns.delete(turns.keys().next().value);
+  return count % total;
+}
 /** Who moves the body of a move with shows: 'own' = the show alone, 'after' = the older body cue helps until the cast closes. */
 export function showsOwnBody(moveId) { const it = MOVE_SHOWS[moveId]; return it ? (it.own ? "own" : "after") : null; }
 /** Review and tests: name the show of the next cast. */
 export function setNextMoveShow(name) { nextShow = name; }
-export function resetMoveShows() { counts.clear(); playing.clear(); nextShow = seatOf = null; }
+export function resetMoveShows() { counts.clear(); playing.clear(); turns.clear(); nextShow = seatOf = null; }
 /** A new match: every count starts at 0. `seat(casterId)` names a fighter in words both devices of an online match share: on
  *  its own device all three partners of a player have one id, on the other one three. */
 export function openMoveShows(seat = null) { resetMoveShows(); seatOf = seat; }
