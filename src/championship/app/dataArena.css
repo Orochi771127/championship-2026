@@ -1124,7 +1124,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) { .da-root.da-root .da-touch__buttons .da-tbtn.da-tbtn--burst.da-tbtn--burst.da-tbtn--burst { animation: none; } }
 /* A switch pressed now slips the blow (Owner 2026-12-29): a gold ring on the bench keys for as long as that is so.
    A partner waiting in its burst keeps an orange one. */
-.da-root.da-root.da-root[data-mode="RELAY"] :is(.da-tbtn--switch, .da-tbtn--switch2).is-burst { outline: 3px solid #ff8a1f; outline-offset: 1px; }
+.da-root.da-root.da-root[data-mode="RELAY"] :is(.da-tbtn--switch, .da-tbtn--switch2).is-burst { outline: none; }
 .da-root.da-root.da-root[data-mode="RELAY"] :is(.da-tbtn--switch, .da-tbtn--switch2).is-perfect { outline: 4px solid #ffd84a; outline-offset: 2px; }
 .da-tbtn.is-choose, .da-relay-switch.is-choose { box-shadow: 0 0 0 3px rgba(250, 204, 21, .95), 0 0 18px rgba(250, 204, 21, .55); filter: none; }
 
@@ -2311,20 +2311,23 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-hud__clock { position: relative; width: max-content; margin-inline: auto; }
 .da-call {
   position: absolute; top: 50%; translate: 0 -50%; pointer-events: none; color: #fff6e6; white-space: nowrap;
-  font: 900 calc(16px * var(--text-scale-hud, 1))/1.15 "Cyber Partner Rounded", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font: 900 calc(15px * var(--text-scale-hud, 1))/1.15 "Cyber Partner Rounded", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   letter-spacing: .02em; -webkit-text-stroke: 4px #05060d; paint-order: stroke fill; text-shadow: 0 2px 0 #05060d;
   opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s;
 }
 .da-call.is-shown { opacity: 1; visibility: visible; transition: none; }
-.da-call--own { right: calc(100% + 10px); }
-.da-call--foe { left: calc(100% + 10px); }
-.da-call[data-tone="crit"] { color: #ffd34d; }
-.da-call:is([data-tone="good"], [data-tone="heal"], [data-tone="statUp"], [data-tone="statSpeed"]) { color: #8dffb0; }
-.da-call:is([data-tone="warn"], [data-tone="statDown"], [data-tone="debuff"]) { color: #ffb48c; }
+.da-call--own { right: calc(100% + 14px); }
+.da-call--foe { left: calc(100% + 14px); }
+/* The colour says whose word it is, like the rings round the faces above: ours blue, the rival's red. */
+.da-call--own { color: #7ee7ff; }
+.da-call--foe { color: #ff9a94; }
 @media (orientation: landscape) {
   /* The rival's words stop short of its faces, however narrow the screen. */
   .da-root.da-standalone[data-mode="RELAY"][data-input="touch"]:not(.da-gatekeeper) .da-call--foe {
-    width: max-content; max-width: max(74px, calc(50 * var(--cm-vw, 1vw) - var(--da-control-right) - 262px)); white-space: normal; text-wrap: balance;
+    width: max-content; max-width: max(74px, calc(50 * var(--cm-vw, 1vw) - var(--da-control-right) - 268px)); white-space: normal; text-wrap: balance;
+  }
+  @media (max-width: 720px) {
+    .da-root.da-standalone[data-mode="RELAY"][data-input="touch"]:not(.da-gatekeeper) .da-call--foe { left: calc(100% + 10px); font-size: min(calc(13px * var(--text-scale-hud, 1)), 14px); }
   }
   /* On a phone the clock hung lower, where fighters walk: clock and words take the free strip at the very top. */
   .da-root.da-root.da-standalone[data-mode="RELAY"][data-input="touch"]:not(.da-gatekeeper) .da-hud__center { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
@@ -2571,6 +2574,8 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-rescue__box[data-voice="LORD"] strong { color:#e2acff; }
 .da-rescue__box[data-beat^="REPLY"] { color:#251a36; background:#ffdc75; border-color:white; }
 
+@keyframes da-key-fresh { from { opacity: .9; } to { opacity: 0; } }
+.da-tbtn__held { display: none; }
 /* ONE_SET_20261229 (Owner: "the HUD does not belong together"). Everything on the 3v3 screen is one family:
    a key is a round face, one ink rim and one slab; a waiting key greys under one sweep with its seconds in the middle;
    information has no plate, only ink-outlined figures. Ours stands top left, the rival top right. */
@@ -2581,18 +2586,19 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   /* Who it is stays for a screen reader; on screen its picture and its body say so. */
   & .da-boss__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   & .da-power-notice:not([hidden]) { position: absolute; top: calc(100% + 4px); right: 0; width: max-content; }
-  & .da-boss__team { display: flex; align-items: center; justify-content: flex-end; gap: 5px; height: 36px; }
+  & .da-boss__team { display: flex; align-items: center; justify-content: flex-end; gap: 5px; height: 38px; }
+  /* The rival: flat and dark with a red ring, never to be taken for a key; ours are light keys with a blue one. */
   & .da-boss__pip {
-    position: relative; display: block; flex: none; box-sizing: border-box; width: 26px; height: 26px; padding: 0; border-radius: 50%;
-    border: 2px solid var(--ax-ink); background: #e9e6dd; filter: none; opacity: 1; overflow: visible;
+    position: relative; display: block; flex: none; box-sizing: border-box; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+    border: 2px solid var(--ax-ink); background: #5c3743; box-shadow: inset 0 0 0 2px #b8505c; filter: none; opacity: 1; overflow: visible;
   }
-  & .da-boss__pip.is-active { width: 36px; height: 36px; border-width: 3px; background: #ffe3df; box-shadow: 0 0 0 2px var(--ax-red); margin-inline: 2px; }
+  & .da-boss__pip.is-active { width: 38px; height: 38px; background: #6b2f3a; box-shadow: inset 0 0 0 3px var(--ax-red); }
   /* Drawn once at one size; the one on the field is shown larger. */
   & .da-boss__pip-face { display: block; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; overflow: hidden; }
-  & .da-boss__pip.is-active .da-boss__pip-face { transform: scale(1.36); }
+  & .da-boss__pip.is-active .da-boss__pip-face { transform: scale(1.28); }
   & .da-boss__pip-face > * { display: block; width: 100%; height: 100%; }
-  & .da-boss__pip.is-down { background: #8b8f9c; }
-  & .da-boss__pip.is-down .da-boss__pip-face { filter: grayscale(1) brightness(.6); opacity: .7; }
+  & .da-boss__pip.is-down { background: #2a2c36; box-shadow: none; transform: scale(.86); }
+  & .da-boss__pip.is-down .da-boss__pip-face { filter: grayscale(1) brightness(.5); opacity: .7; }
   & .da-boss__pip.is-down::after {
     content: "×"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 900 calc(20px * var(--text-scale-hud, 1))/1 system-ui;
     -webkit-text-stroke: 4px var(--ax-ink); paint-order: stroke fill;
@@ -2613,18 +2619,27 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
       box-shadow: inset 0 2px 0 rgba(0, 0, 0, .12), 0 1px 0 var(--shade), 0 1px 0 3px var(--ax-ink);
     }
     /* The element is a ring inside the rim, not a bar across the picture. */
-    & .da-touch__buttons .da-tbtn--skill { background: var(--ax-white); }
-    & .da-touch__buttons .da-tbtn--skill:not(.is-cooling) { box-shadow: inset 0 0 0 4px var(--el, var(--ax-cyan)), 0 4px 0 var(--shade), 0 4px 0 3px var(--ax-ink); }
-    & .da-touch__buttons .da-tbtn--skill.is-noenergy:not(.is-cooling) { background: #c9ccd6; box-shadow: inset 0 0 0 4px #9aa0ad, 0 4px 0 var(--shade), 0 4px 0 3px var(--ax-ink); }
-    & .da-touch__buttons .da-tbtn--skill.has-icon .da-tbtn__icon { top: 50%; width: 70%; height: 70%; }
+    & .da-touch__buttons .da-tbtn--skill { background: #f6f5f0; --rim: color-mix(in srgb, var(--el, var(--ax-cyan)) 86%, #8a4a00); }
+    & .da-touch__buttons .da-tbtn--skill:not(.is-cooling) { box-shadow: inset 0 0 0 5px var(--rim), inset 0 0 0 6px rgba(20, 20, 31, .3), 0 4px 0 var(--shade), 0 4px 0 3px var(--ax-ink); }
+    & .da-touch__buttons .da-tbtn--skill.is-noenergy:not(.is-cooling) { background: #8d93a3; transform: translateY(4px); box-shadow: inset 0 0 0 5px #6d7384, 0 0 0 3px var(--ax-ink); }
+    & .da-touch__buttons .da-tbtn--skill.has-icon .da-tbtn__icon { top: 50%; width: 68%; height: 68%; }
     /* One size of picture on guard and dash, in the middle of the key. */
     & .da-touch__buttons .da-tbtn:is(.da-tbtn--guard, .da-tbtn--dash) .da-control-glyph { top: 50%; width: 54%; height: 54%; color: var(--ax-ink); }
     & .da-touch__buttons .da-tbtn--dash.has-pips .da-control-glyph { top: 40%; width: 46%; height: 46%; }
     & .da-touch__buttons .da-tbtn--dash:not(.has-pips) .da-tbtn__meta { bottom: auto; }
-    /* Waiting: the same grey, the same sweep, the same seconds on every key. */
+    /* Waiting: the key keeps its picture and its colour, darkened; a dark sweep runs off it clockwise and its seconds stand
+       in the middle, on every key alike. How much of the sweep is left can be seen without reading. */
     & .da-touch__buttons .da-tbtn:is(.da-tbtn--guard, .da-tbtn--dash, .da-tbtn--skill, .da-tbtn--switch, .da-tbtn--switch2).is-cooling {
-      background: #6b7083; transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .2), 0 1px 0 #2c2f3a, 0 1px 0 3px var(--ax-ink);
+      filter: none; opacity: 1; transform: translateY(2px); box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--rim, var(--face)) 62%, var(--ax-ink)), 0 2px 0 #2c2f3a, 0 2px 0 3px var(--ax-ink);
     }
+    & .da-touch__buttons .da-tbtn--skill.is-cooling { background: #b3b5c0; }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--guard, .da-tbtn--dash:not(.has-pips)).is-cooling { background: color-mix(in srgb, var(--face) 62%, var(--ax-ink)); }
+    & .da-touch__buttons .da-tbtn--skill.has-icon.is-cooling .da-tbtn__icon { filter: saturate(.75) brightness(.8); }
+    & .da-touch__buttons .da-tbtn--skill.has-icon.is-noenergy:not(.is-cooling) .da-tbtn__icon { filter: grayscale(1) brightness(.5); opacity: .75; }
+    & .da-touch__buttons .da-tbtn .da-tbtn__cooldown { z-index: 3; }
+    /* The wait is over: one short white flash. */
+    & .da-touch__buttons .da-tbtn.is-fresh .da-tbtn__cooldown { background: #fff; clip-path: none; animation: da-key-fresh .2s var(--ax-snap, ease-out) both; }
+    & .da-touch__buttons .da-tbtn.is-fresh .da-tbtn__cooldown::before, & .da-touch__buttons .da-tbtn.is-fresh .da-tbtn__cooldown::after { content: none; }
     & .da-touch__buttons .da-tbtn:is(.da-tbtn--guard, .da-tbtn--dash:not(.has-pips), .da-tbtn--skill).is-cooling .da-tbtn__meta {
       position: absolute; inset: 0; display: grid; place-items: center; z-index: 5; background: none; color: #fff;
       font-size: calc(18px * var(--text-scale-hud, 1)); line-height: 1; letter-spacing: 0; -webkit-text-stroke: 4px var(--ax-ink); paint-order: stroke fill; text-shadow: none;
@@ -2633,27 +2648,40 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     & .da-touch__buttons .da-tbtn--dash:not(.has-pips).is-cooling .da-tbtn__cooldown { background: none; clip-path: inset(0 0 0 50%); }
     & .da-touch__buttons .da-tbtn--dash:not(.has-pips).is-cooling.is-cool-late .da-tbtn__cooldown { clip-path: none; }
     & .da-touch__buttons .da-tbtn--dash:not(.has-pips).is-cooling .da-tbtn__cooldown::before { opacity: 1; }
-    & .da-touch__buttons .da-tbtn__cooldown::before, & .da-touch__buttons .da-tbtn__cooldown::after { background: rgba(20, 20, 31, .42); }
-    /* A waiting friend keeps its colours: the picture lies over the sweep. */
-    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__avatar { width: 42px; height: 42px; z-index: 2; transform: translate(-50%, -50%); }
-    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2):not(.is-down).is-cooling { background: #b9bdca; filter: none; opacity: 1; }
-    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__cooldown { z-index: 1; }
-    /* Its seconds sit on the lower rim, off the face. */
+    & .da-touch__buttons .da-tbtn__cooldown::before, & .da-touch__buttons .da-tbtn__cooldown::after { background: rgba(11, 15, 25, .56); }
+    /* Ours on the bench: a light key with a blue ring. */
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2) { --rim: #00b4f0; background: #eaf8ff; }
+    /* Gold: it counters the rival, or a partner has to be picked now. */
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2):is([data-advantage="1"], .is-choose):not(.is-down) { background: var(--ax-yellow); }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2):not(.is-cooling, .is-pressed, :active) { box-shadow: inset 0 0 0 4px var(--rim), 0 4px 0 var(--shade), 0 4px 0 3px var(--ax-ink); }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__avatar { width: 38px; height: 38px; z-index: 2; transform: translate(-50%, -50%); }
     & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__meta:not(:empty) {
-      position: absolute; inset: auto 0 -7px; display: block; z-index: 5; padding: 0; background: none; border-radius: 0; color: #fff; text-align: center;
-      font-size: calc(17px * var(--text-scale-hud, 1)); line-height: 1; -webkit-text-stroke: 4px var(--ax-ink); paint-order: stroke fill; text-shadow: none;
+      position: absolute; inset: 0; display: grid; place-items: center; z-index: 5; padding: 0; background: none; color: #fff;
+      font-size: calc(18px * var(--text-scale-hud, 1)); line-height: 1; -webkit-text-stroke: 4px var(--ax-ink); paint-order: stroke fill; text-shadow: none;
+    }
+    /* Beaten: small, dark and still. */
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2).is-down.is-cooling { pointer-events: auto; background: #2a2c36; transform: translateY(2px) scale(.86); box-shadow: 0 0 0 3px var(--ax-ink); }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2).is-down .da-tbtn__avatar { filter: grayscale(1) brightness(.5); opacity: .7; }
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2).is-down .da-tbtn__cooldown { opacity: 0; }
+    /* A burst that waits on the bench: the burst key's own shape with the seconds it still has. */
+    & .da-tbtn__held:not(:empty) {
+      display: grid; place-items: center; position: absolute; right: -8px; bottom: -8px; z-index: 6; width: 25px; height: 22px; pointer-events: none;
+      clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); background: #ff8a1f; color: #fff;
+      font-size: calc(12px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1; -webkit-text-stroke: 3px var(--ax-ink); paint-order: stroke fill;
     }
     /* Automatic and pause: round like the rest. */
     & :is(.da-hud__pause, .da-hud__mode)::before { inset: 4px; border-width: 3px; border-radius: 50%; }
     & .da-hud__pause::before, & .da-hud__mode:not([data-control-mode="AUTO"], [data-control-mode="COMMANDER"])::before { box-shadow: var(--ax-hl), 0 3px 0 var(--ax-white-sh), 0 3px 0 3px var(--ax-ink); }
+    /* On is green: blue is ours and the dash. */
+    & .da-hud__mode[data-control-mode="AUTO"]::before { background: var(--ax-green, #3ddc84); box-shadow: var(--ax-hl), 0 3px 0 var(--ax-green-sh, #188a49), 0 3px 0 3px var(--ax-ink); }
     & .da-hud__top { top: max(6px, env(safe-area-inset-top)); }
-    /* The stick: the same rim and the same white thumb. */
-    & .da-move-hint, & .da-stick { border: 3px solid rgba(20, 20, 31, .5); background: rgba(20, 20, 31, .22); }
+    /* The stick: the same ink rim and slab, see-through in the middle. */
+    & .da-move-hint, & .da-stick { border: 3px solid rgba(20, 20, 31, .85); background: rgba(20, 20, 31, .24); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .32), 0 4px 0 rgba(20, 20, 31, .75); }
     & .da-stick__knob { background: var(--ax-white); border: 3px solid var(--ax-ink); box-sizing: border-box; box-shadow: 0 3px 0 var(--ax-white-sh), 0 3px 0 3px var(--ax-ink); }
     & .da-move-hint .da-control-glyph { color: #fff; opacity: .9; }
   }
   .da-root.da-root.da-root.da-standalone[data-mode="RELAY"][data-input="touch"]:not(.da-gatekeeper) {
-    & .da-boss:not([hidden]) { top: max(10px, calc(env(safe-area-inset-top) + 4px)); left: auto; right: calc(var(--da-control-right) + 98px); width: max-content; max-width: none; }
+    & .da-boss:not([hidden]) { top: max(10px, calc(env(safe-area-inset-top) + 4px)); left: auto; right: calc(var(--da-control-right) + 104px); width: max-content; max-width: none; }
   }
   .da-root.da-root.da-root.da-standalone[data-mode="RELAY"][data-state="PLAY"] {
     & .da-tactical { top: calc(max(6px, env(safe-area-inset-top)) + 50px); right: max(12px, env(safe-area-inset-right)); width: min(calc(34 * var(--cm-vw, 1vw)), 300px); }

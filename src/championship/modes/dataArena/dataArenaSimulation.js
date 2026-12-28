@@ -3839,6 +3839,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (['RIVAL_HIT', 'PLAYER_HIT', 'SKILL_HIT'].includes(events[i].type)) events[i].contact = contact;
     }
     const tuning = PB_MOVE_TUNING[source.moveId];
+    // The blow the show slows for: a single one, or the last of a combo.
+    if (relayMode && moveFor(source.moveId)?.type === 'LUNGE' && (extra == null ? !(source.comboHits?.length > 1) : extra.meleeCombo && extra.final)) {
+      const striker = casterId === player.id ? player : state.rivals.find(r => r.id === casterId);
+      if (striker && striker.landedAct !== source.actionId && !(striker.action?.id === source.actionId && striker.action.ultimate)) {
+        striker.landedAct = source.actionId; striker.landedAt = state.time;
+      }
+    }
     if (relayMode && tuning?.poisonPerHit && target.hp > 0 && (target.guardTimer ?? 0) <= 0 && random() < tuning.poisonPerHit) {
       applyStatus(target, { poison: AILMENT_RULES.poisonSeconds, poisonStacks: 1 });
     }
@@ -7016,13 +7023,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   /** The pace the move of this fighter asks for while it is being shown. */
   function showPace(body) {
     if (!body || body.active === false || !(body.hp > 0) || body.recall) return 1;
+    if (state.time - (body.landedAt ?? -9) < RELAY_SHOW_PACE.accentSeconds) return RELAY_SHOW_PACE.accent;
     if (body.lunge?.combo) return RELAY_SHOW_PACE.combo;
     const { cast, action: act } = body, shot = (move) => ['BOLT', 'WAVE', 'SPREAD', 'LANCE'].includes(move?.type);
     if (cast) return !cast.ultimate && shot(cast.move) && (cast.move.burstShots || cast.move.count > 1) ? clamp(cast.windup / RELAY_SHOW_PACE.gather, 0.5, 1) : 1;
     if (!act || act.ultimate || act.releasedAt == null || state.time - act.releasedAt > RELAY_SHOW_PACE.longest || !pb324Move(act.moveId)) return 1;
     const move = moveFor(act.moveId);
     if (!(move?.damage > 0) || shot(move) || (body.beam && !body.beam.dead)) return 1;
-    if (body.lunge && !body.lunge.pending) return RELAY_SHOW_PACE.rush;
+    if (body.lunge && !body.lunge.pending) return 1; // the way to the foe is never slowed
     if (move.type === 'LUNGE' || moveInPlay(body)) return body.lunge || moveInPlay(body) || (body.playOut ?? 0) > 0 ? RELAY_SHOW_PACE.blow : 1;
     return (body.playOut ?? 0) > 0 || state.zones.some(zone => zone.actionId === act.id) ? RELAY_SHOW_PACE.field : 1;
   }

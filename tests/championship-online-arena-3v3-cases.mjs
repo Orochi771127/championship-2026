@@ -65,7 +65,12 @@ test("swaps, bursts, guards and orbs on one device are the same ones on the othe
   const seen = { BURST: 0, GUARD_START: 0, RELAY_SWITCH: 0 };
   for (const me of duel.sides) {
     const other = duel.sides[1 - me.i];
-    for (const type of ["BURST", "BURST_END", "GUARD_START"]) assert.equal(count(me, type, "player"), count(other, type, "rival"), type);
+    for (const type of ["BURST", "GUARD_START"]) assert.equal(count(me, type, "player"), count(other, type, "rival"), type);
+    // A burst that runs out as the match is decided: its end is still on the way when the other device has the result.
+    const over = Math.min(...duel.sides.map(side => side.sim.getState().time)) - 0.6;
+    const ends = (side, who) => side.events.filter(event => event.type === "BURST_END" && event.side === who && event.t < over).length;
+    const all = [count(me, "BURST_END", "player"), count(other, "BURST_END", "rival")];
+    assert.ok(ends(me, "player") <= all[1] && ends(other, "rival") <= all[0] && Math.abs(all[0] - all[1]) <= 1, `BURST_END ${all}`);
     assert.equal(count(me, "RELAY_SWITCH"), count(other, "RELAY_RIVAL_SWITCH") + count(other, "RELAY_RIVAL"), "switches");
     for (const type in seen) seen[type] += count(me, type, type === "RELAY_SWITCH" ? null : "player");
   }
