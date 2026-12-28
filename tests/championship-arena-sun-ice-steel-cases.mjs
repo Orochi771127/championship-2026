@@ -74,6 +74,12 @@ test("water and ice find each other from all eight directions, and thrown water 
   }
 });
 
+test("a plain drop of water freezes, and the icicle flies on", () => {
+  const drop = (f, { sim, st, me, foe }) => { if (f !== 12) return; const way = Math.sign(foe.x - me.x);
+    st.projectiles.push({ id: 91000, owner: me === st.player ? "player" : "rival", casterId: me.id, isBasic: true, life: 0, hp: 0, dead: false, hits: new Set(), range: 900, travelled: 0, pierce: 0, damage: 1, radius: 10, x: me.x + way * 40, y: me.y, vx: way * 500, vy: 0, arenaElement: "water" }); };
+  for (const by of SIDES) { const r = meet({ mine: "pb-211", theirs: "pb-146", gap: 280, late: -95, by, setup: drop, frames: 90 }); if (!r.of("FROZEN").length) assert.fail(`by ${by}: they never met`); assert.ok(r.mineTook.length > 0, `by ${by}: the icicle arrives`); }
+});
+
 // ---------------------------------------------------------------- steel
 test("lightning jumps to steel, which flies on and numbs whom it hits, for no more damage", () => {
   for (const by of SIDES) for (const steel of STEEL) for (const [bolt, way] of Object.entries(BOLTS)) {
