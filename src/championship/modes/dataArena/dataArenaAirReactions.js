@@ -3,7 +3,6 @@
 // small things in the air and throws them back; a vine or a great log drinks a jet of water and grows, leaves and petals are
 // swept along by it. As there: nothing here adds damage, a thing thrown back strikes as hard as it was thrown, and all of it
 // follows from the moves and where they are, never from chance.
-import { pb324Move } from './dataArenaPb324Catalog.js';
 
 /** Moves of moving air. A cold gust and a beam of wind carry things off too, but only a loose gust feeds a flame. */
 export const GUSTS = Object.freeze(['pb-004', 'pb-137', 'pb-224', 'pb-253']);
@@ -12,9 +11,12 @@ const WIND_BEAM = 'pb-140', WIND_CONE = 'pb-149';
 export const SPORES = Object.freeze(['pb-274']);
 export const GAS = Object.freeze(['pb-206', 'pb-302']);
 /** Moves of the mind that lift: while one gathers, small things that come near stand still. reach: from its middle (px).
- *  most: so many at once. small: no wider and no stronger than this. back: how fast they return (px/s), one every `next` s. */
+ *  most: so many at once. radius: a plain shot no wider than this. back: how fast they return (px/s), one every `next` s. */
 export const MINDS = Object.freeze(['pb-086', 'pb-118', 'pb-215', 'pb-216']);
-export const MIND = Object.freeze({ reach: 104, most: 6, radius: 26, power: 90, back: 760, next: 0.05 });
+export const MIND = Object.freeze({ reach: 104, most: 6, radius: 26, back: 760, next: 0.05 });
+/** What a mind can take hold of, and what it looks like: things one could catch by hand, never a ray, a sound, a stream or a wave. */
+export const CATCHABLE = Object.freeze({ 'pb-202': 'NEEDLE', 'pb-171': 'LEAF', 'pb-223': 'LEAF', 'pb-033': 'SEED', 'pb-242': 'SEED', 'pb-208': 'POLLEN', 'pb-196': 'COIN', 'pb-179': 'STEEL', 'pb-009': 'STONE', 'pb-185': 'MUD', 'pb-186': 'MUD',
+  'pb-210': 'GEM', 'pb-035': 'GEM', 'pb-286': 'STAR', 'pb-006': 'BLADE', 'pb-181': 'BLADE', 'pb-188': 'FIRE', 'pb-013': 'ORB', 'pb-083': 'ORB', 'pb-245': 'ORB', 'pb-051': 'ORB' });
 /** The great log is carried in a rush: it drinks what it runs into. */
 export const LOG = 'pb-321';
 /** The words two devices exchange about these. */
@@ -49,17 +51,18 @@ export function createAirReactions({ state, dt, emit, sideOf, waiting, crosses, 
   }
   /** A gust in a flame. `fire`: a stream or a thrown flame. The gust is spent either way: it became part of the fire, or put it out. */
   function feed(wind, fire, at, told = false) {
-    const stream = 'len' in fire, result = gustResult(movePower(wind.moveId), fire.isBasic ? 0 : movePower(fire.moveId)), way = wayOf(wind);
+    const stream = 'len' in fire, mouth = stream ? { x: fire.o.x, y: fire.o.y } : null, result = gustResult(movePower(wind.moveId), fire.isBasic ? 0 : movePower(fire.moveId)), way = wayOf(wind);
     if (net && !told && !fire.isBasic) say('F', wind.actionId, fire.actionId, wind.burstIndex ?? 0, wind.moveId);
     if (result === 'FAN' || stream) wind.dead = true;
     if (result === 'OUT') { if (stream) drop(fire); else fire.dead = true; }
     else { fanned.add(fire.actionId); if (fanned.size > 12) fanned.delete(fanned.values().next().value); }
-    emit({ type: 'REACTION', kind: result === 'OUT' ? 'SNUFFED' : 'FANNED', x: at.x, y: at.y, ...way, stream, basic: Boolean(fire.isBasic), moveId: fire.moveId ?? null, actionId: fire.actionId, shotId: stream ? null : fire.id, casterId: fire.casterId, wind: wind.actionId, by: wind.moveId });
+    emit({ type: 'REACTION', kind: result === 'OUT' ? 'SNUFFED' : 'FANNED', x: at.x, y: at.y, ...way, stream, mouth, basic: Boolean(fire.isBasic), moveId: fire.moveId ?? null, actionId: fire.actionId, shotId: stream ? null : fire.id, casterId: fire.casterId, wind: wind.actionId, by: wind.moveId });
   }
 
   // ---------------------------------------------------------------- the mind
-  const small = (shot) => !shot.dead && !waiting(shot) && shot.moveType !== 'WAVE' && shot.kind !== 'WAVE' && !shot.isWallShard && shot.radius <= MIND.radius && crosses(shot) && !shot.thrownBack
-    && (shot.isBasic || (movePower(shot.moveId) > 0 && movePower(shot.moveId) <= MIND.power && !streamOf(shot.moveId) && !gust(shot) && !vine(shot) && pb324Move(shot.moveId)?.element !== 'THUNDER' && !MINDS.includes(shot.moveId)));
+  const small = (shot) => !shot.dead && !waiting(shot) && shot.moveType !== 'WAVE' && shot.kind !== 'WAVE' && !shot.isWallShard && !shot.thrownBack
+    && (shot.isBasic ? shot.radius <= MIND.radius && shot.arenaElement !== 'storm' : shot.moveId in CATCHABLE && crosses(shot));
+  const lookOf = (shot) => (shot.isBasic ? { fire: 'FIRE', water: 'DROP', frost: 'ICE', nature: 'SEED', earth: 'STONE' }[shot.arenaElement] ?? 'ORB' : CATCHABLE[shot.moveId]);
   function seize(shot, caster, actionId, told = false) {
     const group = held.get(actionId) ?? { caster, who: caster.partnerId, shots: [] };
     if (group.shots.length >= MIND.most) return;
@@ -67,7 +70,7 @@ export function createAirReactions({ state, dt, emit, sideOf, waiting, crosses, 
     held.set(actionId, group);
     group.shots.push(shot);
     shot.held = Infinity; shot.seized = state.time;
-    emit({ type: 'REACTION', kind: 'SEIZED', x: shot.x, y: shot.y, shotId: shot.id, moveId: shot.moveId ?? null, basic: Boolean(shot.isBasic), actionId: shot.actionId, casterId: caster.id, mind: actionId });
+    emit({ type: 'REACTION', kind: 'SEIZED', x: shot.x, y: shot.y, shotId: shot.id, look: lookOf(shot), element: shot.arenaElement ?? null, angle: Math.atan2(shot.vy, shot.vx), moveId: shot.moveId ?? null, basic: Boolean(shot.isBasic), actionId: shot.actionId, casterId: caster.id, mind: actionId });
   }
   function release(group, actionId) {
     const { caster } = group, foe = foeOf(caster.team);
@@ -78,9 +81,9 @@ export function createAirReactions({ state, dt, emit, sideOf, waiting, crosses, 
       // The same thing with the same force, now the other side's: a new shot, so that its picture turns round with it.
       const { id, life, dead, held: _, seized, ...same } = shot;
       const back = spawn({ ...same, owner: caster.team === 'player' ? 'player' : 'rival', kind: caster.team === 'player' ? 'PBOLT' : 'RBOLT', casterId: caster.id, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-        homing: 0, fanFocus: 0, travelled: 0, range: 760, hits: new Set(), pierce: 0, hp: 0, thrownBack: true, lostRecallTarget: false });
+        homing: 0, fanFocus: 0, travelled: 0, range: 760, hits: new Set(), pierce: 0, hp: 0, thrownBack: lookOf(shot), lostRecallTarget: false });
       if (back) back.held = state.time + i * MIND.next;
-      emit({ type: 'REACTION', kind: 'RETURNED', x: shot.x, y: shot.y, angle, order: i, delay: i * MIND.next, moveId: shot.moveId ?? null, basic: Boolean(shot.isBasic), actionId: shot.actionId, casterId: caster.id, mind: actionId });
+      emit({ type: 'REACTION', kind: 'RETURNED', x: shot.x, y: shot.y, angle, order: i, delay: i * MIND.next, shotId: back?.id ?? null, look: lookOf(shot), element: shot.arenaElement ?? null, moveId: shot.moveId ?? null, basic: Boolean(shot.isBasic), actionId: shot.actionId, casterId: caster.id, mind: actionId });
     });
   }
   function stepMinds() {

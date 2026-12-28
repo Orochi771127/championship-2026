@@ -161890,7 +161890,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "d6d0c55d22eda943711e5c08cf45dd17a662edc152fd510127de5e7496a7f3ec"
+      "sha256": "9da7e4185125c3c9a957bd498039a39194e62cf5fc10a186170db14d86d93fca"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -162282,11 +162282,11 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-      "sha256": "30ec1f384c1c82d16848b91bb2e29ff0b7a3f684961645b64e802b4e3ccf5b74"
+      "sha256": "1e99bd3158e5f28dc9469057af71ad83e5084f4b04ed7623317620f8c7d74819"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "49b9c0d35694bc37375752219588c26df18a7735a3b7ca871c4d55e4b5aa8444"
+      "sha256": "b95d24afdb1c017bf076a200c33b3efb945ce6393662e98c2d49433c0dd1c7b2"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -166756,8 +166756,16 @@
       "sha256": "c226f3071aa4b5fff996401314b0cbde9d8a12971e82846262635fc32a463109"
     },
     {
+      "path": "src/championship/presentation/dataArena/dataArenaAirShow.js",
+      "sha256": "559c73414f9fc8895cab01a23f2fe5ebdb8d55ab04e323c4f22f5a73a6ed747a"
+    },
+    {
+      "path": "src/championship/modes/dataArena/dataArenaAirReactions.js",
+      "sha256": "92be04e7cd3b2f3ecc5466cdea4858db4be22711239ed9e417939c5e7f0c002a"
+    },
+    {
       "path": "src/championship/modes/dataArena/dataArenaReactions.js",
-      "sha256": "39bb1d8d4db901137638c7f65de7d30f803ad1ef0b5edfbe8ca0c9c9d090e7ca"
+      "sha256": "d7754b2423c16ba409b0503cb63dcf2f6704aaa25e263d30bc5a47ee5dbc417c"
     },
     {
       "path": "src/championship/text/dataArenaMoveFactText.js",
@@ -195170,7 +195178,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaFightSounds.js",
-      "sha256": "9331c89b6d1b7ae675d4124f0d4006b5224b66e2ee329bc0686d125c2b5f1e5b"
+      "sha256": "6b6fb15a879b21d49d1618f1effdf73a2810f38a1bfda9d1e3e429b56f16f67d"
     },
     {
       "path": "assets/production/original-boss-sfx-r3/b1-branch-land_a.mp3",

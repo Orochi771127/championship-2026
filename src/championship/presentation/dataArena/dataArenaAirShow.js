@@ -14,14 +14,22 @@ export function createAirShow(live, { still = false } = {}) {
     { rotation: Math.PI / 2 + lean, scaleX: size * (0.86 + 0.24 * Math.sin(beat * TAU)), scaleY: size * 1.15, tint, alpha });
   // One stroke of moving air: it runs ahead of what it carries, a little bent.
   const breath = (g, x, y, a, q, i, size = 1) => q > 0 && q < 1 && g.part?.(PACK, "streak", q, x, y, { rotation: a + 0.12 * Math.sin(q * 6 + i), scaleX: 2.4 * size * Math.sin(q * Math.PI), scaleY: 1.1 * size, tint: AIR[i % 3], alpha: 0.85 * Math.sin(q * Math.PI) });
+  // What a mind holds and throws back: [sheet, clip, size, tint, spin], in the plain form everyone knows it by.
+  const THINGS = { NEEDLE: [PACK, "ice", 0.75, 0xe2caff, 0], LEAF: ["foliage", "willow", 1.6, 0xffffff, 0.6], SEED: [PACK, "chip-b", 2.2, 0xc99a5a, 6], POLLEN: [PACK, "orb", 0.8, 0xf6e27a, 0], COIN: [PACK, "orb", 0.62, 0xffd44a, 0], STEEL: [PACK, "orb", 0.75, 0xc9d3e0, 0],
+    STONE: [PACK, "chip-c", 3, 0xc9a680, 5], MUD: [PACK, "orb", 0.8, 0xa37248, 0], GEM: [PACK, "ice", 0.7, 0xaef0ff, 5], STAR: [PACK, "twinkle", 2.6, 0xffe97a, 5], BLADE: [PACK, "arc", 0.8, 0xc8fff0, 0], FIRE: [PACK, "flame", 1.1, 0xffffff, 0], DROP: [PACK, "drop", 2.4, WATER, 0], ICE: [PACK, "ice", 0.75, 0xffffff, 0], ORB: [PACK, "orb", 0.75, 0xffffff, 0] };
+  const GLOW = { light: 0xffe97a, shadow: 0xb98cf0, nature: 0x9be86a, frost: 0xbdf0ff, water: WATER, fire: 0xff9a3c };
+  function thing(g, look, element, x, y, angle, age) {
+    const [sheet, clip, scale, tint, spin] = THINGS[look] ?? THINGS.ORB, beat = clip === "ice" ? 0 : (age * 5) % 1, o = { rotation: angle + (clip === "flame" ? Math.PI : 0) + age * spin, scale, tint: look === "ORB" ? GLOW[element] ?? tint : tint };
+    if (!g.part?.(sheet, clip, beat, x, y, o)) g.part?.(PACK, "chip-a", beat, x, y, { ...o, scale: 3, tint: 0x7fd04a });
+  }
   const blownLeaves = new Map(); // action -> the leaves of one volley, drawn by one drawing
 
   /** Something light on its way out: it turns over and over, rises on the wind and sinks where the wind lets go of it; swept up by water it stays low. */
   function tumble(g, one, age) {
     const q = clamp(age / one.life), go = one.far * (1 - (1 - q) ** 1.6), side = Math.sin(age * 9 + one.i * 2.1) * 13 * q + one.side * q, up = one.wet ? -one.drop * q * q : 40 * Math.sin(q * Math.PI * 0.8) * one.rise;
     const x = one.x + one.dx * go - one.dy * side, y = one.y + one.dy * go * 0.9 + one.dx * side * 0.5 - up, alpha = 1 - clamp((q - 0.74) / 0.26);
-    if (one.kind === "SPORE") { for (let k = 0; k < (still ? 2 : 5); k++) g.part?.(PACK, "mote", (age * 2 + k * 0.2) % 1, x + (spread(k + one.i) - 0.5) * 44 * (0.4 + q), y + (spread(k + one.i, 3) - 0.5) * 34 * (0.4 + q), { scale: 2.2 - 0.8 * q, tint: k % 2 ? 0xe9e27a : 0xb8d86a, alpha }); return; }
-    const petals = one.kind === "PETALS", o = { rotation: one.turn + age * (one.i % 2 ? 13 : -12), scale: (petals ? 1.3 : 1.5) * (1 - 0.18 * q), tint: one.wet ? 0xc9ecff : 0xffffff, alpha };
+    if (one.kind === "SPORE") { for (let k = 0; k < (still || one.many ? 2 : 5); k++) g.part?.(PACK, "mote", (age * 2 + k * 0.2) % 1, x + (spread(k + one.i) - 0.5) * 44 * (0.4 + q), y + (spread(k + one.i, 3) - 0.5) * 34 * (0.4 + q), { scale: 2.2 - 0.8 * q, tint: k % 2 ? 0xe9e27a : 0xb8d86a, alpha }); return; }
+    const petals = one.kind === "PETALS", o = { rotation: one.turn + age * (one.i % 2 ? 13 : -12), scale: (petals ? 1.6 : 1.9) * (1 - 0.18 * q), tint: one.wet ? 0xc9ecff : 0xffffff, alpha };
     if (!g.part?.(petals ? "petals" : "foliage", petals ? "flip" : one.i % 3 === 1 ? "ochre" : "willow", (age * 3 + one.i * 0.3) % 1, x, y, o)) g.part?.(PACK, "chip-a", (age * 3) % 1, x, y, { ...o, scale: 3, tint: petals ? 0xffa9c8 : 0x7fd04a });
     if (one.wet && !still) for (let k = 0; k < 2; k++) { const w = (age * 3 + k * 0.5 + spread(one.i)) % 1; g.part?.(PACK, "drop", w, x - one.dx * 16 * w + (k ? 6 : -6), y + 14 * w, { scale: 1.3, tint: WATER, alpha }); }
   }
@@ -41,8 +49,8 @@ export function createAirShow(live, { still = false } = {}) {
         });
         return;
       }
-      const one = (i, ox = 0, oy = 0) => ({ kind: leaf === "STORM" ? "LEAF" : leaf, x: x + ox, y: y + oy, dx, dy, wet, i, at: null, life: (wet ? 0.7 : 0.85) + 0.2 * spread(i, 3), far: (wet ? 120 : 190) + 90 * spread(i, 2), side: (spread(i, 5) - 0.5) * (whole ? 90 : 40), rise: 0.5 + spread(i, 4), drop: Math.max(12, floor - y), turn: a + i });
-      const add = whole ? Array.from({ length: still ? 8 : 20 }, (_, i) => { const b = i * TAU * 0.381, r = 12 + 34 * spread(i, 2); return one(i, Math.cos(b) * r, Math.sin(b) * r - 40 * spread(i, 3)); }) : [one(burstIndex)];
+      const one = (i, ox = 0, oy = 0) => ({ kind: leaf === "STORM" ? "LEAF" : leaf, x: x + ox, y: y + oy, dx, dy, wet, i, at: null, life: (wet ? 0.7 : 0.85) + 0.2 * spread(i, 3), far: (wet ? 120 : 190) + 90 * spread(i, 2), side: (spread(i, 5) - 0.5) * (whole ? 90 : 40), rise: 0.5 + spread(i, 4), drop: Math.max(12, floor - y), turn: a + i, many: whole });
+      const add = whole ? Array.from({ length: still ? 8 : 20 }, (_, i) => { const b = i * TAU * 0.381, r = 12 + 34 * spread(i, 2); return one(i, Math.cos(b) * r, Math.sin(b) * r - 40 * spread(i, 3)); }) : [0, 1, 2].slice(0, still ? 1 : 3).map((k) => one(burstIndex * 3 + k, (k - 1) * 9, (k % 2) * -10));
       const volley = blownLeaves.get(actionId);
       if (volley) return void volley.push(...add);
       blownLeaves.set(actionId, add);
@@ -70,34 +78,44 @@ export function createAirShow(live, { still = false } = {}) {
         for (let i = 0; i < 9; i++) { const q = (age - 0.05 - i * 0.03) / 0.44; if (q > 0 && q < 1) g.part?.(PACK, "mote", q, at.x + (spread(i) - 0.5) * 70 + ax * 50 * q + Math.sin(q * 8 + i) * 7, at.y + (spread(i, 3) - 0.5) * 26 - 56 * q, { scale: 2.2, tint: FIRE[i % 3] }); }
       }, true);
     },
-    /** Too strong a wind: the flame lies down flat, goes out from its root, and its smoke is carried off. */
-    snuffed({ x, y, dirX: dx, dirY: dy, basic = false }) {
-      const a = Math.atan2(dy, dx), size = basic ? 0.6 : 1;
-      live(still ? 0.6 : 0.9, (h, t, dt, g) => {
-        const age = h.age, flat = clamp(age / 0.24);
-        if (flat < 1) for (let i = 0; i < (still ? 2 : 5); i++) g.part?.(PACK, "flame", (age * 5 + i * 0.21) % 1, x + dx * (14 + 60 * flat) - dy * (i - 2) * 11, y + dy * (14 + 60 * flat) + dx * (i - 2) * 8, { rotation: a + Math.PI + (i - 2) * 0.1, scaleX: 1.6 * (1 - 0.5 * flat) * size, scaleY: 1.1 * (1 - flat) * size, tint: i % 2 ? 0xffb45a : 0xffffff });
-        for (let i = 0; i < (still ? 2 : 8); i++) { const q = (age - 0.08 - i * 0.03) / 0.62; if (q > 0 && q < 1) g.part?.(PACK, i % 2 ? "puff-m" : "puff-m-b", 0.12 + q * 0.86, x + dx * (30 + 130 * q * (0.5 + 0.6 * spread(i))) - dy * (spread(i, 3) - 0.5) * 46, y + dy * (30 + 130 * q * (0.5 + 0.6 * spread(i))) + dx * (spread(i, 3) - 0.5) * 30 - 30 * q, { rotation: a * 0.2, scaleX: (1.4 + 0.7 * q) * size, scaleY: 1.2 * size, tint: i % 3 ? 0x8d8581 : 0xb9b1ab, alpha: 0.8 * (1 - q) }); }
-        for (let i = 0; i < (still ? 1 : 5); i++) { const q = (age - i * 0.03) / 0.34; breath(g, x - dx * 30 + dx * 200 * q - dy * (i - 2) * 17, y - dy * 30 + dy * 200 * q + dx * (i - 2) * 12, a, q, i, 1.2 * size); }
-        if (!still) for (let i = 0; i < 6; i++) { const q = (age - 0.03 * i) / 0.4; if (q > 0 && q < 1) g.part?.(PACK, "mote", q, x + dx * 150 * q - dy * (spread(i) - 0.5) * 50, y + dy * 150 * q + dx * (spread(i) - 0.5) * 34 - 22 * q, { scale: 1.8, tint: FIRE[i % 3] }); }
+    /** Too strong a wind: the flame is laid flat and goes out, a stream of it from where the gust came in back to the mouth, and its smoke is carried off. */
+    snuffed({ x, y, dirX: dx, dirY: dy, basic = false, mouth = null }) {
+      const a = Math.atan2(dy, dx), size = basic ? 0.6 : 1, to = mouth ?? { x: x + dx * 60, y: y + dy * 60 }, long = Math.hypot(to.x - x, to.y - y), n = still ? 3 : Math.max(4, Math.min(9, Math.round(long / 22)));
+      live(still ? 0.7 : 1.05, (h, t, dt, g) => {
+        const age = h.age;
+        for (let i = 0; i < n; i++) {
+          const k = (i + 0.5) / n, px = mix(x, to.x, k), py = mix(y, to.y, k), q = clamp((age - k * 0.2) / 0.2), s = (age - 0.05 - k * 0.2) / 0.62;
+          if (q < 1) g.part?.(PACK, "flame", (age * 5 + i * 0.21) % 1, px + dx * 34 * q, py + dy * 34 * q + (i % 2 ? 6 : -6) * (1 - q), { rotation: a + Math.PI, scaleX: (1.5 + 0.8 * q) * size, scaleY: 1.35 * (1 - q) * size, tint: q > 0.5 ? 0xc9683a : i % 2 ? 0xffb45a : 0xffffff });
+          for (let m = 0; m < (still ? 1 : 2); m++) { const w = s - m * 0.12; if (w > 0 && w < 1) g.part?.(PACK, (i + m) % 2 ? "puff-m" : "puff-l", 0.12 + w * 0.86, px + dx * 70 * w + (spread(i + m, 3) - 0.5) * 20, py + dy * 60 * w - 46 * w - 6 * m, { scale: ((i + m) % 2 ? 1.5 : 0.75) * (0.8 + 0.5 * w) * size, tint: i % 3 ? 0x8d8581 : 0xb9b1ab, alpha: 0.9 * (1 - w) }); }
+        }
+        for (let i = 0; i < (still ? 1 : 6); i++) { const q = (age - i * 0.035) / 0.4; breath(g, x - dx * 40 + dx * (110 + long) * q - dy * (i - 2.5) * 13, y - dy * 40 + dy * (110 + long) * q + dx * (i - 2.5) * 10, a, q, i, 1.5 * size); }
+        if (!still) for (let i = 0; i < 8; i++) { const q = (age - 0.03 * i) / 0.45; if (q > 0 && q < 1) g.part?.(PACK, "mote", q, x + dx * (60 + long) * q - dy * (spread(i) - 0.5) * 50, y + dy * (60 + long) * q + dx * (spread(i) - 0.5) * 34 - 26 * q, { scale: 2, tint: FIRE[i % 3] }); }
       });
     },
     /** It hangs in the air, in the grip of the mind, until `follow()` finds it no more. */
-    seized({ x, y, follow }) {
+    seized({ x, y, follow, look, element, angle = 0 }) {
       live(3, (h, t, dt, g) => {
         const at = follow(), age = h.age; if (!at) { h.age = h.life; return; }
-        if (age < 0.16) g.part?.(PACK, "ring", age / 0.16, at.x, at.y, { scale: 1.5 - 0.7 * age / 0.16, tint: 0xffffff }); // it closes round it
-        g.part?.(PACK, "orb", (age * 2) % 1, at.x, at.y, { scale: 1.5 + (still ? 0 : 0.12 * Math.sin(age * 26)), tint: MIND, alpha: 0.42, layer: "under" });
-        g.part?.(PACK, "ring", 0.42 + 0.12 * Math.sin(age * 11), at.x, at.y, { scale: 0.86 + 0.05 * Math.sin(age * 19), tint: MIND, alpha: 0.9 });
+        const shake = still ? 0 : 1.6, x1 = at.x + Math.sin(age * 71) * shake, y1 = at.y + Math.sin(age * 57 + 1) * shake;
+        if (age < 0.14) g.part?.(PACK, "ring", 0.3, at.x, at.y, { scale: 0.9 - 0.45 * age / 0.14, tint: 0xffffff }); // it closes round it
+        g.part?.(PACK, "orb", (age * 2) % 1, at.x, at.y, { scale: 1.15 + (still ? 0 : 0.1 * Math.sin(age * 26)), tint: MIND, alpha: 0.45, layer: "under" });
+        thing(g, look, element, x1, y1, angle, still ? 0 : age * 0.12);
+        g.part?.(PACK, "ring", 0.3, at.x, at.y, { scale: 0.42 + 0.03 * Math.sin(age * 19), tint: MIND, alpha: 0.9 });
         for (let i = 0; i < (still ? 1 : 3); i++) { const b = age * 7 + i * TAU / 3; g.part?.(PACK, "twinkle", (age * 3 + i / 3) % 1, at.x + Math.cos(b) * 21, at.y + Math.sin(b) * 13, { scale: 1.4, tint: i ? MIND : 0xffffff, layer: Math.sin(b) < 0 ? "under" : "top" }); }
       }, true);
     },
     /** Let go: a snap, and it is on its way back with a streak behind it. */
-    returned({ x, y, angle, delay = 0 }) {
-      const c = Math.cos(angle), s = Math.sin(angle);
-      live(delay + 0.34, (h, t, dt, g) => {
-        const age = h.age - delay; if (age < 0) return;
-        if (age < 0.14) { g.part?.(PACK, "burst", age / 0.14 * 0.6, x, y, { scale: 0.85, rotation: angle, tint: 0xffffff }); g.part?.(PACK, "ring", age / 0.14, x, y, { scale: 0.8 + age * 5, tint: MIND }); }
-        for (let i = 0; i < (still ? 1 : 3); i++) { const q = (age - i * 0.03) / 0.26; if (q > 0 && q < 1) g.part?.(PACK, "streak", q, x + c * 150 * q - s * (i - 1) * 9, y + s * 150 * q + c * (i - 1) * 9, { rotation: angle, scaleX: 2.6 * (1 - q), scaleY: 1.2, tint: i === 1 ? 0xffffff : MIND }); }
+    returned({ x, y, angle, delay = 0, follow, look, element }) {
+      let gone = null, last = { x, y };
+      live(2, (h, t, dt, g) => {
+        const age = h.age - delay, at = follow(); if (at) last = at; else gone ??= h.age;
+        if (gone != null && h.age - gone > 0.12 && age > 0.2) { h.age = h.life; return; }
+        if (gone == null) {
+          const c = Math.cos(angle), s = Math.sin(angle), far = Math.min(74, Math.hypot(last.x - x, last.y - y));
+          if (age > 0) for (let i = 0; i < (still ? 1 : 3); i++) g.part?.(PACK, "streak", 0.35, last.x - c * (18 + far * 0.4) - s * (i - 1) * 6, last.y - s * (18 + far * 0.4) + c * (i - 1) * 6, { rotation: angle, scaleX: far / 74 * (i === 1 ? 2.8 : 1.8), scaleY: i === 1 ? 1.5 : 1, tint: i === 1 ? 0xffffff : MIND });
+          thing(g, look, element, last.x, last.y, angle, Math.max(0, age));
+        }
+        if (age >= 0 && age < 0.14) { g.part?.(PACK, "burst", age / 0.14 * 0.6, x, y, { scale: 0.8, rotation: angle, tint: 0xffffff }); g.part?.(PACK, "ring", 0.3, x, y, { scale: 0.4 + age * 3, tint: MIND, alpha: 1 - age / 0.14 }); }
       }, true);
     },
     /** The mind was struck: what it held falls. */
@@ -122,10 +140,10 @@ export function createAirShow(live, { still = false } = {}) {
           const back = i * 27, wave = still ? 0 : Math.sin(age * 12 + i * 1.3) * 5;
           g.part?.(PACK, "vine", 0, at.x - ux * back - uy * wave, at.y - uy * back + ux * wave, { rotation: a + (i % 2 ? 0.22 : -0.22), scaleX: (1.5 - i * 0.17) * over, scaleY: (1.55 - i * 0.14) * over * (i % 2 ? -1 : 1), tint: SAP[i % 3], alpha });
         }
-        g.part?.(PACK, "ring", clamp(age / 0.3, 0, 0.99), at.x, at.y, { scale: 0.8 + age * 2, tint: SAP[1], alpha: 1 - clamp(age / 0.3) });
+        g.part?.(PACK, "ring", clamp(age / 0.3, 0, 0.99), at.x, at.y, { scale: 0.5 + age, tint: SAP[1], alpha: 1 - clamp(age / 0.3) });
         // Fresh leaves break out all over it.
         for (let i = 0; i < (still ? 4 : log ? 10 : 8); i++) {
-          const q = clamp((age - 0.12 - i * 0.035) / 0.2); if (q <= 0) continue;
+          const q = clamp((age - 0.04 - i * 0.02) / 0.14); if (q <= 0) continue;
           const b = i * TAU * 0.381, r = (log ? 34 : 24) * q, fall = end * 26, o = { rotation: b, scale: (log ? 1.5 : 1.25) * q, alpha };
           if (!g.part?.("foliage", "willow", (0.2 + i * 0.3) % 1, at.x + Math.cos(b) * r, at.y + Math.sin(b) * r * 0.7 + fall, o)) g.part?.(PACK, "chip-a", (i * 0.3) % 1, at.x + Math.cos(b) * r, at.y + Math.sin(b) * r * 0.7 + fall, { ...o, scale: 3.2 * q, tint: SAP[i % 3] });
         }

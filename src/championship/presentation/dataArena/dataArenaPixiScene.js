@@ -2329,6 +2329,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const rise = entry.rise = { x: projectile.x, y: projectile.y, from: flightRise(projectile.casterId), share: 0 };
     entry.atlasDrawn = !purePixelFx && atlas.ready(projectile.moveId, 'travel');
     entry.kitDrawn = false; entry.originalDrawn = false;
+    if (projectile.thrownBack && purePixelFx) { entry.kitDrawn = true; entry.sprite.visible = entry.glow.visible = false; shotViews.set(projectile.id, entry); return entry; } // drawn by the mind that threw it
     // Resolve per-shot muzzle origin (alternates twin cannon barrels on burst shots like #212 冰砲狼 / #173 雙砲龍).
     const liveShotOrigin = casterView(projectile.casterId)?.releasePoint(
       Math.atan2(projectile.vy, projectile.vx),
@@ -2340,7 +2341,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       || elementFx?.fairyReady?.(projectile.moveId)
       || (projectile.moveId !== 'pb-079' && projectile.moveId !== 'pb-196' && elementFx?.normalReady?.(projectile.moveId));
     const followShot = () => {
-      if (projectile.dead || projectile.held || !state.projectiles.includes(projectile)) return null; // held: it is in the push of two streams
+      if (projectile.dead || projectile.held || projectile.seized || !state.projectiles.includes(projectile)) return null; // held: it is in the push of two streams
       const up = shotRise(rise, projectile);
       if (shotOrigin && !shotFrom) shotFrom = [shotOrigin.x - projectile.x, shotOrigin.y - (projectile.y - BEAM_ELEVATION - up)];
       const [ox, oy] = shotFrom ? releaseOffset(shotFrom, elapsed - shotOrigin.born, 0.16) : [0, 0];
@@ -2370,7 +2371,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const lift = torsoShot && aim ? aim.y - struckAt(aim, aim.x, aim.y).y : BEAM_ELEVATION;
       let torsoFrom = null;
       const followTorso = () => {
-        if (projectile.dead || !state.projectiles.includes(projectile)) return null;
+        if (projectile.dead || projectile.seized || !state.projectiles.includes(projectile)) return null;
         if (shotOrigin && !torsoFrom) torsoFrom = [shotOrigin.x - projectile.x, shotOrigin.y - (projectile.y - lift)];
         const [ox, oy] = torsoFrom ? releaseOffset(torsoFrom, elapsed - shotOrigin.born, 0.14) : [0, 0];
         const now = shotAt(projectile);
@@ -2392,7 +2393,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       };
       let defaultFrom = null;
       const followDefaultShot = () => {
-        if (projectile.dead || !state.projectiles.includes(projectile)) return null;
+        if (projectile.dead || projectile.seized || !state.projectiles.includes(projectile)) return null; // seized: the mind that holds it draws it (dataArenaAirShow.js)
         const up = shotRise(rise, projectile);
         if (shotOrigin && !defaultFrom) defaultFrom = [shotOrigin.x - projectile.x, shotOrigin.y - (projectile.y - 12 - up)];
         const [ox, oy] = defaultFrom ? releaseOffset(defaultFrom, elapsed - shotOrigin.born, 0.14) : [0, 0];
@@ -3102,13 +3103,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const at = { x: event.x, y: event.y - BEAM_ELEVATION, floor: event.y }, spot = { x: at.x, y: at.y, footY: at.floor };
     const shotNow = (id) => { const shot = state.projectiles.find((one) => one.id === id); return shot && { x: shot.x, y: shot.y - BEAM_ELEVATION }; };
     if (event.kind === 'BLOWN') { if (event.whole) endAction(event.actionId, 'burnt', spot); elementFx.reaction('blown', { ...event, ...at }); }
-    else if (event.kind === 'SNUFFED') { if (event.stream) endAction(event.actionId, 'over', spot); elementFx.reaction('snuffed', { ...event, ...at }); }
+    else if (event.kind === 'SNUFFED') { if (event.stream) endAction(event.actionId, 'burnt', spot); elementFx.reaction('snuffed', { ...event, ...at, mouth: event.mouth && { x: event.mouth.x, y: event.mouth.y - BEAM_ELEVATION } }); }
     else if (event.kind === 'FANNED') elementFx.reaction('fanned', { ...at, basic: event.basic, ax: -event.dirX, ay: -event.dirY, follow: event.shotId == null ? null : () => shotNow(event.shotId) });
-    else if (event.kind === 'SEIZED') elementFx.reaction('seized', { ...at, follow: () => shotNow(event.shotId) });
-    else if (event.kind === 'RETURNED') { elementFx.reaction('returned', { ...event, ...at }); if (!event.order) camera.addTrauma(0.14); }
+    else if (event.kind === 'SEIZED') elementFx.reaction('seized', { ...event, ...at, follow: () => shotNow(event.shotId) });
+    else if (event.kind === 'RETURNED') { elementFx.reaction('returned', { ...event, ...at, follow: () => shotNow(event.shotId) }); if (!event.order) camera.addTrauma(0.14); }
     else if (event.kind === 'DROPPED') elementFx.reaction('dropped', at);
     else if (event.kind === 'DRINK') {
-      endAction(event.water, 'over', spot);
+      endAction(event.water, 'burnt', spot);
       const carrier = event.log ? bodyCenter(casterBody({ casterId: event.casterId })) : null;
       elementFx.reaction('drink', { ...at, log: event.log, mouth: { x: event.mouth.x, y: event.mouth.y - BEAM_ELEVATION }, follow: event.log ? () => (casterBody({ casterId: event.casterId })?.lunge ? carrier() : null) : () => shotNow(event.shotId) });
       camera.addTrauma(0.12);
@@ -3764,7 +3765,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               }
               return storm ? storm(end) : end;
             };
-            beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, meet: { now: () => (alive() ? metNow(beam.actionId) : null), hold: beam.duration - 0.1 }, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,
+            beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, meet: { now: () => { const now = metNow(beam.actionId); return alive() || now === 'burnt' ? now : null; }, hold: beam.duration - 0.1 }, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,
               followStart: () => (alive() ? releaseAt({ casterId: beam.casterId, x: beam.caster.x, y: beam.caster.y, angle: beam.angle, moveId: beam.moveId }) : null),
               followEnd: tip }) !== false;
           }
