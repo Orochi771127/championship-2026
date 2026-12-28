@@ -161878,7 +161878,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRemote.js",
-      "sha256": "3d4952908f6a09610e23030cd84732fc0a76eb23a02fa48661cef2b68e24b11d"
+      "sha256": "19465c0b7a91694e452df016cbacbe6786e3854e7f1f23d9742e12eed4c9ac79"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSave.js",
@@ -161890,7 +161890,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "677f85070fa7ac09a79f484eed2d6fc50732a01351006dc6f6b0fe5066c1b8cc"
+      "sha256": "16dfce2f7308092efd3ae9f0ab3241ca4e700c72c3b5e07d0a0b757415eb1495"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -161938,7 +161938,7 @@
     },
     {
       "path": "src/championship/online/arenaMatchSync.js",
-      "sha256": "71453b295ab8de0b2631638d0f554f803da5ecff92ab29bb269fb0cbb5519ca1"
+      "sha256": "5415b4c583b4ded8ace6961067ae0d76e47a68541fd814d3e379c7844ea3be01"
     },
     {
       "path": "src/championship/online/arenaMatchReport.js",
@@ -166757,7 +166757,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaReactions.js",
-      "sha256": "45984c8b595e05d32a72402d7b36d108d5b40bf630338f6307a1f140de6e1a1c"
+      "sha256": "80a3901cc1083766f486832ec644e8e4234ca3e5d622ce00a889e86a9d3e0f5b"
     },
     {
       "path": "src/championship/text/dataArenaMoveFactText.js",

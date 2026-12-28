@@ -67,7 +67,7 @@ import { RIVAL_EASE, rivalEase } from './dataArenaRivalEase.js';
 import { createMoveReactions } from './dataArenaReactions.js';
 import { draftRivalTeam } from './dataArenaRivalDraft.js';
 import { CHAIN_RULES, chainStarterTag as starterTagOf, chainLinkTag as linkTagOf } from './dataArenaChain.js';
-import { ARENA_NET, NET_TIMERS, NET_VALUES, netMoveId, netNumber, readSnapshot, writeSnapshot } from './dataArenaRemote.js';
+import { createCastLedger, ARENA_NET, NET_TIMERS, NET_VALUES, netMoveId, netNumber, readSnapshot, writeSnapshot } from './dataArenaRemote.js';
 import { BRAWLER_COMBAT_RULES, brawlerAiProfile, brawlerWhiffWindow, brawlerCastWindup, brawlerProjectileSpeed, brawlerLungeSpeed, brawlerEaseOutVelocity } from './dataArenaCombatFeel.js';
 
 const DT = DATA_ARENA_STEP_SECONDS;
@@ -118,7 +118,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // ONLINE_ARENA_3V3_20261217: the rivals are another player's three (dataArenaRemote.js: `relayRemote` is
   // { team: readArenaLoadout(...), host }). They make no choice here; they do what that player's device reports.
   // Each device decides what a hit did to its own fighters. Null in every other match, where nothing below changes.
-  const remote = pbRules && relayRemote?.team ? { team: relayRemote.team, host: relayRemote.host === true, out: [], waiting: [], urgent: false, sinceSnapshot: 0, claimed: false, lead: 0 } : null;
+  const remote = pbRules && relayRemote?.team ? { team: relayRemote.team, host: relayRemote.host === true, out: [], waiting: [], urgent: false, sinceSnapshot: 0, claimed: false, lead: 0, trip: 0, casts: createCastLedger() } : null;
   const tell = (...event) => { if (remote) remote.out.push(event); };
   const tellSoon = () => { if (remote) remote.urgent = true; };
   // Trial: four moves a fighter, as the reference's four move buttons (Owner 2026-11-30).
@@ -180,7 +180,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   /** The kit moves this fighter is willing to use (任性: only its favourites). */
   const personaMoves = (body) => { const ids = kitMoveIds(body), n = personaOf(body).favourite; return n > 0 ? ids.slice(0, n) : ids; };
   /** canCast, plus 悠閒 keeping a share of its TP back for anything but the ultimate. */
-  const personaCanCast = (body, id) => canCast(body, id) && (id === body.kit?.ultimate
+  const personaCanCast = (body, id) => canCast(body, id) && !reactions?.wasted(body === player ? state.rivals[0] : player, id) && (id === body.kit?.ultimate
     || (body.energy ?? 0) - (moveFor(id)?.energy ?? 0) >= personaOf(body).tpFloor * DATA_ARENA_RELAY.tpMax);
   /** 冷靜: a foe that has just committed to a move or a dash is answered at once. */
   const foeCommitted = (foe) => Boolean(foe && (foe.cast || foe.lunge || (foe.dashTimer ?? 0) > 0));
@@ -2300,6 +2300,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const hurtBeforeCast = move.hurtBeforeCast && state.time - (caster.lastStruckAt ?? -Infinity) <= move.hurtBeforeCast;
     const armour = pbRules && !bossFight && !ultimate && !linking && !secondSlash && castWindup >= ARMOUR.windup - 1e-6 && chargeDamage(move) >= ARMOUR.damage;
     caster.cast = { hurtBeforeCast, armour, actionId: nextActionId++, moveId, move, t: 0, windup: castWindup, secondSlash, angle, aimX: targetX, aimY: targetY, ultimate };
+    if (caster === player && remote) remote.casts.note(0, caster.cast.actionId);
     if (caster === player && remote) tell('c', moveId, Math.round(targetX), Math.round(targetY), (ultimate ? 1 : 0) | (fromSleepTalk ? 2 : 0) | (linking ? 4 : 0) | (move.gold ? 8 : 0),
       Math.round(castWindup * 1000) / 1000, Math.round(caster.x), Math.round(caster.y), move.cutLevel ?? 0, ...(secondSlash ? [secondSlash.dx, secondSlash.dy] : []));
     // Online the caster's next report already carries its new HP: what it gained is told from what it had as it began.
@@ -5162,6 +5163,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const BEAM_TICK = 0.1;
   // Water against fire, fire against leaves (dataArenaReactions.js). Gatekeeper fights keep the rules they were tuned with.
   const reactions = !pbRules || bossSpec ? null : createMoveReactions({ state, dt: DT, emit, chain, mouthOf: beamOrigin, coverLimit: beamCoverLimit, endBeam,
+    net: remote && { casts: remote.casts, tell, trip: () => remote.trip },
     cutOff: (body) => !(body.hp > 0) || (isRival(body) && !body.active) || state.tournament?.status !== 'FIGHT' || (body.sleep ?? 0) > 0 || Boolean(body.air) || Boolean(body.recall) || gripped(body) });
   // Round 1 filmed the pair Draco Fire Ray (pb-100) and Rime Stream (pb-113); round 2 gives the same beam to every
   // stream move of the 324 pool the reference draws as a pure beam (flag "beam" without "projectile", or a stream hit),
@@ -7496,17 +7498,19 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       case 's': applyRemoteSnapshot(readSnapshot(event)); return;
       case 'c': {
         const moveId = netMoveId(a), ultimate = Boolean(d & 1);
-        if (!fighting || player.hp <= 0 || rival.homeRun || !moveId || ![b, c].every(Number.isFinite)) return;
-        let move = null; try { move = moveFor(moveId, ultimate); } catch { return; }
-        if (!move) return;
+        const missed = () => remote.casts.note(1, null); // told but not played here: it still counts
+        if (!fighting || player.hp <= 0 || rival.homeRun || !moveId || ![b, c].every(Number.isFinite)) return missed();
+        let move = null; try { move = moveFor(moveId, ultimate); } catch { return missed(); }
+        if (!move) return missed();
         // A power move opens a film that stops this clock: never two on top of each other (no fighter casts that fast).
-        if (ultimate) { if (state.time - (remote.filmAt ?? -9) < 0.6) return; remote.filmAt = state.time; }
+        if (ultimate) { if (state.time - (remote.filmAt ?? -9) < 0.6) return missed(); remote.filmAt = state.time; }
         if (rival.cast) interruptAction(rival, 'REPLACED', false, true);
         rival.lunge = null; rival.dashTimer = 0;
         standRemoteAt(rival, f, g);
         rival.castToldAt = state.time;
         beginCast(rival, moveId, b, c, { ultimate, fromSleepTalk: Boolean(d & 2), net: { linking: Boolean(d & 4), gold: Boolean(d & 8), windup: netNumber(e, 0, 3), cut: netNumber(h, 0, 3) | 0,
           slash: Number.isFinite(i) && Number.isFinite(j) ? { dx: netNumber(i, -1, 1), dy: netNumber(j, -1, 1) } : null } });
+        remote.casts.note(1, rival.cast?.actionId ?? null);
         return;
       }
       case 'h': {
@@ -7575,6 +7579,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       // A burst that was used up cannot be called again.
       case 'b': { const own = rival?.burst; if (fighting && own && (own.phase === 'CHARGING' || own.phase === 'READY')) { if (meterOf(rival)) meterOf(rival).gauge = TEAM_METER.full; own.phase = 'READY'; own.requested = true; own.overLimit = Boolean(a); } return; }
       case 'e': { const own = rival?.burst; if (own?.phase === 'BURST') { own.until = state.time; own.netEnd = a === 'EXHAUSTED' ? 'EXHAUSTED' : 'WEAK'; } return; }
+      case 'm': reactions?.heard(event); return;
       case 'O': {
         if (remote.host || !Number.isInteger(a) || state.energyOrbs.length >= 4) return;
         const orb = { id: nextId++, key: a, x: netNumber(b, 0, worldWidth), y: netNumber(c, 0, worldHeight), bornAt: state.time };
@@ -8233,7 +8238,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     mode,
     step,
     /** Rule hooks for deterministic unit tests; the screen never calls these. */
-    internals: Object.freeze({ spawnEnemy, spawnProjectile, addHype, burstPod, launchSurge, hurtPlayer, hurtMate, enterPhase, beginCast, autoAim,
+    internals: Object.freeze({ reactions, spawnEnemy, spawnProjectile, addHype, burstPod, launchSurge, hurtPlayer, hurtMate, enterPhase, beginCast, autoAim,
       damageRival, chooseRivalGoal, endRound, triggerTriLinkRush, tryStartGuard, tryRaiseTempPillar, tryStartTacticalArt, triggerSwitchHazard,
       spawnSurfacePatch, triggerSurfaceReactionAt, tryTransformVortexAt, reactAndShatterWall }),
     choose,
@@ -8241,6 +8246,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     remote: remote ? Object.freeze({
       /** How far this clock has run ahead of the other device's since the start, in seconds. */
       setLead(seconds) { remote.lead = Number(seconds) || 0; },
+      setTrip(seconds) { remote.trip = Number(seconds) || 0; },
       apply(list) { for (const event of list) if (Array.isArray(event)) remote.waiting.push(event); },
       drain() { return remote.out.splice(0, remote.out.length); },
       takeClaim() { const claim = remote.claim ?? null; remote.claim = null; return claim; },

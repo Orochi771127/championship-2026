@@ -4,7 +4,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { FIRE_STREAM, LEAVES, STREAM_DUEL, WATER_STREAM, movePower, segmentGap, streamDuelAt, streamDuelResult, sweptGap } from "../src/championship/modes/dataArena/dataArenaReactions.js";
-import { ARENA_NET_VERSION } from "../src/championship/modes/dataArena/dataArenaRemote.js";
+import { ARENA_NET_VERSION, createCastLedger } from "../src/championship/modes/dataArena/dataArenaRemote.js";
 import { campaignMechanic, campaignRivals } from "../src/championship/contracts/productCampaign.js";
 import { NO_INK, STREAM_CLOCK, burnTint, createReactionShow, meetClock } from "../src/championship/presentation/dataArena/dataArenaReactionShow.js";
 import { fightSoundOf } from "../src/championship/presentation/dataArena/dataArenaFightSounds.js";
@@ -148,16 +148,48 @@ test("two devices see the same winner and end the match alike", async () => {
   assert.ok(ARENA_NET_VERSION >= 11, "a build without reactions is not paired with one that has them");
   const wet = ["pb-139", "pb-138", "pb-309", "pb-241"], hot = ["pb-061", "pb-067", "pb-066", "pb-100"];
   const ids = [["relay-species-214", "relay-species-047", "relay-species-042"], ["relay-species-043", "relay-species-217", "relay-species-113"]]; // partners that can carry them
-  let both = 0, met = 0;
-  for (const seed of [5, 6, 8]) {
+  let both = 0, alone = 0;
+  await Promise.all([5, 6, 8, 11].map(async (seed) => {
     const match = await arenaDuel({ seed, teams: ids, cfg: [wet, hot].map((moves, i) => ({ relayLoadouts: Object.fromEntries(ids[i].map((id) => [id, moves])) })) });
     await match.meet(); await match.ready(); await match.play();
-    const [a, b] = match.sides, ends = (me) => me.events.filter((e) => e.type === "REACTION" && e.kind === "DUEL_END" && e.winner);
+    const [a, b] = match.sides, ends = (me) => me.events.filter((e) => e.type === "REACTION" && e.kind === "DUEL_END");
     assert.ok(a.result && b.result, `seed ${seed} ends`); assert.equal(a.result.winnerSeat, b.result.winnerSeat, `seed ${seed}: one result`);
     // The same push, told on both devices within half a second: the same side wins it.
-    for (const mine of ends(a)) { met++; const theirs = ends(b).find((e) => Math.abs(e.t - mine.t) < 0.5); if (!theirs) continue; both++; assert.equal(theirs.winner, mine.winner, `seed ${seed} at ${mine.t}`); }
+    const others = ends(b);
+    for (const mine of ends(a)) {
+      const i = others.findIndex((e) => Math.abs(e.t - mine.t) < 0.5);
+      if (i < 0) { alone++; continue; }
+      const [theirs] = others.splice(i, 1); both++; assert.equal(theirs.winner, mine.winner, `seed ${seed} at ${mine.t}`);
+    }
+    alone += others.length;
+  }));
+  assert.ok(both >= 15, `the two teams do meet head on (${both})`); assert.ok(alone <= both * 0.2, `${alone} pushes seen on one device only, ${both} on both`);
+});
+
+test("casts are counted alike on both devices, also one the other device does not play", () => {
+  const mine = createCastLedger(3), theirs = createCastLedger(3);
+  for (const act of [11, 12]) mine.note(0, act);
+  theirs.note(1, null); theirs.note(1, 71); // the first one never played there
+  assert.deepEqual(mine.nameOf(12), [0, 2]); assert.equal(theirs.actionOf(1, 2), 71); assert.equal(theirs.actionOf(1, 1), null);
+  for (const act of [13, 14, 15]) mine.note(0, act);
+  assert.equal(mine.nameOf(12), null, "long ago"); assert.deepEqual(mine.nameOf(15), [0, 5]); assert.equal(mine.nameOf(99), null);
+});
+
+test("who throws leaves into a flame gets most of the move back, and a computer player waits for the flame to end", () => {
+  for (const by of ["player", "rival"]) {
+    let last = 100, rise = 0;
+    const burnt = meet({ mine: "pb-160", theirs: "pb-061", by, frames: 90, setup: (f, { me }) => { rise = Math.max(rise, me.energy - last); last = me.energy; } }), landed = meet({ mine: "pb-160", theirs: "pb-211", by, late: 85, frames: 90 });
+    assert.equal(burnt.of("LEAF_BURN").length, 1);
+    assert.ok(landed.me.cooldowns["pb-160"] - burnt.me.cooldowns["pb-160"] > 4, `${by}: ${burnt.me.cooldowns["pb-160"]} left, ${landed.me.cooldowns["pb-160"]} when it lands`);
+    assert.ok(rise > 15, `${by}: ${rise} energy back at once`);
   }
-  assert.ok(met > 0, "the two teams do meet head on"); assert.ok(both >= met * 0.6, `${both} of ${met} seen on both devices`);
+  let seen = 0;
+  const asked = meet({ mine: "pb-061", theirs: "pb-211", late: 200, frames: 170, setup: (f, { sim, st, me, foe }) => {
+    const flame = me.cast?.moveId === "pb-061" || st.beams.some((beam) => beam.casterId === me.id && !beam.dead);
+    seen += flame; assert.equal(sim.internals.reactions.wasted(foe, "pb-160"), false, "nobody breathes fire at the one who does");
+    assert.equal(sim.internals.reactions.wasted(me, "pb-160"), flame, `step ${f}`); assert.equal(sim.internals.reactions.wasted(me, "pb-139"), false, "only leaves wait");
+  } });
+  assert.ok(asked && seen > 40);
 });
 
 // ---------------------------------------------------------------- what is seen

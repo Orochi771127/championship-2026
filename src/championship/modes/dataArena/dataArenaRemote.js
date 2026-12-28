@@ -8,6 +8,7 @@
 //   s snapshot   c cast        x cast cut short   d dash     g guard     p parry     t tactical art     h a rush touched
 //   r recall     w next one in b burst begins     e burst ends
 //   O energy orb appears (seat 0 only)            o energy orb taken     f fate bond
+//   m two moves met (dataArenaReactions.js)
 //   l how late the other one's frames read here (kept by the timeline, never played)
 import { relayPartner } from './dataArenaRelayRoster.js';
 import { partnerLook } from '../../contracts/championshipContracts.js';
@@ -97,6 +98,18 @@ export function readSnapshot(event) {
   return out;
 }
 
+/** Which cast is meant when the two devices speak of one: each counts the casts it tells and the ones it hears, in order. */
+export function createCastLedger(keep = 24) {
+  const books = [0, 1].map(() => ({ count: 0, acts: new Map() })); // 0: ours, 1: the other one's
+  return Object.freeze({
+    /** Every cast is counted, also one that is not played here (`actionId` null). */
+    note(side, actionId) { const book = books[side]; book.acts.set(++book.count, actionId); book.acts.delete(book.count - keep); },
+    /** [side, number] of a cast, or null when it is too long ago or was never told. */
+    nameOf(actionId) { for (const side of [0, 1]) for (const [n, act] of books[side].acts) if (act === actionId) return [side, n]; return null; },
+    actionOf(side, n) { return books[side]?.acts.get(n) ?? null; }
+  });
+}
+
 /**
  * When the other device's events are played here. Both clocks count fight time and stop for the same films, so one
  * offset carries its time to ours: the largest lag seen lately plus a little. It goes up at once when something arrives
@@ -112,6 +125,8 @@ export function createArenaTimeline({ margin = 0.02, windowSeconds = 2.5, aheadS
     /** How far our clock runs ahead of the other one's. Each side's lag is the line's delay plus or minus this, so half the
      *  difference of the two is free of the delay, however the line changes. */
     get lead() { return heard === null || theirs === null ? 0 : (heard - theirs) / 2; },
+    /** From something seen here until our word of it is played there, plus how much earlier it happened there: both ways. */
+    get trip() { return Math.max(0, (offset ?? 0) + (theirs === null ? offset ?? 0 : theirs + margin)); },
     get waiting() { return waiting.length; },
     /** A frame that arrived while our clock read `now`. `still`: our clock stands (a film), so its lag says nothing. */
     receive(frame, now, { still = false } = {}) {
