@@ -1812,7 +1812,7 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
   const screenSrc = readFileSync(new URL("../src/championship/app/dataArenaScreen.js", import.meta.url), "utf8");
   assert.ok(!v2Src.includes("00GameDevs") && !v2Src.includes("outline: true"), "PixelFX V2 completely purged blocky 00GameDevs square sprites & dark outline blobs");
   assert.ok(v2Src.includes("PB_PARTICLE_PALETTES") && v2Src.includes("playPbMoveVfx") && v2Src.includes("emitElementBurst") && v2Src.includes("pxpuff"), "PB-Rank procedural pixel-particle engine active");
-  assert.ok(sceneSrc.includes("0.22 * fRatio") && sceneSrc.includes("0.18 * fRatio"), "PB-Rank hit squash-and-stretch active");
+  assert.ok(sceneSrc.includes("(body.zoneBoss ? 0.22 : 0.03) * fRatio") && sceneSrc.includes("(body.zoneBoss ? 0.18 : 0.03) * fRatio"), "a blow hardly presses a fighter (Owner 2026-12-29); a gatekeeper keeps its look");
   assert.ok(sceneSrc.includes("46") && sceneSrc.includes("lastImpactAt < 1.0"), "PB-Rank 46-wedge anime Impact Frame with 1.0s cooldown active");
   assert.ok(sceneSrc.includes("recent.total") && sceneSrc.includes("0.62"), "PB-Rank rapid multi-hit damage number merging active");
   assert.ok(screenSrc.includes("pb324Move") && screenSrc.includes("da-skill__el10"), "Lobby displays 10-element PB-324 badges and procedural preview");

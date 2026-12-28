@@ -178,6 +178,22 @@ export function prepareArenaContact({ PIXI, renderer, edgeTexture, makeText, num
   }
 }
 
+/** How far a move may press or pull the drawing of its fighter, as [width, height] shares of the drawing itself: a few percent.
+ *  Its size (both ways alike) and the side it looks to stay as asked; a turn never goes thin like paper. */
+export function actedShape(sx, sy, limit = 0.07) {
+  const w = Math.max(0.01, Math.abs(sx)), h = Math.max(0.01, Math.abs(sy)), lean = Math.log(w / h);
+  const size = Math.exp(Math.log(w * h) / 2 * Math.max(0, 1 - Math.abs(lean) / 0.3)), half = Math.exp(limit * Math.tanh(lean / limit) / 2);
+  return [(sx < 0 ? -1 : 1) * size * half, (sy < 0 ? -1 : 1) * size / half];
+}
+/** Moves that come down on the foe with the whole body: both give way under it. Judged move by move, so a punch or a dance is not among them. */
+export const BODY_PRESS_MOVES = new Set(['pb-023', 'pb-024', 'pb-027', 'pb-028', 'pb-105', 'pb-106', 'pb-130', 'pb-132', 'pb-135', 'pb-165', 'pb-231', 'pb-256']);
+/** Moves that hammer the foe into the ground or throw it down: only the foe gives way. */
+export const FOE_PRESS_MOVES = new Set(['pb-021', 'pb-041', 'pb-046', 'pb-118', 'pb-126', 'pb-156', 'pb-178', 'pb-212', 'pb-216', 'pb-220', 'pb-243', 'pb-259', 'pb-279', 'pb-321']);
+/** 1 on the very frame a body comes down hard (the freeze at the blow holds it), then it springs back once past its own height and rests. */
+export function landingPress(age) {
+  return age < 0 || age > 0.3 ? 0 : Math.exp(-age * 11) * Math.cos(age * 19);
+}
+
 export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null, landscapeRelay = false, gradeOf = () => null, starOf = () => 1, rivalLookOf = () => null, sound = null }) {
   // Construction is transactional: even a renderer failure before a scene is
   // returned must release this scene's resources, not the shared Application.
@@ -817,6 +833,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     let showAction = null, showOffset = null; // the move whose show this body is acting out, and where that has put it
     // A hard knockback lifts the body in a short arc (2026-11-27 blind review: "a short knockback arc").
     let knockPeak = 0, knockStart = -1;
+    let hurtSeen = 0, drawnAt = -9, jolt = { at: -9, far: 0 }, landedHardAt = -9;
     // The staged move this body is acting out (PB_MOVE_BY_MOVE_20261127).
     let stage = { id: null }, glide = { time: -1, x: Infinity, y: Infinity };
     shadow.scale.set((roleHeight / 64) * 0.9, (roleHeight / 64) * 0.75);
@@ -1254,15 +1271,18 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         sprite.x = 0;
         if(!nativeDraw&&seq===DATA_ARENA_SEQUENCES.WIN&&!reducedMotion)sprite.y-=reviewedWinHop(elapsed);
         if(currentPlacement){sprite.x+=(facing>0?-1:1)*currentPlacement.offset[0]*cellScale;sprite.y+=currentPlacement.offset[1]*cellScale;}
-        // PbRank Hit-Feel: 230ms directional hit vibration along hitDir + 55ms brightness flash alternation + pure-pixel brake skids!
+        // A blow knocks the body once along its own way and it comes back (Owner 2026-12-29: fighters trembled for as long as they
+        // were staggered). The blows after it in the same string knock less; the stagger itself is told by the drawn hurt pose.
         const hurtLeft = body.hurtTimer ?? 0;
-        if (hurtLeft > 0 && !reducedMotion && !(body.zoneBoss && body.hp<=0)) {
-          const vibe = Math.sin(elapsed * 145) * 5.0 * clamp(hurtLeft / 0.23, 0, 1);
-          const hx = body.hitDirX ?? -(facing || 1), hy = body.hitDirY ?? 0;
-          sprite.x += hx * vibe;
-          sprite.y += hy * vibe * 0.6;
-        } else if (body.hitstun > 0 && !reducedMotion) {
-          sprite.x += Math.sin(elapsed * 115) * 3.8;
+        if (elapsed - drawnAt > 0.1) hurtSeen = hurtLeft; // just come into view: that blow was not seen on this one
+        drawnAt = elapsed;
+        if (hurtLeft > hurtSeen + 0.04) { jolt = { at: elapsed, far: elapsed - jolt.at < 0.45 ? 2.4 : 6 }; }
+        hurtSeen = hurtLeft;
+        const joltAge = elapsed - jolt.at;
+        if (joltAge < 0.16 && !reducedMotion && !(body.zoneBoss && body.hp<=0)) {
+          const knock = jolt.far * Math.exp(-joltAge * 20) * Math.cos(joltAge * 34);
+          sprite.x += (body.hitDirX ?? -(facing || 1)) * knock;
+          sprite.y += (body.hitDirY ?? 0) * knock * 0.6;
         }
         const knockSpeed = Math.hypot(body.kbx ?? 0, body.kby ?? 0);
         if (knockSpeed > 90 && !reducedMotion && frameCount % 2 === 0) {
@@ -1369,7 +1389,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 sprite.x += cosA * kick;
                 sprite.y += sinA * kick * 0.55;
               } else if (spec?.v2Archetype === "STREAM_BEAM") {
-                const tremor = -8 * arc + Math.sin(elapsed * 85) * 2.5 * (1 - p);
+                const tremor = -8 * arc + Math.sin(elapsed * 85) * 1.2 * (1 - p);
                 sprite.x += cosA * tremor;
                 sprite.y += sinA * tremor * 0.55;
               } else {
@@ -1396,7 +1416,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               }
               if (hasAfterimage && p < 0.78 && frameCount % 2 === 0) {
                 const fxTint = relayLook(a.moveId, body.team)?.tint ?? 0x6ff7ff;
-                afterimage(container.position.x + sprite.x, container.position.y + sprite.y, facing, sprite, fxTint);
+                afterimage(container.position.x + sprite.x, container.position.y + sprite.y, facing, sprite, fxTint, 'add', body.zoneBoss ? null : { x: stageScaleX, y: stageScaleY });
               }
             }
           }
@@ -1434,7 +1454,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               if (w.tintTo) scriptTint = mixColor(0xffffff, w.tintTo, e);
               if (w.silverWing) silverWing = e;
               if (w.sheen) windupSheen = w.sheen * (0.3 + 0.7 * Math.sin(p * Math.PI * 2) ** 2);
-              if (w.shake) sprite.x += Math.sin(elapsed * 95) * w.shake * (0.4 + 0.6 * e);
+              if (w.shake) sprite.x += Math.sin(elapsed * 95) * Math.min(w.shake, 1.2) * e;
               if (w.yawCycles) { if (p < 1) stage.turn = stage.angle + sDir*p*TAU*w.yawCycles; if (!stage.turned && p < 1) sprite.scale.x *= Math.cos(p*TAU*w.yawCycles); }
               if (w.sway) { const sw = Math.sin(elapsed * TAU / (w.sway.every ?? 0.4)); actionTilt += sw * (w.sway.tilt ?? 0.15); sprite.x += sw * (w.sway.shift ?? 0); }
               if (sd) {
@@ -1585,7 +1605,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (!pending) stage.turn = Math.atan2(Math.sin(stage.angle) * stage.dashTotal + Math.PI * Math.cos(Math.PI * q) * d.curveY, sCos * stage.dashTotal); // along its curve
                 }
                 sprite.y -= stage.lift; actionHop += Math.max(0, stage.lift);
-                if (d.afterimage !== undefined && !d.hide && !body.lunge.combo && frameCount % 2 === 0) afterimage(container.position.x + sprite.x, container.position.y + sprite.y, facing, sprite, d.afterimage);
+                if (d.afterimage !== undefined && !d.hide && !body.lunge.combo && frameCount % 2 === 0) afterimage(container.position.x + sprite.x, container.position.y + sprite.y, facing, sprite, d.afterimage, 'add', body.zoneBoss ? null : { x: stageScaleX, y: stageScaleY });
                 // Standing at the target, winding the blow up.
                 if (pending && rc) {
                   const pr = clamp(1 - pending.timer / Math.max(0.01, pending.total), 0, 1);
@@ -1633,7 +1653,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   sprite.scale.x *= (stage.turned ? 1 : pose.scaleX) * pose.scale; sprite.scale.y *= pose.scale; actionTilt = pose.tilt;
                   container.zIndex = body.y + pose.y; // behind the foe it is hidden by it, in front it covers it
                   if (pose.moving && state.time >= (stage.nextBrawlEcho ?? 0)) {
-                    afterimage(container.x + sprite.x, container.y + sprite.y, facing, sprite, 0xffffff, "normal");
+                    afterimage(container.x + sprite.x, container.y + sprite.y, facing, sprite, 0xffffff, "normal", body.zoneBoss ? null : { x: stageScaleX, y: stageScaleY });
                     stage.nextBrawlEcho = state.time + 0.028;
                   }
                 } else if (cc.sideCut) {
@@ -1650,7 +1670,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (!outbound && !stage.turned) sprite.scale.x *= -1;
                   actionTilt = (forward() ?? (outbound ? 1 : -1) * sDir) * 0.42;
                   if (!reducedMotion && sweep > 0 && sweep < 1 && state.time >= (stage.nextCutEcho ?? 0)) {
-                    afterimage(container.x+sprite.x,container.y+sprite.y,facing,sprite,0xb5dd7a,"normal");
+                    afterimage(container.x+sprite.x,container.y+sprite.y,facing,sprite,0xb5dd7a,"normal", body.zoneBoss ? null : { x: stageScaleX, y: stageScaleY });
                     stage.nextCutEcho = state.time+0.065;
                   }
                 } else if (cc.cross) {
@@ -1837,7 +1857,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const spun = (state.time - (stage.turnStart ??= state.time)) * TAU * cue.axialTurnHz, phase = stage.turned ? 1 : Math.cos(spun);
               stage.turn = stage.angle + spun;
               const prior = sprite.scale.x;
-              sprite.scale.x *= (phase < 0 ? -1 : 1) * (0.55 + 0.45 * Math.abs(phase));
+              sprite.scale.x *= (phase < 0 ? -1 : 1) * (0.92 + 0.08 * Math.abs(phase));
               const tex = sprite.texture, trim = tex.trim ?? tex.orig;
               const cx = trim.x + trim.width * 0.5 - sprite.anchor.x * tex.orig.width;
               sprite.x += cx * (prior - sprite.scale.x);
@@ -1895,11 +1915,18 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             poseTilt = reaction.dir * 1.35 * k; sprite.y -= 6 * k;
           }
         }
+        // A move is acted by its drawings, not by pressing or pulling them (Owner 2026-12-29). Whatever the cues above ask for is
+        // kept within a few percent; only a body that comes down hard gives way for a moment and springs back.
+        if (!body.zoneBoss) {
+          const [wide, tall] = actedShape(sprite.scale.x / stageScaleX, sprite.scale.y / stageScaleY);
+          const press = reducedMotion ? 0 : landingPress(state.time - landedHardAt);
+          sprite.scale.x = stageScaleX * wide * (1 + 0.1 * press); sprite.scale.y = stageScaleY * tall * (1 - 0.15 * press);
+        }
         if (flash > 0.02 && !reducedMotion) {
           const fRatio = clamp(flash / 0.18, 0, 1);
-          // PB-Rank Hit Squash-and-Stretch: flatten horizontally (sx -> 1.22, sy -> 0.82) & ease back cleanly!
-          sprite.scale.x *= 1 + 0.22 * fRatio;
-          sprite.scale.y *= 1 - 0.18 * fRatio;
+          // A blow hardly presses the body: the flash, the knock and the drawn hurt pose tell it. A gatekeeper keeps its own look.
+          sprite.scale.x *= 1 + (body.zoneBoss ? 0.22 : 0.03) * fRatio;
+          sprite.scale.y *= 1 - (body.zoneBoss ? 0.18 : 0.03) * fRatio;
           const kbDir = (body.kbx ?? 0) !== 0 ? Math.sign(body.kbx) : -(facing || 1);
           sprite.rotation = kbDir * 0.22 * fRatio;
         } else if (!((body.vortexHeld ?? 0) > 0)) {
@@ -1920,7 +1947,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           // Pivot on the planted foot. The pose returns to its full silhouette just before contact.
           if (reviewedSample && !stage.turned && ((reviewedSample.direction === "R" && body.facing < 0)
               || (reviewedSample.direction === "L" && body.facing > 0))) sprite.scale.x *= -1;
-          sprite.scale.x *= (turn < 0 ? -1 : 1) * (0.56 + 0.44 * Math.abs(turn));
+          sprite.scale.x *= (turn < 0 ? -1 : 1) * (0.92 + 0.08 * Math.abs(turn));
           sprite.rotation += body.facing * (combo.i === 2 ? 0.56 : 0.36) * Math.sin(TAU * progress);
         }
         // Some attack cells include a whole forward step inside their transparent canvas.
@@ -2014,7 +2041,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const restTint = scriptTint ?? ((body.slow ?? 0) > 0 ? 0xbfe6ff : 0xffffff);
         const hitStopBuzz = hitStop > 0 && flash > 0 && !reducedMotion;
         if (hitStopBuzz) {
-          sprite.x += Math.sin(elapsed * 210) * (hitStop > 0.08 ? 5.5 : 3.6);
+          sprite.x += Math.sin(elapsed * 210) * 3 * clamp(hitStop / 0.08, 0, 1);
         }
         sprite.tint = (hitStopBuzz || flash > 0.10 || blinkBright) ? 0xffffff : flash > 0 ? 0xff8a8a : restTint;
         const hurtFlash = hitStopBuzz || flash > 0.10 || blinkBright;
@@ -2035,6 +2062,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
         if(edge) edge.sync(state.time,body.hp>0);
         const totalLift = lift + actionHop + knockHop;
+        // The heavy blow has landed: the body gives way as soon as it is down (a thrown one when it is dropped, not when it is seized).
+        const due = pressDue.get(body.id);
+        if (due != null && (due.now || !(reaction?.lift && state.time < reaction.until - 0.04))) {
+          const down = due.now || totalLift - flightZ < 8;
+          if (down) landedHardAt = state.time;
+          if (down || state.time > due.until) pressDue.delete(body.id);
+        }
         const dash = body.lunge?.actionId ?? (body.dashTimer > 0 || body.state === 'DASH' ? 'dodge' : null);
         if (relayMode && !reducedMotion && dash !== null && !body.lunge?.combo && frameCount % 2 === 0 && sprite.alpha > 0.25 && !state.relay?.performance) {
           const ghostTint = dash === 'dodge'
@@ -2674,12 +2708,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
   }
   const ghosts = [];
-  function afterimage(x, y, facing, sourceSprite = playerView.sprite, tint = 0x6ff7ff, blend = "add") {
+  function afterimage(x, y, facing, sourceSprite = playerView.sprite, tint = 0x6ff7ff, blend = "add", own = null) {
     if (reducedMotion || !sourceSprite?.texture) return;
     if (!rich || ghosts.length > 10) return;
     const sprite = new PIXI.Sprite(sourceSprite.texture);
     sprite.anchor.copyFrom(sourceSprite.anchor);
-    sprite.scale.copyFrom(sourceSprite.scale);
+    // It is left in the shape the fighter itself is shown in: made before that is settled, it is settled here.
+    const [wide, tall] = own ? actedShape(sourceSprite.scale.x / own.x, sourceSprite.scale.y / own.y) : [1, 1];
+    if (own) sprite.scale.set(own.x * wide, own.y * tall); else sprite.scale.copyFrom(sourceSprite.scale);
     sprite.rotation = sourceSprite.rotation ?? 0;
     sprite.position.set(x, y); sprite.tint = tint; sprite.alpha = 0.48; sprite.blendMode = blend;
     particles.addChild(sprite);
@@ -2912,6 +2948,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         arcPath(zoneGfx, sc.x, sc.y, sc.radius + 10, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(scChan / 0.65, 0, 1)).stroke({ color: 0xffffff, width: 5, alpha: 0.95 });
       }
     }
+  }
+  const pressDue = new Map(); // fighter -> it gives way now, or as soon as it touches down
+  /** A listed move has struck, on its last blow: the foe gives way, and in a body slam the one that came down on it too. */
+  function pressDown({ moveId, casterId, targetId, final = null }) {
+    const slam = BODY_PRESS_MOVES.has(moveId);
+    if ((!slam && !FOE_PRESS_MOVES.has(moveId)) || final === false) return;
+    if (targetId != null) pressDue.set(targetId, { now: slam, until: state.time + 1.5 }); // under a body at once; a thrown one when it is dropped
+    if (slam && casterId != null) pressDue.set(casterId, { now: false, until: state.time + 0.7 });
   }
   let hitStop = 0, statusTick = 0, frostTick = 0, frostPulse = 0, koSlowMo = 0, koSlowMoScale = 1, impactSilhouette = false, impactHiddenObjects = null;
   let impactFlashTimer = 0, impactFlashMax = 0.068, impactFocus = null, lastImpactAt = -10;
@@ -3198,6 +3242,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       environmentView?.observe?.(event);
       bossArt?.observe(event,state.time,state.relay?.boss);
       const confirmed = event.contact;
+      if (confirmed && !event.guarded && ['RIVAL_HIT', 'PLAYER_HIT'].includes(event.type)) pressDown(confirmed);
       const atlasContact = !purePixelFx && confirmed && atlas.ready(confirmed.moveId, 'contact');
       if (event.type === 'MOVE_CONTACT' && atlasContact) {
         atlas.place(confirmed, confirmed.moveId, 'contact', confirmed.x, confirmed.y - BEAM_ELEVATION,

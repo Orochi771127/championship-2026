@@ -7,6 +7,7 @@
     "tests/championship-arena-power-move-scale-cases.mjs",
     "tests/championship-arena-screen-bugs-cases.mjs",
     "tests/championship-arena-soft-flash-cases.mjs",
+    "tests/championship-calm-bodies-cases.mjs",
     "tests/championship-arena-danger-areas-cases.mjs",
     "tests/championship-battle-bugs-cases.mjs",
     "tests/championship-battle-support-pose-stall-cases.mjs",
