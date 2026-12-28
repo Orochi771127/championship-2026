@@ -240,6 +240,12 @@ function setCool(node, value) {
   node.style.setProperty("--cool", value);
   node.classList.toggle("is-cool-late", Number(value) > 0.5);
 }
+/** A key that waits, and the one short flash when its wait is over. */
+function setCooling(node, cooling) {
+  if (cooling) node.classList.remove("is-fresh");
+  else if (node.classList.contains("is-cooling")) node.classList.add("is-fresh");
+  node.classList.toggle("is-cooling", cooling);
+}
 function formatTime(seconds) {
   const s = Math.max(0, Math.floor(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -845,8 +851,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     adv.setAttribute('aria-hidden', 'true');
     const gauge = el('span', 'da-tbtn__reserve');
     gauge.setAttribute('aria-hidden', 'true');
-    btn.append(avatar, adv, gauge);
+    btn.append(avatar, adv, gauge, el('span', 'da-tbtn__held'));
   }
+  // A key that cannot answer says so under the thumb: a short shake, never a word.
+  touchButtons.addEventListener("pointerdown", (event) => {
+    const key = event.target.closest?.(".da-tbtn");
+    if (gameMode !== "RELAY" || reducedMotion || root.dataset.state !== "PLAY" || !key?.matches(".is-noenergy, .is-down, .da-tbtn--skill.is-cooling")) return;
+    key.animate?.([{ translate: "0" }, { translate: "-3px" }, { translate: "3px" }, { translate: "-2px" }, { translate: "0" }], { duration: 130 });
+  }, { capture: true, signal });
   touchButtons.appendChild(basicButton);
   touch.append(moveHint, moveStick.base, aimStick.base, touchButtons);
   function makeStick(className) {
@@ -1342,7 +1354,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             const [st, cdStr, coolStr] = val.split('|');
             setCool(node, Number(coolStr));
             node.classList.toggle('is-active', st === 'active');
-            node.classList.toggle('is-cooling', st === 'cd');
+            setCooling(node, st === 'cd');
             node.classList.toggle('is-ready', st === 'ready');
             const metaEl = node.querySelector('.da-tbtn__meta');
             if (metaEl) metaEl.textContent = st === 'cd' ? String(Math.ceil(Number(cdStr))) : '';
@@ -1479,7 +1491,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         // Owner 2026-11-30 (portrait declutter): a bench key shows only what stops a switch - KO or the wait.
         // A burst waits on the bench: its seconds stand still there and are shown between two switches.
         const waiting = !down && member.burst?.phase === 'BURST' && member.burst.left != null ? Math.ceil(member.burst.left) : 0;
-        const metaText = down ? 'KO' : cooldown > 0 ? `${Math.ceil(cooldown)}s` : waiting ? `${waiting}s` : '';
+        // The number in the middle is always the wait; the burst's seconds have their own small mark.
+        const metaText = down ? 'KO' : cooldown > 0 ? `${Math.ceil(cooldown)}s` : '';
         const coolShare = down ? 1 : Math.round(cooldown / DATA_ARENA_RELAY.switchCooldown * 40) / 40;
         put(`tswitch_${btnIdx}`, btn, (node, value) => {
           const [slotStr, nameStr, metaStr, hpStr, downStr, advStr, elStr, artUrl, chooseStr] = value.split('|');
@@ -1489,7 +1502,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           node.dataset.element = elStr;
           node.dataset.advantage = advStr;
           node.classList.toggle('is-down', downStr === '1');
-          node.classList.toggle('is-cooling', cooldown > 0 || downStr === '1');
+          setCooling(node, cooldown > 0 || downStr === '1');
           node.classList.toggle('is-choose', chooseStr === '1' && downStr !== '1');
           node.firstChild.textContent = nameStr;
           node.setAttribute('aria-label', [t('relay.switch'),nameStr,metaStr].filter(Boolean).join(' '));
@@ -1499,6 +1512,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const avatar = node.querySelector('.da-tbtn__avatar');
           if (avatar && artUrl) setActionPortrait(avatar, artUrl, { still: true, lazy: false, snug: true, centred: true, crop: 1.12 });
         }, `${slotNo}|${pName}|${metaText}|${hpShare}|${down ? 1 : 0}|${counters ? 1 : 0}|${elKey}|${pArt}|${choosing ? 1 : 0}|${waiting ? 1 : 0}${snap.kit.perfectSwitch ? 1 : 0}`);
+        put(`tswitchHeld_${btnIdx}`, btn.querySelector('.da-tbtn__held'), text, waiting > 0 ? String(waiting) : '');
         put(`tswitchCool_${btnIdx}`, btn, (node, value) => setCool(node, value), coolShare);
       });
     } else if (objective.id === "SURVIVAL") {
@@ -1538,7 +1552,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const rideReady = riding || (m.state === "FOLLOW" && Math.hypot(p.x - m.x, p.y - m.y) <= DATA_ARENA_MATE.ride.reach);
     put("ride", hudRefs.ride, (node, v) => { node.textContent = t(v[0] === "1" ? "hud.dismount" : "hud.ride"); node.classList.toggle("is-cooling", v[2] === "0"); }, riding ? "1|1" : `0|${rideReady ? 1 : 0}`);
     if (touchActive) {
-      put("tdash", dashButton, (node, v) => node.classList.toggle("is-cooling", !v), dashReady);
+      put("tdash", dashButton, (node, v) => setCooling(node, !v), dashReady);
       if (gameMode === 'RELAY') {
         // One dash reads like the guard: a sweep and its seconds. Dots only when there is more than one to count.
         const counted = p.dashMax > 1, wait = dashReady ? 0 : Math.max(0, p.dashRecharge);
@@ -1569,7 +1583,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         if (hs === "LINK") node.setAttribute("aria-current", "true"); else node.removeAttribute("aria-current");
         node.classList.toggle("is-blocked", hs === "SIGHT" || hs === "SPENT");
         setCool(node, c);
-        node.classList.toggle("is-cooling", Number(c) > 0);
+        setCooling(node, Number(c) > 0);
         node.classList.toggle("is-noenergy", energy === "0");
         node.classList.toggle("is-ready", ready === "1");
         node.classList.toggle("is-casting", casting === "1");

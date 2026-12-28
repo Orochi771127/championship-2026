@@ -20,16 +20,19 @@ function duel(moves, gap = 110, options = {}) {
 }
 const aim = (R, cast) => ({ cast, aimX: R.x, aimY: R.y });
 
-test("a combo runs slower to the eye, a flying shot does not, and nothing but the clock changes", () => {
+test("a combo keeps its speed and slows for its last blow only; the rush and a flying shot are never slowed", () => {
   const combo = duel(["pb-037"]);
   combo.sim.step(aim(combo.R, 0));
-  let slowest = 1, wall = 0, from = null, inCombo = 0;
+  let running = 1, last = 1, rush = 1, wall = 0, from = null, inCombo = 0;
   for (let i = 0; i < 400; i++) {
     combo.sim.step({});
-    if (combo.P.lunge?.combo) { from ??= combo.s.time; wall++; inCombo = combo.s.time - from; slowest = Math.min(slowest, combo.s.relay.clock.now); }
+    if (combo.P.lunge?.combo && combo.P.lunge.combo.i < combo.P.lunge.comboHits.length - 1) { from ??= combo.s.time; wall++; inCombo = combo.s.time - from; running = Math.min(running, combo.s.relay.clock.now); }
+    else if (from !== null) last = Math.min(last, combo.s.relay.clock.now);
+    else if (combo.P.lunge && !combo.P.lunge.pending) rush = Math.min(rush, combo.s.relay.clock.now);
   }
-  assert.ok(Math.abs(slowest - RELAY_SHOW_PACE.combo) < 1e-6, `${slowest}`);
-  assert.ok(wall / 60 > inCombo * 1.35, `${(wall / 60).toFixed(2)} s to watch for ${inCombo.toFixed(2)} s of the fight`);
+  assert.ok(Math.abs(running - RELAY_SHOW_PACE.combo) < 1e-6, `${running}`); assert.equal(rush, 1);
+  assert.ok(Math.abs(last - RELAY_SHOW_PACE.accent) < 1e-6, `${last}`);
+  assert.ok(wall / 60 > inCombo * 1.1 && wall / 60 < inCombo * 1.25, `${(wall / 60).toFixed(2)} s to watch for ${inCombo.toFixed(2)} s of the fight`);
   const shot = duel(["pb-013"], 320);
   shot.sim.step(aim(shot.R, 0));
   let flying = 0;
@@ -42,7 +45,7 @@ test("a volley of leaves takes shape in view and then flies at full speed", () =
   sim.step(aim(R, 0));
   let shaping = 0, flying = 0;
   for (let i = 0; i < 200; i++) { sim.step({}); if (P.cast) shaping++; else if (s.projectiles.length && !P.burstShots) { flying++; assert.equal(s.relay.clock.now, 1); } }
-  assert.ok(shaping / 60 > 0.33, `${(shaping / 60).toFixed(2)} s`); assert.ok(flying > 0);
+  assert.ok(shaping / 60 > 0.27, `${(shaping / 60).toFixed(2)} s`); assert.ok(flying > 0);
 });
 
 test("the next move waits for the end of the last one and then goes out at once", () => {

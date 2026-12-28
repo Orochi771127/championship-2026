@@ -34,14 +34,15 @@ export const RELAY_SWITCH_SHOW = Object.freeze({
 /**
  * How fast a move is shown, by its kind (Owner 2026-12-29 「你要分清楚是什麼樣類型的招式」):
  *   gather  seconds a volley takes at least to take shape before it leaves; stars, leaves and needles then fly at full speed
- *   rush    the way to the foe
- *   blow    a single blow, a throw or a slam from the moment it lands until the body is home
+ *   blow    after a single blow, a throw or a slam, until the body is home
  *   combo   from the first blow of a combo to its last
  *   field   an area move while it bursts
+ *   accent  the short moment in which a single blow or the last blow of a combo lands, for `accentSeconds`: fast on the way,
+ *           slow where it counts (Owner 2026-12-29: slowed all the way through, a fight lost its speed and its fury)
  * Beams and specials last long enough as they are. At most `longest` fight seconds a move; damage, reach and cooldowns
  * are counted in fight time.
  */
-export const RELAY_SHOW_PACE = Object.freeze({ gather: 0.45, rush: 0.88, blow: 0.72, combo: 0.64, field: 0.8, longest: 1.6, turn: 0.06 });
+export const RELAY_SHOW_PACE = Object.freeze({ gather: 0.34, blow: 0.96, combo: 0.9, field: 0.96, accent: 0.5, accentSeconds: 0.09, longest: 1.2, turn: 0.2 });
 
 export const DATA_ARENA_RELAY = Object.freeze({
   seconds: 180, teamSize: 3, switchCooldown: 6, knockoutSeconds: 1.1,

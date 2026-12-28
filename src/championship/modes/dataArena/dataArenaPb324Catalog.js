@@ -1073,7 +1073,7 @@ export function relayHeldBeam(move, archetype = move?.pb324?.archetype) {
 // Owner 2026-12-29 (「每招技能都要清楚的演出，而不是好像趕時間」): only a little faster, except after a shot, which has left the hand.
 // The first `free` seconds keep their pace, the rest runs at `share` of its length, and no tail lasts over `most`. The
 // picture reads its script through `pbMoveScriptTime`, so the body is home exactly when the feet are free.
-export const PB_TAIL_PACE = Object.freeze({ free: 0.3, share: 0.72, most: 1.3, shot: Object.freeze({ share: 0.42, most: 0.92 }) });
+export const PB_TAIL_PACE = Object.freeze({ free: 0.3, share: 0.54, most: 1.05, shot: Object.freeze({ share: 0.42, most: 0.92 }) });
 // Moves with shows of their own keep their length: their pictures are cut to the beats of the effect (a test keeps the
 // list equal to the shows).
 const PB_OWN_CLOCK = new Set('006 007 009 010 016 020 023 027 035 040 041 045 054 062 065 067 070 074 077 078 080 083 089 090 091 099 100 105 106 112 115 118 121 126 130 131 137 138 145 147 160 165 176 185 187 188 194 199 200 201 205 210 213 217 233 234 235 242 243 245 249 255 257 260 261 265 268 272 274 279 281 285 296 300 301 307 308 310 311 313 315 316'.split(' '));
