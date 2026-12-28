@@ -247,7 +247,7 @@ export function createCardScripts({ live, moveShow, cards }) {
       if (!p) {
         // Gone without a blow to anybody (a miss, a wall, the end of its range): it comes down where it was.
         shot.lost ??= now;
-        if (rec.hits > shot.hits) shot.done = true; else if (now - shot.lost > 0.03) { shot.done = true; if (shot.floor && !shot.down) (play.land ?? it.land)?.(v, shot.floor); }
+        if (rec.hits > shot.hits) shot.done = true; else if (now - shot.lost > 0.03) { shot.done = true; if (shot.floor && !shot.down && !shot.taken?.()) (play.land ?? it.land)?.(v, shot.floor); }
         return;
       }
       const floor = { x: p.x, y: p.footY ?? p.y + 26 };
@@ -272,11 +272,11 @@ export function createCardScripts({ live, moveShow, cards }) {
         let rec = nearest(at.x, at.y, 260); if (!rec || (rec.released != null && it.kind !== "shot")) rec = open(event); if (!rec || rec.released != null) return;
         rec.follow = event.follow; rec.angle = event.angle ?? rec.angle; rec.foe = event.foe ?? rec.foe; let_go(rec, at);
       },
-      projectile({ follow, angle = 0 }) {
+      projectile({ follow, angle = 0, taken = null }) {
         const at = follow?.(), floor = at && { x: at.x, y: at.footY ?? at.y + 26 }; if (!floor) return;
         let rec = nearest(floor.x, floor.y, 170) ?? open({ follow: () => ({ x: floor.x, y: floor.y - 32, footY: floor.y }), angle }); if (!rec) return;
         rec.show.gold = at.gold ?? rec.show.gold; if (rec.released == null) let_go(rec, rec.body);
-        rec.shots.push({ follow, angle, index: at.burstIndex ?? rec.fired, born: rec.view.clock, start: null, hits: rec.hits, done: false }); rec.fired++;
+        rec.shots.push({ follow, angle, taken, index: at.burstIndex ?? rec.fired, born: rec.view.clock, start: null, hits: rec.hits, done: false }); rec.fired++;
       },
       beam(event) {
         // A stream the arena holds: from the caster to where it reaches.

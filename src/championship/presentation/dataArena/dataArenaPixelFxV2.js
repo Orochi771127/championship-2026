@@ -1711,11 +1711,11 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     /** 10-Element Hero Silhouette Projectiles + massive DRAG_WAVE crashing wave walls! */
-    projectile({ follow, moveId, angle = 0, lifeMs = 1200 }) {
+    projectile({ follow, moveId, angle = 0, lifeMs = 1200, taken = null }) {
       if (typeof follow !== "function") return false;
       const script = scriptFor(moveId);
       if (script?.projectile) {
-        script.projectile({ follow, angle, life: lifeMs / 1000 });
+        script.projectile({ follow, angle, life: lifeMs / 1000, taken });
         stats.projectiles++;
         return true;
       }

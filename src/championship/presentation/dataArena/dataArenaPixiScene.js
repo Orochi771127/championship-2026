@@ -2370,6 +2370,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       entry.kitDrawn = elementFx.projectile({
         ...(PILLARS[projectile.moveId] && { meet: { now: () => metNow(projectile.actionId), hold: Infinity } }), // a row of stone goes when it is blown to pieces
         follow: torsoShot ? followTorso : useReleaseOrigin ? followShot : followDefaultShot,
+        taken: () => metNow(projectile.actionId) === 'burnt', // another move has it: it comes down nowhere
         moveId: projectile.moveId,
         speciesId: ownerSpecies,
         angle: Math.atan2(projectile.vy, projectile.vx),
@@ -4009,7 +4010,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             elementFx.reaction('frozen', { ...event, y: event.y - BEAM_ELEVATION, floor: event.y });
           }
           else if (event.kind === 'CHARGED') {
-            if (!(state.beams ?? []).some((beam) => beam.actionId === event.bolt)) endAction(event.bolt, 'over', { x: event.x, y: event.y - BEAM_ELEVATION, footY: event.y });
+            if (!(state.beams ?? []).some((beam) => beam.actionId === event.bolt)) endAction(event.bolt, 'burnt'); // it is in the steel now
             elementFx.reaction('charged', { radius: event.radius, long: event.moveId === 'pb-239' ? 130 : 0, follow: () => { const shot = state.projectiles.find((one) => one.id === event.shotId && !one.dead); return shot ? { x: shot.x, y: shot.y - BEAM_ELEVATION - 10, vx: shot.vx, vy: shot.vy } : null; } });
           }
           else if (event.kind === 'GROUNDED') {
