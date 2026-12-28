@@ -10,7 +10,7 @@
 //
 // Both devices of an online match must pick the same show, so the choice comes from the count of casts, not from a
 // random number.
-import { noise, showTurn } from "../../modes/dataArena/dataArenaReactions.js";
+import { noise, showTurn } from "../../contracts/moveShowTurn.js";
 import { reviewedDirection } from "../reviewedCharacterAnimation.js";
 import { MOVE_ACTS, createMoveActEffects, sampleActBody } from "./dataArenaMoveActs.js";
 import { createCardScripts, sampleCardBody } from "./dataArenaMoveActKit.js";

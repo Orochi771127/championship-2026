@@ -8,6 +8,7 @@
 // what meets on one screen may just miss on the other: whoever sees it first says so (an `m` event) and the other follows.
 import { pb324Move } from './dataArenaPb324Catalog.js';
 import { AIR_WORDS, createAirReactions } from './dataArenaAirReactions.js';
+import { showTurn } from '../../contracts/moveShowTurn.js';
 
 /** Jets of water: shots in the rules, drawn as one held column. The value is how long that column
  *  can meet a flame (seconds): a little less than it is seen, for the picture runs on through the stop of a hit. */
@@ -46,14 +47,6 @@ export const PILLARS = Object.freeze({ 'pb-278': { stand: 0.7, ring: true }, 'pb
 export const CANNONS = Object.freeze(['pb-276', 'pb-140', 'pb-266', 'pb-065', 'pb-293', 'pb-107', 'pb-102', 'pb-114']);
 /** gap: one stone every so many px. ring: how far round the body, up between these parts of the windup. again: a held beam strikes the same stone so often. */
 export const STONE = Object.freeze({ radius: 22, gap: 34, ring: 52, up: Object.freeze([0.24, 0.85]), again: 0.22 });
-/** The same number for the same words, always. */
-export const noise = (text) => { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ (h >>> 13)) >>> 0; };
-/** Which of its `total` ways the cast number `count` of a move is shown in: any but the one before it, the same on both devices. */
-export function showTurn(moveId, total, count) {
-  let index = noise(moveId) % total;
-  for (let i = 1; i <= count; i++) index = (index + 1 + noise(`${moveId}:${i}`) % (total - 1)) % total;
-  return index;
-}
 
 /** surge: how fast the head runs to the middle (px/s). brace: neither gives way. push: the winner drives it home
  *  (seconds, shorter the stronger it is). even: this near in power nobody wins. after: what the winner has left to land. */
