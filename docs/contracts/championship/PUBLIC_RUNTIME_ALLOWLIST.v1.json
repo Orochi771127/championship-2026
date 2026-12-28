@@ -166752,6 +166752,14 @@
       "sha256": "52b977739e737335347e5fe6e4fc0e1dd9506fefb5229f566753e63e9bbbb620"
     },
     {
+      "path": "src/championship/text/dataArenaMoveFactText.js",
+      "sha256": "3a81f158e00e1a3e65173677fbca6bf2b02b73718216622ba1a169bb0b93f140"
+    },
+    {
+      "path": "src/championship/modes/dataArena/dataArenaMoveFacts.js",
+      "sha256": "143c8b8cb5a6d9da6dffc1c0fb7987e1af3b8a16f707641c5254884388782497"
+    },
+    {
       "path": "src/championship/modes/dataArena/dataArenaRivalDraft.js",
       "sha256": "ce9547e5eac4141703c142aea96b961ae6793ece302d98e2cc656a74d190fcdc"
     },
