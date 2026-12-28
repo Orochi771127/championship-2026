@@ -74,6 +74,11 @@ export function fightSoundOf(event) {
       if (event.kind === "CONDUCT") return null;
       if (event.kind === "SHATTER") return "wallbreak";
       if (event.kind === "GROUNDED") return event.held ? null : event.basic ? "paralyze" : "shock"; // it cracks into the stone
+      if (event.kind === "BLOWN") return event.wet ? "splash" : event.whole || !(event.burstIndex % 3) ? "twister" : null;
+      if (event.kind === "FANNED") return "burn";
+      if (event.kind === "SEIZED" || event.kind === "DROPPED") return null; // the hush before it comes back
+      if (event.kind === "RETURNED") return event.order ? null : "riposte";
+      if (event.kind === "DRINK") return "root";
       return event.melt && event.kind !== "DUEL_START" ? "splash" : "steam";
     case "CLASH": return event.kind === "STEAM_CLASH" ? "steam" : "clash";
     case "STATUS_REACT": case "SURFACE_REACT": case "WALL_REACT": case "ZONE_TRANSFORM": return REACTIONS[event.kind] ?? "steam";

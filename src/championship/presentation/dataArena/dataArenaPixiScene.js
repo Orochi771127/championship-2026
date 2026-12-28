@@ -3097,6 +3097,23 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const metNow = (actionId) => (inDuel(actionId) ? 'held' : metActions.get(actionId)?.now ?? null);
   const metAt = (actionId) => { const duel = inDuel(actionId); return duel ? duelHead(duel) : metActions.get(actionId)?.at ?? null; };
   let lastHead = null;
+  /** Wind, a gathered mind, thirsty wood (rules: dataArenaAirReactions.js). */
+  function airBeat(event) {
+    const at = { x: event.x, y: event.y - BEAM_ELEVATION, floor: event.y }, spot = { x: at.x, y: at.y, footY: at.floor };
+    const shotNow = (id) => { const shot = state.projectiles.find((one) => one.id === id); return shot && { x: shot.x, y: shot.y - BEAM_ELEVATION }; };
+    if (event.kind === 'BLOWN') { if (event.whole) endAction(event.actionId, 'burnt', spot); elementFx.reaction('blown', { ...event, ...at }); }
+    else if (event.kind === 'SNUFFED') { if (event.stream) endAction(event.actionId, 'over', spot); elementFx.reaction('snuffed', { ...event, ...at }); }
+    else if (event.kind === 'FANNED') elementFx.reaction('fanned', { ...at, basic: event.basic, ax: -event.dirX, ay: -event.dirY, follow: event.shotId == null ? null : () => shotNow(event.shotId) });
+    else if (event.kind === 'SEIZED') elementFx.reaction('seized', { ...at, follow: () => shotNow(event.shotId) });
+    else if (event.kind === 'RETURNED') { elementFx.reaction('returned', { ...event, ...at }); if (!event.order) camera.addTrauma(0.14); }
+    else if (event.kind === 'DROPPED') elementFx.reaction('dropped', at);
+    else if (event.kind === 'DRINK') {
+      endAction(event.water, 'over', spot);
+      const carrier = event.log ? bodyCenter(casterBody({ casterId: event.casterId })) : null;
+      elementFx.reaction('drink', { ...at, log: event.log, mouth: { x: event.mouth.x, y: event.mouth.y - BEAM_ELEVATION }, follow: event.log ? () => (casterBody({ casterId: event.casterId })?.lunge ? carrier() : null) : () => shotNow(event.shotId) });
+      camera.addTrauma(0.12);
+    }
+  }
   const hitSource = (event, side) => {
     if (state.relayRules !== 'pb') return lastRelease[side];
     const id = event.contact?.actionId;
@@ -4056,6 +4073,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (event.whole) endAction(event.actionId, 'burnt', { x: event.x, y: event.y - BEAM_ELEVATION, footY: event.y });
             elementFx.reaction('burn', { ...event, y: event.y - BEAM_ELEVATION - 10, floor: event.y });
           }
+          else airBeat(event);
           break;
         }
         case "CLASH":

@@ -5167,7 +5167,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // (more damage wins ground); while they clash neither reaches a body. A beam pushed back onto its own caster ends.
   const BEAM_TICK = 0.1;
   // Water against fire, fire against leaves (dataArenaReactions.js). Gatekeeper fights keep the rules they were tuned with.
-  const reactions = !pbRules || bossSpec ? null : createMoveReactions({ state, dt: DT, emit, chain, mouthOf: beamOrigin, coverLimit: beamCoverLimit, endBeam,
+  const reactions = !pbRules || bossSpec ? null : createMoveReactions({ state, dt: DT, spawn: spawnProjectile, emit, chain, mouthOf: beamOrigin, coverLimit: beamCoverLimit, endBeam,
     net: remote && { casts: remote.casts, tell, trip: () => remote.trip },
     cutOff: (body) => !(body.hp > 0) || (isRival(body) && !body.active) || state.tournament?.status !== 'FIGHT' || (body.sleep ?? 0) > 0 || Boolean(body.air) || Boolean(body.recall) || gripped(body) });
   // Round 1 filmed the pair Draco Fire Ray (pb-100) and Rime Stream (pb-113); round 2 gives the same beam to every

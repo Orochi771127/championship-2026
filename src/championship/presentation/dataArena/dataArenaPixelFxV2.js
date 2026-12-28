@@ -1,6 +1,7 @@
 import { createBeamDress } from "./dataArenaBeamDress.js";
 import { createSwitchShow } from "./dataArenaSwitchShow.js";
 import { createReactionShow, meetClock, NO_INK } from './dataArenaReactionShow.js';
+import { createAirShow } from './dataArenaAirShow.js';
 import { createReadableEffects, mergeReadable, readablePart, readableSlow } from "./dataArenaPbReadableInk.js";
 import { bindTarget, characterAccent, createDarkEffects, createDragonEffects, createFairyEffects, createGhostEffects, createInsectEffects, createNormalEffects, createPoisonEffects, createPsionicEffects, createSteelEffects, signatureStyle, slamInk } from './dataArenaPbCombatInk.js';
 // Data Arena V2 Unified PB-Rank Hero Procedural Pixel-Art VFX Engine (Wave 9, 2026-11-25).
@@ -528,7 +529,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // The four beats of a beam round the move's own picture; left out when the player asked for less motion.
   const switchShow = createSwitchShow((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true}), { still: reducedMotion });
   // Moves that meet: steam where water holds fire, leaves that burn (dataArenaReactionShow.js).
-  const reactionShow = createReactionShow((life,draw,front=false) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true,front}), { still: reducedMotion });
+  const meetingLive = (life,draw,front=false) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true,front});
+  const reactionShow = { ...createReactionShow(meetingLive, { still: reducedMotion }), ...createAirShow(meetingLive, { still: reducedMotion }) };
   const beamDress = reducedMotion ? {} : createBeamDress((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}));
   // What a move's name promises, drawn large, in place of the same phases of its older script.
   const readableEffects = createReadableEffects((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}), undefined, reducedMotion), readableMerged = new Map();

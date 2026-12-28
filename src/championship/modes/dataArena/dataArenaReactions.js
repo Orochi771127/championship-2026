@@ -7,6 +7,7 @@
 // online match see the same winner. There each device shows its own moves a little earlier than the other one does, so
 // what meets on one screen may just miss on the other: whoever sees it first says so (an `m` event) and the other follows.
 import { pb324Move } from './dataArenaPb324Catalog.js';
+import { AIR_WORDS, createAirReactions } from './dataArenaAirReactions.js';
 
 /** Jets of water: shots in the rules, drawn as one held column. The value is how long that column
  *  can meet a flame (seconds): a little less than it is seen, for the picture runs on through the stop of a hit. */
@@ -102,7 +103,7 @@ export function sweptGap(p, q, dt) {
 }
 
 /** What the fight lends the reactions: its state and a few of its own functions. `net`: the line to the other device, if any. */
-export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimit, endBeam, cutOff, net = null }) {
+export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimit, endBeam, cutOff, spawn = null, net = null }) {
   const stones = [], blown = new Set(), dry = [], jets = [], words = [], runs = [], met = new Set(), casts = new Map(), ways = state.shows = new Map(), forced = new Map();
   let duel = null, nextDuel = 1;
   const waiting = (shot) => (shot.held ?? 0) > state.time;
@@ -261,7 +262,12 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
   const whirl = (shot) => ['STORM', 'PETALS'].includes(LEAVES[shot?.moveId]);
   function burn(shot, by, basic, told = false) {
     if (net && !told) say('L', shot.actionId, null, shot.burstIndex ?? 0, by, basic ? 1 : 0);
-    const kind = LEAVES[shot.moveId], whole = !basic && whirl(shot);
+    const kind = LEAVES[shot.moveId], whole = wipe(shot, basic);
+    emit({ type: 'REACTION', kind: 'LEAF_BURN', leaf: kind, whole, x: shot.x, y: shot.y, vx: shot.vx, vy: shot.vy, moveId: shot.moveId, actionId: shot.actionId, casterId: shot.casterId, shotId: shot.id, burstIndex: shot.burstIndex ?? 0, by });
+  }
+  /** Something light is gone in the air, a whirl of it all at once (true); its thrower gets a share of the cost back. */
+  function wipe(shot, basic = false) {
+    const whole = !basic && whirl(shot);
     const gone = whole ? state.projectiles.filter((other) => !other.dead && other.actionId === shot.actionId) : [shot];
     for (const leaf of gone) leaf.dead = true;
     const thrower = [state.player, ...state.rivals].find((body) => body.id === shot.casterId), { cooldown = 0, energy = 0 } = pb324Move(shot.moveId) ?? {};
@@ -274,7 +280,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
         thrower.playOut = thrower.followThrough = 0; thrower.recovery = Math.min(thrower.recovery ?? 0, 0.2);
       }
     }
-    emit({ type: 'REACTION', kind: 'LEAF_BURN', leaf: kind, whole, x: shot.x, y: shot.y, vx: shot.vx, vy: shot.vy, moveId: shot.moveId, actionId: shot.actionId, casterId: shot.casterId, shotId: shot.id, burstIndex: shot.burstIndex ?? 0, by });
+    return whole;
   }
 
   // ---------------------------------------------------------------- lightning in a jet of water
@@ -410,7 +416,9 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     return Boolean(stone);
   }
   /** These two pass each other: one comes from above or runs below the floor, or stone meets lightning or a cannon (which is settled here, not by weight). */
-  const apart = (a, b) => !crosses(a) || !crosses(b) || (raises(a) && (charged(b) || cannon(b))) || (raises(b) && (charged(a) || cannon(a)));
+  const apart = (a, b) => !crosses(a) || !crosses(b) || (raises(a) && (charged(b) || cannon(b))) || (raises(b) && (charged(a) || cannon(a))) || air.mine(a, b);
+
+  const air = createAirReactions({ state, dt, emit, sideOf, waiting, crosses, meets, sweptGap, segmentGap, fiery, streamOf, movePower, leaves: LEAVES, wipe, drop, faltered, cutOff, net, spawn, say: (...word) => say(...word) });
 
   // ---------------------------------------------------------------- the word between two devices
   /** Both count the same casts, each side its own: [side, number], where side 0 is the one who speaks. */
@@ -420,13 +428,14 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
   }
   const listed = (value) => [0, 1].includes(value);
   function heard([, kind, side, n, side2, n2, index, by, basic]) {
-    if (!net || !['D', 'S', 'L', 'Z', 'R', 'B'].includes(kind) || !listed(side) || !listed(side2) || ![n, n2].every(Number.isInteger) || words.length > 32) return;
+    if (!net || !['D', 'S', 'L', 'Z', 'R', 'B', ...AIR_WORDS].includes(kind) || !listed(side) || !listed(side2) || ![n, n2].every(Number.isInteger) || words.length > 32) return;
     words.push({ kind, first: [1 - side, n], second: [1 - side2, n2], index: Number.isInteger(index) ? index : 0, by: typeof by === 'string' && pb324Move(by) ? by : null, basic: basic === 1, until: state.time + WORD_WAITS });
   }
   /** Shows what the other device saw meet; false while one of the two is not here yet. */
   function follow(word, streams) {
     const first = net.casts.actionOf(...word.first), second = net.casts.actionOf(...word.second);
     if (first == null) return false;
+    if (AIR_WORDS.includes(word.kind)) return air.follow(word, first, second, streams);
     const stream = (actionId) => streams.find((one) => one.actionId === actionId && !one.dead);
     if (word.kind === 'D') {
       if (met.has(`${first}:${second}`)) return true;
@@ -486,6 +495,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     },
     clear() {
       if (duel || runs.length) { if (duel) duel.water.duel = duel.fire.duel = null; for (const shot of state.projectiles) if (shot.held) shot.dead = true; state.zones = state.zones.filter((zone) => !zone.held); }
+      air.clear();
       duel = null; state.duel = null; stones.length = dry.length = jets.length = words.length = runs.length = 0;
     },
     step() {
@@ -504,6 +514,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
       if (duel) stepDuel(); else findDuel(streams);
       for (let i = runs.length - 1; i >= 0; i--) if (!stepRun(runs[i])) runs.splice(i, 1);
       findConduct(streams);
+      air.step(streams);
       for (const shot of state.projectiles) {
         if (shot.dead || waiting(shot)) continue;
         const leaf = !shot.isBasic && LEAVES[shot.moveId], wet = ['water', 'frost'].includes(shot.arenaElement), hot = fiery(shot);
