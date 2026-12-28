@@ -137,8 +137,6 @@
     "src/championship/app/ui/modeCardMarks.js",
     "src/championship/app/ui/modeCardSets.js",
     "src/championship/app/ui/modeCards.js",
-    "src/championship/app/ui/unlockBriefing.js",
-    "src/championship/app/ui/unlockBriefingData.js",
     "src/championship/app/ui/newsGlyphs.js",
     "src/championship/app/ui/partnerCardIcon.js",
     "src/championship/app/ui/overLimitPress.js",
@@ -397,6 +395,8 @@
     "src/championship/presentation/battleFx/autoCrownWave.js",
     "src/championship/presentation/battleFx/autoMoveAtlas.js",
     "src/championship/presentation/battleFx/autoMoveBindings.js",
+    "src/championship/presentation/battleFx/autoMoveShowRows.js",
+    "src/championship/presentation/battleFx/autoMoveShows.js",
     "src/championship/presentation/battleFx/autoSignatureShow.js",
     "src/championship/presentation/battleFx/battleFxCamera.js",
     "src/championship/presentation/battleFx/battleFxEvents.js",
@@ -1015,6 +1015,7 @@
     "src/championship/app/newsPanel.js",
     "src/championship/modes/dataArena/dataArenaChain.js",
     "src/championship/modes/dataArena/dataArenaRivalDraft.js",
+    "src/championship/modes/dataArena/dataArenaRivalEase.js",
     "src/championship/modes/dataArena/dataArenaSpeciesStats.js",
     "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
     "src/championship/worldMap/worldWindupPose.js",
@@ -8326,6 +8327,459 @@
     "assets/production/data-arena/interactions-v1/timber-destroyed-low.webp",
     "assets/production/data-arena/interactions-v1/timber-intact-high.webp",
     "assets/production/data-arena/interactions-v1/timber-intact-low.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-101.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-101.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-101.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-102.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-102.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-102.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-109.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-109.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-109.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-118.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-118.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-118.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-120.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-120.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-120.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-132.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-132.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-132.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-133.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-133.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-133.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-136.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-136.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-136.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-137.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-137.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-137.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-141.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-141.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-141.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-144.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-144.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-144.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-148.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-148.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-148.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-152.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-152.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-152.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-154.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-154.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-154.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-156.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-156.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-156.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-158.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-158.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-158.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-167.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-167.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-167.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-175.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-175.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-175.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-176.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-176.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-176.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-181.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-181.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-181.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-194.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-194.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-194.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-203.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-203.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-203.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-214.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-214.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-214.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-216.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-216.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-216.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-219.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-219.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-219.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-232.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-232.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-232.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-244.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-244.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-244.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-251.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-251.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-251.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-252.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-252.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-252.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-257.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-257.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-257.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-267.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-267.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-267.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-278.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-278.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-278.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-279.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-279.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-279.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-282.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-282.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-282.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-283.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-283.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-283.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-290.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-290.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-290.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-291.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-291.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-291.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-297.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-297.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-297.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-302.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-302.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-302.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-312.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-312.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-312.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-315.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-315.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-315.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-32.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-32.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-32.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-320.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-320.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-320.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-325.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-325.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-325.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-338.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-338.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-338.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-34.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-34.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-34.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-340.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-340.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-340.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-347.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-347.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-347.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-352.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-352.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-352.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-355.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-355.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-355.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-358.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-358.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-358.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-36.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-36.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-36.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-361.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-361.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-361.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-364.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-364.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-364.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-368.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-368.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-368.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-374.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-374.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-374.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-377.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-377.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-377.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-379.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-379.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-379.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-38.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-38.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-38.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-383.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-383.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-383.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-385.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-385.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-385.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-388.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-388.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-388.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-392.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-392.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-392.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-397.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-397.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-397.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-40.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-40.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-40.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-401.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-401.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-401.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-402.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-402.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-402.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-404.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-404.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-404.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-408.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-408.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-408.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-410.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-410.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-410.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-414.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-414.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-414.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-416.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-416.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-416.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-419.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-419.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-419.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-42.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-42.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-42.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-423.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-423.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-423.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-426.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-426.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-426.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-429.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-429.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-429.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-431.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-431.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-431.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-432.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-432.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-432.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-436.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-436.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-436.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-438.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-438.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-438.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-44.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-44.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-44.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-442.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-442.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-442.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-448.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-448.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-448.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-450.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-450.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-450.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-453.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-453.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-453.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-458.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-458.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-458.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-459.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-459.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-459.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-46.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-46.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-46.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-461.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-461.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-461.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-463.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-463.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-463.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-466.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-466.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-466.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-469.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-469.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-469.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-473.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-473.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-473.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-476.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-476.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-476.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-479.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-479.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-479.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-48.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-48.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-48.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-482.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-482.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-482.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-485.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-485.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-485.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-487.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-487.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-487.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-493.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-493.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-493.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-497.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-497.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-497.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-50.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-50.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-50.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-500.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-500.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-500.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-504.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-504.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-504.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-510.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-510.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-510.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-513.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-513.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-513.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-516.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-516.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-516.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-519.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-519.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-519.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-52.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-52.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-52.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-522.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-522.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-522.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-525.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-525.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-525.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-527.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-527.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-527.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-531.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-531.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-531.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-533.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-533.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-533.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-536.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-536.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-536.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-54.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-54.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-54.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-540.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-540.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-540.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-543.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-543.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-543.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-546.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-546.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-546.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-550.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-550.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-550.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-552.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-552.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-552.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-556.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-556.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-556.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-558.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-558.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-558.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-56.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-56.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-56.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-562.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-562.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-562.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-564.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-564.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-564.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-568.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-568.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-568.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-569.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-569.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-569.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-571.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-571.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-571.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-576.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-576.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-576.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-577.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-577.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-577.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-58.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-58.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-58.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-580.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-580.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-580.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-583.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-583.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-583.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-585.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-585.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-585.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-588.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-588.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-588.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-599.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-599.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-599.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-60.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-60.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-60.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-605.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-605.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-605.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-609.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-609.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-609.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-612.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-612.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-612.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-618.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-618.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-618.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-621.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-621.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-621.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-63.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-63.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-63.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-70.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-70.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-70.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-71.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-71.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-71.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-76.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-76.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-76.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-79.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-79.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-79.webp",
+    "assets/production/data-arena/pb-pixel-parts/auto-95.json",
+    "assets/production/data-arena/pb-pixel-parts/auto-95.png",
+    "assets/production/data-arena/pb-pixel-parts/auto-95.webp",
+    "assets/production/data-arena/pb-pixel-parts/beat-wings.json",
+    "assets/production/data-arena/pb-pixel-parts/beat-wings.png",
+    "assets/production/data-arena/pb-pixel-parts/beat-wings.webp",
     "assets/production/data-arena/pb-pixel-parts/fire-salvo.json",
     "assets/production/data-arena/pb-pixel-parts/fire-salvo.png",
     "assets/production/data-arena/pb-pixel-parts/fire-salvo.webp",
@@ -12146,8 +12600,6 @@
     "src/championship/app/ui/modeCardMarks.js",
     "src/championship/app/ui/modeCardSets.js",
     "src/championship/app/ui/modeCards.js",
-    "src/championship/app/ui/unlockBriefing.js",
-    "src/championship/app/ui/unlockBriefingData.js",
     "src/championship/app/ui/news.css",
     "src/championship/app/ui/newsGlyphs.js",
     "src/championship/app/ui/partnerCardIcon.js",
@@ -12417,6 +12869,8 @@
     "src/championship/presentation/battleFx/autoCrownWave.js",
     "src/championship/presentation/battleFx/autoMoveAtlas.js",
     "src/championship/presentation/battleFx/autoMoveBindings.js",
+    "src/championship/presentation/battleFx/autoMoveShowRows.js",
+    "src/championship/presentation/battleFx/autoMoveShows.js",
     "src/championship/presentation/battleFx/autoSignatureShow.js",
     "src/championship/presentation/battleFx/battleFxCamera.js",
     "src/championship/presentation/battleFx/battleFxEvents.js",
@@ -13105,6 +13559,7 @@
     "src/championship/app/newsPanel.js",
     "src/championship/modes/dataArena/dataArenaChain.js",
     "src/championship/modes/dataArena/dataArenaRivalDraft.js",
+    "src/championship/modes/dataArena/dataArenaRivalEase.js",
     "src/championship/modes/dataArena/dataArenaSpeciesStats.js",
     "assets/production/ui/move-icons-pb-r1/move_pb054_64.webp",
     "assets/production/ui/move-icons-pb-r1/move_pb073_64.webp",
@@ -13999,6 +14454,9 @@
     "assets/production/data-arena/pb-pixel-parts/ribbon-bouquet.json",
     "assets/production/data-arena/pb-pixel-parts/ribbon-bouquet.png",
     "assets/production/data-arena/pb-pixel-parts/ribbon-bouquet.webp",
+    "assets/production/data-arena/pb-pixel-parts/rime-fangs.json",
+    "assets/production/data-arena/pb-pixel-parts/rime-fangs.png",
+    "assets/production/data-arena/pb-pixel-parts/rime-fangs.webp",
     "assets/production/data-arena/pb-pixel-parts/rocket-fist.json",
     "assets/production/data-arena/pb-pixel-parts/rocket-fist.png",
     "assets/production/data-arena/pb-pixel-parts/rocket-fist.webp",
@@ -14104,6 +14562,12 @@
     "assets/production/data-arena/pb-pixel-parts/swamp-tail.json",
     "assets/production/data-arena/pb-pixel-parts/swamp-tail.png",
     "assets/production/data-arena/pb-pixel-parts/swamp-tail.webp",
+    "assets/production/data-arena/pb-pixel-parts/sweep-tails.json",
+    "assets/production/data-arena/pb-pixel-parts/sweep-tails.png",
+    "assets/production/data-arena/pb-pixel-parts/sweep-tails.webp",
+    "assets/production/data-arena/pb-pixel-parts/swift-fists.json",
+    "assets/production/data-arena/pb-pixel-parts/swift-fists.png",
+    "assets/production/data-arena/pb-pixel-parts/swift-fists.webp",
     "assets/production/data-arena/pb-pixel-parts/talisman-ribbon.json",
     "assets/production/data-arena/pb-pixel-parts/talisman-ribbon.png",
     "assets/production/data-arena/pb-pixel-parts/talisman-ribbon.webp",
@@ -14146,6 +14610,9 @@
     "assets/production/data-arena/pb-pixel-parts/triple-rails.json",
     "assets/production/data-arena/pb-pixel-parts/triple-rails.png",
     "assets/production/data-arena/pb-pixel-parts/triple-rails.webp",
+    "assets/production/data-arena/pb-pixel-parts/turning-tides.json",
+    "assets/production/data-arena/pb-pixel-parts/turning-tides.png",
+    "assets/production/data-arena/pb-pixel-parts/turning-tides.webp",
     "assets/production/data-arena/pb-pixel-parts/tusk-rails.json",
     "assets/production/data-arena/pb-pixel-parts/tusk-rails.png",
     "assets/production/data-arena/pb-pixel-parts/tusk-rails.webp",
@@ -14194,6 +14661,9 @@
     "assets/production/data-arena/pb-pixel-parts/wraith.json",
     "assets/production/data-arena/pb-pixel-parts/wraith.png",
     "assets/production/data-arena/pb-pixel-parts/wraith.webp",
+    "assets/production/data-arena/pb-pixel-parts/wrath-orb.json",
+    "assets/production/data-arena/pb-pixel-parts/wrath-orb.png",
+    "assets/production/data-arena/pb-pixel-parts/wrath-orb.webp",
     "assets/production/data-arena/pb-pixel-parts/yarn-ball.json",
     "assets/production/data-arena/pb-pixel-parts/yarn-ball.png",
     "assets/production/data-arena/pb-pixel-parts/yarn-ball.webp",
@@ -48301,6 +48771,1818 @@
         "sha256": "ce95e566152c274493e9ba2dc037bbbc52a5d9125c59b1eb3026014e58b05ec2"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-101.json",
+        "sha256": "81db44bc088efa833c8d41bcae347e782b46a2ed465cbe18ae51642dab715b4a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-101.png",
+        "sha256": "de2c404f0c8f5b86cb1c369a085903b37e9929ef020fc25dc3f3d7701687d24d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-101.webp",
+        "sha256": "0c216e977ae77dac5c7778d38f0c29b57351341e1d918f748359709891659ec3"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-102.json",
+        "sha256": "b63b62d538d257980747006a063b5cf5b169ceb31c53e8a78604f5fb82629866"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-102.png",
+        "sha256": "8ea4890ce3c4b3228fe54767ab50d9d499aad628bad53c418762e1c2e5e107cc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-102.webp",
+        "sha256": "0f360066dc74e030540a3aab088dd0c172d38372a958cf84b55da42d62881028"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-109.json",
+        "sha256": "7b6ca93eccf601e488f7a7b14717d3068e8cb528a9c7ad52544144a331ffed7a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-109.png",
+        "sha256": "5bc24b957fb26effc622a16e5cf6ffe9fa901760bd29e967783e3dc8110ee749"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-109.webp",
+        "sha256": "c6d83493292783c76fc304386c72e4e8100e87e871563081e2d5630780deafa8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-118.json",
+        "sha256": "84cdf8cbff33c05cb02b90bda02ce5507a8a06d062793d8a4e19b9c243915e48"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-118.png",
+        "sha256": "806619c8441ca05a303956e47fc7d1e1e6906e78abf155a7a693ebf283fa9295"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-118.webp",
+        "sha256": "953a3ce1e246ecffabd0a65ba6df53ac7d89864e32e7833da630535bf0185804"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-120.json",
+        "sha256": "e2db59e31236d597001cfd1136f7fa8851060bb76baa6a8914a674f8ca6de238"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-120.png",
+        "sha256": "969c24bfa1ba890b0295ea16ce81b7969d4994d1b578f3e9254f77dbb1400adc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-120.webp",
+        "sha256": "a8ff66e85dc6f00553a7d42934b2b83edcb37a316caff2b51ccaf12aea3ce333"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-132.json",
+        "sha256": "86dc89ccd3e82ad0583e769b211d5db72ff216d51234b071bb41ce3404934ba3"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-132.png",
+        "sha256": "c8d8bec29113eedfe30a4b141ac3f3cc00c472543759eaace170439ae01bbd17"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-132.webp",
+        "sha256": "f69c09a415027f00bdcbb7ed692481bfe67272e20fcabe2ab9cf37f43eecd06e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-133.json",
+        "sha256": "b113a2798580c9c28fc359bb1858d40cf1a68d86ded286a7e0bc881497c357b4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-133.png",
+        "sha256": "a7a4279d9feeed1d704dfa05dd9d24cd7882a49035f2ffb3f9b7ea6da84a43f0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-133.webp",
+        "sha256": "e46e3d5ed8682c3e4d0eeaf0cbcc7448e932210fddd5e053617aeeb9dbe02f08"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-136.json",
+        "sha256": "54366b6fb7e68850c7d8944fafcf5e77f6ccf2244dabf1cceff8823a04766b8c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-136.png",
+        "sha256": "194d3e98b8ead755daf95d59c4bb8f15aa53aa79958fc745e83804e74a7fb85f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-136.webp",
+        "sha256": "8b2a0ede42153891688282b22688a4c5cebad82086d9905f3ae4d45e63c62e5a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-137.json",
+        "sha256": "b81b62f2de63227d8236236c656b0450ccf061ce332a4dffa81bd7b7d1ff6ece"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-137.png",
+        "sha256": "bc1a77851d5a60fb271f95349f877cd85fa006d891ef7fd8181491828bc5daba"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-137.webp",
+        "sha256": "584ecb64fc1788e92a0517f65685edde2c7107e41f4d83902d04b09868f79f3d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-141.json",
+        "sha256": "714a449a18f3ca28572d87e5a625ec4ccb7bc6169a934fcac6f8bef575772c66"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-141.png",
+        "sha256": "d86cf598706a399645e988ccbea1e32f0fe324be9ee52ca1b2b67d7798f0297e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-141.webp",
+        "sha256": "65b8793cd704642f981c50140fd4f018790c736f4e61a85e2d14634294fb0b01"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-144.json",
+        "sha256": "a1cc624d49204dc1beb38a61e6f64da42c44c373a68423b11b3a5e271e6c2b92"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-144.png",
+        "sha256": "1721d730ce00d96ed1df812f65bf9f95df938498c24481df134f7978c0c6a068"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-144.webp",
+        "sha256": "ed7e4a3e784002b5ce65e59bade2a0f6e0e96d8876ba1e9921bd07b804c9a5f4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-148.json",
+        "sha256": "ce6df3f5e007210a76ab19ba04de4101a17d4513fd7547200ce6ec606e945535"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-148.png",
+        "sha256": "6b16a0a1c1e255b905231603a559bef590e3dbbd581b4d1bf9946c59b3ee5bac"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-148.webp",
+        "sha256": "c3478fceb0319eb9f65af8072b09c8a1c4b649a2bec6a8e03824f3ba7003192d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-152.json",
+        "sha256": "b6ac6917029972c2a5214ebb27230ce4130143a8a7a315b0febc43f4881965e0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-152.png",
+        "sha256": "3ff231d9a9ca5f658e81041453e8444530b9a92551cb02cb900e27dea9b43d78"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-152.webp",
+        "sha256": "47c271d5d5d29cadebb358cbe674e071d374a4d7122fac76e294d3b0ba843f7d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-154.json",
+        "sha256": "10f7142279a6a959cd67c2df32ca98f34496cabfb5822b29b84429cd7e99cd45"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-154.png",
+        "sha256": "0e4f526cf64c707acad2bc0645a54fa572cb0ba0ff277c9b56eb5e72e771b642"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-154.webp",
+        "sha256": "106518be1a118503d04385baf9860fc4a789e95c6f4b318999c79be9a266d90d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-156.json",
+        "sha256": "c38acfd4a8ca3e6d7bd7b52e121ed12dce25ce065135cf7d7fbf75655a03b4b1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-156.png",
+        "sha256": "9b60df3780532cd4f1f2682a3ea48e8f4a98044f0dc6e151c4f7d565c921b9ff"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-156.webp",
+        "sha256": "752d222daab34efec5148aa5e9c7f92eb7b155f883851996ba23b581a34f24ce"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-158.json",
+        "sha256": "62a0dc7c0da7a79326eda2da7cb4d27695f7789d6e2b5ff58f7412fc7b4f20d7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-158.png",
+        "sha256": "929b68d8ebbdf9e5c41271990569ec2257d897135788d1f78f28c90d89a70c3a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-158.webp",
+        "sha256": "34df11bba518d388d60acff325725ea11f4a901ca591dafb5e6618d5c65437a7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-167.json",
+        "sha256": "e203552d14514de269ddafea865ccff7e0a3f0f778b197ce653afa28e5878466"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-167.png",
+        "sha256": "0e531d40261d7b3ee1e338f221aa8261eb59f15d86ac539495fc133e131d53da"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-167.webp",
+        "sha256": "79c884327212014dc88bf9e71fb14e9b81abf4384ba32faf0a0020ad8b3d0864"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-175.json",
+        "sha256": "55d78bb46855863d32ca0a35f97652824360193df6d54f6959b43f25809c3cd7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-175.png",
+        "sha256": "345f59f28a68ba73a7ab34886deed466d27949c0b484fda26afc51fec10963ab"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-175.webp",
+        "sha256": "cdf2b9e6a8da4415cc7b5cce79b8bbb7be4ee0da4e6b834770299e90d0612870"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-176.json",
+        "sha256": "39278d999917691e1f835c6a4810342c2fb0845c29c549524589c78b026b5785"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-176.png",
+        "sha256": "3c51ebc94bc5f0845da9325f1d94000e60e76b126f81ba88b7e945a01c162579"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-176.webp",
+        "sha256": "018de9b40058bf2bb895c0d0b997b97ca74d7e108fd10f93248a3c0f3a17b99c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-181.json",
+        "sha256": "10f360abe01f058a6b47823f5f19441e8ae7d2c2c2223f43bb4edf44a1e68d42"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-181.png",
+        "sha256": "a71ad330cf325ad59e8e87135ec25d32d2c6f54756f6067a3e41910c65801e62"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-181.webp",
+        "sha256": "5d33b9c43e28732ab0416bacf6008d873bfe15f2b15cf5fa2d6cd198a88accfd"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-194.json",
+        "sha256": "5f55ef18746881a48909b5e06b11d2ec3b6a75560b262c713fc47e43c9d34438"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-194.png",
+        "sha256": "72935a67a91060644b91f49962352eab0b32e22eb1b8ac84a28286c807f30811"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-194.webp",
+        "sha256": "335acdfe1fb7dab0e0868f62f231886fbbb744539e75aea8380b8043ad027369"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-203.json",
+        "sha256": "3c3fea91080386e34fa37b0f184b039c182182feba249191bc0429b4a67b6a0a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-203.png",
+        "sha256": "63b3aa5fb0ffe5465ab61e609f8133fbba29e105fb25bd93ef8f2ff2fb7122e5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-203.webp",
+        "sha256": "41e44fd47c23530e18a2a27173bbc75b074e1f5e33865fea767d175db4fcd246"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-214.json",
+        "sha256": "ddc0c8b33837e9b9d19f0d524047ca344458fd4b3da17d011efe3a355e3233bf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-214.png",
+        "sha256": "d9c2f1ae68de379266e40c491b9dd47649882c5d9b38d1191b53f30a7b798173"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-214.webp",
+        "sha256": "0455172b407e5f77e0cfecf401338484ab1f000546e0b025709dd8973bcbd113"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-216.json",
+        "sha256": "89d3499db4d6d9956cc8dff52e3e7fbb8aa65621009087989f7d2765fd0c41aa"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-216.png",
+        "sha256": "0d6a580ce8dd6b5c718478ebc6eedb950e8a2fc0ffd3f76eac700315243324c1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-216.webp",
+        "sha256": "3a3f120efae46f7c1d1d7a7f620bd76d09dfe31e3487f1bf9b985681ce2f830e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-219.json",
+        "sha256": "f03b23e38ae585855f82533af1f58eb226677cb3283691bd9a56af324fd0c45d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-219.png",
+        "sha256": "9617d9129d143009d4f078d5b9748dbcd9e894634734eafdea31a32b21c5b46a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-219.webp",
+        "sha256": "55bd9fd99cc4ceb254098f0212fc8ee04352ee2518b75b2c234603928b56b1d7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-232.json",
+        "sha256": "00649ebdfc3d4c3d4abdfe7e265ab0ca96d42415c73998d164a67c19db0a0b1b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-232.png",
+        "sha256": "19383996f838da18fe0eb50b217243ef8694e6e9bec7cfc61a720280171f1f26"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-232.webp",
+        "sha256": "a58299bf1f6b0e98b2a1efa5d223060b0a34dbaa018067d4e1b5196de159f80d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-244.json",
+        "sha256": "5fdf92fe28fd73d0313801221df533e7e84db415b70450d7713d8d94dd087664"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-244.png",
+        "sha256": "bd1987eef44b1a1dcb761b4a36a75359575e8ff89752c231f38f9573aca6159f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-244.webp",
+        "sha256": "861e58139711ff32202bad6993f5ee8bbdfc26db4e7c8241a78fab975757af9a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-251.json",
+        "sha256": "31397102ba602bb76bb8b106fb356d90b7bef39ccd90f360673aaf0358f8dac4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-251.png",
+        "sha256": "c1979d8d470218a4edccd15b190dee5622c541f825ab2dafbb1eb595d83208c9"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-251.webp",
+        "sha256": "a42d7c0542bd60fde1345e6fbfc5ac712a5ab16b419db0934b36283f5b2844d3"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-252.json",
+        "sha256": "a34b7ef542748575628971f76514f99f330c61226f763ee3d7aab2ea539d33a5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-252.png",
+        "sha256": "12eb5a797659824240eb2d67c01114125b22cedd42d7847c1a3829a748c96c16"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-252.webp",
+        "sha256": "d04f369c5f4afb1e3aed0993da62cd4789063408adc1776f7554f8240cc1a842"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-257.json",
+        "sha256": "7e9860de7a46724a1b4535c353d016d3829649de332eb8c5864d69c636d0391d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-257.png",
+        "sha256": "30cc5d74ef3f4d6ed583388ce2f6150355838a16dbbc76b17011bfaea49c4bf0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-257.webp",
+        "sha256": "8598f61e1b199132e2415ef3877a598631505853aeebe61a51b89a3818478405"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-267.json",
+        "sha256": "b1aeb3c4c5e36d0850db0c32c2928cd4ebb9074e1a6194026af42dd0432ea703"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-267.png",
+        "sha256": "e8c1caee087212d4e70a95b2c3e0ebe1e11c599e2ee58905f052d2f44e4f28b8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-267.webp",
+        "sha256": "0d7402b69759766047d3f71486041350d976b974574575cb781e9288bdac653e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-278.json",
+        "sha256": "d5101bdffd4a2be3774b3fe1083708f3777c75de675990f116b7d8675223a5ed"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-278.png",
+        "sha256": "50d9bc70378e081ac933dac6f674604b0264ae5233d2afe7af96f5d335923efa"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-278.webp",
+        "sha256": "e52ca669666d036eb1312a51ddb6047151827fba4b1a3ee7429dd69df7640b7e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-279.json",
+        "sha256": "58d1f873ea5d7870b1320d628892faca36e482fe2f4a3793321fa8fb04ba19f3"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-279.png",
+        "sha256": "191aee8244e2b04ef91db3131730c9d7061dbba5dba35a2cd479e9702b370193"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-279.webp",
+        "sha256": "f8c412e8431da855468b5ecfe988dffb4a7af1e46d8ef1cff50febad8677b212"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-282.json",
+        "sha256": "b0156a2ea768249119bd10b1b31ccce20add5c1afc2e6e22801041fcf21418df"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-282.png",
+        "sha256": "45a9ec1c0c8b5ba6cf884af306ba9703593d604d3d83b6fa6e8c009c6bcea17c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-282.webp",
+        "sha256": "00ccfbf532e0ae989c940d857885c80bc1e00aa9fdd34938427939c6c16dbb56"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-283.json",
+        "sha256": "19b7e183b6e5dc2d741d1a5a98a8fbce3b135a08ce7f3d78d6ae7fb57d4e9bcb"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-283.png",
+        "sha256": "19e31ae1cf55ca3872a0acdf9d1e00623280e4d8940c5b492be5a55cef779b09"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-283.webp",
+        "sha256": "6c4300b00301db38584728d41e48af41aa15f4b6689726e78c0566ce4441c822"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-290.json",
+        "sha256": "7ca99e5c9f47a0bac042942cae9cd4d2bf1eb7c0488e124118e5710fad2c4143"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-290.png",
+        "sha256": "ab0305c7b54f765a32ff9869a43d659c8159f30630c1b61989048989cf28494a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-290.webp",
+        "sha256": "72389f36171627cb6176856f1c8158104bc98cd96376f103c010577802c57961"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-291.json",
+        "sha256": "40ebd7b7f51421262e90493a4bc8748f7f04f86ec6ad25959edd46101701b687"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-291.png",
+        "sha256": "7574e316f20d90b9538a6a149f70f2cee4612fe02f894c6374576f49321032c7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-291.webp",
+        "sha256": "bdf06c2ac23a0a29a12c18f5e05760adece8e3eab944ba6906b1932f732296ee"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-297.json",
+        "sha256": "32ce13d98ee85992b6f650c118d49a10f3957b2abc8d18e2d4eaf22a1016646e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-297.png",
+        "sha256": "9573491eadced4d2e2c9eed9838a1eacc44049e8edef222aa8260b2c6bd18fe6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-297.webp",
+        "sha256": "f922c3c1b35713afadf0f39064a55b6aca729ebb92d35de539d8497dc81f3aad"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-302.json",
+        "sha256": "e779ed13b2ccd9ea6f13dbe8b9bf9b0f36f399b71019c4adf4e109252a4e0838"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-302.png",
+        "sha256": "bc51cce837a43d962002450713b3d0bf0a6b134b5c555e0e4c5fab501efb8935"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-302.webp",
+        "sha256": "bdf5a601df5a95a65da002b15c4e841d567d72a447a3e4abf322dcb9ea6de034"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-312.json",
+        "sha256": "1509886030f8bea4fc1afd6f192f276aea7a8d9f83abe3a7d525a9e782a13bed"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-312.png",
+        "sha256": "ad25072cabc8373eeb58358e80c35e92aa868c0b8f5283452633ffcca1de9f41"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-312.webp",
+        "sha256": "104e09f01692aa2f7cbedcbd15ad840bf8e1067ccfaf6aae4d25a498e1ba5829"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-315.json",
+        "sha256": "70af52049b92816375c286f3adb92b71c5b73559e6a28da926080a54311aa68c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-315.png",
+        "sha256": "81a96c49b53b0343b5b20de3608e31adbe88fb79daf947ac328d0163a7fea743"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-315.webp",
+        "sha256": "692e011e5861ecc96f0d9b15253730343277151bc8d878ff0ec0836dda758774"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-32.json",
+        "sha256": "17d5f2f946c158612db79712122dc7e6f2cf43a460a06c6e306028d7a671f911"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-32.png",
+        "sha256": "8251a8d1ac16584b50ddd844cbdae7bb7b727e5e8ebc2d79571c3573208a37c0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-32.webp",
+        "sha256": "2cf84cd95f7063e2020b285087d30410b4b3f8af2a521114b6975cd07ade9ada"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-320.json",
+        "sha256": "2ced7fc6d64eeca2a5adbbf9e2b9818b7377b853bc732164e8d87aa16f9e21a6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-320.png",
+        "sha256": "7d1cd8db33a9bb0c332f4c78e8f775270515ce2c48dadb2f1e0151860840a8cf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-320.webp",
+        "sha256": "b5ee8c3ed33ab5acd4b8f0ad219c04d406b71fb21e6037c810c6ccfd931d81d3"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-325.json",
+        "sha256": "07098452afdbd2b1685de334be1c3431786fa01a8f38d384720bdd5a4d9c7cf8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-325.png",
+        "sha256": "51b239b1ab50829ac84b029a294ba9175a5f558df6fe5b4a6b62f4a64f283d6b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-325.webp",
+        "sha256": "462f5665525caef4b2173a54c4f6982f37e25168352b9f46dd42d127c9e9ec05"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-338.json",
+        "sha256": "258e554599a57f4376bd34dab9b8af1892ad847517925fb591ecaf70b0088ebf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-338.png",
+        "sha256": "8456e288969205dee2009d2f12d40a8e6051eb6c49acb5e4d53ea041b6fdf50e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-338.webp",
+        "sha256": "9d2cbb4d501a45e2cc83e09d308c191531651c6b09893e2555af7f7d50e8f2d4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-34.json",
+        "sha256": "c94fee3e6c4f13e477586e164eb730e6201e980dcf4f849f249f4419e542b565"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-34.png",
+        "sha256": "cfbefec5b6297fbd77b5bc7d6c1903e097486aca2ab68d720ac2a6d14fed1d1d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-34.webp",
+        "sha256": "f99a9d2d89221fc127215edbcdb6cbe609a2201df59f5e67aa35a809f9df0ed7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-340.json",
+        "sha256": "4da3a3e7c3a32a81d9eef6443de22cbecb3b144d6f607b501044bbd3074915ce"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-340.png",
+        "sha256": "d44d85132631d9d9e8bf3142a06693599aebe30a341f411388ceecb218d3afb3"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-340.webp",
+        "sha256": "899b4c90f843b18708f5db3c5ede82a0c13d364d5caf05c01a36a4088a27af80"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-347.json",
+        "sha256": "9ef27d83db309a1a3e71db26f541666635c77a344c1cf25b77f350a9fa019056"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-347.png",
+        "sha256": "54a2c16710eeeb89c027b22cb7cd400a80e881294cf258bd1e729cdc60496bde"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-347.webp",
+        "sha256": "98800b45bc17e5adb601c474e0542d96927090816f8f6cd2b3330cbb4607be06"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-352.json",
+        "sha256": "7d416b96de694f5d663d34be1fe60e72e3e3a78184973f36e88512737b21c717"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-352.png",
+        "sha256": "0adfa5f5a3cd31e2908108285edac6f2f5647d9d97571fcb466b6bdd18937a1c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-352.webp",
+        "sha256": "add9417bcce63f583a898d0d0e8e6919bd325ccb879b3f10359211d168164342"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-355.json",
+        "sha256": "fa09581151369499aa3b7e53a99b5d3c471afa050236e72975d1eecd222cda50"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-355.png",
+        "sha256": "05cb6322077518745a3a76882e23f7482b9b7f578d65fe9a07a231963d53e34d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-355.webp",
+        "sha256": "e3ae7dcca7ead8bd33f4e51c1cd3f5af93402ca01ad777d1b818063105e7505a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-358.json",
+        "sha256": "665ec6e5d128ca07872120f6db2692937bb9b6f2bd6e19dd65c75547f1f52d16"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-358.png",
+        "sha256": "c9a9450403e8fc77135a73dc22d0ab927fe0d3c7d4b5420e75c78e16f27b287e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-358.webp",
+        "sha256": "8f03e81651209819b73ea6b1ac1accc190b3001e998b58203cd4fd57ac64522a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-36.json",
+        "sha256": "d7b7352c1a4d06ebc054fbf7b057ca96d222c5f11d39f0ccbd2504524e4e1e5b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-36.png",
+        "sha256": "892a743fecc965dc5143eed87284ce4b3563fa4704f42242df3bc4cc2025f171"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-36.webp",
+        "sha256": "3502b0d50a6a270a85a8db0780517745f986607fb50a4e29a330b28c8e1f8db0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-361.json",
+        "sha256": "97e6f24379b0f08e466b2d3dbacb60a125a44f29c9b24967963987c87233b34f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-361.png",
+        "sha256": "56879dce996ce7b7fa909989a8917b779a3655e34231cdec7988a7f404b7c014"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-361.webp",
+        "sha256": "dd2a79249f6f58ea8433b3370518b59217c4f616c207fbf9d7c43ebad8addac8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-364.json",
+        "sha256": "0162ac2eab6cd9b17e6d2f4be0cfde2ce5577226518a0dfe65ee97ae5de41f7b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-364.png",
+        "sha256": "49420d6fce89110c57410f17361050ad56c704ba25a24d1f3830ed1a44622f92"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-364.webp",
+        "sha256": "48834e1bb4e43ceb88f8df567272987927314abd2783f34c9894e367cb55ce9d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-368.json",
+        "sha256": "1acfa3f3593e84302c291569d85a89ae21d1968a384247208a8853186635e52d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-368.png",
+        "sha256": "c3949032a97d7cc7190b57e4f820c7d9756d7d3f2e88734fafbf544a455a5179"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-368.webp",
+        "sha256": "38c992e08540939aa436bddda1d399d493e4293681a1947b065cb5de35e220f5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-374.json",
+        "sha256": "203be925be0909ca6c2665146f44a80a83ee51df73fe010507639db29577bc8f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-374.png",
+        "sha256": "1e41f2325725b7ef2726b61b7b348722e7175bb138c47c9caa8664c0560ea7ea"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-374.webp",
+        "sha256": "8be91fd9db4f863c286d865d4d75f9057036e11723f00f2d220f06c85ca9f1d9"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-377.json",
+        "sha256": "c3fa1b08e98ed996ffcb7c86a656286c4bd4930368d656724a8448569be46156"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-377.png",
+        "sha256": "d1c555096a6b8c940d3532c9d20ef555c8b81c525d34401b3122e76fb17bc0d1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-377.webp",
+        "sha256": "313a3bafff1ba99584ab944994a06ff99f19f7f62beeaa2460fe418148485e59"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-379.json",
+        "sha256": "8aa6e2af6823da17c61649590e23fe5a4fb6219697d42657f169ce18f8408c24"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-379.png",
+        "sha256": "660b5659939ddcfc9dbebd84d8553f403ba3e4eb6f7abcc926c6731199bdc4ad"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-379.webp",
+        "sha256": "09d7ee410578b9f1d04f3b199d45e2d92aaa1a28e834c805c89bc78250ed6971"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-38.json",
+        "sha256": "20c42274998dc0a99858063955893c2c4f31136cceb6a7a56796b0807f631a83"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-38.png",
+        "sha256": "151fcec7885909c9684c3a15085b91eb2b9f33f29e0fcbadf1b1cf508ce5688f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-38.webp",
+        "sha256": "52f468323a1369366cf66970421ab40ef02cc482e0cb731318796ecefec036bf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-383.json",
+        "sha256": "9f8df5a7e2d4ea04cca23f6f8190e34b44ca60227f075dcdeef3ce6bf22d9988"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-383.png",
+        "sha256": "d95e2971b2fb27f7761b4d92aa7290a788afa130ec9a16bd43113592f5d9d87e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-383.webp",
+        "sha256": "b9351898afe4abe51334d8d5dbbc1d8fdc9db147a388330cf41334d3beb013f8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-385.json",
+        "sha256": "f691ac949f45b2945ec2efd206f15059adf7e6034ecf08596382b13babd09a97"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-385.png",
+        "sha256": "45bc77e9f837dcb2219c9f3d6ee3766c482198709f8f9e6431a79756bb892fba"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-385.webp",
+        "sha256": "885556cd4370348f196389d6bcd2b8a63a5fae2a8467c4e7db94727288039515"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-388.json",
+        "sha256": "4fd61bf84139b8112cd419d88aff3c53d92cdb712d6bdf17b5dc442e7cf72417"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-388.png",
+        "sha256": "e0a3aa825c9603ce85b3ffb65f6386b4eb3a7ff659c6d737f61f546514c6585e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-388.webp",
+        "sha256": "9304f05034e199b9598c4d5890fc248ed4cedc2f7296aa5b55189487fd31b92d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-392.json",
+        "sha256": "f05e5a5f6394bd8245e130314fc96c1663f6324e4387dfa3e530cb766ff0b230"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-392.png",
+        "sha256": "1c36ea0c561c896129709c5183fdec11250302730b02201a62bfb184fe8a3ece"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-392.webp",
+        "sha256": "6c8ca1c8e78af4b92dd38ac4bc84710d4c54b5a6bb554375556adfe47ff1d423"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-397.json",
+        "sha256": "d2b52da09127d07abf40c84ff662356130d4e968da735948dbf4b13c6fc81336"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-397.png",
+        "sha256": "56730bdbd4850d433bc7f5ce42026e0d19f1f3c3dc33b9ea47a763abb1c84af2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-397.webp",
+        "sha256": "bd24d1283f9d843281c81f203efb99ed26c8ee8eccbe2f69695ea581e5ce8b4a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-40.json",
+        "sha256": "eba88f1b8866c2304ac18bd60b9051dde93134a7b3035d74474057fdb15c3363"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-40.png",
+        "sha256": "9a3950f832de851ca97378305b97262d57e4ccf191f1c07932b64c86e5897d2c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-40.webp",
+        "sha256": "111badad5ff440260bbfaeb2836c0d3289e0bba778cc804e2edd75bd50d5ab52"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-401.json",
+        "sha256": "aab6868b31c59d3f52dc593edb8cacab96d13432bdbab6f589da3d99f4eedd21"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-401.png",
+        "sha256": "bda92f212d2747faddf614a01fc793772052a162bce0d57260634c3a20839939"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-401.webp",
+        "sha256": "5b9a74b7b195697a98d5055635f4e0393bae568a5ce7d0efd3e6dff83b23b9b9"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-402.json",
+        "sha256": "d8f3eaad6a5c7f8b8e849f2c9c0c6b31d6c348fa49b28d2d0611b41d4627fe88"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-402.png",
+        "sha256": "d380574e9c97ea74a770275b9208dfd3053ca7b03fff340f6c9b1c798e8bdefd"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-402.webp",
+        "sha256": "60e59932bb047924645a63e7c7727bcfa5fb66ec3cec1962009189d6617bf00a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-404.json",
+        "sha256": "9708654af5e83ad34fad5f84d0fe4e38adf6fde781050744582aed9f906eb3a5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-404.png",
+        "sha256": "95bf3233b1e5ddc00d44fa2f125b7abd0424bc3be3ad670cb57e28bc602c7ccc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-404.webp",
+        "sha256": "6b766150771868843a1e9c5cbdc246b7f3910397c95a4b9f5725a734a988dff7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-408.json",
+        "sha256": "745f49aa382ecefe4a7d8c76804777c1d7cf4d7c0a78003f5e3cde2720a3798b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-408.png",
+        "sha256": "98a6b80a42276f808199f633026f470d85a38c6a065b3595603691207af4c38f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-408.webp",
+        "sha256": "1126fb1a35f2dede5ab577f6e3cf53680bdeca1b0c999f911221c51b9bb6669a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-410.json",
+        "sha256": "916f37b473513fc7940701bdb3b3f47a2bedba67706cbe8678c971d1a6e6fc28"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-410.png",
+        "sha256": "920e3460baf77557be1b36307880c2cefe2b198b777f48525c89d59ed3dc5872"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-410.webp",
+        "sha256": "5be83b20d30da3ca992013f56c9e0eaad6a818dc73e7cb5cc5aa7cab4f988426"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-414.json",
+        "sha256": "4cdb143d5527306b6f97bbafd1d4fe29cf67f51672416e00fc3b49d0d9aa9a04"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-414.png",
+        "sha256": "cf08f9e54ffda07f264b21e53ed99ffdbc7063137aa2e34488688c462d4c852f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-414.webp",
+        "sha256": "820006dabeb0eaf824197695737a2e5dfcee0aaf61b8def80a70d9039fdcaca9"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-416.json",
+        "sha256": "4c02dbbc95706cf608fde1816f620737e3c5783dff44bf7e2b952511c5879e58"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-416.png",
+        "sha256": "9a4d45dc250d6a8066ad27d11e4cb2c193dbc3d667cce89aa3aaaa3d13956d86"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-416.webp",
+        "sha256": "177212e432e85d4c0ae154c81ac0ae683cc5d1b5bcd16a2a1cd0760d917f28a9"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-419.json",
+        "sha256": "ec7743f34cf83917c0471a94b38d04284a107933f1022b4be1104590f0575069"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-419.png",
+        "sha256": "d1484e7fbc9ddb149bd8b6ebc8cbc0bc2a4342b4dd0b3c534016d0b9293ea0b5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-419.webp",
+        "sha256": "61e3b568a3202bd2180d7596ef88b74a7c01c758a3866c69f1d0130e23b020b1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-42.json",
+        "sha256": "efcb6db912b2d897f7ca85fbe415367878e0afa31ee3d50b9566377f357b16f2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-42.png",
+        "sha256": "dd16699636877bd3d9ff4d867242984e9a86b0e203d3a96dfb96d857b7972a54"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-42.webp",
+        "sha256": "13589ab605950691886d3894b95decb43f1af73a5ea4b11fc211bbf7c0bfcd4d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-423.json",
+        "sha256": "eca4b21031abf030d2ac41a5de9fcfafc2e97bcc2613f9514499ee0e33215627"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-423.png",
+        "sha256": "3b4974ef8ee4a5d1f71250079c3881846f5b5606f4da7daccbd7d6d8b6b02eb1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-423.webp",
+        "sha256": "515062622662d13023f24bc752a4d913af97a8744e5f2b0fb0c7f955139ff0ee"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-426.json",
+        "sha256": "96e7b6d7527f493d3393a35d50d66b7fd5458160e3268a346d173f555d2ae9e5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-426.png",
+        "sha256": "9be553394d98217648cb0938ead596e1ecb56d82d1dd777b6cd6976fd2997930"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-426.webp",
+        "sha256": "2592da5c6804d47348f7137ca64fd510b79fdeea63c02bc7343f8930e68c0eb3"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-429.json",
+        "sha256": "6a21a2ec3b153ace3ac61314d349fe83a34d54175b16ecf448e355b84138d89f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-429.png",
+        "sha256": "9a6a12641d2dd13fb4be7b362c7ec83ae5a9db312f3959d6d67818be39e8da2a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-429.webp",
+        "sha256": "63d0d3296a298d5a9c5954a20c367dbef4876fe042cd59996c7afa252e02a162"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-431.json",
+        "sha256": "ed0088aa6dac9f0b157fea12ced1f80d3073aabc07b4fa99841a9972f67d774c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-431.png",
+        "sha256": "306f86f9694e9e3da7c992300821285d4c35fc6d1ae578b384f3ec1d4ba19a59"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-431.webp",
+        "sha256": "0af3ae34c283aed274b8a3dc1b54b25a4321d6b683d01cbcb60e268d160b377e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-432.json",
+        "sha256": "b369795019cb73621e3393ac3c61cb50515f5d713a7d28f320971f9d33bc88ca"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-432.png",
+        "sha256": "30b663368fbcbe8b3a2e40f869e87756cbdd28fc274af26192240a98009bb37c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-432.webp",
+        "sha256": "0d676e0bad70386a0292656c7fa7dfbd86200884fffd1c8c69b9b25f79adb865"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-436.json",
+        "sha256": "86a365c84c5e5715e5b7d5f13e350adca049a4d93b85d7e46c6ccbb3abb64c74"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-436.png",
+        "sha256": "a10cde6f1fa6db76f9194b455f94371a343a45fc5d50b71356a219f50d80e787"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-436.webp",
+        "sha256": "e58e1e25e5bcc1600b3587c62872d1c3a3f055c04998057e9c2cf7a914d50f6c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-438.json",
+        "sha256": "a24d38decce2ffca4b0fa6e895317b5619f790d5e5f0cbb567f8cbca8df44a52"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-438.png",
+        "sha256": "59fbf75e965ea87ad71c580bdf68787cc13a39d1a838368dcd735350438a7062"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-438.webp",
+        "sha256": "968377e9c611000f346b4fecf0d40ce509ba6e39d40cd678e58c1fa02199c4bc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-44.json",
+        "sha256": "70f50db8c9cf7dbee4e9e2d26e42f8dc9f8b73c2687bdcfbb7d139d163ecb74d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-44.png",
+        "sha256": "a777664c5e2c95edc0d860d16740e5c35a896a2b48159fb4034fbf98c5c92064"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-44.webp",
+        "sha256": "bca39d6667d51d8ddd4d7526153d7ee98163b7a152f1c81384161cabd059cd24"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-442.json",
+        "sha256": "32ffbf2c101765ac8f275c8c9e3c5f1d32d3248df6baeab83daf3a34569f2fe8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-442.png",
+        "sha256": "e019d4448459629106cfa6f811e460b3e5452464cdb93645e04e8d570b6ec8ec"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-442.webp",
+        "sha256": "a16960456a28561dfdbc53a73a5c07ed38311cd9e8a2f6109d6fc94a297cbdb6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-448.json",
+        "sha256": "c3e8969f4c42f82e6afb738f8f01cbcce05faf3bca6121ce159d4bd42137fdce"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-448.png",
+        "sha256": "2516efafb08a9241025c8f955d444dc0a7ef6940a3b14df3a262b8ae421b011d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-448.webp",
+        "sha256": "88f921d35456634a8e3188a5ec05953671b776907f99b10e4ae400b2e08776ea"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-450.json",
+        "sha256": "a9cbd9243d79940d43074c0d34d6a1059dacaf5f651fd66e8ce88204251cf190"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-450.png",
+        "sha256": "a1af0d9d1744202f1f8c04aaaf5acfa1177f603262f0bd17a790ccdc5319b1c9"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-450.webp",
+        "sha256": "5b72aa684b61fb83938f42bbbf8b525e3d40fc9375ceb4cb01dd2e67e52ee175"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-453.json",
+        "sha256": "2277006a73e99066dfd828ce8597f8895d435b1d00fe7187bed82d0463ab3547"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-453.png",
+        "sha256": "f6541d7407f6d81b3a886155393586309305dabeb7c8c8be933507e6bbd5a7c8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-453.webp",
+        "sha256": "06cc33314e0d9b19eb696134646c64299d572e83ab7167e47ca82f7fcbf4dc9d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-458.json",
+        "sha256": "d7e5331d83253f56c56387d415bb81c4ca807a8ed5bce30003a0892fb2254f4f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-458.png",
+        "sha256": "88a7586a8a6273a0fcacbe3b292c5984006edf30de726bfef0a7aa0cf6e4a836"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-458.webp",
+        "sha256": "e434a6fff4752a895f827539f62911bdda90dcc9cd10902f2f7c1509dd0ab6ef"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-459.json",
+        "sha256": "98de0100210f0803be3b1ff4c0b38548681c346ff8eafad134a97e47c1a14c2f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-459.png",
+        "sha256": "f1609f46f5cf685cc9ec1d275b2bb748fb790987923f461c9eb07cb4287ebe02"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-459.webp",
+        "sha256": "dc0846c8f8133e65c56f2b09a325c3c9babda04337648637c6a0b1be39d6412f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-46.json",
+        "sha256": "8b669eaa38d50fe30d75ef1b6de250dd655207e7c5fe9e3f74c359459711f2d1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-46.png",
+        "sha256": "ff3bbbcb843f7bf14e517f94b70fe243d41c717d391359ade4e297e40eda366a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-46.webp",
+        "sha256": "f7bb13e170005f4a822adbe6f8426e41db17442f9fe3512796861e3b58a18d7b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-461.json",
+        "sha256": "efdbe94e3f83de55ba17efe87a52344e5bbb5c75787a7215aa6783eca6505774"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-461.png",
+        "sha256": "5d0fd3bcebcf2aa076bb6cecf937f4cc22089df2a3ccd3340808d49660ef9ccf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-461.webp",
+        "sha256": "6cded3cc11dbffec938c0c6b5bed9fb375714a3df5e17ca675e3608f63586bef"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-463.json",
+        "sha256": "05ee3615421dbf97cea84ef1ccf312a5730e12f429f0368aef9f9982c1a49748"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-463.png",
+        "sha256": "94c08471e780fb8cb12e12bef733621df564d62e0509b015e08ffc8b0c6c53cd"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-463.webp",
+        "sha256": "24cbc5eb9b8a0e07291d162db0ad2598e447d9dd5a47f291eb8b5fb92eafef2b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-466.json",
+        "sha256": "cd560ec1b5c300743f40bc609cf96f348fba7a97bbe6e7661c2e416fe2155fa4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-466.png",
+        "sha256": "428a2ff7de541dbd4bc7017f540ea693d652b81340cd3f606f80e6c1fb816d97"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-466.webp",
+        "sha256": "d3f9f65bc1de2ac4e08fc923be2057853e8400658e9a61197a814e74dc6f626a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-469.json",
+        "sha256": "7d7dc3d2b37287974625ee81bee64000e5cfa134dbc15a54cd20d131188d09db"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-469.png",
+        "sha256": "24cfbbe9a71e29bc09ac55b6ac78610c8bf16db936483d40a274f0f94f3562a6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-469.webp",
+        "sha256": "beeb4477c9c512622a9140051cffd1ca4aea5c1d77a2f42f9947cae5cec55677"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-473.json",
+        "sha256": "cbf71b7d44a229a317372cc6ee89c5ea56f6d85d12e5948cd67d8e2671b1f615"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-473.png",
+        "sha256": "290997f9bcffcafdfba8ed3657cd7571da7738a62a46282944e8f3323da37dea"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-473.webp",
+        "sha256": "268ffe391f2cc698781acbab6949e8cb92f657a14bca8f8f986beff56f3a80cf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-476.json",
+        "sha256": "a1dfc8bd26abf68bd0f89f88c7c9ea3a925fbe7c34719ad4c3e6dfc68e02f47e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-476.png",
+        "sha256": "a97ffa91c94e4723129733f49094c9567da4ce25229397c28bc85ff5cecc5b0d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-476.webp",
+        "sha256": "b6e96c68259cc6bd0a6afb7dd8d6ba35d8026f4026311e613a2efb7711f6d31c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-479.json",
+        "sha256": "e8bc369a3225a6773bd0f63a25f75f5ff9c7219687a24a1f576ea75ac430de7e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-479.png",
+        "sha256": "a55b57e949f06e353ce85febc1afc75bc857549478099f4122172580c9a5ad9e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-479.webp",
+        "sha256": "985e8234ef95c0ff59943dc5475b8defdb2bbc6f83422b097bd0996fbfb6f3e7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-48.json",
+        "sha256": "66de38aead8a0a5d232b5e5939644f577b6cbf876f7f7ab92d017db35b9d5c84"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-48.png",
+        "sha256": "a611a4a83e107b54a1931600a3c1956a903de116a56629033746aa94c6dc6d78"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-48.webp",
+        "sha256": "5ee079413608dd807450883ad2a123ece32996f6d2bdbbed2282aa7745e59b5a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-482.json",
+        "sha256": "a5c7187fb76254e97439b2e4622cc70489d5188008e49cbb0006395aa86a593e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-482.png",
+        "sha256": "284c3d8d2d4471afa54683bf17735761630bff820515e4570328a9822394e49f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-482.webp",
+        "sha256": "d5e4bb0ab9dbba3e278cc365d7fa7927482a2dd4d3ca523b2647f5d3bbc2fff4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-485.json",
+        "sha256": "75116c150a1a62fc4725dd81fc277bfecef2ecaa406b0526ea9522a87a67f8ef"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-485.png",
+        "sha256": "54f8628dfadf369b887c2dd2bd8b68db49b6147de7de54fe505d9aa6bbbfd5fd"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-485.webp",
+        "sha256": "1ddebbd843b4b3d151a4684612e8af639793265b5b9c1c785d9611732741e670"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-487.json",
+        "sha256": "873bb8ba12933f50b13ceb6ae59a3f55b32a9fbad235cf959cbf2a44f394e756"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-487.png",
+        "sha256": "918922443db208596fcc622d6e793288065b64463146cddd07a7560be71b8629"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-487.webp",
+        "sha256": "c02db78e744d300437e70a202d48e52b3d46e807283deae1fb68745c7ab179c1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-493.json",
+        "sha256": "92d6fd07ed8f2650e7108cccd322699db50bc3d9d72a5b1217684e222edfc729"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-493.png",
+        "sha256": "3e5225692ee7fe9581317fc5ec7922d3b054a5c02dd4ab25b727686bcd291836"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-493.webp",
+        "sha256": "ec75ff57490208b3fd204526bf42e401b783cd5675c0277e62a8930633c1b729"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-497.json",
+        "sha256": "104183037b4eea332dda74b1117354ba3c0638107862b4cd1a62235b0bf2e0cd"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-497.png",
+        "sha256": "e9337b16d9bc14a4b8514ea5e575f68091ff2432af3369a44dc2906debfdf209"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-497.webp",
+        "sha256": "640b71b001fd70f2e6839a873e347a94e457d4d5cc17c3119886ff2520e9c767"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-50.json",
+        "sha256": "272a34c2dcdc801ec9a7f55c60b71da7fe56408d18d8c957cd5008866c6c60fd"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-50.png",
+        "sha256": "28bd142a76de4169fc81c56a0080a28e1519ec6ff26846f605f02bb732f0dfd0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-50.webp",
+        "sha256": "127f0685c920324da8401be909a07d1eaba6cc40c3de343495af1faadd336e8b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-500.json",
+        "sha256": "3385d524e99110d6f09be1a3ce0a859e970ae0ac4616fa3daf4afb3fb817fb49"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-500.png",
+        "sha256": "cda7217e3b3614419503bd0cb3f9742d921670c66c215f81b05277cc76edf278"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-500.webp",
+        "sha256": "d00a1c7fc953d50aca9e9ee9e52971589ae98db916720f18c5e9f9ac1c705037"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-504.json",
+        "sha256": "5a40fd9990411c28bdc449f9f9b92cfb4d3c3ce461807fd3b4394ccacc1324e2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-504.png",
+        "sha256": "ce09d34416dcc772f13b647937d15e45bc7e933031fa5ba2dc3f9b56012ff5f0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-504.webp",
+        "sha256": "0f4f4f6d372c74a9def698bad9df2b3b6582a1a15d6f2c2c7391b6f86fb86260"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-510.json",
+        "sha256": "f77c8966967b1336b850e6c04f8b3dc7c9a92065eba1a7fc88fdb3dfc4e99453"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-510.png",
+        "sha256": "f142ff2b78e2b5ea4ad21268eaf780ebf10e0a299a0e814b6b60724036411f59"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-510.webp",
+        "sha256": "5d930411808ff4f5796a14fbe097fd02176772e679500c45ec07236cf3217215"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-513.json",
+        "sha256": "ae86d417a9fb316348f54aff983824ed7b2f83f14f4f34ec04163b642ff9ec04"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-513.png",
+        "sha256": "865e4d1d93e6d7231740692271515522acc317509af68faac8f1c27951e26f95"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-513.webp",
+        "sha256": "11bad5a65bf168dcacbf8396cd9a96359a57e519ff61b2a3b1441367ba09d6ab"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-516.json",
+        "sha256": "26d87451d1b6fd178d4f1211ac16dc9751268913607aaac921fe02c0f914dacf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-516.png",
+        "sha256": "177e08e97629444731ea93454a81a0a36fa1953fcc350d18282b7d7f093e9266"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-516.webp",
+        "sha256": "fe20b9ed1928147bb91f33380f3546e15f85207a4c4b2906c1845b221ab0d98f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-519.json",
+        "sha256": "d77bf244404700b333b312cf4b03e4228b80d996dceacabf06d6b8bc16b6bbb2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-519.png",
+        "sha256": "d447d07d0d9a0a3ab4a9c8abce3828546dd07eef591e95e758da9408f286a5fc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-519.webp",
+        "sha256": "7587af9482afd14eaf6198fab055d36eee951de89ed9fbfeec7ee641135c3f03"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-52.json",
+        "sha256": "acbc6561249a62dc369bf770c8431958d15b3a1eb0c8183e48902647c464d175"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-52.png",
+        "sha256": "646bdda2b0f1252f92f773879d8a0bdf986e7b572b1ae5e7c961ad8000c60416"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-52.webp",
+        "sha256": "cd661908c6f2474e6b3c6623e0e3e106c87d9c6dfc387f634d4b6b934e6d1c25"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-522.json",
+        "sha256": "4b4b2c4ccec62700c5ef859b6c84b3a33bd9c470f4803210ca94be53e0cf8d6f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-522.png",
+        "sha256": "bd7a0cd614d371923f0698a473f9b6e56aebc804b63c2afe3c316b05a39e73a5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-522.webp",
+        "sha256": "107490c5c42cb97777b86f8965089dacc5fba6759bbbed9cf3aebcf8f843e3fb"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-525.json",
+        "sha256": "ec3463f30e5a7749076b6558546c278345dd17f484e611c885d384f801572b7b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-525.png",
+        "sha256": "dd789f8405d98441417aa5e5676892c19f317ea4133f4b8863b5d5d866360d1c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-525.webp",
+        "sha256": "e96f35ee56e2c66e9bc1d15dd068211537bfccb093742d4c70e4547f45df4589"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-527.json",
+        "sha256": "5dd5984ae60ccac30c6a6ee5da617486d7ce0e2356e13656a4e7336351195e98"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-527.png",
+        "sha256": "a52c9107737841d655dcc84eda09dd92c221d9a34eefd18406ca7ffb9e73daed"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-527.webp",
+        "sha256": "10f827297e43a17ed0dd15306321f57be7ea1b3e981e0d34633246f98a1b9a25"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-531.json",
+        "sha256": "44fd81ec490c8c09df24efeef7f5e62d03ec218c9a2397648f09fc1ef60d2a54"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-531.png",
+        "sha256": "f9830d6c01260654ef15463f6b96359edef1866d0a320b465de86a18256738e1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-531.webp",
+        "sha256": "e096c5acd6966c49061131fb9afaa62e9d3b86d5dda9fdf73a4a8ec459ee7078"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-533.json",
+        "sha256": "1904b1b8a3ab4e81f92ba91f84a6646de1509d749a1e9419e1fb6b92c276a315"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-533.png",
+        "sha256": "2b8269a929d4d43296d62a3aa320c1a7494b640976173b515cb9239e6997d9d0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-533.webp",
+        "sha256": "f7d6ba301f12bf2a09e91bfeb861199ef455663c0848d0318d38f9c375580668"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-536.json",
+        "sha256": "095e954785b14bf684763be5fb394a248056981b74c475f25e02a2ca13ea1678"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-536.png",
+        "sha256": "3b0636b00cc21a1615745a99f765f60da9ebdaa1ca6632f39990780f3a10e0af"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-536.webp",
+        "sha256": "35842109685b9435715a64ad778332bdb1782d32426658d5992e8f634dafe9ae"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-54.json",
+        "sha256": "dead3727fb3edb7ff64e3bd84fcb4722633af8546869c45d7c48193890994d9b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-54.png",
+        "sha256": "0f3005a61e09c417a00d42be1741911543a554313ac2d0bde0b9428f3d3c6411"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-54.webp",
+        "sha256": "551b1acf049c2883aa702734eb8c844400ffe65b55506346ff9fa420d29b097a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-540.json",
+        "sha256": "c6c331ba39246d1264ab1401fdc7da342312972f1cf535ca4d7e35fa52b17f51"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-540.png",
+        "sha256": "ac5180668003ea7a299f8732cc5f3495c2979334d985f053c1c34462a333277d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-540.webp",
+        "sha256": "23fefd2f35d7f758d7723af97adfeac542a16659452d14333760ef8137349d98"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-543.json",
+        "sha256": "da02dfd82d04f4da962e6b9cc6cb17e9347347d7b2315858570fb601ee06eda7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-543.png",
+        "sha256": "ee45095de3868f68801272ee5658c0bf94198307994b66bb7ebd31ae05a55fda"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-543.webp",
+        "sha256": "97744d89e4d7aec3440bb12ed3081c6ea0c3be9a6ca7177d187f737cc8fbe4fc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-546.json",
+        "sha256": "7abdbe6242a1faa3f058892b668a05cfc0a4d95236647836ea56423e9e5f7f84"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-546.png",
+        "sha256": "b552e0519de0fe1263006236cdc496fdffc9d052b0cd22934846e9c90db6d317"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-546.webp",
+        "sha256": "b9a4baa59e501106e0d40644bcfb5755ba6b714e59571a2496b4d76f96cb13cc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-550.json",
+        "sha256": "44e1b7fc48c5a8d38fc2d97871619e7d14587bfda9dc198277c99a01d735049d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-550.png",
+        "sha256": "308eb04dabc2fbcb726c59a06dd1fb950af6a2ae81b47a55204abf8380aff1a0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-550.webp",
+        "sha256": "d9335297ab46f48326fd1ac41dc14a23fb646ea6d9701d470a20cc1dfa07e53e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-552.json",
+        "sha256": "75071665fc79722808d43c87f68b45070b46928a990b13e8f4c8842c86232046"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-552.png",
+        "sha256": "2d8cd2284111157c7e9008c8e83b969b3805b284bd5864455eb3b3bec63613e5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-552.webp",
+        "sha256": "9e3b55765f1e9ed111c9944ab3add2e05c52faae6cff0d41bd8f3795e85fb80d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-556.json",
+        "sha256": "112ac6302ab395490d773bb45026ed939de6be43cd62e1c770fa6ed1cc575a08"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-556.png",
+        "sha256": "dbf69951bfa367ea9e6a4f7c5e0e879c3e8729d3a91519ccf753c89032eb7ed8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-556.webp",
+        "sha256": "55d864715ff84fa4bec9ab372d7e497fd88451be7063db3750b9752a5c942ab2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-558.json",
+        "sha256": "aed87186d487e9d88035051281d8e407c9c7b5e0610c877b26e73a09020125e2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-558.png",
+        "sha256": "40314f05ff23deff8423a0a7498b616dd4e454806b59bc52567f0b8ae4ddb29a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-558.webp",
+        "sha256": "22ee544c4b22d23a02211dbf28e05465b2bb7c3326a85dcebd15b9a45c4f3a10"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-56.json",
+        "sha256": "5eb9df17c00c55e95d2c5cdec9a17c0567bdcd0ab24653722ed89a0009025c11"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-56.png",
+        "sha256": "db6f001fa0e1fd18e6030224d4ac733f21d54e4b2667d205856bb701d38f586e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-56.webp",
+        "sha256": "22d25055251afc4e7de862427b861db3837d4438185177a5ab7e0efc6e06dc11"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-562.json",
+        "sha256": "cc47ad0d9f18f242092b99ba8db76ffedcbd58f366bcd1472ba1979ad0a2537a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-562.png",
+        "sha256": "eb3c60a13c273e673aacfca61be9393e7e4b29f711a011663693c60538f114c4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-562.webp",
+        "sha256": "ce5b5257b1268459bb8a131a844fe3e375432b5856f714f8dea300899cb175c0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-564.json",
+        "sha256": "2cba0be84996aa0c9251393df7756e5e57f640f0381004e99abe8299af8337fc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-564.png",
+        "sha256": "0f99ed7cc4f25d642ab220e329db25dbe87dd85bd04591bf214c93cd523f609e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-564.webp",
+        "sha256": "a5739472d248dfa21aec68579d78a44e8e7985161ad2dd2173dd7e2fcdf79962"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-568.json",
+        "sha256": "611c52d96f9f423cacda4917223bcf17ba415e378dd02d38df12f7878f6b70b2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-568.png",
+        "sha256": "dd5d5176754903ca446779b96432120e9eb31926b63fb644a9524960de50a623"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-568.webp",
+        "sha256": "772aaddf81a71d05c2227cb7661807f4a1a681a2e6812fcc2fd21dbfc8786323"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-569.json",
+        "sha256": "3dfaea9d47ef8089d6f78eba6b8564af5e6ee75c4a80c84f32e0b7464bbe6e67"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-569.png",
+        "sha256": "e819898fefbedb90714355849175ac84e48a59c6e06d681a1d26b9e471e6e595"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-569.webp",
+        "sha256": "809bb5880d41ff55b468448a273d421190c16d8f52cd9afe414ab1036dfe14da"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-571.json",
+        "sha256": "5cdc90774f379f1299ab59c01ca36b4cd467a05c7e85141f3038bd16fe3b2a4a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-571.png",
+        "sha256": "1828372dcf5f9b813016de8170a0c2083aa32f87a51f47d7780da92a27e484b8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-571.webp",
+        "sha256": "3da993dff3a9ccd3f3627f6f1081eb563daee764378f40b17974ebce2684277b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-576.json",
+        "sha256": "2634bb6d8f54fd22bd1184a98367c45df9f843475a5560ef68fba7b4b832c044"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-576.png",
+        "sha256": "361efde3a9b7a76f55c09f5624910e3a32e58fd43780c2677f192dc0296bb117"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-576.webp",
+        "sha256": "7ef36e68fec0e9ef46089f24c9c7fc1883496d706eea80087ba863faf121cc38"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-577.json",
+        "sha256": "49d7f818521abec2aab8910b646522667aa13bbea5d89180d97f85f2aca38630"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-577.png",
+        "sha256": "06cfc351635ce5bed4ad1bd13eaf2df635f5c203235b4fbe49af199f4e428097"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-577.webp",
+        "sha256": "834a813471d0109abb16c88e079c98ac2859d2a697518f096a064563bd19fb73"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-58.json",
+        "sha256": "031ec5f06efa5c24bd77a4a92089442ea519314c36ab22a3b3094e7c054f1b5a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-58.png",
+        "sha256": "7000d8d225e4c74ee368b62c2bc32224edbcb8621e6f24d1eeb2ecfcb81e7185"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-58.webp",
+        "sha256": "54464231a1ab590bae1eb884f70491cc533013982ddbef8a04c98ddddd741f71"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-580.json",
+        "sha256": "f36f24169e5efd2c13752e4530d1ac85553b85ab6667e4ca3da1c565d2cee41e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-580.png",
+        "sha256": "f953c6b1257b42468521b7d2c921fd60eba0763d31e7ee621d2aaea9bd0b948a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-580.webp",
+        "sha256": "2c6c1a8e27f884ec527ef8d987e90b490adb68a150b267a5b81a82499ce9dadd"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-583.json",
+        "sha256": "296d33044fc736d00ce4f2be847aa1e3b9f2019b5dc3e0f7ff1573b077d386c1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-583.png",
+        "sha256": "7be0cb76d449045e4ca3ed145dc0735ad611706025c3d06357abc347a683b8e9"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-583.webp",
+        "sha256": "3cf7fe1ad0ed97e2938b1b77a231d136f45eec37770cc993a63df966ba190435"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-585.json",
+        "sha256": "bd3cd8ccac1cdb6c8f71dd6dcb1330203041404d911c65d4da4884363f29a3ea"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-585.png",
+        "sha256": "7ced58f593ceb83cd35ffb8ed4647d3eeb52062b53b5d388ac67d7aac63b752a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-585.webp",
+        "sha256": "5671e7a2d45e8a1f07936a65ff84a0cf72983636768763cefc60bbf3492d5734"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-588.json",
+        "sha256": "6fcd81fb537b2c416f09d20df04a459765bc0737df007cdfabd5c65f64a5cd04"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-588.png",
+        "sha256": "89ad735e181b9522b339ee9de463f9de51ea261680724a816bd7cc4e8819fcf5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-588.webp",
+        "sha256": "e6dbc5ad5fa386b48bd8ab5413a56b8a53929fde756e8e02b7963cef30488b41"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-599.json",
+        "sha256": "d7a300a187068cec1ccb236efb683ca1461d5413de881d56e586e478a33b769b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-599.png",
+        "sha256": "767b7a47626a3f67f1d9d68a01ed264557d0afdac795035c00442f22fc2670ca"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-599.webp",
+        "sha256": "9302750b5545b79fc4a8b646379518644fdeb09ce1713a1538ab52dc34db9278"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-60.json",
+        "sha256": "0e8cad7c459d982905e850a2f81613a7c233a1a089fca71836c3b43a688fdd78"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-60.png",
+        "sha256": "1ef84d03e7b2e3842a5f9ea29bd9ed2197a0ae87dfc1964708a971aa8a57182c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-60.webp",
+        "sha256": "909dd1f1da419c284d42eaebfd0e85e882c37539eec23a2b9d18c700d8848c20"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-605.json",
+        "sha256": "b1107928f0aef10ca2b52baf30e016ce96aba07eaff4766e2095153324d3d12b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-605.png",
+        "sha256": "cf5ef16f0f85ce645a82fad587dd424dce403d693b61a4cd7453365adfe9eb53"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-605.webp",
+        "sha256": "2f724168b810135f7ca3f48aa32d01dff01dd812f642d623b98689b0083e5d6f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-609.json",
+        "sha256": "f82ad67d79c8ce679aa3b27452060e1b4fc1d72983d5298ff7527b28be4e2678"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-609.png",
+        "sha256": "65c9cf2b4d719c447ae85e81e2ef1c2f5305878d0360264c37e46a2777321f2d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-609.webp",
+        "sha256": "8c15bd40dbb1be2fb7da8a48e979ba8523275b2acb9db535880ac0e33d00688b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-612.json",
+        "sha256": "4eaaf975d9da80f88ab6dd6f01fccac2cc832cd615c6ca02ddf18deb2d8f4217"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-612.png",
+        "sha256": "38a184dbdf2fc80e6634a4e737f02f2513cf0ddf41206e8ef918400a5c598638"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-612.webp",
+        "sha256": "a4f8a0a2cd6f7cd230f24ccc78f406f018b1927a9b34b5ad3b6619aff349b516"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-618.json",
+        "sha256": "c2d0b88a56768205999abcb9e562b19e80660f6ccc7a50410971d7bd188b7d14"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-618.png",
+        "sha256": "f76b164b5bbc8a1921cdf68d369484adae3c94e7eadb758f639729d9638de772"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-618.webp",
+        "sha256": "f8abb4c987aa6855739af014be7056253c339bbc8e18cd151576a86f99739d60"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-621.json",
+        "sha256": "9c348d70f51507687713dd29f74d8aff9d823acfc95b7e09bdea2dc39b2ff8e5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-621.png",
+        "sha256": "bade5b9f98251b1fba01026c2d899ae3f9ff21f8dcad2adfa8067af75a10955f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-621.webp",
+        "sha256": "4758cda6c0126f7cc6e6638223c608719aa40edc00bc3afe100cf029357cb946"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-63.json",
+        "sha256": "fd2fc3b867e113dd7142c6d5ee5eaf185003a9895c91d246c19c1b1677c18b39"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-63.png",
+        "sha256": "fc092839dc07cdf91142554a669e21e4e5f835bea76c19a7fe6ff3d1b77e88bb"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-63.webp",
+        "sha256": "7f77c87354b094980df3d73f314d38f37bc46ad2778781c7012592ea15be324e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-70.json",
+        "sha256": "0e234c46a6e05db4f7f92d142285e3f23ebcee2298f39e011660c4d2e2bed317"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-70.png",
+        "sha256": "c51deb272654bae7812ee5661b39e58479083869313296a1df1792f7eddd1dae"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-70.webp",
+        "sha256": "0bdda06dfec0e7da383e871152d96aca73cf62543bd25d3a90954fbca5ebb22d"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-71.json",
+        "sha256": "c31d54bb04981bd369922c1f36047190535c7be43c9fcb03bf4979b235ac3fef"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-71.png",
+        "sha256": "ff944ca75c3267d1c50d969c942a3722a75c99f455e77ddb5ebb47c832f5f09b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-71.webp",
+        "sha256": "09b3806abc0b59fafab82c242d43ab4e6d1319f8f94f52eaed4fb059c5615b59"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-76.json",
+        "sha256": "b914fd489bc759d8ec30d861c9fe63c687e3b0e498334925980dc1d3262a9bfc"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-76.png",
+        "sha256": "65351bfbd2b648918e41e12e3b54f74527f52569f357083b3acae21423df3de3"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-76.webp",
+        "sha256": "7dda14cbe6954a036404ab751dc31bd5a4089a9f79d4ebfc8cbc2486bd7c47be"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-79.json",
+        "sha256": "d31b19a4a7e3752736becd195463595b2b08d860e6c8b29f658196a1403d9f11"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-79.png",
+        "sha256": "8eef402d5361c4e89c9a0bab9f5f2b7f3f515c39f4c0a1915c1faee53d86bf32"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-79.webp",
+        "sha256": "7578482c9ef79dd8abb3423655615e922fa6fbdde223dab67ecd9719f0437d84"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-95.json",
+        "sha256": "608c4f507be5ba735343ef29734301ae230ad6b77e1777155639b25ced033ab6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-95.png",
+        "sha256": "e764ca9d34abbcfac2169abf374094aff585372639593d6050444554640d7638"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/auto-95.webp",
+        "sha256": "e5c1a8805eee2c13f88b2f0481dfa2575110117385bd6d20aa412991b5a1e4c4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/beat-wings.json",
+        "sha256": "a87a73cebf21ac4a51fb199febba3eeaf80721b85ec4744e9baae70e95e6375e"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/beat-wings.png",
+        "sha256": "6836801d7d45581edab5c90f5e1c3122a2fec5c7f29dde0f040665020e427601"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/beat-wings.webp",
+        "sha256": "acb3b68484b7be99a499af50a37d37006d39ab4bf2116925956302c55396071e"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/fire-salvo.json",
         "sha256": "d45daf4bd65c2d83c752c13a10fcebb88c8cac395091acd864f84ef65053f86f"
       },
@@ -62954,7 +65236,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "0acf204953a5e9c75358547bbb9d53dabb3deb3da8a93d63815ce6c30f391930"
+        "sha256": "a888aac992c2de125ff44ef5a58ada4ae74727012571d34f984fe3194f9f829a"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -63042,7 +65324,7 @@
       },
       {
         "path": "src/championship/app/battleRuntime.js",
-        "sha256": "fc8cc720f5701e9ed7e06eba87f9e40003b453e120dd5a24376b5d6e8a9637a0"
+        "sha256": "4d9e11ec5ca9341f91ea04a324b86f547abc289be9487a04fe40b160680edc81"
       },
       {
         "path": "src/championship/app/battleSkillHand.js",
@@ -63086,7 +65368,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "23aebd73bc2daf110eb12944ef7358219a6e9777325634aaeb76e31844e49c1e"
+        "sha256": "00ffb130c2729008143b75a91ef55adf186225344cbc8a052e0139b9bc2f0921"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -63142,11 +65424,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "109945415a34f3ee18010e9638237edcfe80e0bb4ead382742cbbcb9be30c834"
+        "sha256": "f94a33b7098fc9c9574f2e44f9bb9e782606a96a1c9a919a3ab50b6833044bc2"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "1e99802c549e6a5e748895a76bf12a6d88d15802b01385995923fb4ff610ae29"
+        "sha256": "35d38dcd7739d201cce1e87cba4a633a783be4cd90627b0533adf5a92a6e4371"
       },
       {
         "path": "src/championship/app/founderPurchase.js",
@@ -63182,7 +65464,7 @@
       },
       {
         "path": "src/championship/app/helpScreen.js",
-        "sha256": "ddf54651b5f57063e6e988572767a1452bf2c661602d6148592a69bf6b77c726"
+        "sha256": "0408c0e60b8cf28e8746ce03f03c2cb59e1f7a668f485c32d78e07cab68dbce5"
       },
       {
         "path": "src/championship/app/hexWorldEditor.js",
@@ -63230,7 +65512,7 @@
       },
       {
         "path": "src/championship/app/intRh2Styles.css",
-        "sha256": "1694994626c0226e3caccf83a90fbf61a0fd4b68210a7a23ef273f3ad499604d"
+        "sha256": "8c16afd20f2a4d8f5d36dc7fa7969601d025ad9d3c13e207ee7cedf98ba6f4e8"
       },
       {
         "path": "src/championship/app/journeyScreen.js",
@@ -63250,7 +65532,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "3bf7112383707d76b9bbba9ddb03bf874d6db081061d901f7d327ad3989c992a"
+        "sha256": "18ca597d679f38de79f02d4467f4c4d5169020a58d018defab574a5cad579356"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -63358,7 +65640,7 @@
       },
       {
         "path": "src/championship/app/raisingHomeP1RView.js",
-        "sha256": "e3c623b30da601ddcc02d1fc81115f66c3b95caa8c650901820c62658462bdca"
+        "sha256": "3265475ed08b8ae7c6fab5dc390eead8abfd5f6a2c7f532059020f07980861f5"
       },
       {
         "path": "src/championship/app/raisingPresentationSource.js",
@@ -63474,7 +65756,7 @@
       },
       {
         "path": "src/championship/app/ui/arcade.css",
-        "sha256": "dc998606d67d66a4336dfa14fe5d98d8c2f64b91e198895e65b95084c0180fc1"
+        "sha256": "ba0b74bb154390e172523ccb842425234f2a52a40f70099a8a6c286b82f24029"
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
@@ -63502,7 +65784,7 @@
       },
       {
         "path": "src/championship/app/ui/firstStepsLine.js",
-        "sha256": "ddc27cf06876f302b734b2d52ccf2829527600429286d03213e961b803100514"
+        "sha256": "422e9ab413253538c64a6d60c26e513127ef89e73f067ca9499f430c3d035620"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Bold.woff2",
@@ -63571,14 +65853,6 @@
       {
         "path": "src/championship/app/ui/modeCards.js",
         "sha256": "b462446a792dc3c1ed8cd8013e86bc65612f23ae537e6204350312bf04b79ed2"
-      },
-      {
-        "path": "src/championship/app/ui/unlockBriefing.js",
-        "sha256": "372e2e116487c28a951c6f1e2ebe94e2a8aae2c0a92d45baf1264046fedb5a6d"
-      },
-      {
-        "path": "src/championship/app/ui/unlockBriefingData.js",
-        "sha256": "f5484036bbdf7e8ab44f2c8d9d71cea728167ef39a34f0275b85f0331a6c97b5"
       },
       {
         "path": "src/championship/app/ui/news.css",
@@ -63666,7 +65940,7 @@
       },
       {
         "path": "src/championship/app/vs3Screens.js",
-        "sha256": "d87586fef1309dcec12411a78a85e2a1a63513b96ad5e7f42bf34d1331f0bdf1"
+        "sha256": "be817ebf881415f8ed8db525b521786e0d0f885c7923bcf3e46f4ba0ea5a0503"
       },
       {
         "path": "src/championship/app/vs4Screens.js",
@@ -63758,7 +66032,7 @@
       },
       {
         "path": "src/championship/battle/battleImpactEffects.js",
-        "sha256": "83aaed3a9a1b5cadcea2b1f395c3d138ba3c40b255c2fdfde998b4f955a2eb34"
+        "sha256": "97bd39b986c96e90b914d3100a245566aa86789706aa3ab0a4870a97e3dfb5a7"
       },
       {
         "path": "src/championship/battle/battleInFlight.js",
@@ -63998,7 +66272,7 @@
       },
       {
         "path": "src/championship/contracts/productArenaProfile.js",
-        "sha256": "9e7707a2de76a4b249b25cd483fa7804fe7d0adfdf09465896986123087d5912"
+        "sha256": "631d0be174e68c4c0daf5a7c91175dff416e5dc9541103d16a3c635739d99dd1"
       },
       {
         "path": "src/championship/contracts/productAwakeningOverdrive.js",
@@ -64018,7 +66292,7 @@
       },
       {
         "path": "src/championship/contracts/productCampaign.js",
-        "sha256": "9a332494dc81ac9e4948353c893dde4c027aaa8b03f137af8014ac76e6483a0d"
+        "sha256": "dc0a3a1a62c9b3062300c2484e538d6b59c13d9d1ab86bcc8749cabff05c21cc"
       },
       {
         "path": "src/championship/contracts/productCrystalWorkshop.js",
@@ -64030,7 +66304,7 @@
       },
       {
         "path": "src/championship/contracts/productFirstSteps.js",
-        "sha256": "8d6987f9637f0678dd584c72edcd7a25772f2e2159112badb4ad1bc52dd0bfe2"
+        "sha256": "3c82659f49ce956ad71ff1333635e1e0f1d9d942b6f44ef11b928b17bb5d2215"
       },
       {
         "path": "src/championship/contracts/productGrowthRules.js",
@@ -64042,7 +66316,7 @@
       },
       {
         "path": "src/championship/contracts/productLineFusion.js",
-        "sha256": "6c004d75c7b4f293a957a3f971421b661ce1f76040e9930fbf20ce877d707515"
+        "sha256": "52d4e6f228e6260f3b8321424296db1d373ba8ad68148d567633587bc0826bd2"
       },
       {
         "path": "src/championship/contracts/productOriginalSpecies.js",
@@ -64474,7 +66748,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-        "sha256": "197237db1c0a3a393841f404c2c6dbd25a5bf87e674ae03b5681a16422d5ebd4"
+        "sha256": "42c004d2452c78cde691bc71bec47fc3a025e0f116a1ae3ff3e18124964710e5"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -64486,7 +66760,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelay.js",
-        "sha256": "c713b9abaf5ab18f8fa1c926c774fdda2ad01e7f1b01929f6d36e2c9984a11d0"
+        "sha256": "29bfa5e82675f6c96a574ac5fe3c691d4d1815d510588df568642f8ac843bc37"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayArena.js",
@@ -64502,7 +66776,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayKits.js",
-        "sha256": "815f799e350490c0dc8c0af682e6783985814b6d252fb435833c213bb2ddf24a"
+        "sha256": "0f890b054c59e30f9f2abecf78e0d5adf5970dc30d6a03d608da889051631cb7"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayMaps.js",
@@ -64518,7 +66792,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRemote.js",
-        "sha256": "7e889f2a9a2524f9e42490abeadac8ef2457f16d9d788f2cc6f26b8e03ef7412"
+        "sha256": "aa2e1c854dbc8660e49a99e5b4184b1df1d71ddbcd858c697d5c79bbfca54346"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSave.js",
@@ -64530,7 +66804,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "df07ad38ff236440525474d1d4fe1bfd05319929e72b4062b5612f2993ad3396"
+        "sha256": "226b39bf605475c301dbe0900b7555368570bc0b03e4b74f63a8e1050fc7d187"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -64650,11 +66924,19 @@
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveAtlas.js",
-        "sha256": "4f41bbb9d280c23da74956fbdaf62638af509f26272c12bd6ce46ba9856b1d22"
+        "sha256": "ee081f8b5dcf0f9c60ffd7de8999e8bc8a141d8333d008212ff1aeb0f9d603b0"
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveBindings.js",
         "sha256": "87b282186262063e563a584fdcbe69617202f6f60e939d9aad74c79a516864ac"
+      },
+      {
+        "path": "src/championship/presentation/battleFx/autoMoveShowRows.js",
+        "sha256": "60d8b28347ea2d520c0b987dd595f91d5e9f30fd32bddc801c6fd705fd7b9389"
+      },
+      {
+        "path": "src/championship/presentation/battleFx/autoMoveShows.js",
+        "sha256": "1f123d18f5c776b9ef56899f9ad026db89d0c809bc43dc48678f7d40772b92ce"
       },
       {
         "path": "src/championship/presentation/battleFx/autoSignatureShow.js",
@@ -64670,7 +66952,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-        "sha256": "f71e161d206e699cb9c55cd2b8329089a7940f621ca5b1b24abee5f85daba18d"
+        "sha256": "6d849a9cb9b8a68e30264425a45f395d2ef4c325562830fdae341f0e25c29de4"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -64818,15 +67100,15 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveActsDive.js",
-        "sha256": "9c31a1ba8910835eadf185bd9d1bfbde3f275fe81dba9c2800ca73e58b0218a1"
+        "sha256": "df27e70d355b0fee540d81987ffd00621d827b2dbe8feea01fe23129b36bfe98"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveActsElements.js",
-        "sha256": "a5f77e8a5003d530ac5754c04fa152ec87452a50c6335184b7c7356c276263ea"
+        "sha256": "8a09ef2f835c6f815d5cb831f2529447577dcd9f15a98d557b6211d00893942f"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveActsGround.js",
-        "sha256": "67dfba3c3b0a6ec5465eca0a707b25418d4d108de1d12f0a32b6ef9892e64b1b"
+        "sha256": "e233be93d67bcd722c15de39b46eb0efe8ea2e03dce1c4c9521c6ea6800a8752"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveActsRush.js",
@@ -64834,7 +67116,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveActsShots.js",
-        "sha256": "161b152c8e22ac8e12eff3c76169f5034bb203f5d8f8435148965949c6eb46f2"
+        "sha256": "c976fe95190cdeaa7a0010baa4fde9ea6c7783ded69fded8eaa7f9742eb64ae4"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveVariants.js",
@@ -64850,7 +67132,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveChoreography.js",
-        "sha256": "23d56ebb31e0395b28192ce8fb51807feaf030541a58402182f54a58d7b10ef0"
+        "sha256": "8656017114e5a4db9f42e5ab1eefd20b56dfe307921ea1fc2f5e8c23e2edc899"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveAtlas.js",
@@ -64870,7 +67152,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
-        "sha256": "51e6ba344a32d4794213847149b981a2c4c2cf20446189870e9e8dfd1313f6a5"
+        "sha256": "13febbeb6acbc3d394dacd6aefbf248be3d42c47336b19450a7aeb470be440bd"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaFirebird.js",
@@ -64878,11 +67160,11 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbReadableInk.js",
-        "sha256": "b721a3fe1730049cf1f769933985b7097705ac91bebe75e2c584b8334f6e9587"
+        "sha256": "41edb445b4f9d670c2dfe980cd3d53825d049cca0dac92e34ae66700ccb984f7"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbReadableMoves.js",
-        "sha256": "adc7d1c38ac8a9eb898854b8339f2019d3184a4b73c7efddd7b6dc28120663b1"
+        "sha256": "e1964af6b8c2e4b3a79560653fafb3fa42be4e58a6c847641c07c82093392fe8"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbSharedInk.js",
@@ -64898,7 +67180,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "ab7421f414fd579ecae8f3b4667293999a07754e4100f2b4669f5cfac88bd8b1"
+        "sha256": "875ceebb543bb9cf3ffbcd7305473c6f50e740de3777707778584af4139540ff"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -66522,7 +68804,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleVfxThreeOverlay.js",
-        "sha256": "46f6dab3d98bf7528f62295b44f30e356ff2592db037b8d92814e8263f71c741"
+        "sha256": "50669edc470c66609114a12af4df27bf9c241326aa48906410fb932a2134103b"
       },
       {
         "path": "src/championship/presentation/vs5/prepareBattleVfxGpu.js",
@@ -66646,7 +68928,7 @@
       },
       {
         "path": "src/championship/raising/productGrowthPolicy.js",
-        "sha256": "3e0bf2d42a52977a8a4b4031f39239a0a5fc98e90475d89e682174defc0cbf2d"
+        "sha256": "12090a3160ad0b377c99ba5d80b8545572f86fc49d4ce23dfdca3761dab00fc9"
       },
       {
         "path": "src/championship/raising/productOpenEvolution.js",
@@ -66670,7 +68952,7 @@
       },
       {
         "path": "src/championship/raising/raisingHomePersistenceR2.js",
-        "sha256": "6f9a00879bce924f0c3471e8bbda1bbad7b6b5950485f503590ed4864da71bc5"
+        "sha256": "9f4b46c808ab3e98aa3d01b628f2f7240d7972d23531479158115e1dbfba9186"
       },
       {
         "path": "src/championship/raising/raisingInstanceIdentity.js",
@@ -66770,15 +69052,15 @@
       },
       {
         "path": "src/championship/text/dataArenaPb324Text.js",
-        "sha256": "b6c2fd4e14da2660627a35522fac7ba5a61e68f36b2ba43e3e027bf62e3c3672"
+        "sha256": "f7f409853597f1075f84fcd7ec3af52c4a5780b79aff24d48ce8f5e460e4f8eb"
       },
       {
         "path": "src/championship/text/dataArenaText.js",
-        "sha256": "8ffd0244abd883250c86f4aaa5930919128adb8b355b8451127a3544d950c90d"
+        "sha256": "9ac1dd0a600533a5b898bfddffced7739e78244a94fe7ccdd6cab43aa5750e32"
       },
       {
         "path": "src/championship/text/dataArenaTextI18n.js",
-        "sha256": "0a70b96a7b9d95da1e794abc47e57c2c51e855483c44b195f787fa687b3521ae"
+        "sha256": "0c77c7c1fab27a23345cf6fc146dc8bede98dc99d0d8723624ece2198a43543f"
       },
       {
         "path": "src/championship/text/evolutionPresentationText.js",
@@ -66942,23 +69224,23 @@
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "9c0f0662f2507d06b20f6aa844b3565d7cf324057a162edfeed364bae921d0d5"
+        "sha256": "b1a60c825a9a773e10d63a615bb32e61ddcaa241113b5c06cc4259f8e11f5878"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "1b0e910116af7d969a62d05e65a11b05778dbd107ba6c9df7303744c6a705e51"
+        "sha256": "6d8d0e4f35e56254431996cec5b43cbb0de87a8032838bb11a2f593fc350bf7d"
       },
       {
         "path": "src/championship/text/uiText.js",
-        "sha256": "5fea8b06a51d8a1a5ef8563d0060eac8dd986d751c87ae1e45f7a2b18fa35f8c"
+        "sha256": "57757bdf0a46d35beb10ef86a22d7499a64adb32c7ea78eecb47cc5f9b0ac86f"
       },
       {
         "path": "src/championship/text/uiText.th.js",
-        "sha256": "d232be9e14b79ae9728af84460eafcf197806a4e3678d80b4c37a197fb261039"
+        "sha256": "3a7a1c4e70205e5a06e08cf4ced85cb3a3f0219348ae3a865d514f1e22b402a8"
       },
       {
         "path": "src/championship/text/uiText.vi.js",
-        "sha256": "dafdad9e5397b662c043b6f775c34bd44a8deeaa220c69a7b76177b41f66ccfc"
+        "sha256": "b49d133af898f44884e480f657d94e52478c71b2f1280277048d591cee2cccb3"
       },
       {
         "path": "src/championship/text/waveRunText.js",
@@ -67402,11 +69684,15 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaChain.js",
-        "sha256": "3684fc481ab07c366a0f582ed831cd552e3964a9edd7ddd89070e1971610debe"
+        "sha256": "f3f988a38133e23c6da8643b65e08d516e17ab6a867c6e35c69bf4ad3a7f7945"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRivalDraft.js",
         "sha256": "ce9547e5eac4141703c142aea96b961ae6793ece302d98e2cc656a74d190fcdc"
+      },
+      {
+        "path": "src/championship/modes/dataArena/dataArenaRivalEase.js",
+        "sha256": "780d8bdebf5ed3594285ce9e0ed22a2afe665333e460204c8a6d42da50ecf31e"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSpeciesStats.js",
@@ -70985,6 +73271,18 @@
         "sha256": "4b32b5847798c8acc9eab9b300c5d95ce7df7e8c262f05a8d43a25db268d70f1"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/rime-fangs.json",
+        "sha256": "8b37948ed3b3703c454814cc9bb602c2949629e7b6de13ea63eda71df18ad177"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rime-fangs.png",
+        "sha256": "777fb056fed33a4d3a90f6b67494a0db08d536689a1055d1b8159191fd118c57"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/rime-fangs.webp",
+        "sha256": "ef8907e92b2237aeeec2675e0031c031e173ad7505af67e62a5f91daf34009f5"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/rocket-fist.json",
         "sha256": "2b764301f4f05a9c0d2d9f5d3f6ae9a36df0bcb5b13ddb82f430ef4974d2595d"
       },
@@ -71405,6 +73703,30 @@
         "sha256": "373476d07d15a306acbcc9fbd7ff7fb7cab33578f1f6966df0f80e00b68df207"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/sweep-tails.json",
+        "sha256": "0a789ed2fe382112544986ffcd1f07521f1c7eee8ba7b1c14c1f904710821ce0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/sweep-tails.png",
+        "sha256": "1c569b79a0112e6389a2a2994da8e33aff51c6f1894cb23468e6d4ebe38a918a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/sweep-tails.webp",
+        "sha256": "7e15560bfedb59d7c5d96b6470a4eb49a6751f52aff3dc304968df0788e8e5c1"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/swift-fists.json",
+        "sha256": "98f1affcb33e1c5899037450b32c5a7d7ce9817d32d2147dac25629c6e2b3a08"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/swift-fists.png",
+        "sha256": "4c7fb0d2aab179eaa6609da47ee766e0cb1bd0724e40cfbae0cb284f15a738d6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/swift-fists.webp",
+        "sha256": "ac043ac0f7f806e5a6a4edf6d10de41206d70e5c422b9e14c53f2bc26399da83"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/talisman-ribbon.json",
         "sha256": "ef71cfff9eb141d211f371b9fa8342de6ffcf31f5664aabafa599b2b0a62ed71"
       },
@@ -71571,6 +73893,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/triple-rails.webp",
         "sha256": "0678f12ccdb79e44876a5875efc46d96308c85e57483a6ff14ed3f6ac8ad1220"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/turning-tides.json",
+        "sha256": "01e90dc681c5e605d715c5d231abd0d8d941e4468ed16efaa3b0819caee26109"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/turning-tides.png",
+        "sha256": "cfb9bb2b66e4fdcdda5bcc213dd40612aba7364a00955c678a52f2a16de9212c"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/turning-tides.webp",
+        "sha256": "48536082990bf15f0b7858ebbc74e298472cb4c93a3a4b89b659c21877dfc692"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/tusk-rails.json",
@@ -71763,6 +74097,18 @@
       {
         "path": "assets/production/data-arena/pb-pixel-parts/wraith.webp",
         "sha256": "29baa0622f46db578882dde4608adf59d6459758e8c1390174b9d76546628692"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/wrath-orb.json",
+        "sha256": "b2a03a7cadef548f04e3b7a4eacb1e4981706abf3383503a899619461faacb71"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/wrath-orb.png",
+        "sha256": "3e6d95b1a9112ca67ba9a807f2cd8ff364db937f0d669bddbc68bc2f066c0a14"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/wrath-orb.webp",
+        "sha256": "6eae4132302dd511e6e82644602a2d4effc475e4c30451f9823f89e122cf93c7"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/yarn-ball.json",
@@ -89998,7 +92344,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaFightSounds.js",
-        "sha256": "d3bdd6546ae7fd8242456ce09ce950612a7d835cc58cc191788da66fc14617d5"
+        "sha256": "19331cc09e08fb68d5d0acdb0c54f27aa3e8aa1fc645ed6ace5fbe84197c3bec"
       },
       {
         "path": "assets/production/original-boss-sfx-r3/b1-branch-land_a.mp3",

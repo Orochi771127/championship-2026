@@ -5344,7 +5344,7 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
   },
   'pb-191': {
     key:'shadeGrasp',template:'GROUND_ERUPT',palette:'moon',
-    body:{stationaryPose:true,attachToSprite:true,ownsZoneFx:true,zoneFlight:true,localImpact:true,dim:2.44,pose:{windup:'charge',release:'ranged',holdKey:1.44},
+    body:{stationaryPose:true,attachToSprite:true,ownsZoneFx:true,zoneFlight:true,localImpact:true,dim:2.44,pose:{windup:'charge',release:'ranged',holdKey:1.18},
       windup:{lean:0.16,shiftX:4},strike:{free:true,lean:0.33,hold:1.34}}
   },
   'pb-201': {

@@ -86,7 +86,7 @@ test("the gains stay inside the band the Owner was shown (life and damage at mos
   assert.equal(Math.round(top.life * 1.296 * 100) / 100, 1.86);
 });
 
-test("the AI rival's own raising share grows with the tamer rank and stops at half (ARENA_SPEED_RIVAL_20261201)", async () => {
+test("the AI rival's own raising share grows with the tamer rank up to its maximum (ARENA_SPEED_RIVAL_20261201)", async () => {
   const { arenaRivalCompletion, arenaTierProfile, ARENA_RIVAL_RAISING } = await import("../src/championship/contracts/productArenaProfile.js");
   assert.equal(arenaRivalCompletion(0), ARENA_RIVAL_RAISING.base);
   assert.equal(arenaRivalCompletion(null), ARENA_RIVAL_RAISING.base, "an unknown rank reads as rank 0");

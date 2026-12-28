@@ -91,7 +91,8 @@ test("a rival spends its meter once, on its burst or on its special, never on bo
         const spent = e.type === "ULT_CAST" && e.team !== "player" ? "special" : e.type === "BURST" && e.side === "rival" ? "burst" : null;
         if (!spent) continue;
         if (spent === "special") specials++; else bursts++;
-        assert.ok(before >= TEAM_METER.full - 6, `${spent} at ${before}`);
+        // The heavy blow of this very step may be what fills it: up to about 19.
+        assert.ok(before >= TEAM_METER.full - 20, `${spent} at ${before}`);
         assert.ok(s.relay.meters.rival.gauge < 50, "spent");
         assert.notEqual(last, i); last = i;
       }

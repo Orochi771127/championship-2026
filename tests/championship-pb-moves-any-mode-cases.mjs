@@ -68,6 +68,8 @@ test("each of the 326 moves has its art on disk: frames, the PNG master and a We
   used.add((await import("../src/championship/presentation/battleFx/clearHits.js")).CLEAR_HIT.pack);
   // The partners' own specials, each with its own show.
   { const shows = await import("../src/championship/presentation/signatureShows/index.js"); for (const move of shows.SIGNATURE_SHOW_MOVES) for (const pack of shows.signatureShowPacks(move)) used.add(pack); }
+  // Each redrawn move of the normal battle has one small sheet with only its own drawings.
+  { const auto = await import("../src/championship/presentation/battleFx/autoMoveShows.js"); const { AUTO_MOVE_SHOWS } = await import("../src/championship/presentation/battleFx/autoMoveShowRows.js"); for (const move of Object.keys(AUTO_MOVE_SHOWS)) for (const pack of auto.autoMoveShowPacks(Number(move))) used.add(pack); }
   assert.deepEqual([...used].sort(), onDisk, "every pack belongs to a move, gatekeeper, normal-battle ultimate or stage field and every used pack exists");
 
   const index = JSON.parse(fs.readFileSync("tests/fixtures/pb-pixel-parts-webp.v1.json", "utf8"));
@@ -152,7 +154,7 @@ test("all 326 moves play their own animation and draw their own art in the 3v3 s
         if (move.archetype === "STREAM_BEAM") run(() => fx.beamStream({ moveId: move.id, followStart: caster, followEnd: foe }));
         if (move.archetype === "RADIAL_SALVO") run(() => fx.radialSalvo({ moveId: move.id, x: 200, y: 210, salvo: [0, 1, 2, 3, 4, 5].map((spoke) => ({ x: 200 + Math.cos(spoke) * 150, y: 210 + Math.sin(spoke) * 90, bearing: spoke, launch: spoke * 0.02, flight: 0.3 })) }));
         if (type === "ZONE") run(() => fx.darkEvent("place", zone));
-        if (move.ultimate) run(() => fx.ult({ moveId: move.id, center: { x: 200, y: 200 }, target: foe(), angle: 0.05 }));
+        if (move.ultimate || move.powerSkill) run(() => fx.ult({ moveId: move.id, center: { x: 200, y: 200 }, target: foe(), angle: 0.05 }));
         run(() => fx.projectile({ follow: shot, moveId: move.id, angle: 0.05 }));
         step(16); flying = false;
         run(() => fx.hit({ ...hitAt, follow: foe, caster, hitIndex: 0 }));

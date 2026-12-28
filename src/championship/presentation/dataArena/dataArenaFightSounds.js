@@ -8,7 +8,8 @@ import { createGameSfxSampleBank } from "../gameSfxSampleBank.js";
 const ROOT = "assets/production/original-fight-sfx-r3/";
 // The bank of one fight goes with the fight and never holds more than this. A fight asks for about as much (48 kHz
 // stereo is 0.37 MB a second); what is unused for longest leaves first and comes back from the browser's own cache.
-export const FIGHT_SFX_CACHE_BYTES = 14 * 1024 * 1024;
+// 15 MB since the power moves are ordinary ones (2026-12-28): a fight has more kinds of sounds, and at 14 MB it fetched some twice.
+export const FIGHT_SFX_CACHE_BYTES = 15 * 1024 * 1024;
 const MAX_VOICES = 12;
 const GAIN = 0.7;
 

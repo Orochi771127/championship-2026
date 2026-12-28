@@ -21,7 +21,7 @@ import {getGachaSupplyPack,getGachaTicketPrize,gachaChipEffectLines,gachaMetalEf
   GACHA_TIER_SMELT,GACHA_TIER_SMELT_COST} from '../gacha/cyberGacha.js';
 import {resolveGachaEffect,evolutionRouteGaps,beaconBattleWords,SHARD_CATALYST_WAIVER} from '../gacha/gachaItemExecutor.js';
 import {beginNativeRaisingEvolution} from '../raising/nativeRaisingActor.js';
-import {productRebirth,PRODUCT_GROWTH_RULES,classifyCollapseState,isNewPlayerProtected} from '../raising/productGrowthPolicy.js';
+import {productRebirth,PRODUCT_GROWTH_RULES,classifyCollapseState,isNewPlayerProtected,recoveredPartnerProfile} from '../raising/productGrowthPolicy.js';
 import {growthBranchHistoryIndex} from '../contracts/productGrowthRules.js';
 import {constructNativeIndividualForm} from '../raising/nativeIndividualEvolution.js';
 import {normalizeBurstEvolution,createBurstEvolutionState,withBurstMigrated,legacyBurstMigration,unlockBurstForms,
@@ -42,7 +42,7 @@ import {normalizeSyncLevels,createSyncLevelState,syncOf,syncCapForRank,syncBattl
   boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,equippedPassiveSkillIIOf,writePassiveSkillII,evolutionLevelShort,grantStarPoints,STAR_MAX,isPartnerLocked,setPartnerLocked} from '../contracts/productSyncLevel.js';
 import {arenaMoveRecordIndex} from '../contracts/productArenaMoves.js';
 import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
-import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance} from '../contracts/productLineFusion.js';
+import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance,gradeBeatsAll} from '../contracts/productLineFusion.js';
 import {applyPartnerStatRules,partnerTrainingPoints,trainingBattleProfile,trainedBattleStats} from '../contracts/productPartnerStats.js';
 import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentValue,grantTamerExp,tamerCaptureExp,tamerBattleExp,tamerDailyExp,TAMER_EXP,
   learnTalent,talentRefusal,tamerUnifiedRank,chooseKeystone,keystoneRefusal,hasKeystone,KEYSTONE_RULES,talentChance,feedTamerCrystals,tamerExpToMax,tamerLevelRank,tamerLevelForRank,TAMER_LEVEL_RANK_MAX,respecTalents,talentRespecCost,talentSpent,talentSpentInLine,talentOpen,commanderCappedTalents,
@@ -98,7 +98,8 @@ import { createChampionshipSavePortR2 } from "../kernel/ChampionshipSavePortR2.j
 import {
   deserializeRaisingHomeSaveR2,
   restoreRaisingHomeSnapshotR2,
-  stageRaisingResidentRelease
+  stageRaisingResidentRelease,
+  stageRaisingResidentReturn
 } from "../raising/raisingHomePersistenceR2.js";
 import { RAISING_HOME_COMMANDS } from "../raising/raisingHomeDefinition.js";
 import {
@@ -1319,7 +1320,7 @@ export function createChampionshipStandaloneApp({
             // safe lifetime wait on capacity/rank blocks, and New-Player Protection (egg rebirth instead of vanish).
             productCollapsePolicy:realtime&&!tutorialBaseline?{
               safeLifetimeWait:true,
-              newPlayerProtected:isNewPlayerProtected({tamerRank:playtestPolicy?.enabled===true?9:tamerRank(),partnerCount:ids.length})
+              newPlayerProtected:isFirstPartner(id)||isNewPlayerProtected({tamerRank:playtestPolicy?.enabled===true?9:tamerRank(),partnerCount:ids.length})
             }:null,
             overdrive:realtime?training=>{countFirstStep('train');shapePartnerTendencyFromCage(id,actor.cageDefinitionIndex);return overdriveTraining(id,training);}:null,
             cageEffects:realtime&&REALTIME_RECOVERY_CAGES.includes(actor.cageDefinitionIndex)?[]:undefined,
@@ -1332,7 +1333,14 @@ export function createChampionshipStandaloneApp({
             rottenFoodCount:raisingFoods.filter(f=>f.present&&(f.cageInstanceId??f.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)&&f.freshness<=0).length,
             ...raisingDirtySignals.get(actor.cageInstanceId??actor.cageDefinitionIndex),spawnWaste:(species,position)=>spawnRaisingWaste(actor.cageDefinitionIndex,species,position,actor.cageInstanceId)}:null});
         if(result.strollProgress)strollers.add(id);
-        if(result.changed) {writeRaisingNativeProfile(id,result.profile);changed=true;}
+        // A rebirth counts once its egg is written, as the player's own does (rebirthReservation): closing the game
+        // during the show can neither count it twice nor cut the level early.
+        let settled=result.profile;
+        if(result.evolutionStarted&&actor.evolution.target>=0&&actor.evolution.target<8){
+          rebirthReservation=Object.freeze({instanceId:id,cycles:settled.narrowFields['03c']});
+          settled=structuredClone(settled);settled.narrowFields['03c']=raisingNativeProfile(id).narrowFields['03c'];
+        }
+        if(result.changed) {writeRaisingNativeProfile(id,settled);changed=true;}
         // Owner 2026-11-03: a partner fresh out of its egg stays up a while before any night nap.
         if(result.hatched)realtimeWake.set(id,realNowMs()+REALTIME_WAKE_SECONDS*1000);
       if(result.hatched)notifyMilestone({type:'hatch',inTutorial:false});
@@ -1571,10 +1579,16 @@ export function createChampionshipStandaloneApp({
     if(interactiveTutorialInProgress(save.progression.nativeOpening)&&save.gameplayRng===null)
       throw new Error("INTERACTIVE_TUTORIAL_RNG_REQUIRED");
     const { document } = deserializeRaisingHomeSaveR2(save.raisingHome);
-    const snapshot = restoreRaisingHomeSnapshotR2(document, { sessionId });
+    const stored = restoreRaisingHomeSnapshotR2(document, { sessionId });
+    // Owner 2026-12-27: a player who lost the first partner (it aged out, collapsed or was released before that was
+    // refused) gets it back. The save kept its record, level and stars; it stands on the ranch again, healthy.
+    const returned = realtime && save.creature?.nativeProfile && !interactiveTutorialInProgress(save.progression.nativeOpening)
+      ? stageRaisingResidentReturn(stored, save.creature.creatureId) : null;
+    const snapshot = returned ?? stored;
+    const firstPartner = returned ? { ...save.creature, nativeProfile: recoveredPartnerProfile(save.creature.nativeProfile) } : save.creature;
     for(const entry of snapshot.residents){const index=entry?.nativeProfile?.fields?.['000']??Number(entry?.speciesId?.replace(/^championship:creature:/,'').replace(/^species-/,''));if(getProductExtension(index))requirePlayableProductExtension(index);}
     const sources = {
-      creature: snapshot.residents.some((entry) => entry.residentId === save.creature.creatureId) ? save.creature : null,
+      creature: snapshot.residents.some((entry) => entry.residentId === firstPartner.creatureId) ? firstPartner : null,
       residents: snapshot.residents,
       collection: save.raising?.collection ?? [],
       assignments: save.raising?.assignments ?? {},
@@ -1589,7 +1603,7 @@ export function createChampionshipStandaloneApp({
     });
     const rng = save.gameplayRng === null ? null : restoreChannelRng(save.gameplayRng);
     const huntHistory = restoreNativeHuntPersistentSave(save.huntHistory);
-    return { snapshot, identity, production, rng, huntHistory };
+    return { snapshot, identity, production, rng, huntHistory, creature: firstPartner, firstPartnerReturned: returned !== null };
   }
 
   // ---- Sync Level (OWNER_APPROVED_ADAPTATION 2026-11-09) -----------------
@@ -2625,9 +2639,14 @@ export function createChampionshipStandaloneApp({
   function fusionLineOf(baseId,fodderSpecies){
     return fusionLineBetweenSpecies(fusionSpeciesOf(baseId),fodderSpecies);
   }
-  /** Why a saved partner cannot be fodder (the main partner, which is also the starter egg, never is; locked partners are protected). */
+  /**
+   * The partner the game began with. It never leaves the player (Owner 2026-12-27): not as fusion material, not by a
+   * release, not by age or a collapse. It may turn back into an egg; it stays the same individual.
+   */
+  function isFirstPartner(instanceId){return Boolean(instanceId)&&instanceId===creature?.creatureId;}
+  /** Why a saved partner cannot be fodder (the first partner never is; locked partners are protected). */
   function fusionHomeFodderRefusal(instanceId){
-    if(instanceId===creature?.creatureId)return 'FUSION_ACTIVE_PARTNER';
+    if(isFirstPartner(instanceId))return 'FUSION_ACTIVE_PARTNER';
     if(!raising?.collection?.some(entry=>entry.instanceId===instanceId))return 'FUSION_UNKNOWN_PARTNER';
     if(isPartnerLocked(syncLevels,instanceId))return 'FUSION_LOCKED';
     return null;
@@ -2766,7 +2785,7 @@ export function createChampionshipStandaloneApp({
 
   function requestFromSavedGame(saved,candidate) {
     return {
-      ...saved.progression,friendsPlaytest:saved.flags.friendsPlaytest??null,onlineBindReward:saved.flags.onlineBindReward??null,saveId:saved.flags.saveId??null,snapshot:candidate.snapshot,creature:saved.creature,sessionId,
+      ...saved.progression,friendsPlaytest:saved.flags.friendsPlaytest??null,onlineBindReward:saved.flags.onlineBindReward??null,saveId:saved.flags.saveId??null,snapshot:candidate.snapshot,creature:candidate.creature,sessionId,
       raising:candidate.production,shop:saved.shop,cageEdit:saved.cageEdit,battleEconomy:saved.battleEconomy,
       instanceIdentity:candidate.identity,gameplayRng:saved.gameplayRng,huntHistory:saved.huntHistory
     };
@@ -3076,7 +3095,7 @@ export function createChampionshipStandaloneApp({
   }
 
   function applySavedGameData(saved,candidate,{tutorialBoundary=false}={}) {
-    creature = Object.freeze({ ...saved.creature });
+    creature = Object.freeze({ ...candidate.creature });
     revision = saved.progression.revision ?? 0;
     interactionCount = saved.progression.interactionCount ?? 0;
     tamerRankValue = normalizeTamerRank(saved.progression.tamerRank);
@@ -3142,6 +3161,16 @@ export function createChampionshipStandaloneApp({
     // At load, once the foods and partners stand on the ranch, so a save written before the first ranch frame already
     // holds the time the game was closed.
     if (realtime) catchUpRanch(realNowMs(), { loaded: true });
+    if (candidate.firstPartnerReturned) {
+      const id=creature.creatureId,speciesIndex=creature.nativeProfile.fields['000'];
+      if(normalizeSyncLevels(syncState()).partners[id])syncLevels=reconcileSyncRebirth(syncState(),id,
+        Math.max(0,((creature.nativeProfile.narrowFields?.['03c']??0)<<24)>>24),{preserveLevel:true});
+      const kept=syncLevelOf(id);
+      raisingLifecycleMessage=Object.freeze({kind:'RETURNED',instanceId:id,target:speciesIndex,partnerName:partnerName(id),speciesIndex,
+        speciesId:`championship:creature:species-${String(speciesIndex).padStart(3,'0')}`,cause:null,protectedRebirth:false,
+        firstPartner:true,preservedLevel:kept.level,preservedStar:kept.star});
+      savePort.markDirty();
+    }
     selectedDatabaseSpeciesIndex = null;
     resetExpedition();
   }
@@ -3636,8 +3665,10 @@ export function createChampionshipStandaloneApp({
         if(result.evolved)settleCatalystReservation(id);
         if(result.evolved){const event=result.event;
           let preservedLevel=null,preservedStar=null;
-          if(event.target<8&&event.protectedRebirth){
-            // New-Player Protection rebirth preserves 100% Sync Level & Stars while syncing the native rebirth counter.
+          // The first partner keeps its level at every rebirth the player did not choose (Owner 2026-12-27).
+          const keepsLevel=event.target<8&&(Boolean(event.protectedRebirth)||(isFirstPartner(id)&&event.departureCause!=='PLAYER_REBIRTH'));
+          if(keepsLevel){
+            // The Sync Level and stars stay whole while the native rebirth counter is taken over.
             const rebornCycles=Math.max(0,((result.profile.narrowFields?.['03c']??0)<<24)>>24);
             syncLevels=reconcileSyncRebirth(syncState(),id,rebornCycles,{preserveLevel:true});
             const kept=syncOf(syncLevels,id);
@@ -3647,7 +3678,7 @@ export function createChampionshipStandaloneApp({
             partnerName:departedName,speciesIndex:event.oldSpecies,
             speciesId:`championship:creature:species-${String(event.oldSpecies).padStart(3,'0')}`,
             cause:event.target<8?(event.departureCause??'LIFETIME_END'):null,
-            protectedRebirth:event.target<8?Boolean(event.protectedRebirth):false,
+            protectedRebirth:keepsLevel,firstPartner:isFirstPartner(id),
             preservedLevel,preservedStar,
             // Display only: the persistent stats before and after the form write, plus open-evolution causal summary.
             oldSpecies:event.oldSpecies,stats:evolutionStatChange(profileBefore,result.profile),
@@ -4739,7 +4770,8 @@ export function createChampionshipStandaloneApp({
           const gradeObj = huntGrades.get(entry.wildId) ?? null;
           const grade = gradeObj?.grade ?? null;
           const instinct = huntInstincts.get(entry.wildId) ?? 'NORMAL';
-          const isNewSpecies = Boolean(entry.speciesId) && !registeredSet.has(entry.speciesId);
+          // The Dex lists species by number. An unknown one counts as new, so the one-tap fusion keeps it.
+          const isNewSpecies = !registeredSet.has(speciesIdx);
           const key = `card:${entry.wildId}`;
           const locked = lockedWildSet.has(entry.wildId);
           const isStagedBase = stagedBaseKeys.has(key);
@@ -4748,7 +4780,11 @@ export function createChampionshipStandaloneApp({
             && fusionLineBetweenSpecies(other.nativeProfile?.fields?.['000'], speciesIdx) > 0);
           const canFuse = !locked && !isStagedBase && (basesFor(speciesIdx).length > 0 || hasCardLineMate);
           const canRelease = !locked && !isStagedBase;
-          const safeAutoFuse = Boolean(quickFuseBase && !locked && !isStagedBase && !isNewSpecies && grade !== "S" && grade !== "UR" && instinct === "NORMAL");
+          // One tap, no question and no way back: a catch the player named, or one better than every partner of its line at
+          // home, stays as well.
+          const plainDuplicate = !entry.displayName
+            && !gradeBeatsAll(grade, basesFor(speciesIdx).map((home) => partnerGradeOf(syncLevels, home.instanceId)?.grade ?? null));
+          const safeAutoFuse = Boolean(quickFuseBase && plainDuplicate && !locked && !isStagedBase && !isNewSpecies && grade !== "S" && grade !== "UR" && instinct === "NORMAL");
           const sync = syncOf(staged.state, key);
           return Object.freeze({
             key, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,
@@ -4776,11 +4812,11 @@ export function createChampionshipStandaloneApp({
             displayName: entry.displayName ?? speciesDisplayName(entry.speciesId),
             grade: partnerGradeOf(syncLevels, entry.instanceId)?.grade ?? null,
             level: sync.level, star: sync.star, starPoints: sync.starPoints, starNeed: sync.starNeed, cap: sync.cap,
-            locked, isStagedBase, refusal,
+            locked, isStagedBase, refusal, isFirstPartner: isFirstPartner(entry.instanceId),
             fusionGain: staged.gains.get(entry.instanceId) ?? null,
             // A partner already promised fused EXP or locked stays: it can be neither released nor fused away.
             canFuse: !isStagedBase && refusal === null && (basesFor(speciesIdx, entry.instanceId).length > 0 || hasCardLineMate),
-            canRelease: !isStagedBase && !locked
+            canRelease: !isStagedBase && !locked && !isFirstPartner(entry.instanceId)
           });
         })
       ];

@@ -52,6 +52,7 @@ import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
 import { databaseHeroPortrait, databaseHeroFace, databaseHeroHead } from '../presentation/databaseHeroPortraits.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE, relayMove, relayEffectStyle, relayMoveElement, equippedArenaPassiveSkillII } from '../modes/dataArena/dataArenaRelay.js';
+import { kitCombo, suggestedKit } from "../modes/dataArena/dataArenaChain.js";
 import { relayOwnMoveInfo, relayBasicRecord, relayOwnUltimateStandIn } from '../modes/dataArena/dataArenaRelayKits.js';
 import { battleMoveName } from '../text/battleMoveNames.js';
 import { dataArenaMoveElement } from '../presentation/dataArena/dataArenaElementFx.js';
@@ -1503,11 +1504,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const effCode = mu?.effectiveness ?? 'NEUTRAL';
       const inRange = mu ? mu.inRange : true;
       const hudState = snap.relay?.moveStates?.[slot] ?? "";
-      const value = `${cool}|${move.ready ? 1 : 0}|${kit.energy >= move.energy ? 1 : 0}|${kit.casting === move.id ? 1 : 0}|${effCode}|${inRange ? 1 : 0}|${hudState}`;
+      // 3v3: while a combo is open, the one key that carries it on is lit (never two at once, and none once a move waits to go).
+      const link = gameMode === 'RELAY' && snap.relay?.comboSlot === slot && !snap.relay.moveStates?.includes("QUEUED");
+      const value = `${cool}|${move.ready ? 1 : 0}|${kit.energy >= move.energy ? 1 : 0}|${kit.casting === move.id ? 1 : 0}|${effCode}|${inRange ? 1 : 0}|${link && hudState !== "QUEUED" ? "LINK" : hudState}`;
       const apply = (node, v) => {
         const [c, ready, energy, casting, eff, rng, hs] = v.split("|");
         // Trial: a called move shows it is waiting to go; a target behind cover reads as blocked, not out of range.
         node.classList.toggle("is-queued", hs === "QUEUED");
+        node.classList.toggle("is-link", hs === "LINK");
+        if (hs === "LINK") node.setAttribute("aria-current", "true"); else node.removeAttribute("aria-current");
         node.classList.toggle("is-blocked", hs === "SIGHT" || hs === "SPENT");
         setCool(node, c);
         node.classList.toggle("is-cooling", Number(c) > 0);
@@ -1522,9 +1527,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           effEl.textContent = eff === "SUPER" ? t("relay.eff.SUPER") : eff === "RESIST" ? t("relay.eff.RESIST") : "";
         }
         const rangeEl = node.querySelector(".da-slot__range");
-        if (rangeEl) rangeEl.textContent = hs === "QUEUED" ? t("relay.state.QUEUED") : hs === "SIGHT" ? t("relay.state.SIGHT") : hs === "SPENT" ? t("btn.spent")
+        if (rangeEl) rangeEl.textContent = hs === "QUEUED" ? t("relay.state.QUEUED") : hs === "LINK" ? t("relay.combo") : hs === "SIGHT" ? t("relay.state.SIGHT") : hs === "SPENT" ? t("btn.spent")
           : gameMode === "RELAY" && rng === "0" ? t("relay.eff.OOR") : "";
-        if (effEl && rangeEl && (rng === "0" || hs === "QUEUED" || hs === "SIGHT" || hs === "SPENT")) effEl.textContent = ""; // one clean bottom badge (OOR beats matchup to prevent crowding)
+        if (effEl && rangeEl && (rng === "0" || hs === "QUEUED" || hs === "LINK" || hs === "SIGHT" || hs === "SPENT")) effEl.textContent = ""; // one clean bottom badge (OOR beats matchup to prevent crowding)
       };
       if (hudRefs.slots[slot]) put(`slot${slot}`, hudRefs.slots[slot], apply, value);
       if (touchActive && skillButtons[slot]) put(`tslot${slot}`, skillButtons[slot], apply, value);
@@ -2766,7 +2771,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const relayBurstPlans = gameMode === "RELAY" ? Object.fromEntries(relayTeamIds(partnerId, relayReserveId, relayThirdId).map(id => [id, relayBurstPlanOf(id)]).filter(([, plan]) => plan !== undefined)) : {};
     // A Journey zone stage carries no contract: it pays its own stars and prizes.
     // A sponsor contract armed in the battle menu takes its stake as a tournament or relay starts (AWAKENING_OVERDRIVE_20261109).
-    const makeConfig = (rivalBoostPercent) => ({ seed: matchSeed, partnerId, quality, mode: gameMode,
+    // `fullRival`: a fight with a stake on it meets the rival at full strength, so a contract stays a real bet.
+    const makeConfig = (rivalBoostPercent, fullRival = rivalBoostPercent > 0) => ({ seed: matchSeed, partnerId, quality, mode: gameMode,
       controlMode: (typeof spectatorMode !== "undefined" && spectatorMode) ? "AUTO" : (gameMode === "RELAY" && typeof controlModePref !== "undefined" ? controlModePref : "MANUAL"),
       // The rank-led band is for the trial rules; the classic relay keeps its old "normal".
       aiDifficulty: gameMode === "RELAY" ? (aiDifficultyPref = typeof relayTrial !== "undefined" && relayTrial ? arenaAiDifficulty() : "normal") : "normal",
@@ -2782,14 +2788,19 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relayFilms: typeof relayTrial !== "undefined" && relayTrial,
       relayPlayerSide: (typeof relaySidePin !== "undefined" && relaySidePin) || (((matchSeed >>> 5) & 1) ? "left" : "right"), relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign), relayMechanic: campaign?.mechanic ?? null,
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
-      relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
+      // A gatekeeper and a fight with a stake keep the full rival (Owner 2026-12-28 and 2026-11-10).
+      relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf(fullRival || Boolean(campaign && !campaign.rivalRules)) : null,
       relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {},
-      relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null}:{}),
+      relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null,
+      // A main-line stage plays by its own rules, not by the player's rank (Owner 2026-12-28); the player's own auto
+      // fighter keeps the pace of the rank. An overclocked stage pays crystals for a hard fight, so it stays one.
+      ...(fullRival ? { relayRivalEase: "none" }
+        : campaign?.rivalRules && typeof relayTrial !== "undefined" && relayTrial ? { ...campaign.rivalRules, relayAutoDifficulty: aiDifficultyPref } : {})}:{}),
       // The other player's three stand as the rivals; both devices play the same rules, field and ends.
       ...(netMatch ? { moveSystem: "v2", relayRules: "pb", portrait: false, relayPlayerSide: netMatch.seat ? "right" : "left", relayRivalDraftResult: null, relayRivalRaising: null,
         relayRemote: { team: netMatch.team, host: netMatch.seat === 0 } } : {}) });
-    const makeSim = (rivalBoostPercent) => {
-      const cfg = makeConfig(rivalBoostPercent);
+    const makeSim = (rivalBoostPercent, fullRival) => {
+      const cfg = makeConfig(rivalBoostPercent, fullRival);
       if (typeof replayConfig !== "undefined") replayConfig = cfg;
       return createDataArenaSimulation(cfg);
     };
@@ -2808,10 +2819,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       // Arena rivals are a fixed bracket built tougher than any seat, so the sponsor keeps plain odds here; the stake
       // cap and the daily limit still hold (Owner 2026-11-10).
       staked = sponsor.begin({});
-      if (staked?.ok && staked.foeBoostPercent > 0) {
-        sim = makeSim(staked.foeBoostPercent);
+      if (staked?.ok && (staked.foeBoostPercent > 0 || gameMode === "RELAY")) {
+        sim = makeSim(staked.foeBoostPercent ?? 0, true);
         if (typeof replayRecorder !== "undefined" && typeof createRelayReplayRecorder === "function") {
-          replayRecorder = gameMode === "RELAY" ? createRelayReplayRecorder(makeConfig(staked.foeBoostPercent)) : null;
+          replayRecorder = gameMode === "RELAY" ? createRelayReplayRecorder(makeConfig(staked.foeBoostPercent ?? 0, true)) : null;
         }
       }
     }
@@ -3570,6 +3581,25 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       line.append(el("span", "", `${move.energy} TP`), ...(move.cooldown ? [el("span", "", `${move.cooldown}s`)] : []));
       return line;
     }
+    const bestKits = new Map(); // working one out takes a few milliseconds
+    const ownKits = new Map(); // what the player had before the suggested one, to go back to
+    /** The combo these moves play, as their pictures in the order to press, and one tap to set up the best one (or to go back). */
+    function comboLine(id, moves) {
+      const line = el("div", "da-combo"), order = kitCombo(moves);
+      if (!bestKits.has(id)) bestKits.set(id, relayKit(id, suggestedKit(RELAY_LOADOUTS[id], { size: kitSizeUi(), element: relayPartner(id)?.element10 ?? null }), kitSizeUi()).moves);
+      const best = bestKits.get(id);
+      const route = el("span", "da-combo__route");
+      route.append(el("span", "da-combo__label", t(order.length ? "relay.combo" : "relay.combo.none")));
+      order.forEach((slot, i) => { if (i) route.append(el("span", "da-combo__then", "▸")); const icon = arenaMoveIcon(moves[slot]), key = el("span", "da-combo__key", icon.length ? "" : moveName(moves[slot])); key.append(...icon); route.append(key); });
+      if (order.length) route.setAttribute("role", "img"), route.setAttribute("aria-label", `${t("relay.combo")} ${order.map((slot) => moveName(moves[slot])).join(" → ")}`);
+      line.append(route);
+      const isBest = best.every((moveId, slot) => moves[slot] === moveId), back = isBest ? ownKits.get(id) : null;
+      if (!isBest || back) line.append(button("da-btn da-combo__set", t(back ? "relay.combo.undo" : "relay.combo.set"), () => {
+        if (back) ownKits.delete(id); else ownKits.set(id, [...moves]);
+        relayLoadouts[id] = [...(back ?? best)]; records.setRelayLoadout(id, relayLoadouts[id]); openChips = null; tick(); refresh();
+      }, signal));
+      return line;
+    }
     /** Relay loadout: three tappable skill slots and the power move; a slot opens its choices as chips. */
     function skillChips(id) {
       const selected = arenaKit(id, relayLoadouts[id], kitSizeUi());
@@ -3597,6 +3627,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       ult.append(el("span", "da-skill__key", kitKey(touchActive, "ult")), ...ultElTag, ...arenaMoveIcon(selected.ultimate), el("strong", "da-skill__name", moveName(selected.ultimate)), ...(specialRecord(selected.ultimate) !== null && !bossStage ? [] : [cost({ energy: DATA_ARENA_RELAY.ultimateTp })]));
       slots.appendChild(ult);
       wrap.appendChild(slots);
+      if (relayTrial) wrap.appendChild(comboLine(id, selected.moves));
       const [openId, openSlot] = (openChips ?? "").split(":");
       if (openId === id) {
         const slot = Number(openSlot);

@@ -605,6 +605,7 @@ test("Batch 8 Hunt Result trophy-card view renders harvest summary, safe auto-fu
   // Clicking Safe Quick Fuse invokes autoFuseSafeHuntCatches
   autoFuseBtn.click();
   assert.deepEqual(calls.at(-1), ["autoFuse"]);
+  assert.equal(root.querySelector(".cm-vs2-footer").inert, true, "a second tap must not reach the key that slides into its place");
 
   // Streamlined Trophy Cards have 1-tap Lock buttons (no duplicate per-card fuse/release spam)
   const lockBtns = root.querySelectorAll("[data-card-lock]");
@@ -646,6 +647,7 @@ test("Batch 8 app-level starting capacity is 60 G and all 5 authored locales car
     "HUNT_RESULT_FUSED_COUNT", "HUNT_RESULT_STAT_CATCHES", "HUNT_RESULT_STAT_BITS", "HUNT_RESULT_STAT_TAMER_EXP",
     "HUNT_RESULT_AUTO_FUSE", "HUNT_RESULT_AUTO_FUSE_NOTE", "HUNT_RESULT_DIRECT_FUSE", "HUNT_RESULT_DIRECT_RELEASE",
     "HUNT_RESULT_QUICK_FUSE_HINT", "HUNT_RESULT_NEW_SPECIES", "HUNT_RESULT_RENAME_OPEN", "HUNT_RESULT_RENAME_CLOSE",
+    "FIRST_PARTNER_STAYS", "DEPARTURE_KICKER_FIRST", "DEPARTURE_NOTE_FIRST",
     "HUNT_RESULT_HOME_TOGGLE", "HUNT_RESULT_ALL_HANDLED", "HUNT_RESULT_HUNT_AGAIN", "HUNT_RESULT_RANCH_OVER"
   ];
   for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {

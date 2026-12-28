@@ -17,13 +17,15 @@ const ONCE = new Set(["contact-splinters", "cut-flash", "wind-shards", "cast-cur
   "triple-scar", "wing-rising", "wing-falling", "heel-high", "heel-low", "vanish-smoke", "slam-dust", "impact", "hit", "claw", "burst", "speed-wake",
   "speed-breaker", "sonic-impact", "sonic-pressure-wave", "sonic-rattling-stones", "shock", "bounce", "fault", "split-pod", "coil-back", "coil-front",
   "soil-sprout", "amber-cloud", "mint-cloud", "vapor", "smoke", "mire-splash", "fireball", "blast-smoke", "impact-flash", "embers", "scorch", "muzzle-flash",
-  "punch", "palm", "rake", "rake-b", "eye-fire", "jaws-snap-upper", "jaws-snap-lower"]);
+  "punch", "palm", "rake", "rake-b", "eye-fire", "jaws-snap-upper", "jaws-snap-lower",
+  "steel-raise", "steel-sweep", "steel-clang", "water-raise", "water-sweep", "water-splash", "wings-open", "wing-beat", "wing-gust", "orb-grow", "wrath-blast",
+  "gape-rear", "gape-front", "snap-rear", "snap-front", "rime-bloom", "flip-heel", "mach-hit"]);
 // The two all-white frames of a bite would cover the foe as one flat block once they take the move's colour.
 const STEPS = { "jaws-snap-upper": [0, 1, 2, 3, 4, 5, 5, 8, 9, 9], "jaws-snap-lower": [0, 1, 2, 3, 4, 5, 5, 8, 9, 9] };
 const PHASES = { shot: "projectile", self: "release" };
 
 const packOf = part => part.slice(0, part.indexOf("/"));
-const layersOf = move => Object.entries(move).filter(([key]) => key !== "boost" && Array.isArray(move[key])).flatMap(([, layers]) => layers);
+export const layersOf = move => Object.entries(move).filter(([key]) => key !== "boost" && Array.isArray(move[key])).flatMap(([, layers]) => layers);
 
 /** Extra sheets a move draws with here, on top of its own pack. */
 export const READABLE_PACKS = Object.freeze({ ...Object.fromEntries(Object.entries(MOVE_SHOWS).map(([id, move]) => [id, move.packs ?? Object.freeze([])])),
@@ -56,7 +58,8 @@ export function readablePart(id, part) {
 /** The older script's contact pictures stay this much longer. */
 export const readableSlow = id => READABLE_MOVES[id]?.slow ?? 1;
 
-export function createReadableEffects(live) {
+/** `table`: the 3v3 table with its shows, or another table of the same rows (the normal battle's: battleFx/autoMoveShowRows.js). */
+export function createReadableEffects(live, table = READABLE_MOVES) {
   const body = (point, foot = null) => point && { x: point.waistX ?? point.x, y: point.waistY ?? point.y, foot: foot ?? point.footY ?? point.y + 34 };
   const put = (g, sheet, clip, t, x, y, o) => {
     g.part?.(sheet, clip, clamp(t, 0, .999), x, y, o);
@@ -71,7 +74,7 @@ export function createReadableEffects(live) {
     }
     if (o.still != null) return [name, o.still];
     if (STEPS[name]) return [name, (STEPS[name][Math.floor(clamp(age / life, 0, .999) * 10)] + .5) / 10];
-    return [name, ONCE.has(name) && !o.loop ? age / life : (age / (o.loop ?? .55) + i * .37) % 1];
+    return [name, (ONCE.has(name) || o.once) && !o.loop ? age / life : (age / (o.loop ?? .55) + i * .37) % 1];
   };
   // Where a straight shot ends: at the foe when the aim crosses it, otherwise at its range.
   const reach = (from, foe, angle, range) => {
@@ -138,7 +141,7 @@ export function createReadableEffects(live) {
       if (left && (o.aim || o.face)) turn = -turn;
       if (o.aim) { turn += left ? aim - Math.PI : aim; if (left) flip = -1; } else if (o.face && left) flip = -1;
       turn += (o.turn ?? 0) * u;
-      const [clip, t] = frame(name, o, u, each, i), once = ONCE.has(name) || name.includes("*");
+      const [clip, t] = frame(name, o, u, each, i), once = ONCE.has(name) || o.once || name.includes("*");
       const scale = size * mix(.4, 1, pop) * mix(1, o.grow ?? 1, q), mirror = o.alt && (index + i) % 2 ? -1 : 1;
       put(g, sheet, clip, t, x, y, { scaleX: scale * (o.sx ?? 1), scaleY: scale * (o.sy ?? 1) * mirror * (o.open ? clamp(u / o.open, .12) : 1), flip, rotation: turn,
         tint: o.tint ?? 0xffffff, alpha: (o.a ?? 1) * (once ? 1 : clamp((1 - q) / .14)), layer: under ? "under" : "top" });
@@ -146,15 +149,16 @@ export function createReadableEffects(live) {
   }
   const span = (layers, least) => Math.max(least, ...layers.map(([, , o]) => o?.to ?? 0));
   const paint = {
-    cast: layers => ({ follow, foe, x, y, angle = 0, windup = .3 }) => live(windup + .02, (h, t, dt, g) => {
-      const from = follow ? body(follow()) : body({ x, y }); if (!from) return;
+    cast: (layers, move) => ({ follow, foe, x, y, angle = 0, windup = .3 }) => live(windup + .02, (h, t, dt, g) => {
+      const from = follow ? body(follow()) : body({ x, y }); if (!from || (move.keep && h.age >= windup)) return;
       const ends = { from, foe: body(foe?.()) };
       for (const row of layers) layer(g, row, h.age, windup + .02, ends, angle, 0);
     }),
-    release: (layers, move) => ({ follow, foe, x, y, angle = 0 }) => { const life = span(layers, move.life ?? .4); live(life, (h, t, dt, g) => {
-      const from = follow ? body(follow()) : body({ x, y }); if (!from) return;
+    release: (layers, move) => ({ follow, foe, x, y, angle = 0 }) => { const life = span(layers, move.life ?? .4); let last = null; live(life, (h, t, dt, g) => {
+      // `keep`: a tail swings on to its end, also when the blow has already ended the action.
+      const now = follow ? follow() : { x, y }, from = body(now) ?? (move.keep ? last ?? body({ x, y }) : null); if (!from) { if (last) h.age = h.life; return; } last = from; // a dash that is over stays over
       const ends = { from, foe: body(foe?.()) };
-      for (const row of layers) layer(g, row, h.age, life, ends, angle, 0);
+      for (const row of layers) layer(g, row, h.age, life, ends, now?.aim ?? angle, 0); // `aim`: a body that dives turns its picture with it
     }); },
     projectile: layers => { let count = 0; return ({ follow, angle = 0, life }) => { const index = count++; let start = null; live(life, (h, t, dt, g) => {
       const p = follow(); if (!p) { h.age = h.life; return; }
@@ -185,8 +189,8 @@ export function createReadableEffects(live) {
   };
   const nothing = () => {};
   // Moves with several shows draw their own wind-up and release (dataArenaMoveVariants.js).
-  const shows = Object.fromEntries(Object.entries(createMoveShowEffects(live)).map(([id, script]) => [id, Object.freeze({ script, added: new Set(script.plus ?? []), solo: false })]));
-  return Object.assign(shows, Object.fromEntries(Object.entries(READABLE_MOVES).filter(([id]) => !shows[id]).map(([id, move]) => {
+  const shows = table !== READABLE_MOVES ? {} : Object.fromEntries(Object.entries(createMoveShowEffects(live)).map(([id, script]) => [id, Object.freeze({ script, added: new Set(script.plus ?? []), solo: false })]));
+  return Object.assign(shows, Object.fromEntries(Object.entries(table).filter(([id]) => !shows[id]).map(([id, move]) => {
     const solo = Boolean(move.solo), script = {}, added = new Set();
     if (solo) Object.assign(script, { cast: nothing, release: nothing, projectile: nothing, hit: nothing, beam: () => true });
     // `self` is the whole picture of a gain on the caster's own body, so the older gain does not play under it.

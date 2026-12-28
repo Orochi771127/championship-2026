@@ -11,8 +11,9 @@ permissions:
 jobs:
   deterministic-tests:
     runs-on: ubuntu-latest
-    # The suite takes 7.5 to 9 minutes on a hosted runner; 10 cancelled main after PR 565.
-    timeout-minutes: 20
+    # The tests alone take 11 to 18 minutes, depending on the hosted runner; 20 for the whole job
+    # stopped four runs on 2026-12-28 in the last step, with every test passed.
+    timeout-minutes: 35
 
     steps:
       - name: Check out repository

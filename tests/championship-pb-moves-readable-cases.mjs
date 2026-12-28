@@ -19,7 +19,7 @@ const pack = (name) => { if (!packs.has(name)) packs.set(name, JSON.parse(fs.rea
 const clipsOf = (part) => { const [name, clip] = part.split("/"); return (clip.includes("*") ? ["start", "loop", "end"].map((stage) => clip.replace("*", stage)) : [clip]).map((each) => [name, each]); };
 const rowsOf = (move) => Object.entries(move).filter(([, rows]) => Array.isArray(rows)).flatMap(([, rows]) => rows);
 const OPTIONS = new Set(["at", "on", "f", "q", "qs", "x", "y", "r0", "r1", "flat", "spin", "phase", "radial", "front", "n", "gap", "each", "fan", "go", "up", "fall", "land", "aim", "face", "alt",
-  "from", "to", "pop", "grow", "loop", "still", "open", "under", "tint", "a", "rot", "turn", "sx", "sy", "beam", "bare", "range", "jet", "tile", "path", "wave", "only", "not", "of", "final"]);
+  "from", "to", "pop", "grow", "loop", "still", "open", "under", "tint", "a", "rot", "turn", "sx", "sy", "beam", "bare", "range", "jet", "tile", "path", "wave", "once", "only", "not", "of", "final"]);
 
 test("every row names a catalogued move, a drawn part that exists and options the painter knows", () => {
   const known = new Set(PB324_MOVES.map((move) => move.id)), problems = [];
@@ -55,7 +55,8 @@ test("a move that was already good has no row, and without a row nothing about i
   assert.ok(!rows.has("pb-060"), "火流星雨: 「之前的比較好」");
   const untouched = PB324_MOVES.map((move) => move.id).filter((id) => !rows.has(id));
   assert.equal(untouched.length, PB324_MOVES.length - rows.size);
-  assert.ok(untouched.length > rows.size * 2, "most moves keep the look they had");
+  // Two in three until 2026-12-28, when the Owner had the moves redrawn whose name could not be seen.
+  assert.ok(untouched.length > rows.size, "most moves keep the look they had");
   for (const id of untouched) {
     assert.equal(readablePart(id, draw), draw, id);
     assert.equal(readableSlow(id), 1, id);
@@ -106,6 +107,25 @@ test("凝視光束 opens an eye over the caster and the eye fires a beam that re
   const beam = drawn.filter((part) => part.name === "kit-beam");
   assert.ok(beam.some((part) => part.clip.startsWith("impact-") && Math.abs(part.x - 360) < 2 && Math.abs(part.y - 200) < 2), "it ends on the foe");
   assert.ok(beam.some((part) => part.clip.startsWith("muzzle-") && part.y < 170), "it starts at the eye");
+});
+
+test("the drops of 吸血蟲落 leave the struck foe and reach the caster", () => {
+  const { effects, drawn, play } = stage();
+  effects["pb-161"].script.hit({ x: 360, y: 200, groundY: 236, angle: 0, follow: foe, caster, hitIndex: 0 });
+  play(0.6);
+  const xs = drawn.filter((part) => part.clip === "vital-drop").map((part) => part.x);
+  assert.ok(xs[0] > 340, "the first drop starts on the foe");
+  assert.ok(Math.min(...xs) < 220, "the drops reach the caster");
+});
+
+test("a dash that is over takes its picture along: the next dash starts clean", () => {
+  for (const id of ["pb-059", "pb-124", "pb-220", "pb-289"]) {
+    const { effects, drawn, play } = stage(); let dashing = true;
+    effects[id].script.release({ x: 200, y: 200, follow: () => (dashing ? caster() : null), foe, angle: 0 });
+    play(0.2); assert.ok(drawn.length, id); dashing = false; play(0.05);
+    drawn.length = 0; dashing = true; play(0.3);
+    assert.equal(drawn.length, 0, `${id} came back on the next dash`);
+  }
 });
 
 test("a phase replaces the older one, adds to it, or stands alone", () => {

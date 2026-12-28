@@ -1,0 +1,630 @@
+{
+ "auto-32": [
+  "brass-gong",
+  "holy-bell"
+ ],
+ "auto-34": [
+  "burning-moon",
+  "fire-walls",
+  "water-ball"
+ ],
+ "auto-36": [
+  "flight",
+  "foliage",
+  "seeds"
+ ],
+ "auto-38": [
+  "crescent-horn",
+  "moss-trap"
+ ],
+ "auto-40": [
+  "dream-eater",
+  "light-window"
+ ],
+ "auto-42": [
+  "kit-fist",
+  "kit-frost",
+  "wraith"
+ ],
+ "auto-44": [
+  "seeds",
+  "shadow-curtain"
+ ],
+ "auto-46": [
+  "flower-wheel",
+  "lotus-dew",
+  "petals"
+ ],
+ "auto-48": [
+  "water-ball"
+ ],
+ "auto-50": [
+  "burning-moon",
+  "fire-phoenix",
+  "forge"
+ ],
+ "auto-52": [
+  "star-bear",
+  "water-ball"
+ ],
+ "auto-54": [
+  "burning-moon",
+  "fire-walls"
+ ],
+ "auto-56": [
+  "light-window",
+  "low-sun"
+ ],
+ "auto-58": [
+  "moon-phases",
+  "shadow-curtain",
+  "silver-moon"
+ ],
+ "auto-60": [
+  "fire-phoenix",
+  "sun-grip"
+ ],
+ "auto-63": [
+  "burrow",
+  "kit-claw"
+ ],
+ "auto-70": [
+  "motion-ink",
+  "stone-wolf"
+ ],
+ "auto-71": [
+  "azure-glove"
+ ],
+ "auto-76": [
+  "ice-wave"
+ ],
+ "auto-79": [
+  "alloy-mill"
+ ],
+ "auto-95": [
+  "avalanche",
+  "burning-moon",
+  "forge"
+ ],
+ "auto-101": [
+  "fire-brush"
+ ],
+ "auto-102": [
+  "foliage",
+  "normal-ink",
+  "seeds"
+ ],
+ "auto-109": [
+  "beat-wings",
+  "fae-prism"
+ ],
+ "auto-118": [
+  "kit-claw",
+  "sky-talon",
+  "wind",
+  "wind-mill"
+ ],
+ "auto-120": [
+  "feather-drill"
+ ],
+ "auto-132": [
+  "fire-phoenix",
+  "kit-hand"
+ ],
+ "auto-133": [
+  "corona-wheel",
+  "fire-phoenix",
+  "forge"
+ ],
+ "auto-136": [
+  "kit-claw",
+  "moon-phases"
+ ],
+ "auto-137": [
+  "tide-pearl"
+ ],
+ "auto-141": [
+  "flame-talon",
+  "forge"
+ ],
+ "auto-144": [
+  "nine-lanterns"
+ ],
+ "auto-148": [
+  "fae-prism",
+  "heart-wave",
+  "kit-beam",
+  "psion"
+ ],
+ "auto-152": [
+  "kit-claw",
+  "star-bear",
+  "zipper-pocket"
+ ],
+ "auto-154": [
+  "bomb-alley",
+  "cloak-fist",
+  "fire-phoenix"
+ ],
+ "auto-156": [
+  "fire-phoenix",
+  "fire-scythe"
+ ],
+ "auto-158": [
+  "crystal-boulder",
+  "crystal-hammer"
+ ],
+ "auto-167": [
+  "cloud-rift"
+ ],
+ "auto-175": [
+  "kit-jaws",
+  "motion-ink",
+  "wind"
+ ],
+ "auto-176": [
+  "blood-moon",
+  "circus-hoop"
+ ],
+ "auto-181": [
+  "lance-parade"
+ ],
+ "auto-194": [
+  "fire-phoenix",
+  "forge",
+  "lava-fin"
+ ],
+ "auto-203": [
+  "ink-core"
+ ],
+ "auto-214": [
+  "small-volcano"
+ ],
+ "auto-216": [
+  "spine-range"
+ ],
+ "auto-219": [
+  "frost-lotus",
+  "surf-breaker"
+ ],
+ "auto-232": [
+  "holy-bell",
+  "kit-beam",
+  "psion"
+ ],
+ "auto-244": [
+  "nocturne",
+  "rune-seal"
+ ],
+ "auto-251": [
+  "flight",
+  "wind"
+ ],
+ "auto-252": [
+  "phoenix-egg"
+ ],
+ "auto-257": [
+  "glacier",
+  "under-ice"
+ ],
+ "auto-267": [
+  "fox-mask"
+ ],
+ "auto-278": [
+  "fire-phoenix",
+  "plate-furnace"
+ ],
+ "auto-279": [
+  "rocket-fist"
+ ],
+ "auto-282": [
+  "black-mirror",
+  "four-eyes"
+ ],
+ "auto-283": [
+  "kit-fist",
+  "shadow-arm"
+ ],
+ "auto-290": [
+  "moon-phases",
+  "moon-tide",
+  "normal-ink"
+ ],
+ "auto-291": [
+  "moon-tide",
+  "whale-spout"
+ ],
+ "auto-297": [
+  "fire-phoenix",
+  "magma-tusks",
+  "stone-wolf"
+ ],
+ "auto-302": [
+  "ice-gaol"
+ ],
+ "auto-312": [
+  "blades",
+  "kit-bolt",
+  "storm-eye"
+ ],
+ "auto-315": [
+  "blades",
+  "horn-rod",
+  "kit-bolt",
+  "thunder-horn"
+ ],
+ "auto-320": [
+  "plasma-globe",
+  "thunder-horn",
+  "wolf-shell"
+ ],
+ "auto-325": [
+  "star-net"
+ ],
+ "auto-338": [
+  "fire-phoenix",
+  "fire-walls",
+  "firebird"
+ ],
+ "auto-340": [
+  "acid-stack",
+  "venom-mire"
+ ],
+ "auto-347": [
+  "seeds"
+ ],
+ "auto-352": [
+  "kit-bolt",
+  "thunder-horn",
+  "tidal"
+ ],
+ "auto-355": [
+  "abyss-rift",
+  "candle-circle",
+  "psion"
+ ],
+ "auto-358": [
+  "fire-phoenix",
+  "soul-lantern"
+ ],
+ "auto-361": [
+  "hundred-eyes",
+  "petals"
+ ],
+ "auto-364": [
+  "brass-gong",
+  "kit-bolt",
+  "thunder-drums"
+ ],
+ "auto-368": [
+  "horn-rod",
+  "kit-bolt",
+  "normal-ink",
+  "thunder-horn"
+ ],
+ "auto-374": [
+  "kit-bolt",
+  "thunder-horn"
+ ],
+ "auto-377": [
+  "great-wave"
+ ],
+ "auto-379": [
+  "bamboo-grove",
+  "kit-claw"
+ ],
+ "auto-383": [
+  "ball-mould",
+  "fire-phoenix"
+ ],
+ "auto-385": [
+  "corona-wheel"
+ ],
+ "auto-388": [
+  "shadow-shears"
+ ],
+ "auto-392": [
+  "comet-boar",
+  "nebula-jelly",
+  "star-badge"
+ ],
+ "auto-397": [
+  "blades",
+  "gavel-scale"
+ ],
+ "auto-401": [
+  "blades",
+  "flight",
+  "mirror-ball",
+  "motion-ink"
+ ],
+ "auto-402": [
+  "kit-beam",
+  "mirror-ball",
+  "speaker-wall"
+ ],
+ "auto-404": [
+  "bomb-alley",
+  "pea-pod"
+ ],
+ "auto-408": [
+  "fangs",
+  "kit-frost",
+  "snow-dragon"
+ ],
+ "auto-410": [
+  "kit-bolt",
+  "storm-eye",
+  "turning-tides"
+ ],
+ "auto-414": [
+  "wind-mill"
+ ],
+ "auto-416": [
+  "fire-salvo",
+  "forge"
+ ],
+ "auto-419": [
+  "fire-salvo",
+  "ice-salvo",
+  "silver-moon",
+  "storm-eye"
+ ],
+ "auto-423": [
+  "kit-beam",
+  "toy-fortress"
+ ],
+ "auto-426": [
+  "star-badge"
+ ],
+ "auto-429": [
+  "black-plume"
+ ],
+ "auto-431": [
+  "static-fluff"
+ ],
+ "auto-432": [
+  "fire-salvo",
+  "holy-cross"
+ ],
+ "auto-436": [
+  "holy-cross",
+  "kit-beam",
+  "lily-cannon"
+ ],
+ "auto-438": [
+  "kit-beam",
+  "petals",
+  "spores"
+ ],
+ "auto-442": [
+  "mirror-ball",
+  "moon-phases",
+  "nocturne"
+ ],
+ "auto-448": [
+  "fire-phoenix",
+  "talisman-ribbon"
+ ],
+ "auto-450": [
+  "flame-talon",
+  "kit-claw"
+ ],
+ "auto-453": [
+  "ember-fan",
+  "fire-phoenix",
+  "sky-spear"
+ ],
+ "auto-458": [
+  "kit-fist",
+  "rocks",
+  "stone-egg"
+ ],
+ "auto-459": [
+  "granite",
+  "rocks",
+  "terrain"
+ ],
+ "auto-461": [
+  "circus-hoop"
+ ],
+ "auto-463": [
+  "falling-crown",
+  "holy-bell",
+  "kit-beam"
+ ],
+ "auto-466": [
+  "glacier",
+  "ice-wave",
+  "moon-wheel"
+ ],
+ "auto-469": [
+  "comet-boar"
+ ],
+ "auto-473": [
+  "kit-beam",
+  "nocturne"
+ ],
+ "auto-476": [
+  "frost-lotus"
+ ],
+ "auto-479": [
+  "crystal-hammer",
+  "rime-fangs"
+ ],
+ "auto-482": [
+  "holy-cross",
+  "light-warrant"
+ ],
+ "auto-485": [
+  "kit-claw",
+  "low-sun",
+  "tidal"
+ ],
+ "auto-487": [
+  "conch-horn",
+  "rail-cannon",
+  "storm-eye",
+  "tidal"
+ ],
+ "auto-493": [
+  "dawn-feathers",
+  "kit-beam",
+  "phoenix-egg"
+ ],
+ "auto-497": [
+  "sky-gate"
+ ],
+ "auto-500": [
+  "holy-bell",
+  "undergrowth"
+ ],
+ "auto-504": [
+  "alloy-mill",
+  "five-stars"
+ ],
+ "auto-510": [
+  "fire-salvo",
+  "holy-cross"
+ ],
+ "auto-513": [
+  "star-dial"
+ ],
+ "auto-516": [
+  "fire-phoenix",
+  "sun-roar"
+ ],
+ "auto-519": [
+  "kit-bolt",
+  "thunder-triangle"
+ ],
+ "auto-522": [
+  "root-hands",
+  "terrain"
+ ],
+ "auto-525": [
+  "sand-pyramid",
+  "wind"
+ ],
+ "auto-527": [
+  "ink-drums",
+  "venom-mire"
+ ],
+ "auto-531": [
+  "ink-core",
+  "kit-claw"
+ ],
+ "auto-533": [
+  "bud-gloves",
+  "pea-pod",
+  "star-bear"
+ ],
+ "auto-536": [
+  "soul-lantern",
+  "tide-pearl"
+ ],
+ "auto-540": [
+  "kit-beam",
+  "kit-bolt",
+  "thunder-paw"
+ ],
+ "auto-543": [
+  "fire-phoenix"
+ ],
+ "auto-546": [
+  "forge",
+  "sonic-rings"
+ ],
+ "auto-550": [
+  "cloak-fist"
+ ],
+ "auto-552": [
+  "world-tree"
+ ],
+ "auto-556": [
+  "fire-salvo",
+  "ice-salvo",
+  "rime-fangs"
+ ],
+ "auto-558": [
+  "rime-fangs"
+ ],
+ "auto-562": [
+  "alloy-mill",
+  "great-wave"
+ ],
+ "auto-564": [
+  "kit-bolt",
+  "kit-vine",
+  "thorn-coffin",
+  "vine-cage"
+ ],
+ "auto-568": [
+  "kit-bolt",
+  "thunder-drums",
+  "thunder-pack"
+ ],
+ "auto-569": [
+  "hare-cannon",
+  "kit-beam",
+  "kit-bolt"
+ ],
+ "auto-571": [
+  "frostfire-cross"
+ ],
+ "auto-576": [
+  "dragon-sigil",
+  "snow-dragon"
+ ],
+ "auto-577": [
+  "dragon-sigil",
+  "sky-rift"
+ ],
+ "auto-580": [
+  "drill-horn",
+  "granite",
+  "kit-fist"
+ ],
+ "auto-583": [
+  "fire-phoenix",
+  "low-sun",
+  "sun-fist"
+ ],
+ "auto-585": [
+  "fire-phoenix",
+  "light-warrant",
+  "sun-roar"
+ ],
+ "auto-588": [
+  "estuary",
+  "moon-phases",
+  "water-trident"
+ ],
+ "auto-599": [
+  "horn-meteor",
+  "psion"
+ ],
+ "auto-605": [
+  "kit-bolt",
+  "plasma-globe",
+  "spores"
+ ],
+ "auto-609": [
+  "aurora-curtain",
+  "glacier",
+  "kit-beam",
+  "neon-sign"
+ ],
+ "auto-612": [
+  "blades",
+  "silent-line"
+ ],
+ "auto-618": [
+  "kit-bolt",
+  "static-fluff"
+ ],
+ "auto-621": [
+  "kit-bolt",
+  "thunder-triangle"
+ ]
+}

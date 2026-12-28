@@ -40,7 +40,7 @@ export const PB324_DESC_ZH = Object.freeze({
   "pb-017": "受到的傷害 -33%。強化每次上場限 2 次。",
   "pb-018": "造成的傷害 +50%。強化每次上場限 2 次。",
   "pb-019": "衝上前咬一口。30% 機率讓目標畏縮。",
-  "pb-020": "射出一發攻擊。附帶燒傷。天候變成烈日。",
+  "pb-020": "射出一發攻擊。附帶燒傷。",
   "pb-021": "衝上前打一擊。可破防。擊退目標。",
   "pb-022": "連續攻擊 6 次。10% 機率冰凍。",
   "pb-023": "衝上前打一擊。",
@@ -85,7 +85,7 @@ export const PB324_DESC_ZH = Object.freeze({
   "pb-062": "衝上前連打 3 下。",
   "pb-063": "造成的傷害 +25%，移動速度 +15%。強化每次上場限 2 次。",
   "pb-064": "連射 2 發。",
-  "pb-065": "射出一道光束。附帶燒傷。天候變成烈日。",
+  "pb-065": "射出一道光束。附帶燒傷。",
   "pb-066": "射出一道光束。附帶燒傷。20% 機率讓目標畏縮。",
   "pb-067": "固定造成 40 點傷害。",
   "pb-068": "衝上前打一擊。20% 機率讓目標畏縮。",
@@ -104,7 +104,7 @@ export const PB324_DESC_ZH = Object.freeze({
   "pb-081": "對手接下來 3 次只能用上一招。",
   "pb-082": "衝上前打一擊。",
   "pb-083": "射出一發攻擊。",
-  "pb-084": "從天而降砸向目標。附帶燒傷。天候變成烈日。",
+  "pb-084": "從天而降砸向目標。附帶燒傷。",
   "pb-085": "以自己為中心大爆炸。",
   "pb-086": "用念力攻擊目標。可破防。",
   "pb-087": "衝上前連打 5 下。",
@@ -121,7 +121,7 @@ export const PB324_DESC_ZH = Object.freeze({
   "pb-098": "衝上前打一擊。",
   "pb-099": "衝上前打一擊。",
   "pb-100": "持續噴射，連續命中多次。",
-  "pb-101": "衝上前連打 2 下。天候變成烈日。",
+  "pb-101": "衝上前連打 2 下。",
   "pb-102": "連射 5 發。",
   "pb-103": "衝上前打一擊。",
   "pb-104": "回復 30% 生命（每場限 2 次）。",
@@ -158,7 +158,7 @@ export const PB324_DESC_ZH = Object.freeze({
   "pb-135": "衝上前打一擊。",
   "pb-136": "衝上前打一擊。",
   "pb-137": "放出旋風攻擊目標。",
-  "pb-138": "連射 2 發。天候變成驟雨。",
+  "pb-138": "連射 2 發。",
   "pb-139": "連射 2 發。",
   "pb-140": "射出一道光束。",
   "pb-141": "放出一道聲波。",
@@ -214,7 +214,7 @@ export const PB324_DESC_ZH = Object.freeze({
   "pb-191": "固定造成目標最大生命 16% 的傷害。",
   "pb-192": "閃到目標背後攻擊。25% 機率暴擊。",
   "pb-193": "衝上前連打 5 下。",
-  "pb-194": "射出一發攻擊。附帶燒傷。天候變成烈日。擊退目標。",
+  "pb-194": "射出一發攻擊。附帶燒傷。擊退目標。",
   "pb-195": "把自己和附近目標的剩餘生命加起來，兩邊平分。",
   "pb-196": "連射 5 發。",
   "pb-197": "衝上前打一擊。自己 2 秒內挨過打時傷害 2 倍。",
@@ -296,7 +296,7 @@ export const PB324_DESC_ZH = Object.freeze({
   "pb-273": "造成的傷害 +25%，移動速度 +15%。強化每次上場限 2 次。",
   "pb-274": "射出一發攻擊。命中後讓目標睡著 2 秒。",
   "pb-275": "在對方場地布下浮石，換上場的拍檔損失 10% 生命，疊兩層是 16%。",
-  "pb-276": "射出一道光束。自己會失去一半的最大生命。擊退目標。",
+  "pb-276": "射出一道光束。擊退目標。",
   "pb-277": "衝過目標，途中打一擊。10% 機率讓自己之後受到的傷害 -20%。",
   "pb-278": "沿地面打出一道衝擊。擊退目標。",
   "pb-279": "衝上前連打 2 下。",
@@ -333,7 +333,7 @@ export const PB324_DESC_ZH = Object.freeze({
   "pb-310": "沿地面打出一道衝擊。",
   "pb-311": "射出一發攻擊。",
   "pb-312": "連續攻擊 3 次。可破防。",
-  "pb-313": "從天而降，連續命中 5 次。天候變成驟雨。",
+  "pb-313": "從天而降，連續命中 5 次。",
   "pb-314": "衝上前打一擊。擊退目標。",
   "pb-315": "衝上前打一擊。擊退目標。",
   "pb-316": "連續攻擊 4 次。",
@@ -673,12 +673,6 @@ export const PB324_DESC_I18N = Object.freeze({
     th: "พุ่งเข้ากัด 1 ครั้ง มีโอกาส 30% ทำให้เป้าหมายชะงัก",
     vi: "Lao tới cắn 1 phát. 30% khiến mục tiêu chùn bước."
   }),
-  "射出一發攻擊。附帶燒傷。天候變成烈日。": Object.freeze({
-    en: "Fires one shot. Burns the foe. Brings strong sun.",
-    ja: "1発撃つ。やけどを負わせる。天候を日差しに変える。",
-    th: "ยิง 1 นัด ทำให้เผาไหม้ เปลี่ยนอากาศเป็นแดดจ้า",
-    vi: "Bắn 1 phát. Gây bỏng. Đổi thời tiết thành nắng gắt."
-  }),
   "衝上前打一擊。可破防。擊退目標。": Object.freeze({
     en: "Rushes in for one hit. Breaks guards. Knocks the foe back.",
     ja: "踏み込んで一撃。ガードを崩す。相手を吹き飛ばす。",
@@ -889,11 +883,11 @@ export const PB324_DESC_I18N = Object.freeze({
     th: "ยิงต่อเนื่อง 2 นัด",
     vi: "Bắn liên tiếp 2 phát."
   }),
-  "射出一道光束。附帶燒傷。天候變成烈日。": Object.freeze({
-    en: "Fires a beam. Burns the foe. Brings strong sun.",
-    ja: "ビームを放つ。やけどを負わせる。天候を日差しに変える。",
-    th: "ยิงลำแสง 1 สาย ทำให้เผาไหม้ เปลี่ยนอากาศเป็นแดดจ้า",
-    vi: "Bắn một luồng sáng. Gây bỏng. Đổi thời tiết thành nắng gắt."
+  "射出一道光束。附帶燒傷。": Object.freeze({
+    en: "Fires a beam. Burns the foe.",
+    ja: "ビームを放つ。やけどを負わせる。",
+    th: "ยิงลำแสง 1 สาย ทำให้เผาไหม้",
+    vi: "Bắn một luồng sáng. Gây bỏng."
   }),
   "射出一道光束。附帶燒傷。20% 機率讓目標畏縮。": Object.freeze({
     en: "Fires a beam. Burns the foe. 20% chance to make the foe flinch.",
@@ -949,12 +943,6 @@ export const PB324_DESC_I18N = Object.freeze({
     th: "ศัตรูใช้ได้แต่ท่าล่าสุดในอีก 3 ครั้งถัดไป",
     vi: "3 lần tới đối thủ chỉ dùng được chiêu vừa dùng."
   }),
-  "從天而降砸向目標。附帶燒傷。天候變成烈日。": Object.freeze({
-    en: "Falls from the sky onto the foe. Burns the foe. Brings strong sun.",
-    ja: "空から相手に降りそそぐ。やけどを負わせる。天候を日差しに変える。",
-    th: "ตกจากฟ้าใส่เป้าหมาย ทำให้เผาไหม้ เปลี่ยนอากาศเป็นแดดจ้า",
-    vi: "Từ trên trời giáng xuống mục tiêu. Gây bỏng. Đổi thời tiết thành nắng gắt."
-  }),
   "以自己為中心大爆炸。": Object.freeze({
     en: "Sets off a huge blast around itself.",
     ja: "自分を中心に大爆発。",
@@ -1008,12 +996,6 @@ export const PB324_DESC_I18N = Object.freeze({
     ja: "噴射し続けて何度もヒット。",
     th: "พ่นต่อเนื่องและโดนหลายครั้ง",
     vi: "Phun liên tục, trúng nhiều lần."
-  }),
-  "衝上前連打 2 下。天候變成烈日。": Object.freeze({
-    en: "Rushes in for 2 hits. Brings strong sun.",
-    ja: "踏み込んで2連撃。天候を日差しに変える。",
-    th: "พุ่งเข้าโจมตี 2 ครั้ง เปลี่ยนอากาศเป็นแดดจ้า",
-    vi: "Lao tới đánh 2 đòn. Đổi thời tiết thành nắng gắt."
   }),
   "回復 30% 生命（每場限 2 次）。": Object.freeze({
     en: "Restores 30% HP (2 uses per battle).",
@@ -1098,12 +1080,6 @@ export const PB324_DESC_I18N = Object.freeze({
     ja: "つむじ風で攻撃。",
     th: "ปล่อยลมหมุนใส่เป้าหมาย",
     vi: "Tung lốc xoáy vào mục tiêu."
-  }),
-  "連射 2 發。天候變成驟雨。": Object.freeze({
-    en: "Fires 2 shots. Brings rain.",
-    ja: "2連射。天候を雨に変える。",
-    th: "ยิงต่อเนื่อง 2 นัด เปลี่ยนอากาศเป็นฝน",
-    vi: "Bắn liên tiếp 2 phát. Đổi thời tiết thành mưa rào."
   }),
   "射出一道光束。": Object.freeze({
     en: "Fires a beam.",
@@ -1249,11 +1225,11 @@ export const PB324_DESC_I18N = Object.freeze({
     th: "วาร์ปไปโจมตีจากด้านหลัง มีโอกาส 25% ติดคริติคอล",
     vi: "Lách ra sau lưng mục tiêu và đánh. 25% chí mạng."
   }),
-  "射出一發攻擊。附帶燒傷。天候變成烈日。擊退目標。": Object.freeze({
-    en: "Fires one shot. Burns the foe. Brings strong sun. Knocks the foe back.",
-    ja: "1発撃つ。やけどを負わせる。天候を日差しに変える。相手を吹き飛ばす。",
-    th: "ยิง 1 นัด ทำให้เผาไหม้ เปลี่ยนอากาศเป็นแดดจ้า กระแทกเป้าหมายถอยหลัง",
-    vi: "Bắn 1 phát. Gây bỏng. Đổi thời tiết thành nắng gắt. Đẩy lùi mục tiêu."
+  "射出一發攻擊。附帶燒傷。擊退目標。": Object.freeze({
+    en: "Fires one shot. Burns the foe. Knocks the foe back.",
+    ja: "1発撃つ。やけどを負わせる。相手を吹き飛ばす。",
+    th: "ยิง 1 นัด ทำให้เผาไหม้ กระแทกเป้าหมายถอยหลัง",
+    vi: "Bắn 1 phát. Gây bỏng. Đẩy lùi mục tiêu."
   }),
   "把自己和附近目標的剩餘生命加起來，兩邊平分。": Object.freeze({
     en: "Adds up its own HP and a nearby foe's, then splits it evenly.",
@@ -1489,11 +1465,11 @@ export const PB324_DESC_I18N = Object.freeze({
     th: "วางหินลอยฝั่งศัตรู ตัวที่เปลี่ยนลงมาเสีย HP 10% ถ้าซ้อนสองชั้นเสีย 16%",
     vi: "Đặt đá nổi bên sân địch: kẻ vào thay mất 10% HP, hai lớp thì mất 16%."
   }),
-  "射出一道光束。自己會失去一半的最大生命。擊退目標。": Object.freeze({
-    en: "Fires a beam. Costs half of its own max HP. Knocks the foe back.",
-    ja: "ビームを放つ。自分は最大HPの半分を失う。相手を吹き飛ばす。",
-    th: "ยิงลำแสง 1 สาย ตัวเองเสีย HP ครึ่งหนึ่งของ HP สูงสุด กระแทกเป้าหมายถอยหลัง",
-    vi: "Bắn một luồng sáng. Bản thân mất một nửa HP tối đa. Đẩy lùi mục tiêu."
+  "射出一道光束。擊退目標。": Object.freeze({
+    en: "Fires a beam. Knocks the foe back.",
+    ja: "ビームを放つ。相手を吹き飛ばす。",
+    th: "ยิงลำแสง 1 สาย กระแทกเป้าหมายถอยหลัง",
+    vi: "Bắn một luồng sáng. Đẩy lùi mục tiêu."
   }),
   "衝過目標，途中打一擊。10% 機率讓自己之後受到的傷害 -20%。": Object.freeze({
     en: "Dashes past the foe, landing one hit. 10% chance: it then takes 20% less damage.",
@@ -1603,11 +1579,11 @@ export const PB324_DESC_I18N = Object.freeze({
     th: "โจมตีต่อเนื่อง 3 ครั้ง ทำลายการ์ดได้",
     vi: "Tấn công liên tiếp 3 lần. Phá thế thủ."
   }),
-  "從天而降，連續命中 5 次。天候變成驟雨。": Object.freeze({
-    en: "Falls from the sky and hits 5 times. Brings rain.",
-    ja: "空から降りそそぎ5回ヒット。天候を雨に変える。",
-    th: "ตกลงจากฟ้า โดน 5 ครั้ง เปลี่ยนอากาศเป็นฝน",
-    vi: "Từ trên trời giáng xuống, trúng 5 lần. Đổi thời tiết thành mưa rào."
+  "從天而降，連續命中 5 次。": Object.freeze({
+    en: "Falls from the sky and hits 5 times.",
+    ja: "空から降りそそぎ5回ヒット。",
+    th: "ตกลงจากฟ้า โดน 5 ครั้ง",
+    vi: "Từ trên trời giáng xuống, trúng 5 lần."
   }),
   "連續攻擊 4 次。": Object.freeze({
     en: "Hits 4 times.",

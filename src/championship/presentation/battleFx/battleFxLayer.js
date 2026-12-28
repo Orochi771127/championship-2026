@@ -715,7 +715,8 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         const vfx = vfxOf(event.slot, event.moveId);
         const choreo = moveVfxChoreography(event.moveId);
         const signature = signatureOf(event.moveId);
-        const hasOwnRelease = Boolean(info && choreo?.release && setPieces && piecesBaked());
+        const ownShow = ctx.autoMoveAtlas?.showsMove?.(event.moveId) === true; // drawn by battleFx/autoMoveShows.js from its wind-up on
+        const hasOwnRelease = ownShow || Boolean(info && choreo?.release && setPieces && piecesBaked());
         // The release flash rides the caster's muzzle: a move that steps or rushes while it casts no longer leaves its
         // flash behind (Owner 2026-12-12 「施放到一半結果衝刺然後結果招式還在放」).
         // It keeps the side it was cast on: a caster that turns mid-cast does not swing it across its body.
@@ -726,7 +727,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           const launchCell = vfx.cells.find(c => c.role === 'launch' || c.role === 'prepare');
           if (launchCell) element?.cell({...launchCell, ...muzzleOf(info), scale: ctx.nativeScale, flip: info.facing < 0, hue: vfx.cellHue, follow: atMuzzle});
         }
-        if (info && choreo?.release && setPieces) {
+        if (info && choreo?.release && setPieces && !ownShow) {
           const releasePalette = vfx?.palette ?? BATTLE_FX_PALETTES[look?.palette] ?? BATTLE_FX_PALETTES.neutral;
           const releasePiece = resolve00GameDevsPiece({ piece: choreo.release.piece, paletteKey: signature?.paletteKey ?? look?.palette ?? 'fire', tier: look?.tier ?? 'standard' }) || choreo.release.piece;
           setPieces.play(releasePiece, {...muzzleOf(info), angle: info.facing < 0 ? Math.PI : 0, palette: releasePalette,
@@ -821,7 +822,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         for (const end of endings) if (Math.abs(end.x - found.x) < 1 && Math.abs(end.y - found.y) < 1) end.used = true;
         const hasAtlasContact = ctx.autoMoveAtlas?.ownsContact(event.contactId) === true;
         const beamFinisher = ctx.autoMoveAtlas?.hasBeamFinisher?.(event.moveId);
-        const plainHit = juicy && ctx.autoMoveAtlas?.takesHit?.(event.moveId) === true; // an ordinary attack: one mark, one number
+        const plainHit = juicy && ctx.autoMoveAtlas?.takesHit?.(event.moveId, event.slot) === true; // an ordinary attack: one mark, one number
         const fx = fxFor(event.slot);
         fx.flash = 1; fx.squash = tier === 'heavy' ? 1 : tier === 'medium' ? 0.7 : 0.4;
         fx.knock = tier === 'heavy' ? 1 : 0.6; fx.knockDir = attacker ? Math.sign(target.x - attacker.x) || -target.facing : -target.facing;

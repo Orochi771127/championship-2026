@@ -261,7 +261,8 @@ test("Hunt Result translates failure/release UI without committing a displayed d
     title: "HUNT RESULT", outcomeLabel: "ON MEMORY CARD", speciesId: "species-034",
     speciesLabel: "SPECIES 034", displayName: "火甲龍", commitError: "SAVE_FAILED",
     ranchCapacity: {used:128,max:292},
-    rows: [{ kind: "CARD", key: "card:wild-3", displayName: "HUNT", grade: "C", canRelease: true }]
+    rows: [{ kind: "CARD", key: "card:wild-3", displayName: "HUNT", grade: "C", canRelease: true },
+      { kind: "HOME", key: "home:first", displayName: "小蛋", grade: null, canRelease: false, isFirstPartner: true }]
   };
   const names = [], releases = []; let home = 0;
   const source = { getFrame: () => ({ screen: "HUNT_RESULT", huntResult: block }), intents: {
@@ -275,6 +276,9 @@ test("Hunt Result translates failure/release UI without committing a displayed d
   assert.equal(home, 1); assert.deepEqual(names, []);
   buttonWithText(root, "放生").click();
   assert.deepEqual(releases, []);
+  const firstPartner = root.querySelectorAll("button").find(button=>button.dataset.releaseKey==="home:first");
+  assert.equal(firstPartner.disabled, true);
+  assert.match(firstPartner.textContent, /小蛋 · 最初的拍檔不能放生/);
   root.querySelectorAll("button").find(button=>button.dataset.releaseKey==="card:wild-3").click();
   assert.deepEqual(releases, ["card:wild-3"]);
   view.render({ huntResult: { ...block, commitError: "HOME_ROSTER_FULL", pendingRelease: block.rows[0] } });

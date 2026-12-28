@@ -371,7 +371,7 @@ test("326-move tiered cast range normalization keeps melee/ranged fair while pre
         const cap = m.reach === "close" || m.reach === "self" ? 260 : m.reach === "mid" ? (m.ultimate ? 380 : 360) : (m.ultimate ? 460 : 440);
         assert.ok(view.distance <= cap, `${m.id} LUNGE (${m.reach}) distance ${view.distance} <= ${cap}`);
       } else if (view.type === "BOLT" || view.type === "SPREAD" || view.type === "WAVE") {
-        const cap = m.archetype === "STREAM_BEAM" && m.ultimate ? 580
+        const cap = m.archetype === "STREAM_BEAM" && (m.ultimate || m.powerSkill) ? 580
           : m.reach === "close" ? 360 : m.reach === "self" ? 420 : m.reach === "mid" ? (m.ultimate ? 480 : 450) : 600;
         assert.ok(view.range <= cap, `${m.id} ${view.type} (${m.reach}) range ${view.range} <= ${cap}`);
       } else if (view.type === "ZONE") {

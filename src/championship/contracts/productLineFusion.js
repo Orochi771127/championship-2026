@@ -78,6 +78,15 @@ export function rollPartnerGrade(noise, { instinct = "NORMAL", highPercent = 0 }
   return deepFreeze({ grade, q });
 }
 
+/**
+ * True when a catch of `grade` is better than every partner it could join at home (`homeGrades`: grade ids, null for a
+ * partner without one, which counts as average = B, as in fusionInheritance). The one-tap fusion keeps such a catch.
+ */
+export function gradeBeatsAll(grade, homeGrades) {
+  const rank = (id) => PARTNER_GRADE_IDS.length - PARTNER_GRADE_IDS.indexOf(id);
+  return PARTNER_GRADE_IDS.includes(grade) && homeGrades.every((home) => rank(grade) > rank(PARTNER_GRADE_IDS.includes(home) ? home : "B"));
+}
+
 /** Accept only the known shape; anything else is "no grade". */
 export function normalizePartnerGrade(value) {
   if (!value || typeof value !== "object") return null;

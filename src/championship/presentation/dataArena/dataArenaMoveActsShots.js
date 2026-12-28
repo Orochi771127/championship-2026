@@ -16,6 +16,11 @@ const missed = (v, to, age) => age > 0.24 && !v.rec.hits && v.once("nobody") && 
 /** A powder that reached the foe settles on it, not at the edge where its shot ended. */
 const onFoe = (v, at) => { const foe = v.rec.spot; return foe && Math.hypot(foe.x - at.x, foe.y - at.y) < 90 ? { x: foe.x, y: foe.y } : at; };
 
+/** The big wave of mud, from its side: it stands on the floor and leans the way it runs. */
+const mudWave = (v, at, size, tall = size, alpha = 1) => { const o = v.look(); v.p("turning-tides/mud-wave", (v.clock * 1.9 + 9) % 1, { x: at.x, y: at.floor ?? at.y }, { rotation: o.rotation * 0.4, scaleX: o.scaleX * size, scaleY: tall, alpha }); };
+/** It rolls over the foe, from before it to behind it, and sinks into the floor. */
+const mudCrash = (v, o) => v.add(0.5, (t, u) => mudWave(u, u.by(o, mix(-34, 46, out(t))), 1.05 + 0.25 * t, 1.08 * (1 - ease((t - 0.3) / 0.7) * 0.86), clamp((1 - t) * 5))).burst("shared-ink/drop", o, { n: 12, wide: 2.2, r1: 110, z: 60, up: 40, scale: 2.4, tint: 0xc49a6a, late: 0.1 });
+
 export const SHOT_CARDS = Object.freeze({
   // 風刃彈
   "pb-006": card("shot", { land(v, at) { v.floorMark("blades/floor-trace", at, 0.5, 3); v.pop("blades/cast-curls", { x: at.x, y: at.y - 8 }, 0.36, 1.1); v.dust(at, 0.8, 0xcfe9e4); } }, {
@@ -47,21 +52,21 @@ export const SHOT_CARDS = Object.freeze({
   "pb-035": card("shot", { land(v, at) { v.pop("forge/ember", at, 0.44, 1.5); v.floorMark("dragon-sigil/ground-ring", at, 0.42, 1.2, { grow: 0.6 }); v.burst("dragon-sigil/chime-scale", at, { n: 4, r1: 54, up: 34, scale: 0.4 }); } }, {
     scalechime: {
       frames: [RR, TH],
-      hold(v) { const at = v.by(v.me, 26, 0, v.H * 0.44); ball(v, "forge/cinder-orb", at, 0.3 + 0.8 * v.k); gather(v, "dragon-sigil/chime-scale", { n: 5, r: 88, up: v.H * 0.44, along: 26, scale: 0.55 }); },
-      fly(v) { const c = v.course(low()); ball(v, "forge/cinder-orb", c, 1.25); for (let i = 0; i < 4; i++) { const w = v.age * 17 + i * TAU / 4; v.p("dragon-sigil/chime-scale", (v.age * 4 + i / 4) % 1, { x: c.x - v.s * Math.cos(w) * 34, y: c.y + v.c * Math.cos(w) * 24 - Math.sin(w) * 30, behind: Math.cos(w) < 0 }, { scale: 0.6, rotation: w }); } },
-      hit(v, o) { v.pop("forge/flare-burst", v.by(o, 0, 0, o.chest), 0.4, 1.5); v.ring("dragon-sigil/chime-scale", o, { n: 7, r0: 20, r1: 88, up: o.chest, out: true, scale: 0.7, life: 0.46 }); for (const late of [0, 0.1, 0.2]) v.floorMark("dragon-sigil/ground-ring", o, 0.4, 1.1 + late * 4, { late, grow: 0.7 }); }
+      hold(v) { const at = v.by(v.me, 26, 0, v.H * 0.44); ball(v, "forge/cinder-orb", at, 0.4 + 1.3 * v.k); gather(v, "dragon-sigil/chime-scale", { n: 5, r: 88, up: v.H * 0.44, along: 26, scale: 0.55 }); },
+      fly(v) { const c = v.course(low()); ball(v, "forge/cinder-orb", c, 1.95); for (let i = 0; i < 4; i++) { const w = v.age * 17 + i * TAU / 4; v.p("dragon-sigil/chime-scale", (v.age * 4 + i / 4) % 1, { x: c.x - v.s * Math.cos(w) * 46, y: c.y + v.c * Math.cos(w) * 32 - Math.sin(w) * 40, behind: Math.cos(w) < 0 }, { scale: 0.6, rotation: w }); } },
+      hit(v, o) { v.pop("forge/flare-burst", v.by(o, 0, 0, o.chest), 0.4, 2); v.ring("dragon-sigil/chime-scale", o, { n: 7, r0: 20, r1: 88, up: o.chest, out: true, scale: 0.7, life: 0.46 }); for (const late of [0, 0.1, 0.2]) v.floorMark("dragon-sigil/ground-ring", o, 0.4, 1.1 + late * 4, { late, grow: 0.7 }); }
     },
     // The scales fan out like a peacock's tail and meet with the ball.
     scalefan: {
       hold(v) { for (let i = -2; i <= 2; i++) { const w = i * 0.52 * ease(v.k * 1.3); v.p("dragon-sigil/chime-scale", (v.age * 2 + i * 0.2 + 1) % 1, v.by(v.me, -16, Math.sin(w) * 50, v.H * 0.4 + Math.cos(w) * 50 * v.k), { scale: 0.4 + 0.5 * v.k, rotation: w * (v.c < 0 ? -1 : 1) }); } },
-      fly(v) { for (let i = -2; i <= 2; i++) { const c = v.course((q, u) => [i * 38 * Math.sin(Math.PI * Math.min(1, q + 0.08)), mix(60, u.chest, q)]); head(v, "dragon-sigil/chime-scale", v.age * 5 + i, c, 0.75); } const c = v.course(low()); v.tail(c, 0.4, { ...INK.fire, w: 2.2 }); ball(v, "forge/flare-wheel", c, 1.05); },
-      hit(v, o) { v.pop("forge/flare-burst", v.by(o, 0, 0, o.chest), 0.42, 1.7); v.burst("dragon-sigil/chime-scale", o, { n: 5, wide: 2, r1: 100, z: o.chest, up: 40, scale: 0.6 }); v.pop("forge/shock-rim", o, 0.4, 1.6, { layer: "under", grow: 0.5 }); }
+      fly(v) { for (let i = -2; i <= 2; i++) { const c = v.course((q, u) => [i * 38 * Math.sin(Math.PI * Math.min(1, q + 0.08)), mix(60, u.chest, q)]); head(v, "dragon-sigil/chime-scale", v.age * 5 + i, c, 0.75); } const c = v.course(low()); v.tail(c, 0.4, { ...INK.fire, w: 2.2 }); ball(v, "forge/flare-wheel", c, 1.6); },
+      hit(v, o) { v.pop("forge/flare-burst", v.by(o, 0, 0, o.chest), 0.42, 2.1); v.burst("dragon-sigil/chime-scale", o, { n: 5, wide: 2, r1: 100, z: o.chest, up: 40, scale: 0.6 }); v.pop("forge/shock-rim", o, 0.4, 1.6, { layer: "under", grow: 0.5 }); }
     },
     // Skips over the floor; every hop rings.
     scaleskip: {
       body(it, b) { if (b.u < 0) it.tilt = -b.sign * 0.2 * ease(b.k); else it.tilt = b.sign * 0.24 * Math.exp(-b.u * 7); },
-      hold(v) { ball(v, "forge/cinder-orb", v.by(v.me, -14, 0, v.H * 0.5), 0.3 + 0.7 * v.k); },
-      fly(v) { const c = v.course((q) => [0, 16 + 58 * Math.abs(Math.sin(TAU * q))]); v.tail(c, 0.3, { ...INK.fire, w: 1.9 }); ball(v, "forge/cinder-orb", c, 1.1); v.shade(c, 14); if (v.q > 0.47 && v.once("hop")) { v.floorMark("dragon-sigil/ground-ring", v.sp(), 0.4, 1.2, { grow: 0.6 }); v.ring("dragon-sigil/chime-scale", { ...v.sp() }, { n: 4, r0: 6, r1: 42, up: 10, rise: 40, out: true, scale: 0.5 }); } },
+      hold(v) { ball(v, "forge/cinder-orb", v.by(v.me, -14, 0, v.H * 0.5), 0.4 + 1.2 * v.k); },
+      fly(v) { const c = v.course((q) => [0, 16 + 58 * Math.abs(Math.sin(TAU * q))]); v.tail(c, 0.3, { ...INK.fire, w: 1.9 }); ball(v, "forge/cinder-orb", c, 1.8); v.shade(c, 14); if (v.q > 0.47 && v.once("hop")) { v.floorMark("dragon-sigil/ground-ring", v.sp(), 0.4, 1.2, { grow: 0.6 }); v.ring("dragon-sigil/chime-scale", { ...v.sp() }, { n: 4, r0: 6, r1: 42, up: 10, rise: 40, out: true, scale: 0.5 }); } },
       hit(v, o) { v.pop("forge/sacred-plume", o, 0.5, 2.1); v.ring("dragon-sigil/chime-scale", o, { n: 6, r0: 34, r1: 44, up: 8, rise: 84, turn: 5, scale: 0.6, life: 0.5, out: true }); v.floorMark("dragon-sigil/ground-ring", o, 0.4, 1.6, { grow: 0.6 }); }
     }
   }),
@@ -206,24 +211,24 @@ export const SHOT_CARDS = Object.freeze({
   "pb-083": card("shot", { land(v, at) { v.pop("grove/turf", at, 0.6, 1.2); v.burst("grove/sap", at, { n: 5, r1: 48, up: 30, face: true, scale: 0.7 }); } }, {
     // Leaves come together to a bud; it opens in the foe.
     naturebud: {
-      hold(v) { gather(v, "grove/sap", { n: 7, r: 96, up: v.H * 0.44, along: 26, scale: 0.8 }); v.p("grove/bud-core", (v.age * 3) % 1, v.by(v.me, 26, 0, v.H * 0.44), { scale: 0.2 + 1.1 * ease(v.k) }); },
-      fly(v) { const c = v.course(low()); v.tail(c, 0.42, { ...INK.wood, w: 2.3 }); ball(v, "grove/bud-core", c, 1.35, 12); },
-      hit(v, o) { v.pop("grove/leaf-crown", o, 0.6, 2.6); v.burst("grove/sap", o, { n: 10, r1: 92, z: o.chest, up: 26, face: true }); v.pop("shared-ink/ring", v.by(o, 0, 0, o.chest), 0.36, 0.5, { tint: 0xa8f06a }); }
+      hold(v) { gather(v, "grove/sap", { n: 7, r: 96, up: v.H * 0.44, along: 26, scale: 0.8 }); v.p("grove/bud-core", (v.age * 3) % 1, v.by(v.me, 26, 0, v.H * 0.44), { scale: 0.3 + 1.7 * ease(v.k) }); },
+      fly(v) { const c = v.course(low()); v.tail(c, 0.55, { ...INK.wood, w: 3.4 }); ball(v, "grove/bud-core", c, 2.1, 12); v.p("shared-ink/ring", (v.age * 4) % 1, c, { scale: 0.62, tint: 0xa8f06a }); },
+      hit(v, o) { v.pop("grove/leaf-crown", o, 0.6, 2.6); v.burst("grove/sap", o, { n: 10, r1: 92, z: o.chest, up: 26, face: true }); v.pop("shared-ink/ring", v.by(o, 0, 0, o.chest), 0.36, 0.9, { tint: 0xa8f06a }); }
     },
     // Two lights wind round each other.
     naturetwine: {
       frames: [RR, TH],
       body(it, b) { if (b.u < 0) step(it, b, 0, 0, b.tall * 0.12 * ease(b.k)); },
-      hold(v) { for (const w of [0, Math.PI]) { const a = v.age * 8 + w; v.p("grove/bud-core", (v.age * 3) % 1, v.by(v.me, Math.cos(a) * 38, Math.sin(a) * 38, 18 + 34 * v.k), { scale: 0.25 + 0.5 * v.k }); } },
-      fly(v) { for (const w of [-1, 1]) { const c = v.course((q, u) => [w * 36 * Math.sin(q * TAU), mix(34, u.chest, q) + w * 16 * Math.cos(q * TAU) * (1 - q)]); v.tail(c, 0.6, { ...INK.wood, w: 1.7 }, 12); ball(v, "grove/bud-core", c, 0.8, 12); } },
+      hold(v) { for (const w of [0, Math.PI]) { const a = v.age * 8 + w; v.p("grove/bud-core", (v.age * 3) % 1, v.by(v.me, Math.cos(a) * 38, Math.sin(a) * 38, 18 + 34 * v.k), { scale: 0.3 + 0.9 * v.k }); } },
+      fly(v) { for (const w of [-1, 1]) { const c = v.course((q, u) => [w * 36 * Math.sin(q * TAU), mix(34, u.chest, q) + w * 16 * Math.cos(q * TAU) * (1 - q)]); v.tail(c, 0.6, { ...INK.wood, w: 2.6 }, 12); ball(v, "grove/bud-core", c, 1.3, 12); } },
       hit(v, o) { v.slash(o, { from: 0.4, to: 6.4, r: 44, up: 22 }, { ...INK.wood, w: 2.4, life: 0.4 }); v.slash(o, { from: 3.5, to: 9.5, r: 38, up: 54 }, { ...INK.wood, w: 2, life: 0.4, late: 0.05 }); v.pop("shared-ink/hit", v.by(o, 0, 0, o.chest), 0.3, 1.6, { tint: 0xdcff9a }); v.burst("shared-ink/twinkle", o, { n: 8, r1: 70, up: 70, scale: 1.6, tint: 0xc8ff8a }); }
     },
     // Rolls, and where it rolled there is grass.
     naturemeadow: {
       body(it, b) { if (b.u < 0) squash(it, 0.22 * ease(b.k)); },
-      hold(v) { ball(v, "grove/bud-core", v.by(v.body, 28, 0, 6 + 12 * v.k), 0.3 + 0.9 * v.k, 5); v.p("grove/turf", 0.7 * v.k, v.body, { scale: 1.1, layer: "under" }); },
-      fly(v) { ball(v, "grove/bud-core", v.sp(0, 20), 1.35, 16); v.shade(v.floor, 18); if (v.every(0.032)) { const at = v.sp((scatter(v.marks.n) - 0.5) * 26, 0, 16); v.pop("grove/turf", at, 0.75, 0.7 + 0.4 * scatter(v.marks.n + 5), { fade: 0.75 }); } },
-      hit(v, o) { v.ring("grove/turf", o, { n: 7, r0: 14, r1: 62, up: 0, out: true, turn: 0.4, life: 0.66, speed: 1, rotation: 0 }); ball(v, "grove/bud-core", v.by(o, 0, 0, 30), 1.35, 16); v.pop("grove/leaf-crown", v.by(o, 0, 0, 6), 0.56, 2.2, { drift: 20 }); v.pop("shared-ink/flash-m", v.by(o, 0, 0, o.chest), 0.3, 1.4, { tint: 0xcaff7a }); }
+      hold(v) { ball(v, "grove/bud-core", v.by(v.body, 28, 0, 6 + 12 * v.k), 0.4 + 1.5 * v.k, 5); v.p("grove/turf", 0.7 * v.k, v.body, { scale: 1.1, layer: "under" }); },
+      fly(v) { ball(v, "grove/bud-core", v.sp(0, 26), 2, 16); v.shade(v.floor, 18); if (v.every(0.032)) { const at = v.sp((scatter(v.marks.n) - 0.5) * 26, 0, 16); v.pop("grove/turf", at, 0.75, 0.7 + 0.4 * scatter(v.marks.n + 5), { fade: 0.75 }); } },
+      hit(v, o) { v.ring("grove/turf", o, { n: 7, r0: 14, r1: 62, up: 0, out: true, turn: 0.4, life: 0.66, speed: 1, rotation: 0 }); ball(v, "grove/bud-core", v.by(o, 0, 0, 34), 1.9, 16); v.pop("grove/leaf-crown", v.by(o, 0, 0, 6), 0.56, 2.2, { drift: 20 }); v.pop("shared-ink/flash-m", v.by(o, 0, 0, o.chest), 0.3, 1.4, { tint: 0xcaff7a }); }
     }
   }),
 
@@ -332,21 +337,21 @@ export const SHOT_CARDS = Object.freeze({
   }),
 
   // 泥水巨浪
-  "pb-187": card("shot", { land(v, at) { v.pop("estuary/mud-bed", at, 0.7, 1.5, { layer: "under" }); v.pop("estuary/impact-spray", at, 0.4, 1.2, { tint: 0xc49a6a }); } }, {
+  "pb-187": card("shot", { packs: ["turning-tides"], land(v, at) { v.add(0.34, (t, u) => mudWave(u, at, 0.9, 0.8 * (1 - t), clamp((1 - t) * 4))); v.pop("estuary/mud-bed", at, 0.7, 1.5, { layer: "under" }); v.pop("estuary/impact-spray", at, 0.4, 1.2, { tint: 0xc49a6a }); } }, {
     // One front, as wide as the way.
     muddyfront: {
       frames: [RR, TH],
       body(it, b) { if (b.u < 0) step(it, b, -10 * ease(b.k), 0, b.tall * 0.14 * b.k); },
-      hold(v) { v.wall("estuary/silt-wave", (v.age * 3) % 1, v.body, -46, { n: 3, gap: 34, scale: 0.15 + 0.6 * ease(v.k) }); },
-      fly(v) { v.wall("estuary/silt-wave", (v.age * 4) % 1, v.floor, -46, { n: 3, gap: 38, scale: 0.8 + 0.3 * v.q }); if (v.every(0.05)) stain(v, v.sp((scatter(v.marks.n) - 0.5) * 60), 0xa87c4c, 0.9, 0.6); },
-      hit(v, o) { v.add(0.44, (t, u) => u.wall("estuary/silt-wave", (t * 2) % 1, o, mix(-44, 26, out(t)), { n: 3, gap: 40, scale: 1.15 - 0.4 * t, alpha: clamp((1 - t) * 3) })); v.pop("estuary/impact-spray", v.by(o, 0, 0, 24), 0.4, 2.3, { tint: 0xe2c296 }); stain(v, o, 0xa87c4c, 1.8, 0.9); }
+      hold(v) { mudWave(v, { x: v.body.x, y: v.body.floor ?? v.body.y }, 0.12 + 0.4 * ease(v.k)); },
+      fly(v) { mudWave(v, v.floor, 0.72 + 0.33 * v.q); if (v.every(0.05)) stain(v, v.sp((scatter(v.marks.n) - 0.5) * 60), 0xa87c4c, 0.9, 0.6); },
+      hit(v, o) { mudCrash(v, o); v.pop("estuary/impact-spray", v.by(o, 0, 0, 24), 0.4, 2.3, { tint: 0xe2c296 }); stain(v, o, 0xa87c4c, 1.8, 0.9); }
     },
     // Swings out and takes the foe in the side.
     muddyflank: {
       body(it, b) { if (b.u < 0) it.heading -= b.side * 0.5 * ease(b.k); else it.heading += b.side * 0.4 * Math.exp(-b.u * 5); },
       hold(v) { v.p("estuary/mud-bed", 0, v.by(v.body, 0, v.side * 34), { scale: 0.4 + v.k, layer: "under" }); gather(v, "shared-ink/drop", { n: 5, r: 54, up: 12, scale: 1.8, tint: 0xb98a58 }); },
-      fly(v) { const c = v.course((q) => [96 * v.side * Math.sin(Math.PI * Math.min(1, q * 0.94 + 0.06)), 0]); v.tail({ ...c, at: (q) => { const p = c.at(q); return { ...p, y: p.y - 8 }; } }, 0.55, { ...INK.earth, w: 3.4 }); stand(v, "estuary/silt-wave", v.age * 4, { x: c.x - v.c * 40, y: c.floor }, 0.95 + 0.25 * v.q); },
-      hit(v, o) { v.slash(o, { from: 2.3, to: -1.6, r: 56, up: 20, lean: 0.1 }, { ...INK.earth, w: 4, life: 0.42 }); v.burst("shared-ink/drop", o, { n: 10, aim: -v.side * 1.3, wide: 1.6, r1: 110, up: 40, scale: 2.2, tint: 0xc49a6a }); v.pop("estuary/break-foam", v.by(o, 0, -v.side * 18, 14), 0.42, 1.8, { tint: 0xe2c296 }); }
+      fly(v) { const c = v.course((q) => [96 * v.side * Math.sin(Math.PI * Math.min(1, q * 0.94 + 0.06)), 0]); v.tail({ ...c, at: (q) => { const p = c.at(q); return { ...p, y: p.y - 8 }; } }, 0.55, { ...INK.earth, w: 3.4 }); mudWave(v, { x: c.x - v.c * 30, y: c.floor }, 0.7 + 0.3 * v.q); },
+      hit(v, o) { v.slash(o, { from: 2.3, to: -1.6, r: 56, up: 20, lean: 0.1 }, { ...INK.earth, w: 4, life: 0.42 }); mudCrash(v, o); v.burst("shared-ink/drop", o, { n: 10, aim: -v.side * 1.3, wide: 1.6, r1: 110, up: 40, scale: 2.2, tint: 0xc49a6a }); v.pop("estuary/break-foam", v.by(o, 0, -v.side * 18, 14), 0.42, 1.8, { tint: 0xe2c296 }); }
     },
     // Creeps up as a puddle and closes over the foe.
     muddyclose: {
@@ -354,7 +359,7 @@ export const SHOT_CARDS = Object.freeze({
       body(it, b) { if (b.u < 0) squash(it, 0.24 * ease(b.k)); },
       hold(v) { v.p("estuary/mud-bed", 0, v.body, { scale: 0.5 + 1.1 * v.k, layer: "under" }); },
       fly(v) { v.p("estuary/mud-bed", 0, v.sp(), { scaleX: 0.9 + 0.8 * v.q, scaleY: 0.9 + 0.5 * v.q, layer: "under" }); if (v.every(0.04)) v.pop("shared-ink/drop", v.sp((scatter(v.marks.n) - 0.5) * 40, 6), 0.3, 2, { tint: 0xb98a58, drift: 18 }); },
-      hit(v, o) { v.floorMark("estuary/mud-bed", o, 0.8, 2.1); v.add(0.56, (t, u) => { const up = t < 0.3 ? out(t / 0.3) : 1 - ease((t - 0.45) / 0.55); for (const w of [-1, 1]) u.p("estuary/silt-wave", (t * 3) % 1, { x: o.x + w * mix(92, 58, up), y: o.y + (w < 0 ? -3 : 5) }, { scaleX: -w * 0.9, scaleY: 0.1 + 1.1 * up, layer: w < 0 ? "under" : "top" }); }); v.pop("estuary/impact-spray", v.by(o, 0, 0, o.chest + 16), 0.4, 2, { late: 0.1, tint: 0xe2c296 }); }
+      hit(v, o) { v.floorMark("estuary/mud-bed", o, 0.8, 2.1); v.add(0.56, (t, u) => { const up = t < 0.3 ? out(t / 0.3) : 1 - ease((t - 0.45) / 0.55); for (const w of [-1, 1]) { const tall = 0.08 + 0.8 * up; u.p("turning-tides/mud-wave", (t * 3) % 1, { x: o.x + w * mix(110, 66, up), y: o.y + (w < 0 ? -3 : 5) }, { scaleX: -w * 0.72, scaleY: tall, layer: w < 0 ? "under" : "top" }); } }); v.pop("estuary/impact-spray", v.by(o, 0, 0, o.chest + 16), 0.4, 2, { late: 0.1, tint: 0xe2c296 }); }
     }
   }),
 
@@ -499,24 +504,24 @@ export const SHOT_CARDS = Object.freeze({
     snipemark: {
       body(it, b) { if (b.u < 0) squash(it, 0.16 * ease(b.k)); else step(it, b, -18 * Math.exp(-b.u * 7)); },
       hold(v) { v.p("normal-ink/target", (v.age * 2) % 1, v.by(v.foe, 0, 0, 36), { scale: 2.6 - 1.7 * ease(v.k), rotation: v.age * 2.4, alpha: 0.5 + 0.5 * v.k }); v.p("tidal/globule", 0, v.by(v.me, 26, 0, v.H * 0.46), { scale: 1.2 - 0.6 * v.k }); },
-      fly(v) { const c = v.course(low()); v.tail(c, 1, { ...INK.water, w: 1.3, even: true }); head(v, "estuary/water-drill", v.age * 8, { ...c, x: c.x - v.c * 50, y: c.y - v.s * 50 }, 0.9); },
-      hit(v, o) { const from = v.by(v.me, 28, 0, v.H * 0.44), to = v.by(o, 0, 0, o.chest); v.add(0.24, (t, u) => u.ribbon([from, to], { ...INK.water, w: 1.3 * (1 - t), even: true })); v.burst("shared-ink/drop", o, { n: 12, wide: 0.9, r1: 136, z: o.chest, up: 14, scale: 2.4, tint: 0x8fe4fb, face: true }); v.pop("estuary/impact-spray", v.by(o, 8, 0, o.chest), 0.34, 2, { rotation: v.a + (v.c < 0 ? -1 : 1) * 1.1 }); }
+      fly(v) { const c = v.course(low()); v.tail(c, 1, { ...INK.water, w: 2.8, even: true }); head(v, "estuary/water-drill", v.age * 8, { ...c, x: c.x - v.c * 50, y: c.y - v.s * 50 }, 1.6); },
+      hit(v, o) { const from = v.by(v.me, 28, 0, v.H * 0.44), to = v.by(o, 0, 0, o.chest); v.add(0.24, (t, u) => u.ribbon([from, to], { ...INK.water, w: 2.8 * (1 - t), even: true })); v.burst("shared-ink/drop", o, { n: 12, wide: 0.9, r1: 136, z: o.chest, up: 14, scale: 2.4, tint: 0x8fe4fb, face: true }); v.pop("estuary/impact-spray", v.by(o, 8, 0, o.chest), 0.34, 2.5, { rotation: v.a + (v.c < 0 ? -1 : 1) * 1.1 }); }
     },
     // A bow of water, drawn all the way back.
     snipebow: {
       frames: [CH, [-0.7, "ranged", DRAW], TH],
       body(it, b) { if (b.u < 0) step(it, b, -12 * ease(b.k)); },
-      hold(v) { const pull = 8 + 30 * ease(v.k), bow = Array.from({ length: 11 }, (_, i) => { const w = (i / 10 - 0.5) * 2.3; return { ...v.by(v.me, 26 - 10 * v.k + Math.cos(w) * 20, Math.sin(w) * 46 * (1 - Math.abs(v.s) * 0.2), v.H * 0.5 + Math.sin(w) * 14), behind: false }; }); v.ribbon(bow, { ...INK.water, w: 1.7 * clamp(v.k * 2) }); const nock = v.by(v.me, 26 - pull, 0, v.H * 0.5); v.ribbon([bow[0], nock, bow.at(-1)], { tint: 0xeafcff, core: null, edge: null, w: 0.4, even: true }); head(v, "estuary/water-cut", v.age * 3, { ...v.by(v.me, 40 - pull, 0, v.H * 0.5), turn: v.a }, 0.3 + 0.4 * v.k); },
-      fly(v) { const c = v.course(low(38)); head(v, "estuary/bow-spray", v.age * 8, c, 1.15); v.tail(c, 0.5, { ...INK.water, w: 1.1 }); },
-      hit(v, o) { v.slash(o, { plane: "side", from: 1.3, to: -1.7, r: 48, up: o.chest }, { ...INK.water, w: 2.4, life: 0.32 }); v.slash(o, { plane: "side", from: 1.9, to: 4.8, r: 48, up: o.chest }, { ...INK.water, w: 2.4, life: 0.32 }); v.pop("estuary/bow-spray", v.by(o, 30, 0, o.chest), 0.34, 1.6, { rotation: v.a, scaleY: v.c < 0 ? -1 : 1 }); v.pop("estuary/break-foam", v.by(o, 0, 0, 10), 0.4, 1.6); }
+      hold(v) { const pull = 8 + 30 * ease(v.k), bow = Array.from({ length: 11 }, (_, i) => { const w = (i / 10 - 0.5) * 2.3; return { ...v.by(v.me, 26 - 10 * v.k + Math.cos(w) * 20, Math.sin(w) * 46 * (1 - Math.abs(v.s) * 0.2), v.H * 0.5 + Math.sin(w) * 14), behind: false }; }); v.ribbon(bow, { ...INK.water, w: 2.4 * clamp(v.k * 2) }); const nock = v.by(v.me, 26 - pull, 0, v.H * 0.5); v.ribbon([bow[0], nock, bow.at(-1)], { tint: 0xeafcff, core: null, edge: null, w: 0.4, even: true }); head(v, "estuary/water-cut", v.age * 3, { ...v.by(v.me, 40 - pull, 0, v.H * 0.5), turn: v.a }, 0.4 + 0.7 * v.k); },
+      fly(v) { const c = v.course(low(38)); head(v, "estuary/bow-spray", v.age * 8, c, 1.8); v.tail(c, 0.7, { ...INK.water, w: 2.2 }); },
+      hit(v, o) { v.slash(o, { plane: "side", from: 1.3, to: -1.7, r: 48, up: o.chest }, { ...INK.water, w: 2.4, life: 0.32 }); v.slash(o, { plane: "side", from: 1.9, to: 4.8, r: 48, up: o.chest }, { ...INK.water, w: 2.4, life: 0.32 }); v.pop("estuary/bow-spray", v.by(o, 30, 0, o.chest), 0.34, 2.1, { rotation: v.a, scaleY: v.c < 0 ? -1 : 1 }); v.pop("estuary/break-foam", v.by(o, 0, 0, 10), 0.4, 1.6); }
     },
     // Off the floor and up into the foe.
     snipebounce: {
       frames: [RR, TH],
       body(it, b) { if (b.u < 0) step(it, b, -4 * b.k, 0, b.tall * 0.26 * ease(b.k)); else step(it, b, 0, 0, b.tall * 0.26 * (1 - ease(b.u / 0.24))); },
       hold(v) { const at = { x: mix(v.me.x, v.foe.x, 0.62), y: mix(v.body.y, v.foe.y, 0.62) }; v.p("tidal/foam-ring", (v.age * 2) % 1, at, { scale: 1.6 - 0.9 * ease(v.k), layer: "under", alpha: v.k }); v.p("tidal/globule", 0, v.by(v.me, 24, 0, v.H * 0.6), { scale: 0.4 + 0.5 * v.k }); },
-      fly(v) { const c = v.course((q, u) => [0, q < 0.6 ? mix(48, 2, q / 0.6) : mix(2, u.chest, (q - 0.6) / 0.4)]); v.tail(c, 1, { ...INK.water, w: 1.4, even: true }, 10); v.p("tidal/globule", 0, c, { scale: 0.8 }); },
-      hit(v, o) { const a = v.by(v.me, 26, 0, v.H * 0.6), m = { x: mix(v.body.x, o.x, 0.62), y: mix(v.body.y, o.y, 0.62) - 2 }, b = v.by(o, 0, 0, o.chest); v.add(0.26, (t, u) => u.ribbon([a, m, b], { ...INK.water, w: 1.4 * (1 - t), even: true })); v.pop("estuary/impact-spray", m, 0.4, 1.4); v.floorMark("tidal/foam-ring", m, 0.44, 1, { grow: 0.8 }); v.burst("shared-ink/drop", o, { n: 9, r0: 4, r1: 46, z: o.chest, up: 86, scale: 2.4, tint: 0x8fe4fb }); v.pop("shared-ink/hit", b, 0.26, 1.4, { tint: 0xc9f3ff }); }
+      fly(v) { const c = v.course((q, u) => [0, q < 0.6 ? mix(48, 2, q / 0.6) : mix(2, u.chest, (q - 0.6) / 0.4)]); v.tail(c, 1, { ...INK.water, w: 2.8, even: true }, 10); v.p("tidal/globule", 0, c, { scale: 1.3 }); },
+      hit(v, o) { const a = v.by(v.me, 26, 0, v.H * 0.6), m = { x: mix(v.body.x, o.x, 0.62), y: mix(v.body.y, o.y, 0.62) - 2 }, b = v.by(o, 0, 0, o.chest); v.add(0.26, (t, u) => u.ribbon([a, m, b], { ...INK.water, w: 2.8 * (1 - t), even: true })); v.pop("estuary/impact-spray", m, 0.4, 1.9); v.floorMark("tidal/foam-ring", m, 0.44, 1, { grow: 0.8 }); v.burst("shared-ink/drop", o, { n: 9, r0: 4, r1: 46, z: o.chest, up: 86, scale: 2.4, tint: 0x8fe4fb }); v.pop("shared-ink/hit", b, 0.26, 1.4, { tint: 0xc9f3ff }); }
     }
   }),
 
@@ -525,25 +530,25 @@ export const SHOT_CARDS = Object.freeze({
     // Blows itself up and lets one big bubble go.
     puffbubble: {
       body(it, b) { if (b.u < 0) { const e = ease(b.k); it.scaleX *= 1 + 0.3 * e; it.scaleY *= 1 + 0.12 * e; } else { const e = Math.exp(-b.u * 9); it.scaleX *= 1 - 0.14 * e; it.scaleY *= 1 + 0.08 * e; } },
-      hold(v) { v.p("normal-ink/bubble", (v.age * 2) % 1, v.by(v.me, 30, 0, v.H * 0.5), { scale: 0.2 + 1.3 * ease((v.k - 0.3) / 0.7) }); },
-      fly(v) { const c = v.course(lob(30)); v.p("normal-ink/bubble", (v.age * 3) % 1, c, { scaleX: 1.8 + 0.16 * Math.sin(v.age * 40), scaleY: 1.8 - 0.16 * Math.sin(v.age * 40) }); v.shade({ x: c.x, y: c.floor }, 18, 0.16); },
-      hit(v, o) { v.pop("normal-ink/burst", v.by(o, 0, 0, o.chest), 0.42, 1.8); v.burst("normal-ink/bubble", o, { n: 6, r1: 74, z: o.chest, up: 40, scale: 0.4, spin: 0 }); v.floorMark("normal-ink/rim", o, 0.4, 1.8, { grow: 0.6 }); }
+      hold(v) { v.p("normal-ink/bubble", (v.age * 2) % 1, v.by(v.me, 30, 0, v.H * 0.5), { scale: 0.3 + 1.9 * ease((v.k - 0.3) / 0.7) }); },
+      fly(v) { const c = v.course(lob(30)); v.p("normal-ink/bubble", (v.age * 3) % 1, c, { scaleX: 2.6 + 0.2 * Math.sin(v.age * 40), scaleY: 2.6 - 0.2 * Math.sin(v.age * 40) }); v.shade({ x: c.x, y: c.floor }, 18, 0.16); },
+      hit(v, o) { v.pop("normal-ink/burst", v.by(o, 0, 0, o.chest), 0.42, 2.2); v.burst("normal-ink/bubble", o, { n: 6, r1: 84, z: o.chest, up: 40, scale: 0.6, spin: 0 }); v.floorMark("normal-ink/rim", o, 0.4, 1.8, { grow: 0.6 }); }
     },
     // Three gusts, one after the other.
     puffgusts: {
       frames: [CH, [-0.5, "special", REAR], TH],
       body(it, b) { if (b.u < 0) { it.tilt = -b.sign * 0.2 * ease(b.k); it.scaleX *= 1 + 0.16 * b.k; } else it.tilt = b.sign * 0.18 * (1 - ease(b.u / 0.45)); },
       hold(v) { gather(v, "normal-ink/speed-wake", { n: 6, r: 104, up: v.H * 0.5, along: 20, scale: 1.2, turn: 1 }); },
-      fly(v) { for (let i = 0; i < 3; i++) { const c = v.course((q, u) => [(i - 1) * v.side * 24 * Math.sin(Math.PI * Math.min(1, q + 0.1)), mix(40, u.chest, q)]), q = v.q - i * 0.16; if (q > 0) head(v, "normal-ink/gust", v.age * 4 + i / 3, { ...c.at(q), turn: c.turn }, 1.35 - 0.12 * i); } },
-      hit(v, o) { v.slash(o, { from: 4.5, to: -0.6, r: 48, up: 24 }, { ...INK.wind, tint: 0xd8e2ea, w: 2.4, life: 0.36 }); v.slash(o, { from: 1.4, to: 6.5, r: 42, up: 58 }, { ...INK.wind, tint: 0xd8e2ea, w: 2, life: 0.36, late: 0.05 }); v.pop("normal-ink/sonic-pressure-wave", o, 0.44, 0.9, { layer: "under" }); v.pop("shared-ink/puff-l", v.by(o, 6, 0, o.chest), 0.4, 1); }
+      fly(v) { for (let i = 0; i < 3; i++) { const c = v.course((q, u) => [(i - 1) * v.side * 24 * Math.sin(Math.PI * Math.min(1, q + 0.1)), mix(40, u.chest, q)]), q = v.q - i * 0.16; if (q > 0) head(v, "normal-ink/gust", v.age * 4 + i / 3, { ...c.at(q), turn: c.turn }, 2 - 0.16 * i); } },
+      hit(v, o) { v.slash(o, { from: 4.5, to: -0.6, r: 48, up: 24 }, { ...INK.wind, tint: 0xd8e2ea, w: 2.4, life: 0.36 }); v.slash(o, { from: 1.4, to: 6.5, r: 42, up: 58 }, { ...INK.wind, tint: 0xd8e2ea, w: 2, life: 0.36, late: 0.05 }); v.pop("normal-ink/sonic-pressure-wave", o, 0.44, 0.9, { layer: "under" }); v.pop("shared-ink/puff-l", v.by(o, 6, 0, o.chest), 0.4, 1.5); }
     },
     // A burp full of stars; they go round the foe's head.
     puffstars: {
       frames: [RR, TH],
       body(it, b) { if (b.u < 0) { const hop = Math.max(0, Math.sin(b.k * TAU * 2)); step(it, b, 0, 0, b.tall * 0.12 * hop); } },
-      hold(v) { if (v.every(0.12)) v.pop("normal-ink/star", v.by(v.me, 16, (scatter(v.marks.n) - 0.5) * 30, v.H * 0.8), 0.4, 0.4, { drift: 30, spin: 4 }); v.p("normal-ink/star", (v.age * 3) % 1, v.by(v.me, 28, 0, v.H * 0.5), { scale: 0.2 + 0.8 * v.k, rotation: v.age * 8 }); },
-      fly(v) { for (let i = 0; i < 5; i++) { const c = v.course((q, u) => [(i - 2) * 16 * Math.sin(Math.PI * q), mix(38, u.chest + 14, q) + 20 * Math.sin(q * 9 + i)]); v.p("normal-ink/star", (v.age * 4 + i / 5) % 1, c.at(v.q - (i % 2) * 0.1), { scale: 0.75, rotation: v.age * 16 + i }); } },
-      hit(v, o) { v.pop("shared-ink/hit", v.by(o, 0, 0, o.chest), 0.3, 1.7); v.ring("normal-ink/star", o, { n: 5, r0: 34, r1: 34, up: o.chest + 38, turn: 9, scale: 0.55, life: 0.8 }); v.burst("normal-ink/star", o, { n: 5, r1: 86, z: o.chest, up: 28, scale: 0.4 }); }
+      hold(v) { if (v.every(0.12)) v.pop("normal-ink/star", v.by(v.me, 16, (scatter(v.marks.n) - 0.5) * 30, v.H * 0.8), 0.4, 0.4, { drift: 30, spin: 4 }); v.p("normal-ink/star", (v.age * 3) % 1, v.by(v.me, 28, 0, v.H * 0.5), { scale: 0.3 + 1.2 * v.k, rotation: v.age * 8 }); },
+      fly(v) { for (let i = 0; i < 5; i++) { const c = v.course((q, u) => [(i - 2) * 16 * Math.sin(Math.PI * q), mix(38, u.chest + 14, q) + 20 * Math.sin(q * 9 + i)]); v.p("normal-ink/star", (v.age * 4 + i / 5) % 1, c.at(v.q - (i % 2) * 0.1), { scale: 1.15, rotation: v.age * 16 + i }); } },
+      hit(v, o) { v.pop("shared-ink/hit", v.by(o, 0, 0, o.chest), 0.3, 1.7); v.ring("normal-ink/star", o, { n: 5, r0: 34, r1: 34, up: o.chest + 38, turn: 9, scale: 0.8, life: 0.8 }); v.burst("normal-ink/star", o, { n: 5, r1: 86, z: o.chest, up: 28, scale: 0.6 }); }
     }
   }),
 

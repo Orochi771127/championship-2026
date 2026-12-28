@@ -104,6 +104,19 @@ export function campaignRivals(zone, stage) {
   }));
 }
 
+/**
+ * How the three of a stage play and how strong they are (Owner 2026-12-28: 「主線任務的3V3也是超強」, 「主線第一次是簡單難度，之後過完
+ * 六至六才會有困難，所以第一輪應該都不用太難」). The main line's first round is the easy one from its first stage to its last,
+ * whatever the player's tamer rank. The strength belongs to the stage and grows a little with every step; it follows
+ * neither the rank nor the Sync Level, so raising a team pays. A gatekeeper (stage 6) keeps
+ * its own rules (Owner, the same day: 「但王關不會難」): null.
+ */
+export function campaignRivalRules(zone, stage) {
+  if (clampStage(stage) === CAMPAIGN_STAGES) return null;
+  return deepFreeze({ aiDifficulty: "easy", relayAiSkill: 0.55, relayRivalEase: "story", relayRivalRaising: 0,
+    relayRivalStrength: Math.round((0.76 + 0.012 * (stageDepth(zone, stage) - 1)) * 1000) / 1000 });
+}
+
 /** Stars a finished stage earns. */
 export function campaignStars({ outcome, timeSeconds, fainted }) {
   if (outcome !== "VICTORY") return 0;
