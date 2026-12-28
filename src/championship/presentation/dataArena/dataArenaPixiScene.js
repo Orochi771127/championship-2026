@@ -3047,7 +3047,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const endAction = (actionId, now, at = null) => { metActions.set(actionId, { now, at }); if (metActions.size > 24) metActions.delete(metActions.keys().next().value); };
   function duelHead(duel) {
     const rise = flightRise(duel.water.casterId) * (1 - duel.s) + flightRise(duel.fire.casterId) * duel.s, dx = duel.fire.o.x - duel.water.o.x, dy = duel.fire.o.y - duel.water.o.y, d = Math.hypot(dx, dy) || 1;
-    return { x: duel.x, y: duel.y - BEAM_ELEVATION - rise, floor: duel.y, footY: duel.y, ax: dx / d, ay: dy / d };
+    return { x: duel.x, y: duel.y - BEAM_ELEVATION - rise, floor: duel.y, footY: duel.y, ax: dx / d, ay: dy / d, head: true };
   }
   const inDuel = (actionId) => { const { duel } = state; return duel && actionId != null && (duel.water.actionId === actionId || duel.fire.actionId === actionId) ? duel : null; };
   const metNow = (actionId) => (inDuel(actionId) ? 'held' : metActions.get(actionId)?.now ?? null);
@@ -3977,12 +3977,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "REACTION": {
           if (!purePixelFx) { if (event.kind !== 'DUEL_START') puff(event.x, event.y - 14, event.kind === 'LEAF_BURN' ? 0x5a504c : 0xeef7ff, 5, 1.4); break; }
           if (event.kind === 'DUEL_START') {
-            elementFx.reaction('duel', { melt: event.melt, head: () => { const { duel } = state; if (duel?.id !== event.duelId) return null; return (lastHead = duelHead(duel)); } });
+            elementFx.reaction('duel', { melt: event.melt, sun: event.sun, head: () => { const { duel } = state; if (duel?.id !== event.duelId) return null; return (lastHead = duelHead(duel)); } });
             camera.addTrauma(0.12);
           } else if (event.kind === 'DUEL_END') {
             const at = lastHead ?? { x: event.x, y: event.y - BEAM_ELEVATION, floor: event.y, ax: 1, ay: 0 }; lastHead = null;
             for (const side of ['water', 'fire']) if (event.winner !== side) endAction(event[side], 'over', { x: at.x, y: at.y, footY: at.floor });
-            elementFx.reaction('over', { ...at, winner: event.winner, melt: event.melt });
+            elementFx.reaction('over', { ...at, winner: event.winner, melt: event.melt, sun: event.sun });
             camera.addTrauma(event.winner ? 0.24 : 0.3);
           } else if (event.kind === 'STEAM') elementFx.reaction(event.melt ? 'melt' : 'steam', { x: event.x, y: event.y - BEAM_ELEVATION, floor: event.y, size: event.size });
           else if (event.kind === 'CONDUCT') {
@@ -3992,8 +3992,25 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const mouth = bodyCenter(holder), ux = Math.cos(event.angle), uy = Math.sin(event.angle);
             elementFx.reaction('conduct', { x: at.x, y: at.y, seconds: event.seconds, to: () => { const now = mouth(); return now && { x: now.x - ux * 14, y: now.y - uy * 14 }; } });
           } else if (event.kind === 'NUMB') {
-            endAction(event.water, 'over');
+            if (event.water != null) endAction(event.water, 'over');
             elementFx.reaction('numb', { follow: bodyCenter(casterBody({ casterId: event.targetId })), seconds: event.seconds });
+          }
+          else if (event.kind === 'FREEZE') {
+            // The water is ice now: its own picture goes, and so does the ray that was spent on it.
+            const at = { x: event.x, y: event.y - BEAM_ELEVATION - flightRise(event.waterCaster), footY: event.y }, mouth = bodyCenter(casterBody({ casterId: event.waterCaster }))();
+            endAction(event.water, 'burnt', at);
+            if (event.actionId != null && !(state.beams ?? []).some((beam) => beam.actionId === event.actionId)) endAction(event.actionId, 'over', at);
+            const ux = Math.cos(event.angle), uy = Math.sin(event.angle);
+            elementFx.reaction('freeze', { x: at.x, y: at.y, floor: event.y, to: mouth ? { x: mouth.x - ux * 16, y: mouth.y - uy * 16 } : { x: at.x + ux * event.along, y: at.y + uy * event.along }, seconds: event.seconds, stand: event.stand });
+            camera.addTrauma(0.16);
+          }
+          else if (event.kind === 'FROZEN') {
+            if (!event.swept) endAction(event.actionId, 'burnt', { x: event.x, y: event.y - BEAM_ELEVATION, footY: event.y });
+            elementFx.reaction('frozen', { ...event, y: event.y - BEAM_ELEVATION, floor: event.y });
+          }
+          else if (event.kind === 'CHARGED') {
+            if (!(state.beams ?? []).some((beam) => beam.actionId === event.bolt)) endAction(event.bolt, 'over', { x: event.x, y: event.y - BEAM_ELEVATION, footY: event.y });
+            elementFx.reaction('charged', { radius: event.radius, follow: () => { const shot = state.projectiles.find((one) => one.id === event.shotId && !one.dead); return shot ? { x: shot.x, y: shot.y - BEAM_ELEVATION, vx: shot.vx, vy: shot.vy } : null; } });
           }
           else if (event.kind === 'GROUNDED') {
             // The bolt ends at the face of the stone. A held beam already stops there by itself.

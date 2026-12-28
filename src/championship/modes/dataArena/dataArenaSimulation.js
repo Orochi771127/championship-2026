@@ -3846,6 +3846,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     for (let i = start; i < events.length; i++) {
       if (['RIVAL_HIT', 'PLAYER_HIT', 'SKILL_HIT'].includes(events[i].type)) events[i].contact = contact;
     }
+    if (source.live) reactions?.struck(source, target); // steel that lightning has jumped to
     const tuning = PB_MOVE_TUNING[source.moveId];
     // The blow the show slows for: a single one, or the last of a combo.
     if (relayMode && moveFor(source.moveId)?.type === 'LUNGE' && (extra == null ? !(source.comboHits?.length > 1) : extra.meleeCombo && extra.final)) {

@@ -60,10 +60,14 @@ export function moveShow(moveId, casterId, actionId) {
 }
 /** For a move whose own script tells it in `total` ways, one after the other: which one this cast is (0 first). Counted like
  *  the shows, so both devices of an online match agree. Without a named cast it is the first. */
+/** The names the rules use for those ways, in the same order. */
+export const TURN_NAMES = Object.freeze({ "pb-266": Object.freeze(["sweep", "pour"]) });
 export function castTurn(moveId, casterId, actionId, total = 2) {
   if (casterId == null || actionId == null) return 0;
   const key = `${casterId}:${actionId}:${moveId}`;
   if (turns.has(key)) return turns.get(key);
+  const said = TURN_NAMES[moveId]?.indexOf(toldShow?.(actionId)) ?? -1;
+  if (said >= 0) { turns.set(key, said); return said; }
   const who = `turn:${seatOf?.(casterId) ?? casterId}:${moveId}`, count = (counts.get(who) ?? -1) + 1;
   counts.set(who, count); turns.set(key, count % total);
   if (turns.size > 12) turns.delete(turns.keys().next().value);

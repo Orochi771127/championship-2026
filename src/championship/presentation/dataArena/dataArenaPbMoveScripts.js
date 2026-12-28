@@ -10964,7 +10964,15 @@ export function createPbMoveScripts(api) {
             h.ray = { x, y, aim, distance, arrival: Math.min(0.46, target?.flight ?? 0.15),
               lift: target?.flight ? (target.footY ?? target.y + 30) - target.y : (at.footY ?? y + 30) - y };
           }
-          const o = h.ray;
+          const o = h.ray, stop = age < 0.95 ? foe?.() : null;
+          if (stop?.head) {
+            // It boils a jet of water away: it reaches as far as the steam, and its own time waits.
+            h.age -= dt; h.stopped = true;
+            Object.assign(o, { aim: Math.atan2(stop.y - o.y, stop.x - o.x), distance: Math.hypot(stop.x - o.x, stop.y - o.y), arrival: age });
+          } else if (h.stopped) {
+            h.stopped = false; o.arrival = age;
+            if (stop) Object.assign(o, { aim: Math.atan2(stop.y - o.y, stop.x - o.x), distance: Math.hypot(stop.x - o.x, stop.y - o.y) });
+          }
           if (age < 0.95) {
             // The scene replaces the forecast with this action's immutable impact.
             // Lock it once, even when the hit displaced the target or ended its life.

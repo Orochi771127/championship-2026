@@ -3,7 +3,7 @@ import test from "node:test";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { CANNONS, CONDUCT, ICE_STREAM, LEAVES, PILLARS, STONE, WATER_STREAM, WAYS, streamDuelResult } from "../src/championship/modes/dataArena/dataArenaReactions.js";
-import { MOVE_SHOWS, moveShow, openMoveShows, resetMoveShows, showAt } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
+import { MOVE_SHOWS, TURN_NAMES, moveShow, openMoveShows, resetMoveShows, showAt } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
 import { MEETING_PACKS, createReactionShow } from "../src/championship/presentation/dataArena/dataArenaReactionShow.js";
 import { fightSoundOf } from "../src/championship/presentation/dataArena/dataArenaFightSounds.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
@@ -17,7 +17,7 @@ const BOLTS = { "pb-300": "boltlance", "pb-296": "cagebars", "pb-080": "grow", "
 
 // ---------------------------------------------------------------- only what is seen to touch
 test("the rules and the picture name the same way, for every move that has several", () => {
-  for (const [id, own] of Object.entries(WAYS)) assert.deepEqual(Object.keys(own), [...MOVE_SHOWS[id].shows], id);
+  for (const [id, own] of Object.entries(WAYS)) assert.deepEqual(Object.keys(own), [...(MOVE_SHOWS[id]?.shows ?? TURN_NAMES[id])], id);
   for (const id of [...Object.keys(LEAVES), ...Object.keys(BOLTS), ...Object.keys(PILLARS), ...CANNONS]) assert.ok(id in WAYS || !MOVE_SHOWS[id], `${id} is shown in several ways: which of them touch?`);
   // The fight counts its own casts, and the picture asks it: five in a row, never the same twice running.
   const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "frost-drake", controlMode: "MANUAL", seed: 5, relayRules: "pb" }), st = sim.getState(), seen = [];
