@@ -131,7 +131,7 @@ test('Batch 1: new-player protection converts disappearance to protected egg reb
 
   // Full ranch G capacity at Baby I lifetime extends safely instead of deleting a healthy partner.
   const baby = as(8, {'020': 80, '024': 0, '18c': 1441});
-  const safeCapWait = evaluateProductEvolution(baby, {rank: 0, roster: [8, 34, 34, 34, 34], lifetime: true, syncLevel: 1, safeLifetimeWait: true}, rng);
+  const safeCapWait = evaluateProductEvolution(baby, {rank: 0, roster: [8, 34, 34, 34, 34, 34, 34, 34], lifetime: true, syncLevel: 1, safeLifetimeWait: true}, rng);
   assert.equal(safeCapWait.code, 2);
   assert.equal(safeCapWait.capacityBlocked, true);
 });

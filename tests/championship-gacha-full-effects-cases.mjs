@@ -297,7 +297,7 @@ test('balance (Owner 2026-11-09): awakening thresholds scale ×2.5 / ×3, items 
   assert.equal(champion.tickets, 0 + 2 + 2, 'a title adds 2-4');
 });
 
-test('capacity (Owner 2026-11-09 「連牧場一起調」): partners weigh 18-24 G up to 成熟期 and ranks hold about 4 to 12 of them', async () => {
+test('capacity (Owner 2026-11-09 「連牧場一起調」): partners weigh 18-24 G up to 成熟期 and ranks hold about 6 to 12 of them', async () => {
   const {productPartnerG, PRODUCT_RAISING_LIFECYCLE_RULES, PRODUCT_CAPACITY} = await import('../src/championship/contracts/productSpeciesData.js');
   const {productGeneration} = await import('../src/championship/contracts/productGrowthRules.js');
   assert.deepEqual({...PRODUCT_CAPACITY}, {partnerBonusG: 6, rankScale: 1.375});
@@ -309,7 +309,7 @@ test('capacity (Owner 2026-11-09 「連牧場一起調」): partners weigh 18-24
     }
   }
   const ranks = PRODUCT_RAISING_LIFECYCLE_RULES.ranks.map(r => r.capacity);
-  assert.equal(Math.floor(ranks[0] / 22), 4);
+  assert.equal(Math.floor(ranks[0] / 22), 6, 'the first rank has room for fusion fodder (136 G)');
   assert.equal(Math.floor(ranks.at(-1) / 22), 12);
   assert.ok(Math.floor((ranks.at(-1) + 64) / 22) <= 16, 'with the whole land it stays within the 16 native slots');
 });

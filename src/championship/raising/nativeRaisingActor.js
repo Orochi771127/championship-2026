@@ -579,8 +579,8 @@ function stepLifecycle(actor,profile,ageDelta,rng,feeding,context) {
         update()['020']=Math.min(100,next.fields['020']+1);
         const selection=evaluateProductEvolution(next,{rank:context.rank,roster:context.roster,lifetime:false,lifeThreshold:a['428'],capacityBonusG:context.capacityBonusG,openEvolution:context.openEvolution??null,syncLevel:context.syncLevel?context.syncLevel():null},rng);
         next=selection.profile;a['428']=selection.actor['428'];actor.training=null;
-        // Owner 2026-11-04: a cage too full for the next form is shown on the partner card, never silent.
-        actor.capacityBlocked=Boolean(selection.capacityBlocked);actor.levelBlocked=selection.levelBlocked??null; // R2: ready, but its level is short
+        // Owner 2026-11-04: a ranch too full for the next form is shown on the partner card, never silent.
+        actor.capacityBlocked=Boolean(selection.capacityBlocked);actor.capacityStep=selection.capacityStep??0;actor.levelBlocked=selection.levelBlocked??null; // R2: ready, but its level is short
         if(selection.code===1&&context.minute<1290){beginNativeRaisingEvolution(actor,selection,rng);return {profile:next,changed:true,evolutionStarted:true};}
         if((next.fields['040']|0)>30&&rng.next(ranchActorChannel(0x86,actor.poolSlot))%100<Math.min(100,next.fields['040'])){
           const f=update();f['134']=1;f['020']=Math.max(0,f['020']-5);next.narrowFields['03d']=Math.min(7,next.narrowFields['03d']+1);
@@ -657,7 +657,7 @@ function stepLifecycle(actor,profile,ageDelta,rng,feeding,context) {
       if(lifetime||!actor.evolutionChecked){if(!lifetime)actor.evolutionChecked=true;
         const collapsePolicy=context.productCollapsePolicy??null;
         let selection=evaluateProductEvolution(next,{rank:context.rank,roster:context.roster,lifetime,lifeThreshold:a['428'],capacityBonusG:context.capacityBonusG,openEvolution:context.openEvolution??null,safeLifetimeWait:Boolean(collapsePolicy?.safeLifetimeWait),syncLevel:context.syncLevel?context.syncLevel():null},rng);
-        next=selection.profile;a['428']=selection.actor['428'];result.changed=true;actor.capacityBlocked=Boolean(selection.capacityBlocked);actor.rankBlocked=Boolean(selection.rankBlocked);actor.levelBlocked=selection.levelBlocked??null;
+        next=selection.profile;a['428']=selection.actor['428'];result.changed=true;actor.capacityBlocked=Boolean(selection.capacityBlocked);actor.capacityStep=selection.capacityStep??0;actor.rankBlocked=Boolean(selection.rankBlocked);actor.levelBlocked=selection.levelBlocked??null;
         if(lifetime&&selection.code!==1&&selection.code!==2){
           const rebirth=collapsePolicy
             ? evaluateProductRebirth(next,{force:selection.code!==0,newPlayerProtected:Boolean(collapsePolicy.newPlayerProtected)})

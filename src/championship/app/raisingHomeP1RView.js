@@ -214,8 +214,8 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   // Owner 2026-10-29: a race habitat lights its chip beside the place label.
   const habitatChip = node('span', 'cm-habitat-chip int-rh2-companion__habitat'); habitatChip.hidden = true;
   // Owner 2026-11-04: a cage too full for the next form says so here instead of evolution silently waiting.
-  const crowdedChip = node('span', 'int-rh2-companion__crowded', uiText('籠舍太擠，暫時無法進化')); crowdedChip.hidden = true;
-  crowdedChip.title = uiText('這個籠舍的夥伴總量超過目前馴獸師階級的容量。把一些夥伴移到別的籠舍，或提升階級後就能進化。');
+  const crowdedChip = node('span', 'int-rh2-companion__crowded', uiText('差 {g} G 才能進化：融合或擴地', { g: 0 })); crowdedChip.hidden = true;
+  crowdedChip.title = uiText('RANCH_FULL_NO_EVOLVE_HOW');
   const placeRow = node('span', 'int-rh2-companion__place-row');
   // ROADMAP_R3_20261118: the partner's stars as a small emblem and a count beside its place.
   const starsChip = node('span', 'int-rh2-companion__stars'); starsChip.hidden = true;
@@ -884,6 +884,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     writeHidden(moodChip, !partner || Boolean(collapse));
     writeHidden(habitatChip, !partner?.raceHabitat);
     writeHidden(crowdedChip, !partner?.crowded);
+    if (partner?.crowded) writeText(crowdedChip, uiText('差 {g} G 才能進化：融合或擴地', { g: partner.crowdedG }));
     writeHidden(starsChip, !partner?.star);
     if (partner?.star && starsChip.dataset.star !== String(partner.star)) {
       starsChip.dataset.star = String(partner.star);

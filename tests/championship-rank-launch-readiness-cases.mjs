@@ -87,22 +87,24 @@ test('launch growth: 成熟期 from rank 1 (藍階); rank 0 still stops at 成�
   assert.equal(ranks[0].generation, nativeLifecycle.ranks[0].generation, 'rank 0: 成長期 is the ceiling');
   assert.equal(ranks[1].generation, nativeLifecycle.ranks[2].generation, 'rank 1 reaches 成熟期, as rank 2 did');
   // GACHA_FULL_EFFECTS_20261109: partners weigh 6 G more and each rank's capacity grows ×1.375 with them.
-  assert.deepEqual(ranks.map(r => r.capacity), [88, 102, 132, 154, 220, 232, 248, 264, 276, 276]);
+  // Owner 2026-12-29: ranks 0-3 evolve up to what the ranch can keep, so a partner that fits can also grow.
+  assert.deepEqual(ranks.map(r => r.capacity), [136, 144, 152, 160, 220, 232, 248, 264, 276, 276]);
   assert.deepEqual(ranks.slice(2).map(r => r.generation), nativeLifecycle.ranks.slice(2).map(r => r.generation));
 });
 
-test('the playtest lifts the rank ceiling; a full cage is named on the partner card', () => {
+test('the playtest lifts the rank ceiling; a full ranch is named on the partner card, with how much is missing', () => {
   const app = source('src/championship/app/championshipStandaloneApp.js');
   // The public entry keeps the product economy on whatever the playtest flag says.
   assert.match(source('src/championship/app/main.js'), /playtestPolicy: FRIENDS_PLAYTEST_POLICY,\r?\n.*\r?\n\s*productEconomy: true,/);
   assert.match(app, /rank:playtestPolicy\?\.enabled===true\?9:Math\.min\(9,tamerRank\(\)\)/);
-  assert.match(app, /crowded:Boolean\(actor\.capacityBlocked\)/);
+  assert.match(app, /crowded:Boolean\(actor\.capacityBlocked\)&&ranchEvolutionShortG\(actor\)>0/);
   const actor = source('src/championship/raising/nativeRaisingActor.js');
   assert.equal(actor.split('actor.capacityBlocked=Boolean(selection.capacityBlocked);').length - 1, 2, 'both evolution checks record it');
   const view = source('src/championship/app/raisingHomeP1RView.js');
   // Written only on a change since 2026-11-17 (the ranch HUD repainted every native tick).
   assert.match(view, /writeHidden\(crowdedChip, !partner\?\.crowded\);/);
-  for (const lang of ['en', 'ja', 'th', 'vi']) assert.match(source(`src/championship/text/uiText.${lang}.js`), /"籠舍太擠，暫時無法進化": "/, lang);
+  for (const lang of ['en', 'ja', 'th', 'vi']) assert.match(source(`src/championship/text/uiText.${lang}.js`), /"差 \{g\} G 才能進化：融合或擴地": "[^"]*\{g\}/, lang);
+  assert.match(view, /uiText\('差 \{g\} G 才能進化：融合或擴地', \{ g: partner\.crowdedG \}\)/);
 });
 
 test('rank unlocks: read from the gate, shop and title tables; every rank row and every gated gate accounted for', async () => {

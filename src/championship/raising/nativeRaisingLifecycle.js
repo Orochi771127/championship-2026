@@ -51,7 +51,7 @@ export function evaluateNativeEvolution(profile,{rank,roster,lifetime=false,life
       if(lifetime&&signed(f['020'])<50)return result(0);
       return extend();
     }
-    if(capacity>table.ranks[rank].capacity)return {...result(lifetime?0:2),capacityBlocked:true};
+    if(capacity>table.ranks[rank].capacity)return {...result(lifetime?0:2),capacityBlocked:true,capacityStep:table.species[rule.target].capacity-table.species[roster[0]].capacity};
     let target=rule.target;
     if(lifetime){const [first,second]=ancestry();
       if(first!==228&&second!==228){const roll=rng.next(0xc6)%3;if(roll===0)target=inherit(second);else if(roll===1)target=inherit(first);}

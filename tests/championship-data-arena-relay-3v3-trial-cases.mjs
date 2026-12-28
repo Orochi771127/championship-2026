@@ -396,6 +396,23 @@ test("staged ice moves: the fan hits water twice and only a successful freeze ho
   }
 });
 
+test("trial: 作祟潛襲 hides only the one who strikes; the held one stays in sight for all four blows", () => {
+  const ctx = fight(); stage(ctx, 100);
+  ctx.st.reviewPuppetRivals = true;
+  ctx.P.kit = { ...ctx.P.kit, moves: ["pb-133", ...ctx.P.kit.moves.slice(1)] };
+  let unseen = 0, hits = 0, hp = ctx.R.hp;
+  for (let f = 0; f < 290; f++) {
+    ctx.sim.step(f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {});
+    const now = ctx.st.time;
+    if ((ctx.P.coffinHiddenUntil ?? 0) > now) unseen++;
+    assert.ok(!((ctx.R.coffinHiddenUntil ?? 0) > now), "the held one is never hidden");
+    if (ctx.R.hp < hp) { hits++; hp = ctx.R.hp; }
+  }
+  assert.equal(hits, 4);
+  assert.ok(unseen > 150 && unseen < 190, `the striker is out of sight for the blows: ${unseen} frames`);
+  assert.ok(!((ctx.P.coffinHiddenUntil ?? 0) > ctx.st.time), "and is back afterwards");
+});
+
 test("trial: opposing beams clash in the middle, neither hurts, the stronger pushes through", () => {
   const ctx = fight(); stage(ctx, 300);
   ctx.st.reviewPuppetRivals = true;
