@@ -504,7 +504,7 @@ export function createMoveActEffects(live, moveShow) {
           kit.whole({ show: rec.show, rec, h, g, age: h.age, body, gone: !now, foe: foe ?? { x: rec.from.x + Math.cos(rec.angle) * 240, y: rec.from.y + Math.sin(rec.angle) * 240, height: 74 }, angle: rec.angle });
         });
       },
-      projectile({ follow, angle = 0, life = 1.2 }) {
+      projectile({ follow, angle = 0, life = 1.2, taken = null }) {
         if (kit.whole) return;
         let rec = null, start = null, reach = 0, index = 0, chest = 30, down = false, floorAt = null, hitsSeen = 0; const trail = [], last = {};
         live(life + 0.4, (h, t, dt, g) => {
@@ -512,7 +512,7 @@ export function createMoveActEffects(live, moveShow) {
           if (!p) {
             // Gone without a blow to anybody (a miss, a wall, the end of its range): it comes down where it was.
             h.lost ??= h.age; h.over = true;
-            if (!down && floorAt && rec.hits === hitsSeen && h.age - h.lost > 0.03) { down = true; kit.land?.(rec.show, floorAt.x, floorAt.y, angle); }
+            if (!down && floorAt && rec.hits === hitsSeen && h.age - h.lost > 0.03) { down = true; if (!taken?.()) kit.land?.(rec.show, floorAt.x, floorAt.y, angle); }
             if (!busy && h.age - h.lost > 0.05) h.age = h.life;
             return;
           }
