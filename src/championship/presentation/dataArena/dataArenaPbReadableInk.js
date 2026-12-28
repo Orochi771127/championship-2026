@@ -17,7 +17,9 @@ const ONCE = new Set(["contact-splinters", "cut-flash", "wind-shards", "cast-cur
   "triple-scar", "wing-rising", "wing-falling", "heel-high", "heel-low", "vanish-smoke", "slam-dust", "impact", "hit", "claw", "burst", "speed-wake",
   "speed-breaker", "sonic-impact", "sonic-pressure-wave", "sonic-rattling-stones", "shock", "bounce", "fault", "split-pod", "coil-back", "coil-front",
   "soil-sprout", "amber-cloud", "mint-cloud", "vapor", "smoke", "mire-splash", "fireball", "blast-smoke", "impact-flash", "embers", "scorch", "muzzle-flash",
-  "punch", "palm", "rake", "rake-b", "eye-fire", "jaws-snap-upper", "jaws-snap-lower"]);
+  "punch", "palm", "rake", "rake-b", "eye-fire", "jaws-snap-upper", "jaws-snap-lower",
+  "steel-raise", "steel-sweep", "steel-clang", "water-raise", "water-sweep", "water-splash", "wings-open", "wing-beat", "wing-gust", "orb-grow", "wrath-blast",
+  "gape-rear", "gape-front", "snap-rear", "snap-front", "rime-bloom", "flip-heel", "mach-hit"]);
 // The two all-white frames of a bite would cover the foe as one flat block once they take the move's colour.
 const STEPS = { "jaws-snap-upper": [0, 1, 2, 3, 4, 5, 5, 8, 9, 9], "jaws-snap-lower": [0, 1, 2, 3, 4, 5, 5, 8, 9, 9] };
 const PHASES = { shot: "projectile", self: "release" };
@@ -146,13 +148,14 @@ export function createReadableEffects(live) {
   }
   const span = (layers, least) => Math.max(least, ...layers.map(([, , o]) => o?.to ?? 0));
   const paint = {
-    cast: layers => ({ follow, foe, x, y, angle = 0, windup = .3 }) => live(windup + .02, (h, t, dt, g) => {
-      const from = follow ? body(follow()) : body({ x, y }); if (!from) return;
+    cast: (layers, move) => ({ follow, foe, x, y, angle = 0, windup = .3 }) => live(windup + .02, (h, t, dt, g) => {
+      const from = follow ? body(follow()) : body({ x, y }); if (!from || (move.keep && h.age >= windup)) return;
       const ends = { from, foe: body(foe?.()) };
       for (const row of layers) layer(g, row, h.age, windup + .02, ends, angle, 0);
     }),
-    release: (layers, move) => ({ follow, foe, x, y, angle = 0 }) => { const life = span(layers, move.life ?? .4); live(life, (h, t, dt, g) => {
-      const from = follow ? body(follow()) : body({ x, y }); if (!from) return;
+    release: (layers, move) => ({ follow, foe, x, y, angle = 0 }) => { const life = span(layers, move.life ?? .4); let last = null; live(life, (h, t, dt, g) => {
+      // `keep`: a tail swings on to its end, also when the blow has already ended the action.
+      const from = (follow ? body(follow()) : body({ x, y })) ?? (move.keep ? last ?? body({ x, y }) : null); if (!from) return; last = from;
       const ends = { from, foe: body(foe?.()) };
       for (const row of layers) layer(g, row, h.age, life, ends, angle, 0);
     }); },
