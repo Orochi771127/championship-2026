@@ -8,7 +8,7 @@ export const ELEMENT_ACTS = Object.freeze({
   "pb-078": move(["ridge", "fling", "rift"], { own: true, ownHit: true, near: 52, packs: Object.freeze(["granite"]) }),
   "pb-099": move(["roll", "tumble", "drift"], { own: true, ownHit: true, dash: 940 }),
   "pb-137": move(["weave", "twins", "brew"], { own: true, near: 62 }),
-  "pb-210": move(["orbit", "shatter", "rack"], { own: true, near: 40, linger: 0.36 }),
+  "pb-210": move(["orbit", "shatter", "rack"], { own: true, near: 40, linger: 0.36, packs: Object.freeze(["granite", "fae-prism"]) }),
   "pb-245": move(["sink", "behind", "haunt"], { own: true, ownHit: true }),
   "pb-307": move(["lash", "lasso", "burrow"], { own: true, ownHit: true }),
   "pb-308": move(["zigzag", "strike", "thunder"], { own: true, dash: 940, packs: Object.freeze(["kit-bolt"]) })
@@ -120,7 +120,7 @@ export function createElementKits({ live, dust }) {
   };
 
   const GEMS = [0xffffff, 0xffdf9d, 0xdab1ff, 0xa9ecff];
-  const gem = (g, i, age, x, y, scale, o = {}) => stone(g, "ruby", (age * 2.4 + i * 0.27) % 1, x, y, { scale, tint: GEMS[i % 4], ...o });
+  const gem = (g, i, age, x, y, scale, o = {}) => g.part?.("fae-prism", "prism", (age * 2.4 + i * 0.27) % 1, x, y, { scale: scale * 1.35, tint: GEMS[i % 4], ...o });
 
   // ---- a ball of shadow with a slow shine and smoke round it
   const murk = (g, age, x, y, scale, o = {}) => {

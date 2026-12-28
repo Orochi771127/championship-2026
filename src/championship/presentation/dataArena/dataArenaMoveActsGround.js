@@ -23,26 +23,26 @@ export const GROUND_CARDS = Object.freeze({
     orbcircle: {
       frames: [RR, FIRE],
       body(it, b) { if (b.u < 0) step(it, b, 0, 0, b.tall * 0.14 * ease(b.k)); recoil(it, b, 6, 0.2, 7); },
-      hold(v) { for (let i = 0; i < 6; i++) { const w = i * TAU / 6 + v.age * 4; v.p(i % 2 ? "granite/basalt-core" : "granite/moss-boulder", 0, v.by(v.me, Math.cos(w) * 50, Math.sin(w) * 50, mix(-4, v.H * 0.55, ease(v.k * 1.4 - i * 0.06))), { scale: 0.34 * clamp(v.k * 3), rotation: w }); } },
-      stay(v) { for (let i = v.rec.fired; i < 6; i++) { const w = i * TAU / 6 + v.clock * 5; v.p(i % 2 ? "granite/basalt-core" : "granite/moss-boulder", 0, v.by(v.me, Math.cos(w) * 50, Math.sin(w) * 50, v.H * 0.55), { scale: 0.34, rotation: w }); } },
-      fly(v) { const c = v.course((q, u) => [swing(u.i) * 40 * Math.sin(Math.PI * q), mix(40, u.chest, q)]); v.p(v.i % 2 ? "granite/basalt-core" : "granite/moss-boulder", 0, c, { scale: 0.44, rotation: v.age * 16 * swing(v.i) }); head(v, "granite/grit-wake", v.age * 5, { ...c, x: c.x - v.c * 26, y: c.y - v.s * 26 }, 0.34); },
-      hit(v, o, { n }) { v.pop("granite/shale-spray", v.by(o, 0, swing(n) * 10, o.chest), 0.3, 0.7 + n * 0.06); chips(v, o, 4, { seed: n, z: o.chest }); if (n === 5) { v.dustRing(o, 70); v.floorMark("shared-ink/crater-s", o, 0.6, 1.3); } }
+      hold(v) { for (let i = 0; i < 6; i++) { const w = i * TAU / 6 + v.age * 4; v.p(i % 2 ? "granite/basalt-core" : "granite/moss-boulder", 0, v.by(v.me, Math.cos(w) * 50, Math.sin(w) * 50, mix(-4, v.H * 0.55, ease(v.k * 1.4 - i * 0.06))), { scale: 0.5 * clamp(v.k * 3), rotation: w }); } },
+      stay(v) { for (let i = v.rec.fired; i < 6; i++) { const w = i * TAU / 6 + v.clock * 5; v.p(i % 2 ? "granite/basalt-core" : "granite/moss-boulder", 0, v.by(v.me, Math.cos(w) * 50, Math.sin(w) * 50, v.H * 0.55), { scale: 0.5, rotation: w }); } },
+      fly(v) { const c = v.course((q, u) => [swing(u.i) * 40 * Math.sin(Math.PI * q), mix(40, u.chest, q)]); v.p(v.i % 2 ? "granite/basalt-core" : "granite/moss-boulder", 0, c, { scale: 0.7, rotation: v.age * 16 * swing(v.i) }); head(v, "granite/grit-wake", v.age * 5, { ...c, x: c.x - v.c * 34, y: c.y - v.s * 34 }, 0.55); },
+      hit(v, o, { n }) { v.pop("granite/shale-spray", v.by(o, 0, swing(n) * 10, o.chest), 0.3, 1 + n * 0.08); chips(v, o, 4, { seed: n, z: o.chest }); if (n === 5) { v.dustRing(o, 70); v.floorMark("shared-ink/crater-s", o, 0.6, 1.3); } }
     },
-    // Uncut gems; they light up when they break.
+    // Rough stones; there is a gem in each, and it shows when they break.
     orbgems: {
       body(it, b) { if (b.u < 0) it.tilt = -b.sign * 0.14 * ease(b.k); recoil(it, b, 6, 0.2, 5); if (b.u >= 0) it.heading += 0.16 * Math.sin(b.u * 15); },
-      hold(v) { for (let i = 0; i < 6; i++) { const w = (i - 2.5) * 0.46 * ease(v.k * 1.2); v.p("granite/ruby", 0, v.by(v.me, -12, Math.sin(w) * 54, v.H * 0.5 + Math.cos(w) * 54), { scale: 0.32 * ease(v.k * 2 - i * 0.12) }); } },
-      stay(v) { for (let i = v.rec.fired; i < 6; i++) { const w = (i - 2.5) * 0.46; v.p("granite/ruby", 0, v.by(v.me, -12, Math.sin(w) * 54, v.H * 0.5 + Math.cos(w) * 54 + 3 * Math.sin(v.clock * 9 + i)), { scale: 0.32 }); } },
-      fly(v) { const c = v.course((q, u) => [(u.i - 2.5) * 13 * (1 - q), mix(66, u.chest, q)]); v.tail(c, 0.3, { tint: 0xff6f9c, core: 0xffeaf1, edge: 0x6a1636, w: 1.1 }); v.p("granite/ruby", 0, c, { scale: 0.42, rotation: c.turn + Math.PI / 2 }); },
-      hit(v, o, { n }) { v.pop("granite/prism-flash", v.by(o, 0, (n - 2.5) * 6, o.chest), 0.34, 0.6 + n * 0.08); if (n === 5) v.burst("granite/ruby", o, { n: 7, r1: 84, z: o.chest, up: 46, scale: 0.22 }); }
+      hold(v) { for (let i = 0; i < 6; i++) { const w = (i - 2.5) * 0.46 * ease(v.k * 1.2); v.p("granite/basalt-core", 0, v.by(v.me, -12, Math.sin(w) * 54, v.H * 0.5 + Math.cos(w) * 54), { scale: 0.46 * ease(v.k * 2 - i * 0.12) }); } },
+      stay(v) { for (let i = v.rec.fired; i < 6; i++) { const w = (i - 2.5) * 0.46; v.p("granite/basalt-core", 0, v.by(v.me, -12, Math.sin(w) * 54, v.H * 0.5 + Math.cos(w) * 54 + 3 * Math.sin(v.clock * 9 + i)), { scale: 0.46 }); } },
+      fly(v) { const c = v.course((q, u) => [(u.i - 2.5) * 13 * (1 - q), mix(66, u.chest, q)]); v.tail(c, 0.3, { tint: 0xb9a6d8, core: 0xf4ecff, edge: 0x3a2c52, w: 1.5 }); v.p("granite/basalt-core", 0, c, { scale: 0.66, rotation: v.age * 13 }); },
+      hit(v, o, { n }) { v.pop("granite/prism-flash", v.by(o, 0, (n - 2.5) * 6, o.chest), 0.34, 0.9 + n * 0.1); chips(v, o, 3, { seed: n, z: o.chest }); if (n === 5) v.burst("granite/basalt-core", o, { n: 7, r1: 88, z: o.chest, up: 46, scale: 0.26 }); }
     },
     // Thrown high; they come down on the foe like a rockfall.
     orbfall: {
       frames: [CH, [-0.3, "special", REAR], [0, "special", [0.46, 0.64]]],
       body(it, b) { if (b.u < 0) squash(it, 0.22 * ease(b.k)); else if (b.u < 1.2) step(it, b, 0, 0, b.tall * 0.12 * Math.abs(Math.sin(b.u * Math.PI / 0.2))); },
-      hold(v) { v.p("shared-ink/crack", 0.8 * v.k, v.body, { layer: "under", scale: 1.1, tint: 0xb98a5a }); for (let i = 0; i < 3; i++) v.p("granite/moss-boulder", 0, v.by(v.body, 18, (i - 1) * 30, 4 + 12 * ease(v.k)), { scale: 0.3 * v.k, rotation: i }); },
-      fly(v) { const w = (v.i - 2.5) * 12, c = v.course((q, u) => [w * Math.sin(Math.PI * q), mix(40, u.chest + 14, q) + 128 * Math.sin(Math.PI * q)]); v.shade({ x: c.x, y: c.floor }, 8 + 10 * v.q); v.p("granite/moss-boulder", 0, c, { scale: 0.5, rotation: v.age * 11 * swing(v.i) }); },
-      hit(v, o, { n }) { const at = v.by(o, 0, (n - 2.5) * 8); v.pop("granite/salt-dust", { ...at, y: at.y - 8 }, 0.34, 0.7); v.floorMark("shared-ink/crater-s", at, 0.6, 0.9); v.burst("granite/moss-boulder", at, { n: 3, r1: 50, z: o.chest, up: 22, scale: 0.16, seed: n }); if (n === 5) rise(v, "granite/strata-pillar", v.by(o, 14), 0.5, 0.8); }
+      hold(v) { v.p("shared-ink/crack", 0.8 * v.k, v.body, { layer: "under", scale: 1.1, tint: 0xb98a5a }); for (let i = 0; i < 3; i++) v.p("granite/moss-boulder", 0, v.by(v.body, 18, (i - 1) * 30, 4 + 12 * ease(v.k)), { scale: 0.46 * v.k, rotation: i }); },
+      fly(v) { const w = (v.i - 2.5) * 12, c = v.course((q, u) => [w * Math.sin(Math.PI * q), mix(40, u.chest + 14, q) + 128 * Math.sin(Math.PI * q)]); v.shade({ x: c.x, y: c.floor }, 8 + 10 * v.q); v.p("granite/moss-boulder", 0, c, { scale: 0.74, rotation: v.age * 11 * swing(v.i) }); },
+      hit(v, o, { n }) { const at = v.by(o, 0, (n - 2.5) * 8); v.pop("granite/salt-dust", { ...at, y: at.y - 8 }, 0.34, 1.1); v.floorMark("shared-ink/crater-s", at, 0.6, 1.1); v.burst("granite/moss-boulder", at, { n: 3, r1: 50, z: o.chest, up: 22, scale: 0.16, seed: n }); if (n === 5) rise(v, "granite/strata-pillar", v.by(o, 14), 0.5, 0.8); }
     }
   }),
 

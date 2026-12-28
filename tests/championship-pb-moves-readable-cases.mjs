@@ -19,7 +19,7 @@ const pack = (name) => { if (!packs.has(name)) packs.set(name, JSON.parse(fs.rea
 const clipsOf = (part) => { const [name, clip] = part.split("/"); return (clip.includes("*") ? ["start", "loop", "end"].map((stage) => clip.replace("*", stage)) : [clip]).map((each) => [name, each]); };
 const rowsOf = (move) => Object.entries(move).filter(([, rows]) => Array.isArray(rows)).flatMap(([, rows]) => rows);
 const OPTIONS = new Set(["at", "on", "f", "q", "qs", "x", "y", "r0", "r1", "flat", "spin", "phase", "radial", "front", "n", "gap", "each", "fan", "go", "up", "fall", "land", "aim", "face", "alt",
-  "from", "to", "pop", "grow", "loop", "still", "open", "under", "tint", "a", "rot", "turn", "sx", "sy", "beam", "bare", "range", "jet", "tile", "path", "wave", "only", "not", "of", "final"]);
+  "from", "to", "pop", "grow", "loop", "still", "open", "under", "tint", "a", "rot", "turn", "sx", "sy", "beam", "bare", "range", "jet", "tile", "path", "wave", "once", "only", "not", "of", "final"]);
 
 test("every row names a catalogued move, a drawn part that exists and options the painter knows", () => {
   const known = new Set(PB324_MOVES.map((move) => move.id)), problems = [];
