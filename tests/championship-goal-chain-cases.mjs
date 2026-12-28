@@ -29,7 +29,7 @@ async function started(t,edit=null,options={}){
   const text=saved(first.storage);edit(text);await first.app.dispose();first.storage.setItem(KEY,JSON.stringify(text));
   const next=open(t,first.storage,options);await next.app.continueGame();return next;
 }
-const steps=(index,counts={})=>({version:1,index,counts});
+const steps=(index,counts={})=>({version:2,index,counts});
 
 test('a new game: every held mode is shut and says which goal opens it',async t=>{
   const {app}=await started(t);
@@ -83,9 +83,19 @@ test('claiming opens what the goal holds and nothing else',async t=>{
   assert.equal(app.gachaPull('BITS',1).reason,'FIRST_STEP_LOCKED');
 });
 
+test('sync tower floor 1 counts toward SYNC_TOWER_ONE right after 1-1',async t=>{
+  const {app}=await started(t,save=>{
+    save.progression.firstSteps=steps(2);
+    save.progression.journey={version:1,tower:{best:1,team:[]}};
+  });
+  assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().count,app.getFirstSteps().met],['SYNC_TOWER_ONE',1,true]);
+  const receipt=app.claimFirstStep();
+  assert.deepEqual([receipt.id,receipt.bits,receipt.next.id],['SYNC_TOWER_ONE',400,'CATCH_TWO']);
+});
+
 test('fusing a partner in the roster counts toward FUSE_ONE in the same atomic save',async t=>{
   const {app,storage}=await started(t,save=>{
-    save.progression.firstSteps=steps(5);
+    save.progression.firstSteps=steps(4);
     const base=structuredClone(save.creature);
     base.speciesId='species-036';
     base.nativeProfile.fields['000']=36;
@@ -102,12 +112,12 @@ test('fusing a partner in the roster counts toward FUSE_ONE in the same atomic s
   assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().count,app.getFirstSteps().met],['FUSE_ONE',1,true]);
   assert.equal(saved(storage).progression.firstSteps.counts.fuse,1);
   const receipt=app.claimFirstStep();
-  assert.deepEqual([receipt.id,receipt.bits,receipt.next.id],['FUSE_ONE',800,'ZONE_ONE']);
+  assert.deepEqual([receipt.id,receipt.bits,[...receipt.unlocks],receipt.next.id],['FUSE_ONE',600,['LAND'],'TRAIN_THREE']);
 });
 
 test('the facts the later goals read come from the live game',async t=>{
   const {app}=await started(t,save=>{
-    save.progression.firstSteps=steps(6,{story:1});
+    save.progression.firstSteps=steps(7,{story:1});
     save.progression.journey={version:1,campaign:{stars:{...zone(1),...zone(2,2)}}};
   });
   assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().count,app.getFirstSteps().met],['ZONE_ONE',6,true]);
@@ -122,7 +132,7 @@ test('the facts the later goals read come from the live game',async t=>{
 
 test('reaching the tamer level opens the second field only once the goal is claimed',async t=>{
   const {app}=await started(t,save=>{
-    save.progression.firstSteps=steps(8);
+    save.progression.firstSteps=steps(9);
     save.progression.tamerTalents={version:1,level:5,exp:0};
   });
   assert.equal(app.getTamerTalentFrame().level,5);
@@ -137,8 +147,19 @@ test('reaching the tamer level opens the second field only once the goal is clai
   assert.notEqual(app.learnTamerTalent('x').reason,'FIRST_STEP_LOCKED');
 });
 
+test('a finished line, old or new, hands the ranch over to the main-line compass',async t=>{
+  for(const kept of [{version:1,index:11,counts:{}},steps(12)]){
+    const {app}=await started(t,save=>{save.progression.firstSteps=kept;});
+    assert.equal(app.getFirstSteps(),null);
+    assert.equal(app.isFirstStepsCompleted(),true);
+    assert.deepEqual(app.getFirstStepLocks(),[]);
+  }
+  const {app}=await started(t,save=>{save.progression.firstSteps=steps(11);});
+  assert.equal(app.isFirstStepsCompleted(),false);
+});
+
 test('entering a title match counts toward the last goal, whatever the result',async t=>{
-  const {app,storage}=await started(t,save=>{save.progression.firstSteps=steps(10);});
+  const {app,storage}=await started(t,save=>{save.progression.firstSteps=steps(11);});
   assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().met],['TITLE_ENTRY',false]);
   // The catalog date of MATCH 00 (the fixture the economy tests use), and its fee.
   app.advanceClock({units:19*1440*400});app.creditBits(150);
@@ -182,7 +203,7 @@ test('nothing is claimed or counted while the guided session runs',async t=>{
   assert.deepEqual(app.claimFirstStep(),{ok:false,reason:'UNAVAILABLE'});
   assert.equal(app.retireFirstSteps(),false);
   assert.deepEqual(app.getFirstStepLocks(),[],'the session has its own rules');
-  assert.equal(FIRST_STEP_GOALS.length,11);
+  assert.equal(FIRST_STEP_GOALS.length,12);
 });
 
 test('chapter 1 seen on this device but not in the save: the line that shows it as done can also be claimed',async t=>{

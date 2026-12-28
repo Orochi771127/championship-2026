@@ -202,7 +202,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(home.creature.displayName??null,facts.eggName,'the partner kept the name the player gave the egg');
     assert.equal(home.raising.collection.length,1,'the wild partner the player caught came home');
     // The goal chain starts here: nothing claimed, and the guided hunt's catch is not counted toward it.
-    assert.deepEqual([home.progression.firstSteps.version,home.progression.firstSteps.index,home.progression.firstSteps.counts.catch],[1,0,0]);
+    assert.deepEqual([home.progression.firstSteps.version,home.progression.firstSteps.index,home.progression.firstSteps.counts.catch],[2,0,0]);
     assert.deepEqual(Object.keys(home.progression.firstSteps.counts).sort(),['catch','fuse','story','title','train']);
     facts.partners=[home.creature.speciesId,...home.raising.collection.map(e=>e.speciesId)];
     assert.ok(key.h>=44,`the goal key is finger-sized (${key.h})`);
@@ -236,14 +236,17 @@ const server=http.createServer((req,res)=>{
       await sleep(800);
     };
 
-    /** One press pays 300 Bits and brings the next goal. */
+    /** One press pays 300 Bits, shows the card of what comes next, and brings the next goal. */
     const claimGoal=async(index,next)=>{
       const before=await save();assert.equal(before.progression.firstSteps.index,index-1,'nothing is paid until the player claims it');
       await waitTap('.int-rh2-goal__go');
       await page.waitForFunction(next=>document.querySelector('.int-rh2-goal')?.dataset.goal===next,next,{timeout:15000});
       await page.waitForFunction(([KEY,index])=>JSON.parse(localStorage.getItem(KEY)||'null')?.progression?.firstSteps?.index===index,[KEY,index],{timeout:15000});
       assert.equal((await save()).shop.bits,before.shop.bits+300,`${next} follows a claim of 300 Bits`);
-      await page.waitForFunction(()=>!document.querySelector('.cm-goal-unlock'),null,{timeout:10000});await sleep(600);
+      await page.waitForFunction(()=>!document.querySelector('.cm-goal-unlock'),null,{timeout:10000});
+      await waitTap('.cm-briefing__close',null,45000); // a first hint (the night one, after 22:00) goes first
+      await page.waitForFunction(()=>!document.querySelector('.cm-briefing'),null,{timeout:5000});
+      await sleep(500);
     };
 
     // ---- The goal's key -> the star map -> Story Chapter 1 -> the ranch --------------------------------
@@ -298,11 +301,11 @@ const server=http.createServer((req,res)=>{
     mark('home-again');
     await goalMet('FIRST_BATTLE');await shot('09-claim');
     facts.claim=await page.evaluate(()=>document.querySelector('.int-rh2-goal__go')?.innerText.replace(/\s+/g,' ')??null);
-    await claimGoal(2,'CATCH_TWO');
+    await claimGoal(2,'SYNC_TOWER_ONE');
     mark('claimed');await sleep(900);await shot('10-next-goal');
     facts.nextGoal=await page.evaluate(()=>document.querySelector('.int-rh2-goal__go')?.innerText.replace(/\s+/g,' ')??null);
     const end=await save();
-    assert.equal(end.progression.firstSteps.index,2,'Chapter 1 and 1-1 are claimed: the line moved on to CATCH_TWO');
+    assert.equal(end.progression.firstSteps.index,2,'Chapter 1 and 1-1 are claimed: the line moved on to SYNC_TOWER_ONE');
     assert.ok(end.progression.journey.campaign.stars['1-1']>0);
     assert.ok(1+end.raising.collection.length>=2,'the session ends with at least two partners');
     facts.totalSeconds=clock();

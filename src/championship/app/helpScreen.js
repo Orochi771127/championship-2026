@@ -1,6 +1,7 @@
 import { helpText } from "../text/zhHant.js";
 import { uiText } from "../text/uiText.js";
 import { MODE_CARD_SETS } from "./ui/modeCardSets.js";
+import { BRIEFING_ICONS } from "./ui/unlockBriefingData.js";
 import { createPageMotion } from "./ui/pageMotion.js";
 // The in-game help -- the original's help_main_scene.
 //
@@ -89,7 +90,7 @@ export function helpReadingOrder(records) {
  * @param {(id: string) => void} [options.onReplayModeCards] plays a mode's picture cards again; without it the block is left out
  * @param {() => void} [options.onExit]
  */
-export function createHelpView({ root, entryIndex = null, onReplayModeCards = null, onExit } = {}) {
+export function createHelpView({ root, entryIndex = null, onReplayModeCards = null, onOpenPlaybook = null, onExit } = {}) {
   if (!root) throw new TypeError("The help screen requires a root element");
 
   root.replaceChildren();
@@ -198,6 +199,29 @@ export function createHelpView({ root, entryIndex = null, onReplayModeCards = nu
   back.addEventListener("click", () => { onExit?.(); });
   footer.append(back);
 
+  if (typeof onOpenPlaybook === "function") {
+    const playbookWrap = element("section", "cm-help-playbook");
+    playbookWrap.dataset.authority = "PRODUCT_AUTHORED";
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "cm-help-playbook__btn cm-arcade-key";
+    const ic = document.createElement("img");
+    ic.className = "cm-help-playbook__ic";
+    ic.src = BRIEFING_ICONS.tamerBadge;
+    ic.alt = "";
+    ic.decoding = "async";
+    ic.draggable = false;
+    const copy = element("span", "cm-help-playbook__copy");
+    copy.append(
+      element("b", "cm-help-playbook__title", "PLAYBOOK_TITLE"),
+      element("span", "cm-help-playbook__sub", "PLAYBOOK_HELP_SUB")
+    );
+    const arrow = element("span", "cm-help-playbook__cta", "PLAYBOOK_VIEW_BRIEF");
+    openBtn.append(ic, copy, arrow);
+    openBtn.addEventListener("click", () => onOpenPlaybook());
+    playbookWrap.append(openBtn);
+    shell.append(playbookWrap);
+  }
   if (typeof onReplayModeCards === "function") {
     const modes = element("section", "cm-help-modes");
     modes.dataset.authority = "PRODUCT_AUTHORED";

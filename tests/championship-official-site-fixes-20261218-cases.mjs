@@ -230,5 +230,5 @@ test('the edited stylesheets carry a new version string', () => {
   // The Dex picture's one key (DEX_ONE_VIEW_KEY_20261219).
   assert.ok(page.includes('ui/screenLayout.css?v=dex-one-key-20261219'), 'ui/screenLayout.css');
   // The ranch dock waits for the ranch (RANCH_AWAY_TIME_20261218).
-  assert.ok(page.includes('ui/arcade.css?v=growth-compass-20261227'), 'ui/arcade.css');
+  assert.ok(page.includes('ui/arcade.css?v=rookie-guide-20261228'), 'ui/arcade.css');
 });

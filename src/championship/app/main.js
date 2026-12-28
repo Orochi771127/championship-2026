@@ -150,6 +150,8 @@ const speciesBody = options => createActionPortrait(options).element;
 import { installArcadeFx, requestArcadeFx } from './ui/arcadeFx.js';
 import { firstStepGoalText, markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { playFirstStepUnlock } from './ui/firstStepUnlock.js';
+import { createBriefingRun, showUnlockBriefing, liveUnlockBriefing, liveRookiePlaybook } from './ui/unlockBriefing.js';
+import { briefingForGoalClaim } from './ui/unlockBriefingData.js';
 import { showModeCards, liveModeCards } from './ui/modeCards.js';
 import { showFirstHint, liveFirstHint } from './ui/firstHint.js';
 import { createRanchPartnerPointer } from './ui/ranchPartnerPointer.js';
@@ -624,6 +626,8 @@ let clockDriver = null;
 let dataArenaSession = null;
 // Journey (Owner 2026-11-10): the open 征途 overlay, and the floor to open on after a won/lost tower match.
 let journeyView = null, pendingJourney = null;
+// ONBOARDING_UNLOCK_BRIEFING_20261227: the battle menu's own mode a briefing's key leads to, entered once the menu is up.
+let pendingBattleMode = null;
 let cyberDungeonRun = null, activeDungeonBattle = null;
 let tutorialPreview = null;
 let unsubscribeTutorialTools = null;
@@ -1498,6 +1502,7 @@ async function mountRaisingHome() {
     getFirstStep: () => ranchGoalFrame(),
     openFirstStep: (goal) => openFirstStep(goal),
     claimFirstStep: (goal, element) => claimFirstStepFromLine(goal, element),
+    openGuide: () => openRookiePlaybookModal(),
     takeGoalWelcome: () => takeGoalWelcome(),
     openPatrol: () => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME) { app.openBattle(); void openJourney({ tab: 'FEED' }); } },
     firstRunHint: true, // UI entry guidance; its first-use preference is not calendar/save state.
@@ -2336,7 +2341,7 @@ function offerRankUp(delay = 450) {
 }
 function rankUpWaits() {
   return Boolean(vnRun || storyRun || dataArenaSession || worldMapSession || cyberDungeonRun || huntGate || gateOutcome
-    || app?.hasRaisingPresentation?.() || document.querySelector('.cm-ceremony, .cm-morph'));
+    || app?.hasRaisingPresentation?.() || document.querySelector('.cm-ceremony, .cm-morph, .cm-briefing, .cm-playbook'));
 }
 /** A whole-page ceremony belongs to the calm screen it began on: a move to any other screen ends it. */
 function endRankUpOffCalm() {
@@ -2555,6 +2560,10 @@ function openFirstStep(goal) {
     pendingJourney = Object.freeze({ tab: 'ZONES', ...(zone ? { zone } : {}), ...(coachChallenge ? { coach: 'challenge' } : {}) });
     app.openBattle();
   }
+  else if (goal?.go === 'TOWER') {
+    pendingJourney = Object.freeze({ tab: 'TOWER' });
+    app.openBattle();
+  }
   else if (goal?.go === 'HUNT') expeditionSource?.intents.openGate();
   else if (goal?.go === 'STORY') {
     const focusChapter = goal.id === 'STORY_TWO' ? 'vn1-c1' : STORY_FIRST_CHAPTER_ID;
@@ -2596,6 +2605,7 @@ function offerFirstHint() {
   // A hint belongs to the screen it was shown on.
   if (shown && firstHintScreen !== app?.getScreen?.()) shown.end('left');
   if (liveFirstHint() || liveModeCards() || document.querySelector('.cm-goal-unlock')) return false;
+  if (liveUnlockBriefing() || liveRookiePlaybook()) return false;
   const hint = app?.getFirstHint?.() ?? null;
   if (!hint) return false;
   const live = showFirstHint({ id: hint.id, text: uiText(hint.text), targets: firstHintTargets(hint.light), anchor: '.cm-toolbar',
@@ -2618,17 +2628,70 @@ const TOOLBAR_ENTRY_FEATURE = Object.freeze({ shop: 'SHOP', schedule: 'SCHEDULE'
 // The key each mode is reached by from the ranch: where its icon lands when it opens.
 const FEATURE_TOOLBAR_ENTRY = Object.freeze({ SHOP: 'shop', GACHA: 'shop', CAGE_LAYOUT: 'cageEdit', LAND: 'cageEdit', STORY: 'story', ARENA: 'battle',
   TALENTS: 'tamer', SKILL_CARDS: 'battle', HUNT_MAP_2: 'hunt', WORLD_MAP: 'battle', CHAMPIONSHIP: 'battle', SCHEDULE: 'schedule' });
+/** A mode that is reached from the battle menu: the same doors its own keys use, so every refusal still speaks. */
+function enterBattleMode(mode) {
+  if (app?.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) return;
+  if (mode === 'ARENA') { if (!refusedByGoal('ARENA')) void enterDataArena(document.getElementById('cm-data-arena')); }
+  else if (mode === 'WORLD_MAP') { if (worldMapEntryEnabled()) void enterWorldMap(); }
+}
+function openBriefingDestination(briefId) {
+  if (!app || (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME && app.hasRaisingPresentation())) return;
+  while (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) {
+    const before = app.getScreen();
+    app.leaveScreen();
+    if (app.getScreen() === before) return;
+  }
+  if (briefId === 'SYNC_TOWER') { pendingJourney = Object.freeze({ tab: 'TOWER' }); app.openBattle(); }
+  else if (briefId === 'FUSION') runToolbarMenuEntry({ id: 'partner', screen: CHAMPIONSHIP_SCREENS.PARTNER_LIST });
+  else if (briefId === 'SHOP' || briefId === 'GACHA') {
+    // The gachapon is the Shop's own machine tab.
+    mountCurrentScreen.pendingShopCategory = briefId === 'GACHA' ? 'PLUGINS' : null;
+    runToolbarMenuEntry({ id: 'shop', screen: CHAMPIONSHIP_SCREENS.SHOP });
+  }
+  else if (briefId === 'JOURNEY') { pendingJourney = Object.freeze({ tab: 'ZONES' }); app.openBattle(); }
+  else if (briefId === 'CAGE_LAYOUT') runToolbarMenuEntry({ id: 'cageEdit', screen: CHAMPIONSHIP_SCREENS.CAGE_EDIT });
+  else if (briefId === 'TALENTS') runToolbarMenuEntry({ id: 'tamer', screen: CHAMPIONSHIP_SCREENS.TAMER_INFO });
+  else if (briefId === 'CHAMPIONSHIP') runToolbarMenuEntry({ id: 'schedule', screen: CHAMPIONSHIP_SCREENS.SCHEDULE });
+  else if (briefId === 'ARENA' || briefId === 'WORLD_MAP') {
+    pendingBattleMode = briefId;
+    app.openBattle();
+    if (app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) pendingBattleMode = null;
+  }
+}
+function leadPartnerBriefingSummary() {
+  const entries = projectRoster?.() ?? [];
+  const lead = entries[0] ?? null;
+  if (!lead) return null;
+  const sync = lead.instanceId ? app.getSyncLevel?.(lead.instanceId) : null;
+  if (!sync) return null;
+  return Object.freeze({
+    name: lead.displayName || speciesName(lead.speciesIndex ?? 0),
+    level: sync.level ?? 1,
+    cap: sync.cap ?? 10,
+    stars: sync.star ?? 1
+  });
+}
+const briefingRun = createBriefingRun({ screen: () => app?.getScreen?.() ?? null, onGo: openBriefingDestination,
+  blocked: () => Boolean(liveModeCards() || liveFirstHint() || isChoiceDialogOpen() || rankUpRun || rankUpWaits() || storyMap?.isOpen
+    || document.querySelector('dialog[open]') || root.inert || root.hidden) });
+function openRookiePlaybookModal() {
+  return briefingRun.playbook({ getPartnerSummary: leadPartnerBriefingSummary,
+    getFeatureLock: (feature) => app?.getFirstStepLock?.(feature) ?? null });
+}
 function claimFirstStepFromLine(goal, element) {
   const receipt = app.claimFirstStep?.({ chapter1Seen: storyChapterOneSeen() }) ?? null;
   if (!receipt?.ok) { if (receipt?.reason && receipt.reason !== 'NOT_MET') requestArcadeFx(element, 'denied'); return; }
   if (receipt.bits > 0) requestArcadeFx(element, 'purchase', uiText('FIRST_STEPS_REWARD', { n: receipt.bits }));
   refreshStatusBar();
-  // The reward's float text reads first; then the card says what opened and its icon goes home.
-  setTimeout(() => {
-    playFirstStepUnlock({ unlocks: [...receipt.unlocks], entryOf: (feature) => FEATURE_TOOLBAR_ENTRY[feature] ?? null,
-      anchorOf: (feature) => toolbar?.getEntryAnchor(FEATURE_TOOLBAR_ENTRY[feature]) ?? null, onLanded: () => toolbar?.refreshEntryLocks() });
-    if (!receipt.next) requestArcadeFx(document.body, 'notice', uiText('FIRST_STEPS_ALL_DONE'));
-  }, receipt.unlocks.length > 0 ? 650 : 0);
+  const briefId = briefingForGoalClaim(receipt.id, receipt.unlocks);
+  // The card says what opened and its icon goes home; then Ai-chan's briefing shows how it is played.
+  briefingRun.claim({ unlocks: receipt.unlocks, briefId, playCard: (landed) => {
+    const card = playFirstStepUnlock({ unlocks: [...receipt.unlocks], entryOf: (feature) => FEATURE_TOOLBAR_ENTRY[feature] ?? null,
+      anchorOf: (feature) => toolbar?.getEntryAnchor(FEATURE_TOOLBAR_ENTRY[feature]) ?? null,
+      onLanded: () => { toolbar?.refreshEntryLocks(); landed(); } });
+    return card;
+  } });
+  if (!receipt.next) requestArcadeFx(document.body, 'notice', uiText('FIRST_STEPS_ALL_DONE'));
 }
 // What the guided session handed over, kept until the ranch has said it. While the hunt's result card is up
 // the ranch behind it waits, so Ai-chan's line starts when the player can read it.
@@ -3710,6 +3773,7 @@ async function mountCurrentScreen() {
     else if (target === CHAMPIONSHIP_SCREENS.HELP) view = createHelpView({
       root,
       onReplayModeCards(id) { showModeCards({ id, replay: true }); },
+      onOpenPlaybook() { openRookiePlaybookModal(); },
       onExit() { app.leaveScreen(); }
     });
     else if (target === CHAMPIONSHIP_SCREENS.TAMER_INFO) {
@@ -3798,6 +3862,8 @@ async function mountCurrentScreen() {
     gateOutcome = null;
   }
 
+  // A mode asked for from a briefing opens once the battle menu, and the key it goes through, are on the page.
+  if (pendingBattleMode && mountedScreen === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) { const mode = pendingBattleMode; pendingBattleMode = null; enterBattleMode(mode); }
   // A screen change that arrived while this mount was in flight.
   if (app.getScreen() !== mountedScreen) await mountCurrentScreen();
 }
@@ -3886,6 +3952,7 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
     }
   }
   unsubscribeScreen = app.subscribeScreen(() => {
+    briefingRun.moved();
     // A story-theater chapter keeps its chart while its battle runs on the battle screens.
     if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME && !vnRun) closeStoryMap();
     followStoryBattle();
@@ -3960,6 +4027,8 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
       // can lay a dropping where the partner lives).
       hintDue: () => app.getFirstHint()?.id ?? null,
       homeCage: () => app.getRaisingActorFrame(app.getRaisingInstances()[0]?.instanceId)?.cageDefinitionIndex ?? null,
+      openBriefing: (id) => showUnlockBriefing({ id, replay: true, onGo: openBriefingDestination }),
+      openPlaybook: () => openRookiePlaybookModal(),
       // MODE_CARDS_20261212: the modes whose first-visit cards this game still owes.
       cardsDue: () => MODE_CARD_IDS.filter((id) => app.getModeCardsDue(id)) };
   // Loopback review only (?gachaQa): top up gacha tickets so the machine, the ten-pull
@@ -4204,6 +4273,7 @@ async function returnToTitle(source = 'save-and-quit') {
   console.info('CHAMPIONSHIP_TITLE_RETURN', { source, screen: app.getScreen(), stack: new Error().stack });
   closeStoryMap();
   clearRankUp();
+  briefingRun.drop(); pendingBattleMode = null; mountCurrentScreen.pendingShopCategory = null;
   tutorialPreview?.dispose();tutorialPreview=null;
   unsubscribeTutorialTools?.();unsubscribeTutorialTools=null;toolbar?.setTutorialTool(null);
   clockDriver?.setActive(false);

@@ -7,6 +7,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createFirstSteps,normalizeFirstSteps,recordFirstStep,claimFirstStep,firstStepFrame,eggStepFrame,EGG_TAPS,firstStepLock,firstStepLocks,FIRST_STEP_GOALS,FIRST_STEP_FEATURES} from '../src/championship/contracts/productFirstSteps.js';
 import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
+import {UNLOCK_BRIEFING_IDS,UNLOCK_BRIEFINGS,CORE_LOOP_NODES,briefingForGoalClaim} from '../src/championship/app/ui/unlockBriefingData.js';
+import {showUnlockBriefing,liveUnlockBriefing,showRookiePlaybook,liveRookiePlaybook} from '../src/championship/app/ui/unlockBriefing.js';
+import {uiText} from '../src/championship/text/uiText.js';
+import {setLocale} from '../src/championship/text/locale.js';
 
 const KEY='championshipModernSave:v1';
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
@@ -26,14 +30,14 @@ const zone=(n,stages=6)=>Object.fromEntries(Array.from({length:stages},(_,i)=>[`
 
 test('a new line starts on story chapter 1 before 1-1; a goal that is met waits for its claim',()=>{
   const fresh=createFirstSteps();
-  assert.deepEqual(fresh,{version:1,index:0,counts:ZERO});
+  assert.deepEqual(fresh,{version:2,index:0,counts:ZERO});
   assert.deepEqual(firstStepFrame(fresh,null),frameOf(0));
   assert.equal(claimFirstStep(fresh,{campaignStars:{}}),null,'nothing met: nothing to claim');
   const readCh1={chapter1Seen:true};
   assert.deepEqual(firstStepFrame(fresh,readCh1),frameOf(0,{count:1,met:true}),'met, and still the goal in play');
   const claim=claimFirstStep(fresh,readCh1);
   assert.equal(claim.goal.id,'STORY_ONE');assert.equal(claim.goal.bits,300);
-  assert.deepEqual(claim.state,{version:1,index:1,counts:ZERO});
+  assert.deepEqual(claim.state,{version:2,index:1,counts:ZERO});
   assert.equal(firstStepFrame(claim.state,readCh1).id,'FIRST_BATTLE');
   // A lost first battle (no star) is not a win.
   assert.equal(firstStepFrame(claim.state,{campaignStars:{'1-1':0}}).met,false);
@@ -44,19 +48,22 @@ test('counts run whichever goal is showing, so nothing done early is asked for t
   state=recordFirstStep(state,'catch',1);
   assert.equal(firstStepFrame(state,null).id,'STORY_ONE','still on story chapter 1');
   state=recordFirstStep(recordFirstStep(recordFirstStep(state,'catch',3),'train',5),'fuse',2);
-  const won={chapter1Seen:true,campaignStars:zone(1,3)};
+  const won={chapter1Seen:true,campaignStars:zone(1,3),towerBest:1};
   state=claimFirstStep(state,won).state;                       // STORY_ONE
   state=claimFirstStep(state,won).state;                       // FIRST_BATTLE (1-1)
-  assert.deepEqual(firstStepFrame(state,won),frameOf(2,{count:2,met:true}),'the earlier catches are already counted, up to the target');
+  assert.deepEqual(firstStepFrame(state,won),frameOf(2,{count:1,met:true}),'sync tower 1F is already met');
+  state=claimFirstStep(state,won).state;                       // SYNC_TOWER_ONE
+  assert.deepEqual(firstStepFrame(state,won),frameOf(3,{count:2,met:true}),'the earlier catches are already counted, up to the target');
   state=claimFirstStep(state,won).state;                       // CATCH_TWO
-  assert.deepEqual(firstStepFrame(state,won),frameOf(3,{count:3,met:true}),'and so is the training before 1-3');
+  assert.deepEqual(firstStepFrame(state,won),frameOf(4,{count:1,met:true}),'and so is partner fusion right after catching');
+  state=claimFirstStep(state,won).state;                       // FUSE_ONE
+  assert.deepEqual(firstStepFrame(state,won),frameOf(5,{count:3,met:true}),'and so is training before 1-3');
   state=claimFirstStep(state,won).state;                       // TRAIN_THREE
-  state=claimFirstStep(state,won).state;                       // JOURNEY_1_3 was already cleared
-  assert.deepEqual(firstStepFrame(state,won),frameOf(5,{count:1,met:true}),'and so is partner fusion before 1-6');
+  assert.deepEqual(firstStepFrame(state,won),frameOf(6,{count:1,met:true}),'JOURNEY_1_3 was already cleared');
 });
 
 test('the whole chain: each claim pays once and opens exactly what its goal holds',()=>{
-  assert.deepEqual(FIRST_STEP_GOALS.map(goal=>goal.id),['STORY_ONE','FIRST_BATTLE','CATCH_TWO','TRAIN_THREE','JOURNEY_1_3','FUSE_ONE','ZONE_ONE','STORY_TWO','TAMER_FIVE','ZONE_TWO','TITLE_ENTRY']);
+  assert.deepEqual(FIRST_STEP_GOALS.map(goal=>goal.id),['STORY_ONE','FIRST_BATTLE','SYNC_TOWER_ONE','CATCH_TWO','FUSE_ONE','TRAIN_THREE','JOURNEY_1_3','ZONE_ONE','STORY_TWO','TAMER_FIVE','ZONE_TWO','TITLE_ENTRY']);
   // Every lockable mode has exactly one goal, and every goal pays positive Bits. STORY is open from start.
   assert.deepEqual([...FIRST_STEP_GOALS.flatMap(goal=>goal.unlocks)].sort(),[...FIRST_STEP_FEATURES].sort());
   assert.ok(FIRST_STEP_GOALS.every(goal=>Number.isSafeInteger(goal.bits)&&goal.bits>0));
@@ -68,10 +75,11 @@ test('the whole chain: each claim pays once and opens exactly what its goal hold
   const steps=[
     [{chapter1Seen:true},null,['SHOP']],
     [{campaignStars:{'1-1':1}},null,[]],
+    [{towerBest:1},null,[]],
     [null,s=>recordFirstStep(s,'catch',2),['GACHA']],
-    [null,s=>recordFirstStep(s,'train',3),['LAND']],
+    [null,s=>recordFirstStep(s,'fuse',1),['LAND']],
+    [null,s=>recordFirstStep(s,'train',3),[]],
     [{campaignStars:zone(1,3)},null,['CAGE_LAYOUT']],
-    [null,s=>recordFirstStep(s,'fuse',1),[]],
     [{campaignStars:zone(1)},null,['ARENA']],
     [{chapter2Seen:true},null,['TALENTS']],
     [{tamerLevel:5},null,['SKILL_CARDS','HUNT_MAP_2']],
@@ -97,16 +105,16 @@ test('the whole chain: each claim pays once and opens exactly what its goal hold
 });
 
 test('the story goals read chapters ended in this game or sealed before; a zone needs all six stages',()=>{
-  const at=index=>({version:1,index,counts:ZERO});
+  const at=index=>({version:2,index,counts:ZERO});
   assert.equal(firstStepFrame(at(0),null).met,false);
   assert.equal(firstStepFrame(at(0),{storyRead:true}).met,true);
   assert.equal(firstStepFrame(recordFirstStep(at(0),'story',1),null).met,true);
-  assert.equal(firstStepFrame(at(7),null).met,false);
-  assert.equal(firstStepFrame(at(7),{chapter2Seen:true}).met,true);
-  assert.equal(firstStepFrame(recordFirstStep(at(7),'story',2),null).met,true);
-  assert.deepEqual([firstStepFrame(at(6),{campaignStars:zone(1,5)}).count,firstStepFrame(at(6),{campaignStars:zone(1,5)}).met],[5,false]);
-  assert.equal(firstStepFrame(at(6),{campaignStars:{...zone(1,5),'1-6':0,'2-1':3}}).count,5,'a lost boss and another zone add nothing');
-  assert.deepEqual([firstStepFrame(at(8),{tamerLevel:3}).count,firstStepFrame(at(8),{tamerLevel:9}).count],[3,5]);
+  assert.equal(firstStepFrame(at(8),null).met,false);
+  assert.equal(firstStepFrame(at(8),{chapter2Seen:true}).met,true);
+  assert.equal(firstStepFrame(recordFirstStep(at(8),'story',2),null).met,true);
+  assert.deepEqual([firstStepFrame(at(7),{campaignStars:zone(1,5)}).count,firstStepFrame(at(7),{campaignStars:zone(1,5)}).met],[5,false]);
+  assert.equal(firstStepFrame(at(7),{campaignStars:{...zone(1,5),'1-6':0,'2-1':3}}).count,5,'a lost boss and another zone add nothing');
+  assert.deepEqual([firstStepFrame(at(9),{tamerLevel:3}).count,firstStepFrame(at(9),{tamerLevel:9}).count],[3,5]);
 });
 
 test('an absent slice is an older game: nothing is shown, counted, locked or invented',()=>{
@@ -115,12 +123,12 @@ test('an absent slice is an older game: nothing is shown, counted, locked or inv
   assert.equal(claimFirstStep(null,{campaignStars:{'1-1':3}}),null);
   assert.deepEqual(firstStepLocks(null),[]);
   for(const feature of FIRST_STEP_FEATURES)assert.equal(firstStepLock(null,feature),null);
-  for(const bad of [undefined,null,[],'x',{},{version:2,index:0},{version:1,index:-1},{version:1,index:1.5},{version:1}])
+  for(const bad of [undefined,null,[],'x',{},{version:3,index:0},{version:2,index:-1},{version:2,index:1.5},{version:2}])
     assert.equal(normalizeFirstSteps(bad),null,JSON.stringify(bad));
-  assert.deepEqual(normalizeFirstSteps({version:1,index:99,counts:{catch:-3,other:7}}),{version:1,index:TOTAL,counts:ZERO});
-  assert.deepEqual(normalizeFirstSteps({version:1,index:1,counts:{catch:1e12,train:2}}).counts,{...ZERO,catch:9999,train:2});
+  assert.deepEqual(normalizeFirstSteps({version:2,index:99,counts:{catch:-3,other:7}}),{version:2,index:TOTAL,counts:ZERO});
+  assert.deepEqual(normalizeFirstSteps({version:2,index:1,counts:{catch:1e12,train:2}}).counts,{...ZERO,catch:9999,train:2});
   // A slice from the first batch (one count) reads on with the new counts at zero.
-  assert.deepEqual(normalizeFirstSteps({version:1,index:1,counts:{catch:1}}),{version:1,index:1,counts:{...ZERO,catch:1}});
+  assert.deepEqual(normalizeFirstSteps({version:2,index:1,counts:{catch:1}}),{version:2,index:1,counts:{...ZERO,catch:1}});
   const state=createFirstSteps();
   assert.equal(recordFirstStep(state,'battle',1),state,'an unknown kind changes nothing');
   assert.equal(recordFirstStep(state,'catch',0),state);
@@ -129,16 +137,16 @@ test('an absent slice is an older game: nothing is shown, counted, locked or inv
 test('only a game a player started carries the line; it waits out the guided session and survives a reload',async t=>{
   const {app,storage}=fixture(t);
   await app.newGame({trainerName:'Test',eggName:'Egg'});app.save();
-  assert.deepEqual(saved(storage).progression.firstSteps,{version:1,index:0,counts:ZERO});
+  assert.deepEqual(saved(storage).progression.firstSteps,{version:2,index:0,counts:ZERO});
   assert.equal(app.getFirstSteps().id,'STORY_ONE','before the guide is offered the ranch may show it');
   app.offerInteractiveTutorial();
   assert.equal(app.getFirstSteps(),null,'the invitation is up');
   await app.chooseInteractiveTutorial(true);
   assert.equal(app.getFirstSteps(),null,'the guided session is on');
-  assert.deepEqual(saved(storage).progression.firstSteps,{version:1,index:0,counts:ZERO},'the session keeps the slice');
+  assert.deepEqual(saved(storage).progression.firstSteps,{version:2,index:0,counts:ZERO},'the session keeps the slice');
   await app.exitInteractiveTutorial(app.getInteractiveTutorial().checkpoint);
   assert.deepEqual(app.getFirstSteps(),frameOf(0));
-  assert.deepEqual(saved(storage).progression.firstSteps,{version:1,index:0,counts:ZERO});
+  assert.deepEqual(saved(storage).progression.firstSteps,{version:2,index:0,counts:ZERO});
   await app.dispose();
   const again=fixture(t,storage).app;await again.continueGame();
   assert.equal(again.getFirstSteps().id,'STORY_ONE');
@@ -203,4 +211,77 @@ test('with no tool in hand a tap on an egg counts, and its card does not cover t
   assert.match(view,/const goalNow = \(\) => typeof getFirstStep === "function" \? eggStepFrame\(getFirstStep\(\), ranchActors\(\)\) : null;/);
   assert.match(view,/getGoal: goalNow,/);assert.match(view,/isHatchGoal:\(\)=>goalNow\(\)\?\.id==='HATCH_EGG'/,'the field asks the same goal the line shows');
   assert.match(view,/goal\.go === "EGG"\) field\.focusResident/,'the key looks at the egg');
+});
+
+test('the ten feature cards: art that exists, the goal that leads to each, and short lines in five languages',t=>{
+  t.after(()=>setLocale('zh-Hant'));
+  assert.equal(UNLOCK_BRIEFING_IDS.length,10);
+  assert.equal(CORE_LOOP_NODES.length,4);
+  assert.equal(briefingForGoalClaim('STORY_ONE',['SHOP']),'SHOP');
+  assert.equal(briefingForGoalClaim('FIRST_BATTLE',[]),'SYNC_TOWER');
+  assert.equal(briefingForGoalClaim('CATCH_TWO',['GACHA']),'GACHA');
+  assert.equal(briefingForGoalClaim('SYNC_TOWER_ONE',[]),'FUSION','told before the catches it needs');
+  assert.equal(briefingForGoalClaim('FUSE_ONE',['LAND']),null,'just done: no lesson after it');
+  assert.equal(briefingForGoalClaim('ZONE_ONE',['ARENA']),'ARENA');
+  assert.equal(briefingForGoalClaim('ZONE_TWO',['WORLD_MAP']),'WORLD_MAP');
+  assert.equal(briefingForGoalClaim('TITLE_ENTRY',['CHAMPIONSHIP','SCHEDULE']),'CHAMPIONSHIP');
+
+  const keys=['FIRST_STEPS_SYNC_TOWER_ONE','FIRST_STEPS_NEED_SYNC_TOWER_ONE','FIRST_STEPS_STEP_TAG','FIRST_STEPS_GUIDE_BTN','FIRST_STEPS_GUIDE_LABEL',
+    'BRIEF_KICKER_NEW','BRIEF_KICKER_PREVIEW','BRIEF_SEC_HOW','BRIEF_SEC_REWARD','BRIEF_BTN_GOT_IT','BRIEF_BTN_GO','PLAYBOOK_TITLE','PLAYBOOK_HELP_SUB',
+    'PLAYBOOK_LOOP_TITLE','PLAYBOOK_VIEW_BRIEF','PLAYBOOK_DUET_STATUS','PLAYBOOK_NEXT_LEVEL','PLAYBOOK_NEXT_STAR','PLAYBOOK_ENCY_TITLE','PLAYBOOK_ENCY_COUNT'];
+  for(const node of CORE_LOOP_NODES)keys.push(`PLAYBOOK_NODE_${node.id.toUpperCase()}_TITLE`,`PLAYBOOK_NODE_${node.id.toUpperCase()}_SUB`);
+  for(const id of UNLOCK_BRIEFING_IDS){
+    const spec=UNLOCK_BRIEFINGS[id];
+    assert.ok(spec&&spec.steps.length===3&&spec.rewards.length===3,id);
+    for(const file of [spec.icon,...spec.steps.map(s=>s.icon),...spec.rewards.map(r=>r.icon)])assert.ok(fs.existsSync(file),`${id}: ${file}`);
+    keys.push(`BRIEF_${id}_NAME`,`BRIEF_${id}_QUOTE`,...spec.steps.map(s=>s.textKey),...spec.rewards.map(r=>r.textKey));
+    if(spec.demoKind)keys.push(`BRIEF_${id}_DEMO_MAIN`,`BRIEF_${id}_DEMO_UP`);
+  }
+  setLocale('zh-Hant');
+  for(const key of keys){
+    const val=uiText(key,{n:3,total:12,name:'小火角獸',lv:8,cap:10,stars:1,open:6});
+    assert.ok(val&&val!==key,`zh-Hant missing ${key}`);
+    assert.doesNotMatch(val,/夥伴/,`zh-Hant ${key} must say 拍檔`);
+    if(/^BRIEF_/.test(key))assert.ok([...val].length<=(/DEMO_MAIN$/.test(key)?20:16),`${key} is one glance: ${val}`);
+  }
+  for(const loc of ['en','ja','th','vi']){
+    setLocale(loc);
+    for(const key of keys){
+      const val=uiText(key,{n:3,total:12,name:'Test',lv:8,cap:10,stars:1,open:6});
+      assert.ok(val&&val!==key,`${loc} missing ${key}`);
+      if(loc==='vi')assert.doesNotMatch(val,/\bBits\b/,`vi ${key} must use Bit`);
+    }
+  }
+});
+
+test('showUnlockBriefing and showRookiePlaybook mount, navigate, and clean up safely',()=>{
+  class StubNode{
+    constructor(tag,doc){this.tagName=tag.toUpperCase();this.ownerDocument=doc;this.children=[];this.parentNode=null;this.dataset={};this.attributes={};this.style={};this.className='';this.textContent='';this.hidden=false;this.listeners=new Map();}
+    get classList(){return {add:(...c)=>{this.className=[...new Set([...this.className.split(' ').filter(Boolean),...c])].join(' ');}};}
+    append(...nodes){for(const n of nodes){if(n&&typeof n==='object'){n.parentNode=this;this.children.push(n);}}}
+    remove(){if(this.parentNode){this.parentNode.children=this.parentNode.children.filter(c=>c!==this);this.parentNode=null;}}
+    get isConnected(){let n=this;while(n.parentNode)n=n.parentNode;return n===this.ownerDocument.body;}
+    setAttribute(k,v){this.attributes[k]=String(v);}
+    addEventListener(type,fn){if(!this.listeners.has(type))this.listeners.set(type,[]);this.listeners.get(type).push(fn);}
+    click(){for(const fn of [...(this.listeners.get('click')??[])])fn({target:this});}
+    focus(){this.ownerDocument.activeElement=this;}
+    dispatchEvent(){return true;}
+    all(){return this.children.flatMap(c=>[c,...(c.all?.()??[])]);}
+    one(cls){return this.all().find(n=>String(n.className).split(' ').includes(cls))??null;}
+  }
+  const doc={activeElement:null,createElement:t=>new StubNode(t,doc),createTextNode:s=>({nodeType:3,textContent:s}),defaultView:{addEventListener(){},removeEventListener(){},requestAnimationFrame:fn=>fn()}};
+  doc.body=doc.createElement('body');
+  const went=[];
+  const br=showUnlockBriefing({id:'SYNC_TOWER',doc,onGo:id=>went.push(id)});
+  assert.equal(liveUnlockBriefing(),br);
+  assert.equal(br.element.dataset.briefing,'SYNC_TOWER');
+  br.element.one('cm-briefing__go').click();
+  assert.deepEqual(went,['SYNC_TOWER']);
+  assert.equal(liveUnlockBriefing(),null);
+
+  const pb=showRookiePlaybook({doc,getPartnerSummary:()=>({name:'小火角獸',level:10,cap:10,stars:1}),getFeatureLock:f=>f==='ARENA'?{feature:'ARENA',id:'ZONE_ONE',index:7}:null,onGo:id=>went.push(id)});
+  assert.equal(liveRookiePlaybook(),pb);
+  assert.equal(pb.element.all().filter(n=>String(n.className).split(' ').includes('cm-playbook__card')).length,10);
+  pb.element.one('cm-playbook__x').click();
+  assert.equal(liveRookiePlaybook(),null);
 });

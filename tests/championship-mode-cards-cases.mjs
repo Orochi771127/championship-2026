@@ -49,7 +49,7 @@ test('the slice names the modes seen, in list order, and only once a set has bee
   assert.deepEqual(normalizeFirstSteps(JSON.parse(JSON.stringify(state))),state);
   assert.deepEqual(normalizeFirstSteps({...fresh,cards:['GACHA','NOPE','GACHA','JOURNEY',7]}).cards,['JOURNEY','GACHA']);
   for(const junk of [[],'JOURNEY',null,{JOURNEY:true}])assert.equal('cards' in normalizeFirstSteps({...fresh,cards:junk}),false);
-  assert.deepEqual(normalizeFirstSteps({version:1,index:11,counts:{}}),{version:1,index:11,counts:{catch:0,train:0,fuse:0,story:0,title:0}},'every goal claimed: the slice stays, so the cards still can');
+  assert.deepEqual(normalizeFirstSteps({version:2,index:12,counts:{}}),{version:2,index:12,counts:{catch:0,train:0,fuse:0,story:0,title:0}},'every goal claimed: the slice stays, so the cards still can');
 });
 
 const catalog=read('src/data/championship/catalogs/creature-species.r1.json');

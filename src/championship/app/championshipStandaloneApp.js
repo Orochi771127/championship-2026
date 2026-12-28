@@ -83,7 +83,7 @@ import { panHuntPresentationCamera } from "../hunt/huntPresentationBinding.js";
 import {tutorialHuntStep,TUTORIAL_GATE} from './interactiveTutorialHuntSteps.js';
 import {tutorialReached,tutorialOwnPartner,graduateTutorialRequest} from './tutorialGraduation.js';
 import {createFirstSteps,normalizeFirstSteps,recordFirstStep,claimFirstStep,firstStepFrame,firstStepLock,firstStepLocks,modeCardsDue,markModeCardsShown,
-  firstHintDue,markFirstHintShown,FIRST_HINT_FOOD_FRESHNESS} from '../contracts/productFirstSteps.js';
+  firstHintDue,markFirstHintShown,FIRST_HINT_FOOD_FRESHNESS,FIRST_STEP_GOALS} from '../contracts/productFirstSteps.js';
 import {tutorialBattleStep} from './interactiveTutorialBattleSteps.js';
 // Championship Modern -- standalone application core.
 //
@@ -2755,6 +2755,7 @@ export function createChampionshipStandaloneApp({
     const claimed=gachaState().claimed;
     return {
       campaignStars:journey?.campaign?.stars??null,
+      towerBest:journey?.tower?.best??0,
       tamerLevel:talentState().level,
       storyRead:claimed.some(key=>key.startsWith('story:')),
       chapter1Seen:chapter1Seen===true||claimed.includes('story:chapter1-first-rift'),
@@ -5658,7 +5659,7 @@ export function createChampionshipStandaloneApp({
       for(const listener of [...shopListeners])try{listener(frame);}catch{/* observers never break the shop */}
       publishScreens();
       if(claim.goal.id==='FIRST_BATTLE')notifyMilestone({type:'core_loop_complete',hasCapture:(raising.collection?.length??0)>0,hasHatch:(creature?.nativeProfile?.fields?.['000']??0)>=8});
-      return Object.freeze({ok:true,id:claim.goal.id,index:claim.state.index-1,bits,unlocks:claim.goal.unlocks,
+      return Object.freeze({ok:true,id:claim.goal.id,index:claim.index,bits,unlocks:claim.goal.unlocks,
         next:firstStepFrame(firstSteps,firstStepFacts(seen))});
     },
     /** Null when `feature` is open, else the goal that opens it ({feature, id, index}). */

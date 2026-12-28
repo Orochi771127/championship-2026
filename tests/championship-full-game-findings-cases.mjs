@@ -169,5 +169,5 @@ test('small keys are pressed over a larger area than they are drawn', () => {
   const page = source('championship.html');
   assert.ok(page.includes('vs5Styles.css?v=touch-20261218'), 'vs5Styles.css');
   assert.ok(page.includes('ui/screenLayout.css?v=dex-one-key-20261219'), 'ui/screenLayout.css');
-  assert.ok(page.includes('ui/arcade.css?v=growth-compass-20261227'), 'ui/arcade.css');
+  assert.ok(page.includes('ui/arcade.css?v=rookie-guide-20261228'), 'ui/arcade.css');
 });
