@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { pb324Move } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
-import { actedShape, landingPress, BODY_PRESS_MOVES, FOE_PRESS_MOVES } from '../src/championship/presentation/dataArena/dataArenaPixiScene.js';
+import { actedShape, landingPress, pressNow, BODY_PRESS_MOVES, FOE_PRESS_MOVES } from '../src/championship/presentation/dataArena/dataArenaPixiScene.js';
 
 const scene = readFileSync(new URL('../src/championship/presentation/dataArena/dataArenaPixiScene.js', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
@@ -43,6 +43,27 @@ test('who gives way under a heavy move is chosen move by move, never a punch, a 
   for (const id of ['pb-037', 'pb-095', 'pb-219', 'pb-273', 'pb-283', 'pb-001']) assert.ok(!BODY_PRESS_MOVES.has(id) && !FOE_PRESS_MOVES.has(id), id);
   for (const id of [...BODY_PRESS_MOVES, ...FOE_PRESS_MOVES]) assert.ok(pb324Move(id), `${id} exists`);
   assert.equal([...BODY_PRESS_MOVES].filter((id) => FOE_PRESS_MOVES.has(id)).length, 0);
+});
+
+test('a body gives way once it is down, never in the air, never late', () => {
+  const thrown = { now: false, until: 6.5 }, under = { now: true, until: 6.5 };
+  assert.equal(pressNow(under, { time: 5, height: 40, up: true }), 'land', 'under a body: at once');
+  assert.equal(pressNow(thrown, { time: 5, height: 40 }), 'wait'); assert.equal(pressNow(thrown, { time: 5.4, height: 3 }), 'land');
+  assert.equal(pressNow(thrown, { time: 5, height: 6, up: true }), 'wait', 'just struck up: it has not come down yet');
+  for (const due of [thrown, under]) assert.equal(pressNow(due, { time: 6.6, height: 0 }), 'gone');
+});
+
+test('the scene really does all this, for everyone but a gatekeeper, and a newcomer starts clean', () => {
+  const part = (from, to) => { const i = scene.indexOf(from); assert.ok(i > 0, from); return scene.slice(i, scene.indexOf(to, i)); };
+  const shape = part('if (!body.zoneBoss) {\n          const [wide, tall]', '\n        }\n');
+  const drawn = (over) => { const sprite = { scale: { x: 1.7, y: 0.4 } }; runInNewContext(shape + '\n}', { body: {}, sprite, stageScaleX: 1, stageScaleY: 1, actedShape, landingPress, reducedMotion: false, state: { time: 5, relay: {} }, landedHardAt: -9, ...over }); return sprite.scale; };
+  assert.ok(drawn({}).x / drawn({}).y < 1.08, 'the limit is used'); assert.ok(drawn({ landedHardAt: 5 }).y < drawn({}).y * 0.87, 'the press is used');
+  assert.deepEqual({ ...drawn({ landedHardAt: 5, reducedMotion: true }) }, { ...drawn({}) }); assert.deepEqual({ ...drawn({ landedHardAt: 5, state: { time: 5, relay: { performance: {} } } }) }, { ...drawn({}) }, 'not frozen flat through a film');
+  assert.deepEqual({ ...drawn({ body: { zoneBoss: true } }) }, { x: 1.7, y: 0.4 });
+  const due = part("const due = pressDue.get(body.id);", 'const dash = '), pressDue = new Map([[1, { now: false, until: 6 }]]);
+  const after = (body, totalLift) => runInNewContext(`let landedHardAt = -9; ${due}; landedHardAt`, { pressDue, pressNow, body: { id: 1, ...body }, totalLift, flightZ: 0, reaction: null, state: { time: 5 } });
+  assert.equal(after({ air: {} }, 4), -9); assert.equal(after({}, 30), -9); assert.equal(pressDue.size, 1); assert.equal(after({}, 2), 5); assert.equal(pressDue.size, 0);
+  assert.match(part("if (event.type === 'RELAY_SWITCH' || event.type === 'PLAYER_RESPAWN') {", '\n        }\n'), /pressDue\.delete\(state\.player\.id\)/);
 });
 
 test('the press follows the blow that landed, not any other hit in the meantime', () => {

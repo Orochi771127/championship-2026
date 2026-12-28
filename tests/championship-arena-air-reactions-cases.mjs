@@ -9,7 +9,7 @@ import { createDataArenaSimulation } from "../src/championship/modes/dataArena/d
 import { campaignMechanic, campaignRivals } from "../src/championship/contracts/productCampaign.js";
 import { createAirShow } from "../src/championship/presentation/dataArena/dataArenaAirShow.js";
 import { fightSoundOf } from "../src/championship/presentation/dataArena/dataArenaFightSounds.js";
-import { arenaDuel } from "./lib/arenaDuel.mjs";
+import { arenaDuel, sameEnd } from "./lib/arenaDuel.mjs";
 import { meet } from "./lib/arenaMeeting.mjs";
 
 const SIDES = ["player", "rival"], EIGHT = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
@@ -131,7 +131,7 @@ test("two devices see the same things happen and end the match alike", async () 
     const match = await arenaDuel({ seed, teams: ids, cfg: ids.map((team, i) => ({ relayLoadouts: Object.fromEntries(team.map((id, k) => [id, moves[i][k]])) })) });
     await match.meet(); await match.ready(); await match.play();
     const [a, b] = match.sides, told = (me) => me.events.filter((e) => e.type === "REACTION" && KINDS.includes(e.kind) && !e.basic);
-    assert.ok(a.result && b.result, `seed ${seed} ends`); assert.equal(a.result.winnerSeat, b.result.winnerSeat, `seed ${seed}: one result`);
+    assert.ok(a.result && b.result, `seed ${seed} ends`); assert.ok(sameEnd(a, b), `seed ${seed}: one result`);
     const others = told(b);
     for (const mine of told(a)) { const i = others.findIndex((e) => e.kind === mine.kind && e.moveId === mine.moveId && Math.abs(e.wall - mine.wall) < 0.6); if (i < 0) alone++; else { others.splice(i, 1); both++; } }
     alone += others.length;
@@ -168,5 +168,7 @@ test("the pictures end by themselves, stay inside a phone's budget, and use only
 test("each is heard with a sound the fight already has, and the words are the ones two devices know", () => {
   const heard = (e) => fightSoundOf({ type: "REACTION", ...e });
   assert.deepEqual([{ kind: "BLOWN", whole: true }, { kind: "BLOWN", wet: true }, { kind: "FANNED" }, { kind: "RETURNED", order: 0 }, { kind: "DRINK" }, { kind: "SEIZED" }, { kind: "RETURNED", order: 2 }].map(heard), ["twister", "splash", "burn", "riposte", "root", null, null]);
-  assert.ok(heard({ kind: "SNUFFED" })); assert.equal(new Set(AIR_WORDS).size, 5);
+  assert.ok(heard({ kind: "SNUFFED" }));
+  const taken = [...fs.readFileSync("src/championship/modes/dataArena/dataArenaReactions.js", "utf8").matchAll(/say\('(.)'/g)].map((m) => m[1]);
+  assert.ok(taken.length >= 6 && AIR_WORDS.every((word) => !taken.includes(word)), "no word means two things"); assert.equal(new Set(AIR_WORDS).size, 5);
 });

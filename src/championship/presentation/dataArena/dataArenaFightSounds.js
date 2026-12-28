@@ -73,6 +73,8 @@ export function fightSoundOf(event) {
       if (event.kind === "NUMB") return "paralyze";
       if (event.kind === "CONDUCT") return null;
       if (event.kind === "SHATTER") return "wallbreak";
+      if (event.kind === "FREEZE" || event.kind === "FROZEN") return "freeze";
+      if (event.kind === "CHARGED") return "shock";
       if (event.kind === "GROUNDED") return event.held ? null : event.basic ? "paralyze" : "shock"; // it cracks into the stone
       if (event.kind === "BLOWN") return event.wet ? "splash" : event.whole || !(event.burstIndex % 3) ? "twister" : null;
       if (event.kind === "FANNED") return "burn";

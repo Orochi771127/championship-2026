@@ -66839,7 +66839,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "9da7e4185125c3c9a957bd498039a39194e62cf5fc10a186170db14d86d93fca"
+        "sha256": "a2789720e65e124382cffaf61d43a6a67263b68887703c4e3e4c3ab76bf14cb2"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -67155,7 +67155,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveVariants.js",
-        "sha256": "4a0ac0764764e56394d820481dbdcc8f258bfb21f117f9c1bc2939afcc6772fb"
+        "sha256": "964b4505e4ac59d1d6a975bf6488a8cae288cd964bca8e700feb315be0cf4b0e"
       },
       {
         "path": "src/championship/presentation/vs5/burstEvolutionShow.js",
@@ -67183,7 +67183,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbMoveScripts.js",
-        "sha256": "f2d9f237a4febc8aef970f585082ad5c087f68bd9a3ff5ca0a758cfe5637a09d"
+        "sha256": "c877efdfe348b4eba9d3f84a24c5f6141312b97e79f4fac0139a7faca03c1d1d"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
@@ -67215,7 +67215,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaReactionShow.js",
-        "sha256": "b1ea55deb8829dfdef54a658d31ba118d0f434bb7d39f998df096793272124c3"
+        "sha256": "5ac72b051e68031764ea3168bafba1c7852ce0f1a11887dce932812292cea1ac"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbReadableMoves.js",
@@ -67235,7 +67235,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "b95d24afdb1c017bf076a200c33b3efb945ce6393662e98c2d49433c0dd1c7b2"
+        "sha256": "f8165e3b091b728760120d8d94c93f444e279f71d67ec39f2900c49bf8820f09"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -69747,11 +69747,11 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaAirReactions.js",
-        "sha256": "92be04e7cd3b2f3ecc5466cdea4858db4be22711239ed9e417939c5e7f0c002a"
+        "sha256": "e4c632ee0998f095d4773760541c4ae124e4c8c8cc61dff19a8968fab0895947"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaReactions.js",
-        "sha256": "d7754b2423c16ba409b0503cb63dcf2f6704aaa25e263d30bc5a47ee5dbc417c"
+        "sha256": "fa8faa20b94240a447e077bf46b112290e75f116935060d2ca711dcb98aea88e"
       },
       {
         "path": "src/championship/text/dataArenaMoveFactText.js",
@@ -92427,7 +92427,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaFightSounds.js",
-        "sha256": "6b6fb15a879b21d49d1618f1effdf73a2810f38a1bfda9d1e3e429b56f16f67d"
+        "sha256": "42295367b80f12b526418df502c39551c5a9590ffc0ca9ec7d1bd5a7edc6fb51"
       },
       {
         "path": "assets/production/original-boss-sfx-r3/b1-branch-land_a.mp3",

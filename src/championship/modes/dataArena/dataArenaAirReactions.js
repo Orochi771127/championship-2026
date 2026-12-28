@@ -20,7 +20,7 @@ export const CATCHABLE = Object.freeze({ 'pb-202': 'NEEDLE', 'pb-171': 'LEAF', '
 /** The great log is carried in a rush: it drinks what it runs into. */
 export const LOG = 'pb-321';
 /** The words two devices exchange about these. */
-export const AIR_WORDS = Object.freeze(['A', 'G', 'F', 'C', 'V']);
+export const AIR_WORDS = Object.freeze(['A', 'G', 'W', 'C', 'V']);
 
 /** Does this gust feed the flame, or is it too much for it? From the two moves alone. */
 export const gustResult = (windPower, firePower, even = 8) => (windPower > firePower + even ? 'OUT' : 'FAN');
@@ -52,7 +52,7 @@ export function createAirReactions({ state, dt, emit, sideOf, waiting, crosses, 
   /** A gust in a flame. `fire`: a stream or a thrown flame. The gust is spent either way: it became part of the fire, or put it out. */
   function feed(wind, fire, at, told = false) {
     const stream = 'len' in fire, mouth = stream ? { x: fire.o.x, y: fire.o.y } : null, result = gustResult(movePower(wind.moveId), fire.isBasic ? 0 : movePower(fire.moveId)), way = wayOf(wind);
-    if (net && !told && !fire.isBasic) say('F', wind.actionId, fire.actionId, wind.burstIndex ?? 0, wind.moveId);
+    if (net && !told && !fire.isBasic) say('W', wind.actionId, fire.actionId, wind.burstIndex ?? 0, wind.moveId);
     if (result === 'FAN' || stream) wind.dead = true;
     if (result === 'OUT') { if (stream) drop(fire); else fire.dead = true; }
     else { fanned.add(fire.actionId); if (fanned.size > 12) fanned.delete(fanned.values().next().value); }
@@ -193,7 +193,7 @@ export function createAirReactions({ state, dt, emit, sideOf, waiting, crosses, 
         clearGas(zone, word.by, second, wind ? wayOf(wind) : { dirX: (zone.x - foe.x) / d, dirY: (zone.y - foe.y) / d }, true);
         return true;
       }
-      if (word.kind === 'F') {
+      if (word.kind === 'W') {
         const wind = shotOf(first), fire = stream(second) ?? state.projectiles.find((one) => !one.dead && one.actionId === second && fiery(one));
         if (!wind || !gust(wind) || !fire || (!('len' in fire) && !fiery(fire))) return false;
         feed(wind, fire, 'len' in fire ? meets(fire, wind) ?? wind : fire, true);

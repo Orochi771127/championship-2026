@@ -16,6 +16,12 @@ export const WATER_STREAM = Object.freeze({ 'pb-138': 1, 'pb-139': 0.6, 'pb-241'
 export const FIRE_STREAM = Object.freeze({ 'pb-061': 0, 'pb-067': 0, 'pb-100': 0, 'pb-066': 0.48 });
 /** Streams of ice, written like those of fire: they push at a flame too, and melt. */
 export const ICE_STREAM = Object.freeze({ 'pb-143': 0, 'pb-113': 0.5 });
+/** The sun cannon: one shot in the rules, drawn as a ray that crosses the way for so many seconds, by the way it is shown.
+ *  It boils away water and ice, and sets nothing alight. */
+export const SUN_STREAM = Object.freeze({ 'pb-266': Object.freeze({ sweep: 0.4, pour: 0.62 }) });
+/** Thrown ice that freezes the water it meets (the streams above do too), and what is made of steel in the air. */
+export const ICE_BOLTS = Object.freeze(['pb-146']);
+export const STEEL = Object.freeze(['pb-179', 'pb-119', 'pb-196', 'pb-239']);
 /** What burns. A STORM or PETALS is one whirl: it catches fire as a whole. */
 export const LEAVES = Object.freeze({ 'pb-171': 'LEAF', 'pb-223': 'LEAF', 'pb-160': 'STORM', 'pb-199': 'PETALS', 'pb-115': 'VINE', 'pb-307': 'VINE' });
 
@@ -30,6 +36,7 @@ export const WAYS = Object.freeze({
   'pb-311': { pulsehoops: 1, pulseripple: 0, pulsestar: 0 }, 'pb-313': { skypour: 0, skywalk: 1, skycloud: 0 }, 'pb-316': { maelpool: 0, maeldrill: 1, maelspout: 1 },
   'pb-065': { cannonsun: 1, cannonsalvo: 1, cannondragon: 1 }, 'pb-020': { sky: 0, skip: 0, trio: 1 }, 'pb-035': { scalechime: 1, scalefan: 1, scaleskip: 0 }, 'pb-091': { danceturn: 1, dancesnake: 1, dancesteps: 1 }, 'pb-131': { heatwall: 1, heatbreath: 1, heatfloor: 0 },
   'pb-077': { powerline: 1, powerswell: 0, powerfork: 0 }, 'pb-078': { ridge: 1, fling: 1, rift: 1 }, 'pb-235': { cleaveroll: 1, cleavesplit: 1, cleaveheave: 1 },
+  'pb-266': { sweep: 1, pour: 1 },
   'pb-188': { mysticorbit: 1, mysticblink: 0, mysticring: 1 }, 'pb-194': { overheatswell: 1, overheatdrip: 1, overheatchain: 1 }
 });
 /** Moves that raise a row of stone on their way. stand: how long each one is up. way: only when it is shown so. ring: stones
@@ -53,6 +60,11 @@ export function showTurn(moveId, total, count) {
 export const STREAM_DUEL = Object.freeze({ facing: -0.5, surge: 900, brace: 0.34, push: Object.freeze({ slow: 0.75, fast: 0.45, perPower: 0.003 }), even: 8, after: 0.3, next: 0.09 });
 /** Fire against ice. edge: what a flame counts for on top of its power. left: how long it still burns once the ice is gone. */
 export const MELT = Object.freeze({ edge: 25, left: 0.2 });
+/** Water against the sun. brace: how long the jet holds where they met, a jet of `strong` power and more longer; push: how fast it is boiled away after that, down to its mouth. */
+export const BOIL = Object.freeze({ strong: 140, brace: 0.24, weak: 0.06, push: 0.24 });
+/** Water that meets ice. speed: how fast a jet turns to ice, back to whoever holds it (px/s), between so many seconds; stand: how
+ *  long the ice hangs there and stops the ray that made it; edge: a jet this much stronger than a thrown icicle carries it off. */
+export const FREEZE = Object.freeze({ speed: 1700, least: 0.1, most: 0.22, stand: 0.3, edge: 80 });
 /** Lightning in a jet of water. speed: how fast it runs back along it (px/s), between so many seconds; numb: how long whoever holds the jet is stiff. */
 export const CONDUCT = Object.freeze({ speed: 2400, least: 0.07, most: 0.14, numb: 0.25 });
 /** Who threw leaves that burn gets this share of their energy and wait back: they did nothing. */
@@ -64,24 +76,27 @@ const STILL_WET = 0.3;
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 export const movePower = (moveId) => pb324Move(moveId)?.power ?? 0;
-export const streamOf = (moveId) => (moveId in WATER_STREAM ? 'water' : moveId in FIRE_STREAM ? 'fire' : moveId in ICE_STREAM ? 'ice' : null);
+export const streamOf = (moveId) => (moveId in WATER_STREAM ? 'water' : moveId in FIRE_STREAM ? 'fire' : moveId in ICE_STREAM ? 'ice' : moveId in SUN_STREAM ? 'sun' : null);
+const hot = (stream) => ['fire', 'sun'].includes(streamOf(stream.moveId));
 const electric = (moveId) => pb324Move(moveId)?.element === 'THUNDER';
 
 /** Who wins, from the two moves alone. The cold side is called water here and below, also when it is ice. */
 export function streamDuelResult(waterMove, fireMove) {
+  if (streamOf(fireMove) === 'sun') return { winner: 'fire', push: BOIL.push, brace: movePower(waterMove) >= BOIL.strong ? BOIL.brace : BOIL.weak, stay: true };
   const diff = movePower(waterMove) - movePower(fireMove) - (streamOf(waterMove) === 'ice' ? MELT.edge : 0), { push, even } = STREAM_DUEL;
   return { winner: Math.abs(diff) <= even ? null : diff > 0 ? 'water' : 'fire', push: clamp(push.slow - Math.abs(diff) * push.perPower, push.fast, push.slow) };
 }
+/** `stay`: they hold where they met instead of running to the middle first. */
 /** Where the head stands `t` seconds in: 0 = at the mouth of the water, 1 = at the mouth of the fire. Neither gets further than its own reach. */
-export function streamDuelAt({ t, from, gap, winner, push, waterReach = Infinity, fireReach = Infinity }) {
-  const least = clamp(1 - fireReach / gap, 0, 1), most = clamp(waterReach / gap, 0, 1), middle = Math.max(least, Math.min(most, 0.5));
+export function streamDuelAt({ t, from, gap, winner, push, brace = STREAM_DUEL.brace, stay = false, waterReach = Infinity, fireReach = Infinity }) {
+  const least = clamp(1 - fireReach / gap, 0, 1), most = clamp(waterReach / gap, 0, 1), middle = Math.max(least, Math.min(most, stay ? from : 0.5));
   const surge = Math.abs(middle - from) * gap / STREAM_DUEL.surge;
   if (t < surge) return { phase: 'SURGE', s: from + (middle - from) * (t / surge) };
   const held = t - surge;
-  if (held < STREAM_DUEL.brace) return { phase: 'BRACE', s: middle };
+  if (held < brace) return { phase: 'BRACE', s: middle };
   if (!winner) return { phase: 'OVER', s: middle };
   // It gives way slowly at first, then all at once.
-  const q = Math.min(1, (held - STREAM_DUEL.brace) / push);
+  const q = Math.min(1, (held - brace) / push);
   return { phase: q < 1 ? 'PUSH' : 'OVER', s: middle + ((winner === 'water' ? most : least) - middle) * q ** 2.2 };
 }
 
@@ -104,7 +119,7 @@ export function sweptGap(p, q, dt) {
 
 /** What the fight lends the reactions: its state and a few of its own functions. `net`: the line to the other device, if any. */
 export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimit, endBeam, cutOff, spawn = null, net = null }) {
-  const stones = [], blown = new Set(), dry = [], jets = [], words = [], runs = [], met = new Set(), casts = new Map(), ways = state.shows = new Map(), forced = new Map();
+  const stones = [], blown = new Set(), ices = [], dry = [], jets = [], words = [], runs = [], met = new Set(), casts = new Map(), ways = state.shows = new Map(), forced = new Map();
   let duel = null, nextDuel = 1;
   const waiting = (shot) => (shot.held ?? 0) > state.time;
   const shotsOf = (stream) => state.projectiles.filter((shot) => !shot.dead && shot.actionId === stream.actionId && shot.casterId === stream.casterId && shot.moveId === stream.moveId);
@@ -127,7 +142,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
   const raises = (shot) => { const row = shot.isBasic ? null : PILLARS[shot.moveId]; return Boolean(row) && (!row.way || ways.get(shot.actionId) === row.way); };
   /** A shot has left: the first of a jet raises its column. */
   function launched(shot, caster) {
-    const seconds = shot && !shot.isBasic ? WATER_STREAM[shot.moveId] ?? FIRE_STREAM[shot.moveId] : 0, v = seconds ? Math.hypot(shot.vx, shot.vy) || 1 : 1;
+    const seconds = shot && !shot.isBasic ? WATER_STREAM[shot.moveId] ?? FIRE_STREAM[shot.moveId] ?? SUN_STREAM[shot.moveId]?.[ways.get(shot.actionId) ?? 'pour'] : 0, v = seconds ? Math.hypot(shot.vx, shot.vy) || 1 : 1;
     if (seconds) raise(shot, caster, seconds, { dirX: shot.vx / v, dirY: shot.vy / v, speed: v, width: shot.radius * 2, maxLen: shot.range || 420 });
   }
   /** A ray that is a place on the floor in the rules (pb-113): it stands from the caster to there until it strikes. */
@@ -155,13 +170,13 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     const from = water.t <= fire.t ? water.len / gap : 1 - fire.len / gap;
     met.add(pair); if (met.size > 16) met.delete(met.values().next().value);
     if (net && !told) say('D', water.actionId, fire.actionId);
-    duel = { id: nextDuel++, t: 0, from: clamp(from, 0.02, 0.98), ...streamDuelResult(water.moveId, fire.moveId), melt: streamOf(water.moveId) === 'ice', phase: 'SURGE', s: from, x: 0, y: 0, waterReach: water.maxLen, fireReach: fire.maxLen, water, fire, waterHold: hold(water), fireHold: hold(fire) };
+    duel = { id: nextDuel++, t: 0, from: clamp(from, 0.02, 0.98), ...streamDuelResult(water.moveId, fire.moveId), melt: streamOf(water.moveId) === 'ice', sun: streamOf(fire.moveId) === 'sun', phase: 'SURGE', s: from, x: 0, y: 0, waterReach: water.maxLen, fireReach: fire.maxLen, water, fire, waterHold: hold(water), fireHold: hold(fire) };
     water.duel = fire.duel = duel;
     state.duel = duel;
     place();
     for (const stream of [water, fire]) if (stream.jet) for (const zone of zonesOf(stream)) zone.held = true;
     chain('STEAM', duel.x, duel.y);
-    emit({ type: 'REACTION', kind: 'DUEL_START', duelId: duel.id, melt: duel.melt, x: duel.x, y: duel.y, water: water.actionId, fire: fire.actionId, waterMove: water.moveId, fireMove: fire.moveId, waterCaster: water.casterId, fireCaster: fire.casterId });
+    emit({ type: 'REACTION', kind: 'DUEL_START', duelId: duel.id, melt: duel.melt, sun: duel.sun, x: duel.x, y: duel.y, water: water.actionId, fire: fire.actionId, waterMove: water.moveId, fireMove: fire.moveId, waterCaster: water.casterId, fireCaster: fire.casterId });
   }
   function place() {
     const { water, fire } = duel;
@@ -192,13 +207,13 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     } else if (!stream.dead) endBeam(stream, 'OVERPOWERED');
   }
   function finish(winner) {
-    const { water, fire, x, y, id, melt } = duel, won = winner === 'water' ? water : winner === 'fire' ? fire : null;
+    const { water, fire, x, y, id, melt, sun } = duel, won = winner === 'water' ? water : winner === 'fire' ? fire : null;
     for (const stream of [water, fire]) {
       const own = stream === water ? duel.waterHold : duel.fireHold, { caster } = stream;
       stream.duel = null;
       if (stream === won) {
         caster.playOut = Math.max(own.playOut, STREAM_DUEL.after); caster.followThrough = own.followThrough; caster.recovery = Math.max(own.recovery, STREAM_DUEL.after);
-        stream.duration = melt && stream === fire ? stream.t + MELT.left : Math.max(stream.duration, stream.t + STREAM_DUEL.after);
+        stream.duration = melt && !sun && stream === fire ? stream.t + MELT.left : Math.max(stream.duration, stream.t + STREAM_DUEL.after);
         if (stream.jet) for (const zone of zonesOf(stream)) zone.held = false;
         if (stream.jet) shotsOf(stream).filter((shot) => shot.held).forEach((shot, i) => { shot.held = i ? state.time + i * STREAM_DUEL.next : 0; });
       } else {
@@ -207,7 +222,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
       }
     }
     duel = null; state.duel = null;
-    emit({ type: 'REACTION', kind: 'DUEL_END', duelId: id, melt, x, y, mouth: { x: water.o.x, y: water.o.y }, winner, winnerTeam: won?.team ?? null, water: water.actionId, fire: fire.actionId, waterCaster: water.casterId, fireCaster: fire.casterId });
+    emit({ type: 'REACTION', kind: 'DUEL_END', duelId: id, melt, sun, x, y, mouth: { x: water.o.x, y: water.o.y }, winner, winnerTeam: won?.team ?? null, water: water.actionId, fire: fire.actionId, waterCaster: water.casterId, fireCaster: fire.casterId });
   }
   function stepDuel() {
     const { water, fire } = duel, wet = broken(water), hot = broken(fire);
@@ -227,7 +242,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
   /** Online the other player's stream started earlier on its own screen: it must still be there when our word arrives. */
   const spent = (stream) => Boolean(net && stream.caster.remote && stream.t + net.trip() + 0.05 >= stream.duration);
   /** These two would push at each other if they touched. */
-  const wouldPush = (water, fire) => fire.team !== water.team && !fire.clash && !water.clash && !water.run && cold(water) && streamOf(fire.moveId) === 'fire' && !water.dead && !fire.dead
+  const wouldPush = (water, fire) => fire.team !== water.team && !fire.clash && !water.clash && !water.run && cold(water) && hot(fire) && !water.dead && !fire.dead
     && !faltered(water) && !faltered(fire) && !spent(water) && !spent(fire) && !met.has(pairOf(water, fire)) && water.dirX * fire.dirX + water.dirY * fire.dirY <= STREAM_DUEL.facing;
   function findDuel(streams) {
     for (const water of streams) {
@@ -251,6 +266,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
   /** A thrown drop, icicle or flame against a standing stream of the other kind. */
   function quench(stream, shot, at, told = false) {
     if (net && !told && !shot.isBasic) say('S', shot.actionId, stream.actionId, shot.burstIndex ?? 0);
+    if (kindOf(stream) === 'ice' && shot.arenaElement === 'water') { chill(shot, at, stream.moveId); return; }
     const icy = shot.arenaElement === 'frost' || kindOf(stream) === 'ice', edge = icy ? (fiery(shot) ? MELT.edge : -MELT.edge) : 0;
     shot.dead = true;
     if (!shot.isBasic && movePower(shot.moveId) + edge > movePower(stream.moveId) + STREAM_DUEL.even) drop(stream); // too much for it: both are gone
@@ -283,6 +299,79 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     return whole;
   }
 
+  // ---------------------------------------------------------------- water that turns to ice
+  const freezes = (moveId) => moveId in ICE_STREAM || ICE_BOLTS.includes(moveId);
+  /** Thrown water is a lump of ice in the air: it drops and breaks. */
+  function chill(shot, { x, y }, by) {
+    shot.dead = true;
+    emit({ type: 'REACTION', kind: 'FROZEN', x, y, vx: shot.vx, vy: shot.vy, size: shot.isBasic ? 0.6 : 1, moveId: shot.moveId, actionId: shot.actionId, by });
+  }
+  /** A jet turns to ice from where the ray met it back to its mouth. The ice hangs there a moment and is in the way of the ray. */
+  function freeze(jet, ice, along, told = false) {
+    const pair = pairOf(jet, ice), shot = 'vx' in ice ? ice : null;
+    met.add(pair); if (met.size > 16) met.delete(met.values().next().value);
+    if (net && !told) say('F', ice.actionId, jet.actionId, shot ? shot.burstIndex ?? 0 : 0, ice.moveId);
+    const x = jet.o.x + jet.dirX * along, y = jet.o.y + jet.dirY * along;
+    if (shot && movePower(jet.moveId) - movePower(ice.moveId) > FREEZE.edge) { shot.dead = true; emit({ type: 'REACTION', kind: 'FROZEN', x, y, vx: jet.dirX * 300, vy: jet.dirY * 300, size: 0.6, swept: true, moveId: ice.moveId, actionId: ice.actionId, by: jet.moveId }); return; }
+    const seconds = clamp(along / FREEZE.speed, FREEZE.least, FREEZE.most);
+    jet.run = { t: 0, along, seconds, frost: true }; jet.len = along;
+    runs.push(jet);
+    for (const drop of shotsOf(jet)) drop.dead = true;
+    if (jet.caster.burstShots?.extra?.actionId === jet.actionId) jet.caster.burstShots = null;
+    ices.push({ team: jet.team, ax: jet.o.x, ay: jet.o.y, bx: x, by: y, until: state.time + seconds + FREEZE.stand });
+    if (shot) shot.dead = true; else if (ice.jet) drop(ice); // a held beam stands against the ice and goes on when it breaks
+    emit({ type: 'REACTION', kind: 'FREEZE', x, y, seconds, stand: FREEZE.stand, moveId: ice.moveId, actionId: ice.actionId ?? null, water: jet.actionId, waterMove: jet.moveId, waterCaster: jet.casterId, along, angle: Math.atan2(-jet.dirY, -jet.dirX) });
+  }
+  function findFreeze(streams) {
+    for (const jet of jets) {
+      if (jet.dead || jet.duel || jet.run || streamOf(jet.moveId) !== 'water' || faltered(jet) || spent(jet)) continue;
+      const ray = streams.find((one) => one.team !== jet.team && !one.dead && !one.clash && !one.duel && streamOf(one.moveId) === 'ice' && !met.has(pairOf(jet, one)));
+      if (ray) {
+        const j = tipOf(jet), b = tipOf(ray), at = segmentGap(jet.o.x, jet.o.y, j.x, j.y, ray.o.x, ray.o.y, b.x, b.y);
+        if (at.gap <= (Math.min(jet.width, 48) + ray.width) / 2) { freeze(jet, ray, at.s * jet.len); continue; }
+      }
+      for (const shot of state.projectiles) {
+        if (shot.dead || shot.isBasic || waiting(shot) || sideOf(shot) === jet.team || !ICE_BOLTS.includes(shot.moveId) || met.has(pairOf(jet, shot))) continue;
+        const at = meets(jet, shot);
+        if (at) { freeze(jet, shot, at.along); break; }
+      }
+    }
+    // An icicle against thrown water: neither gets on.
+    for (const shot of state.projectiles) {
+      if (shot.dead || shot.isBasic || waiting(shot) || !ICE_BOLTS.includes(shot.moveId)) continue;
+      const water = state.projectiles.find((one) => !one.dead && !waiting(one) && one.owner !== shot.owner && one.arenaElement === 'water' && crosses(one) && !(one.moveId in WATER_STREAM && !one.isBasic) && sweptGap(shot, one, dt) <= shot.radius + one.radius);
+      if (!water) continue;
+      if (net && !water.isBasic) say('F', shot.actionId, water.actionId, water.burstIndex ?? 0, shot.moveId);
+      shot.dead = true;
+      chill(water, water, shot.moveId);
+    }
+  }
+
+  // ---------------------------------------------------------------- steel that lightning jumps to
+  const steel = (shot) => !shot.isBasic && STEEL.includes(shot.moveId);
+  /** The bolt is in the steel now: it flies on, and whoever it hits is numbed as well. */
+  function electrify(shot, bolt, told = false) {
+    if (net && !told) say('M', bolt.actionId, shot.actionId, shot.burstIndex ?? 0, bolt.moveId);
+    shot.live = true;
+    if ('vx' in bolt) bolt.dead = true;
+    emit({ type: 'REACTION', kind: 'CHARGED', x: shot.x, y: shot.y, shotId: shot.id, moveId: shot.moveId, actionId: shot.actionId, bolt: bolt.actionId, boltMove: bolt.moveId, radius: shot.radius });
+  }
+  function findSteel(streams) {
+    for (const shot of state.projectiles) {
+      if (shot.dead || shot.live != null || shot.hits?.size || waiting(shot) || !steel(shot)) continue;
+      const beam = streams.find((one) => !one.jet && one.team !== sideOf(shot) && !one.clash && electric(one.moveId) && meets(one, shot));
+      const bolt = beam ?? state.projectiles.find((one) => !one.dead && !one.isBasic && !waiting(one) && one.owner !== shot.owner && electric(one.moveId) && crosses(one) && sweptGap(shot, one, dt) <= shot.radius + one.radius);
+      if (bolt) electrify(shot, bolt);
+    }
+  }
+  /** A shot has hurt this body: what was in the steel goes into it. */
+  function struck(shot, body) {
+    if (!shot.live || !(body.hp > 0)) return;
+    shot.live = false;
+    if (!body.remote) body.hitstun = Math.max(body.hitstun ?? 0, CONDUCT.numb); // online each device says it of its own fighter
+    emit({ type: 'REACTION', kind: 'NUMB', x: body.x, y: body.y, targetId: body.id, seconds: CONDUCT.numb });
+  }
+
   // ---------------------------------------------------------------- lightning in a jet of water
   /** `bolt`: the shot or the held beam that touched the jet, `along` px from its mouth. */
   function conduct(jet, bolt, along, told = false) {
@@ -308,12 +397,13 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     }
     if (gone) return false;
     jet.dead = true;
+    const frost = run.frost;
     if (caster.burstShots?.extra?.actionId === jet.actionId) caster.burstShots = null; // what has left flies on, the rest stays in
     caster.playOut = caster.followThrough = 0; caster.recovery = Math.min(caster.recovery ?? 0, 0.2);
     // Online each player's own device says what happens to its own fighter.
     const safe = caster.remote || (caster.invulnerable ?? 0) > 0 || (caster.dashGrace ?? 0) > 0;
-    if (!safe) { caster.hitstun = Math.max(caster.hitstun ?? 0, CONDUCT.numb); caster.vx = caster.vy = 0; }
-    emit({ type: 'REACTION', kind: 'NUMB', x: caster.x, y: caster.y, targetId: caster.id, seconds: CONDUCT.numb, water: jet.actionId });
+    if (!safe && !frost) { caster.hitstun = Math.max(caster.hitstun ?? 0, CONDUCT.numb); caster.vx = caster.vy = 0; }
+    if (!frost) emit({ type: 'REACTION', kind: 'NUMB', x: caster.x, y: caster.y, targetId: caster.id, seconds: CONDUCT.numb, water: jet.actionId });
     return false;
   }
   function findConduct(streams) {
@@ -404,8 +494,13 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
       beam.struckStone = state.time + STONE.again;
     }
   }
-  /** How far a beam of lightning gets before stone stops it. */
+  /** How far a beam gets: lightning up to a stone, ice up to the water it has just frozen. */
   function stoneLimit(o, beam, len) {
+    if (streamOf(beam.moveId) === 'ice') for (const ice of ices) {
+      if (ice.team === beam.team) continue;
+      const at = segmentGap(o.x, o.y, o.x + beam.dirX * len, o.y + beam.dirY * len, ice.ax, ice.ay, ice.bx, ice.by);
+      if (at.gap <= 24 + beam.width / 2) len = Math.min(len, Math.max(20, at.s * len));
+    }
     if (!electric(beam.moveId)) return len;
     return Math.min(len, stoneOn(beam.team, o.x, o.y, o.x + beam.dirX * len, o.y + beam.dirY * len, beam.width / 2)?.d ?? len);
   }
@@ -416,7 +511,8 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     return Boolean(stone);
   }
   /** These two pass each other: one comes from above or runs below the floor, or stone meets lightning or a cannon (which is settled here, not by weight). */
-  const apart = (a, b) => !crosses(a) || !crosses(b) || (raises(a) && (charged(b) || cannon(b))) || (raises(b) && (charged(a) || cannon(a))) || air.mine(a, b);
+  const boils = (a, b) => !a.isBasic && a.moveId in SUN_STREAM && ['water', 'frost'].includes(b.arenaElement);
+  const apart = (a, b) => !crosses(a) || !crosses(b) || boils(a, b) || boils(b, a) || (steel(a) && !b.isBasic && electric(b.moveId)) || (steel(b) && !a.isBasic && electric(a.moveId)) || (raises(a) && (charged(b) || cannon(b))) || (raises(b) && (charged(a) || cannon(a))) || air.mine(a, b);
 
   const air = createAirReactions({ state, dt, emit, sideOf, waiting, crosses, meets, sweptGap, segmentGap, fiery, streamOf, movePower, leaves: LEAVES, wipe, drop, faltered, cutOff, net, spawn, say: (...word) => say(...word) });
 
@@ -428,7 +524,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
   }
   const listed = (value) => [0, 1].includes(value);
   function heard([, kind, side, n, side2, n2, index, by, basic]) {
-    if (!net || !['D', 'S', 'L', 'Z', 'R', 'B', ...AIR_WORDS].includes(kind) || !listed(side) || !listed(side2) || ![n, n2].every(Number.isInteger) || words.length > 32) return;
+    if (!net || !['D', 'S', 'L', 'Z', 'R', 'B', 'F', 'M', ...AIR_WORDS].includes(kind) || !listed(side) || !listed(side2) || ![n, n2].every(Number.isInteger) || words.length > 32) return;
     words.push({ kind, first: [1 - side, n], second: [1 - side2, n2], index: Number.isInteger(index) ? index : 0, by: typeof by === 'string' && pb324Move(by) ? by : null, basic: basic === 1, until: state.time + WORD_WAITS });
   }
   /** Shows what the other device saw meet; false while one of the two is not here yet. */
@@ -440,7 +536,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     if (word.kind === 'D') {
       if (met.has(`${first}:${second}`)) return true;
       const water = stream(first), fire = stream(second);
-      if (!water || !fire || duel || fire.clash || water.clash || water.run || !cold(water) || streamOf(fire.moveId) !== 'fire' || water.team === fire.team || faltered(water) || faltered(fire)) return false;
+      if (!water || !fire || duel || fire.clash || water.clash || water.run || !cold(water) || !hot(fire) || water.team === fire.team || faltered(water) || faltered(fire)) return false;
       begin(water, fire, true);
       return true;
     }
@@ -464,6 +560,24 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
       shatter(light, { ...stone, stone }, true);
       return true;
     }
+    if (word.kind === 'F') {
+      const jet = stream(second) ?? dry.find((one) => one.actionId === second), water = jet ? null : state.projectiles.find((one) => !one.dead && !one.isBasic && one.actionId === second && (one.burstIndex ?? 0) === word.index);
+      if (!word.by || !freezes(word.by)) return true;
+      const ice = stream(first) ?? state.projectiles.find((one) => !one.dead && !one.isBasic && one.actionId === first) ?? { moveId: word.by, actionId: first, team: word.first[0] ? 'rival' : 'player' };
+      if (water && water.arenaElement === 'water' && sideOf(water) !== (ice.team ?? sideOf(ice))) { if ('vx' in ice) ice.dead = true; chill(water, water, word.by); return true; }
+      if (jet && met.has(pairOf(jet, { actionId: first }))) return true;
+      if (!jet?.jet || jet.duel || jet.run || streamOf(jet.moveId) !== 'water' || (ice.team ?? sideOf(ice)) === jet.team || cutOff(jet.caster) || jet.caster.partnerId !== jet.who || movedOn(jet)) return false;
+      jet.dead = false;
+      freeze(jet, ice, 'vx' in ice ? clamp((ice.x - jet.o.x) * jet.dirX + (ice.y - jet.o.y) * jet.dirY, 24, Math.max(24, jet.len)) : Math.max(24, jet.len), true);
+      return true;
+    }
+    if (word.kind === 'M') {
+      const shot = state.projectiles.find((one) => !one.dead && !one.isBasic && one.actionId === second && (one.burstIndex ?? 0) === word.index), bolt = stream(first) ?? state.projectiles.find((one) => !one.dead && !one.isBasic && one.actionId === first);
+      if (!shot || shot.live != null || shot.hits?.size) return Boolean(shot);
+      if (!steel(shot) || !word.by || !electric(word.by)) return true;
+      electrify(shot, bolt ?? { moveId: word.by, actionId: first }, true);
+      return true;
+    }
     const flying = state.projectiles.filter((one) => !one.dead && !one.isBasic && one.actionId === first);
     const shot = flying.find((one) => (one.burstIndex ?? 0) === word.index) ?? (whirl(flying[0]) ? flying[0] : null);
     if (!shot) return false;
@@ -485,7 +599,9 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     || [...jets, ...state.beams].some((stream) => !stream.dead && stream.casterId === foe.id && burning(stream)));
 
   return {
-    begun, launched, placed, waiting, heard, wasted, melts, apart, stoneLimit, shielded,
+    begun, launched, placed, waiting, heard, wasted, melts, apart, stoneLimit, shielded, crosses, struck,
+    /** Every jet and held beam that stands now. For other rules about what meets in the air. */
+    streams: () => [...jets, ...state.beams.filter((beam) => beam.o)].filter((stream) => !stream.dead),
     /** Review and tests: every later cast of this move is shown this way. */
     showAs: (moveId, name) => { forced.set(moveId, name); },
     /** The meeting of these two shots is a reaction: it is judged by where they came past each other, not where they ended. */
@@ -496,7 +612,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
     clear() {
       if (duel || runs.length) { if (duel) duel.water.duel = duel.fire.duel = null; for (const shot of state.projectiles) if (shot.held) shot.dead = true; state.zones = state.zones.filter((zone) => !zone.held); }
       air.clear();
-      duel = null; state.duel = null; stones.length = dry.length = jets.length = words.length = runs.length = 0;
+      duel = null; state.duel = null; stones.length = ices.length = dry.length = jets.length = words.length = runs.length = 0;
     },
     step() {
       for (const jet of jets) {
@@ -508,27 +624,31 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
       }
       const streams = [...jets, ...state.beams.filter((beam) => beam.o)].filter((stream) => !stream.dead);
       while (dry.length && dry[0].until <= state.time) dry.shift();
+      while (ices.length && ices[0].until <= state.time) ices.shift();
       stepStones();
       findStones(streams);
       for (let i = 0; i < words.length; i++) if (follow(words[i], streams) || words[i].until <= state.time) words.splice(i--, 1);
       if (duel) stepDuel(); else findDuel(streams);
       for (let i = runs.length - 1; i >= 0; i--) if (!stepRun(runs[i])) runs.splice(i, 1);
       findConduct(streams);
+      findFreeze(streams);
+      findSteel(streams);
       air.step(streams);
       for (const shot of state.projectiles) {
         if (shot.dead || waiting(shot)) continue;
-        const leaf = !shot.isBasic && LEAVES[shot.moveId], wet = ['water', 'frost'].includes(shot.arenaElement), hot = fiery(shot);
-        if ((!leaf && !wet && !hot) || !crosses(shot)) continue;
+        const leaf = !shot.isBasic && LEAVES[shot.moveId], wet = ['water', 'frost'].includes(shot.arenaElement), warm = fiery(shot);
+        if ((!leaf && !wet && !warm) || !crosses(shot)) continue;
         for (const stream of streams) {
           if (stream.dead || stream.team === sideOf(shot) || (stream.duel && [stream.duel.water.actionId, stream.duel.fire.actionId].includes(shot.actionId))) continue;
           const kind = kindOf(stream);
-          if (!(kind === 'fire' && (leaf || wet)) && !(['water', 'ice'].includes(kind) && hot)) continue;
+          if (!(kind === 'fire' && (leaf || wet)) && !(kind === 'sun' && wet) && !(['water', 'ice'].includes(kind) && warm) && !(kind === 'ice' && shot.arenaElement === 'water')) continue;
           if (spent(stream)) continue; // gone on its own screen before this gets there
           const at = meets(stream, shot);
           if (!at) continue;
           // The head of a volley runs a little ahead of its column: that is the column's meeting, not a loose shot's.
-          const own = leaf || shot.isBasic ? null : streams.find((one) => one.jet && one.actionId === shot.actionId), [water, fire] = kind === 'fire' ? [own, stream] : [stream, own];
+          const own = leaf || shot.isBasic ? null : streams.find((one) => one.jet && one.actionId === shot.actionId), [water, fire] = ['fire', 'sun'].includes(kind) ? [own, stream] : [stream, own];
           if (own && wouldPush(water, fire)) { if (!duel) begin(water, fire); break; }
+          if (own?.run || (own && kind === 'ice' && shot.arenaElement === 'water')) continue; // its whole jet freezes (findFreeze)
           if (leaf) { shot.x = at.x; shot.y = at.y; burn(shot, stream.moveId, false); } else quench(stream, shot, at);
           break;
         }

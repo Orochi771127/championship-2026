@@ -8,7 +8,7 @@ import { ARENA_NET_VERSION, createCastLedger } from "../src/championship/modes/d
 import { campaignMechanic, campaignRivals } from "../src/championship/contracts/productCampaign.js";
 import { NO_INK, STREAM_CLOCK, burnTint, createReactionShow, meetClock } from "../src/championship/presentation/dataArena/dataArenaReactionShow.js";
 import { fightSoundOf } from "../src/championship/presentation/dataArena/dataArenaFightSounds.js";
-import { arenaDuel } from "./lib/arenaDuel.mjs";
+import { arenaDuel, sameEnd } from "./lib/arenaDuel.mjs";
 import { meet } from "./lib/arenaMeeting.mjs";
 import { createMoveActEffects } from "../src/championship/presentation/dataArena/dataArenaMoveActs.js";
 import { moveShow } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
@@ -133,7 +133,7 @@ test("two devices see the same winner and end the match alike", async () => {
     const match = await arenaDuel({ seed, teams: ids, cfg: [wet, hot].map((moves, i) => ({ relayLoadouts: Object.fromEntries(ids[i].map((id) => [id, moves])) })) });
     await match.meet(); await match.ready(); await match.play();
     const [a, b] = match.sides, ends = (me) => me.events.filter((e) => e.type === "REACTION" && e.kind === "DUEL_END");
-    assert.ok(a.result && b.result, `seed ${seed} ends`); assert.equal(a.result.winnerSeat, b.result.winnerSeat, `seed ${seed}: one result`);
+    assert.ok(a.result && b.result, `seed ${seed} ends`); assert.ok(sameEnd(a, b), `seed ${seed}: one result`);
     // The same push, told on both devices within half a second: the same side wins it.
     const others = ends(b);
     for (const mine of ends(a)) {

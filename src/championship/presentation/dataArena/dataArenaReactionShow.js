@@ -1,7 +1,7 @@
 // How moves that meet are seen (rules: modes/dataArena/dataArenaReactions.js, Owner 2026-12-29). Water against fire boils
 // where they meet and the steam rises from there until one of them has won the ground; what burns catches fire in the air,
 // turns black and falls as ash; ice in a flame drips away into a puddle; lightning jumps along a jet of water to whoever
-// holds it, who stands there twitching; a pillar of stone takes lightning and leads it down into the floor, and flies apart before a cannon of light. Drawing only, from parts every match has loaded (shared-ink) and from those of the moves that
+// holds it, who stands there twitching, or into a thing of steel that flies on with it; water that meets ice hangs in the air as ice and breaks; the sun boils it away; a pillar of stone takes lightning and leads it down into the floor, and flies apart before a cannon of light. Drawing only, from parts every match has loaded (shared-ink) and from those of the moves that
 // met. No words: the picture has to say it. `live(seconds, draw(h, t, dt, g), front)` adds one drawing, `front` over all others. `still`: less motion.
 const TAU = Math.PI * 2, PACK = "shared-ink";
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
@@ -12,7 +12,7 @@ const FIRE = [0xffe08a, 0xff9a3c, 0xff6a2a];
  *  meanwhile. letGo: where it goes on when it has lost, its own way of running dry. A held flame (none here) ends with its beam. */
 export const STREAM_CLOCK = Object.freeze({ "pb-138": { hold: 0.74, letGo: 1.1 }, "pb-139": { hold: 0.68, letGo: 0.7 }, "pb-241": { hold: 0.5, letGo: 0.53 }, "pb-309": { hold: 0.58, letGo: 0.6 }, "pb-066": { hold: 0.42, letGo: 0.5 }, "pb-113": { hold: 0.6, letGo: 0.64 } });
 /** Sheets a move needs only when it meets another one: the lightning that runs along a jet of water or down a stone. */
-export const MEETING_PACKS = Object.freeze({ "pb-317": Object.freeze(["kit-bolt"]), "pb-055": Object.freeze(["kit-bolt"]), "pb-252": Object.freeze(["kit-bolt"]) });
+export const MEETING_PACKS = Object.freeze({ "pb-080": Object.freeze(["kit-bolt"]), "pb-317": Object.freeze(["kit-bolt"]), "pb-055": Object.freeze(["kit-bolt"]), "pb-252": Object.freeze(["kit-bolt"]) });
 /** The clock of one drawing whose move has met another. `now`: "held" while they push, "over" when it lost, "burnt" when it is ash. */
 export function meetClock(h, now, { hold, letGo = null }) {
   if (now === "held") {
@@ -138,8 +138,13 @@ export function createReactionShow(live, { still = false } = {}) {
     });
   }
 
+  // What stands in for the flame where the sun boils: rays and golden flecks, nothing that burns.
+  const glare = (g, x, y, angle, beat, age) => {
+    g.part?.(PACK, "burst", 0.1 + 0.25 * (beat % 1), x, y, { scale: 0.95 + 0.16 * Math.sin(age * 43), rotation: beat * 0.6, tint: 0xfff0a0 });
+    if (!still) for (let i = 0; i < 5; i++) { const q = (age * 3 + spread(i)) % 1, way = angle + (spread(i, 3) - 0.5) * 2.2, far = 10 + 46 * q; g.part?.(PACK, "mote", q, x + Math.cos(way) * far, y + Math.sin(way) * far * 0.8 - 14 * q, { scale: 2, tint: i % 2 ? 0xffe27a : 0xe6f7a0 }); }
+  };
   /** Ice and fire hold each other: splinters grow at the fire and drip away, the drops fall where the ice has been. */
-  function meltDuel({ head }) {
+  function meltDuel({ head, sun }) {
     const drips = [], puffs = []; let born = 0, next = 0, last = null, wet = 0;
     live(6, (h, t, dt, g) => {
       const at = head(), age = h.age;
@@ -148,7 +153,7 @@ export function createReactionShow(live, { still = false } = {}) {
       while (at && age >= next) {
         const i = born++; next += still ? 0.1 : 0.035;
         drips.push({ at: age, x: at.x + (spread(i) - 0.5) * 34 - at.ax * 10, y: at.y + 4 + spread(i, 2) * 8, floor: at.floor + (spread(i, 3) - 0.5) * 12, vx: (spread(i, 4) - 0.5) * 34, fall: 0.2 + 0.1 * spread(i, 5), size: 1.5 + 0.7 * spread(i, 2) });
-        if (i % 4 === 0) puffs.push({ i: i / 4, at: age, x: at.x + (spread(i) - 0.5) * 26, y: at.y - 10 });
+        if (i % (sun ? 2 : 4) === 0) puffs.push({ i: i >> 1, at: age, x: at.x + (spread(i) - 0.5) * 26, y: at.y - 10 });
       }
       while (drips.length && age - drips[0].at > 0.75) drips.shift();
       while (puffs.length && age - puffs[0].at > 0.62) puffs.shift();
@@ -159,14 +164,14 @@ export function createReactionShow(live, { still = false } = {}) {
       puddle(g, at.x, at.floor, 0.5 + 0.55 * wet, wet, age);
       const shake = still ? 0 : 1, x = at.x + Math.sin(age * 67) * 1.6 * shake, y = at.y + Math.sin(age * 49) * 1.3 * shake, a = Math.atan2(at.ay, at.ax), beat = age * 7;
       if (age < 0.1) g.part?.(PACK, "flash-l", age / 0.1, x, y, { scale: still ? 0.55 : 0.75, tint: 0xf4fbff });
-      for (let i = 0; i < (still ? 1 : 3); i++) g.part?.(PACK, "flame", (beat + i * 0.31) % 1, x + at.ax * 12, y + at.ay * 12, { rotation: a + Math.PI + (i - 1) * 0.72 + 0.16 * Math.sin(age * 23 + i * 2), scaleX: 1 + 0.2 * Math.sin(beat * 3 + i), scaleY: 1.4 });
+      if (sun) glare(g, x, y, a, beat, age); else for (let i = 0; i < (still ? 1 : 3); i++) g.part?.(PACK, "flame", (beat + i * 0.31) % 1, x + at.ax * 12, y + at.ay * 12, { rotation: a + Math.PI + (i - 1) * 0.72 + 0.16 * Math.sin(age * 23 + i * 2), scaleX: 1 + 0.2 * Math.sin(beat * 3 + i), scaleY: 1.4 });
       // Each splinter shoots out at the fire, stands, and is eaten back from its tip.
       for (let i = 0; i < 5; i++) {
         const q = (age * 2.1 + i * 0.381) % 1, out = clamp(q / 0.16), way = a + (i - 2) * 0.36 + 0.06 * Math.sin(age * 31 + i), size = (0.5 + 0.22 * (i % 2)) * out;
         icicle(g, x - at.ax * 20 + Math.cos(way) * 20 * out, y - at.ay * 20 + Math.sin(way) * 20 * out, way, size, clamp((q - 0.3) / 0.68), i);
       }
       g.part?.(PACK, "burst", 0.12 + 0.2 * (beat % 1), x, y, { scale: 0.42 + 0.1 * Math.sin(age * 47), rotation: beat * 0.7, tint: 0xffffff });
-      if (still) return;
+      if (still || sun) return;
       for (let i = 0; i < 4; i++) { const q = (age * 2.4 + spread(i)) % 1, way = a + (spread(i, 3) - 0.5) * 2, far = 10 + 40 * q; ember(g, x + Math.cos(way) * far, y + Math.sin(way) * far * 0.8 - 26 * q, q, i, 1.9); }
     });
   }
@@ -189,9 +194,9 @@ export function createReactionShow(live, { still = false } = {}) {
 
   return Object.freeze({
     /** Two streams hold each other. `head()` -> { x, y, floor, ax, ay (from the water to the fire), push } while they do, then null. */
-    duel({ head, melt = false }) {
-      if (melt) return meltDuel({ head });
-      const puffs = [], every = still ? 0.16 : 0.05; let born = 0, next = 0, last = null;
+    duel({ head, melt = false, sun = false }) {
+      if (melt) return meltDuel({ head, sun });
+      const puffs = [], every = still ? 0.16 : sun ? 0.03 : 0.05; let born = 0, next = 0, last = null;
       live(6, (h, t, dt, g) => {
         const at = head();
         if (at) last = at;
@@ -206,7 +211,8 @@ export function createReactionShow(live, { still = false } = {}) {
         const shake = still ? 0 : 1, x = at.x + Math.sin(h.age * 71) * 2 * shake, y = at.y + Math.sin(h.age * 53) * 1.6 * shake, a = Math.atan2(at.ay, at.ax), beat = h.age * 7;
         if (h.age < 0.1) g.part?.(PACK, "flash-l", h.age / 0.1, x, y, { scale: still ? 0.6 : 0.85, tint: 0xf4fbff }); // the instant they touch
         // The water is thrown back on its side and the flame on the other; between them it is white.
-        for (let i = 0; i < (still ? 1 : 3); i++) {
+        if (sun) glare(g, x, y, a, beat, h.age);
+        else for (let i = 0; i < (still ? 1 : 3); i++) {
           const off = (i - 1) * 0.72 + 0.16 * Math.sin(h.age * 23 + i * 2);
           g.part?.(PACK, "flame", (beat + i * 0.31) % 1, x + at.ax * 10, y + at.ay * 10, { rotation: a + Math.PI + off, scaleX: 1.05 + 0.2 * Math.sin(beat * 3 + i), scaleY: 1.5 });
         }
@@ -217,16 +223,16 @@ export function createReactionShow(live, { still = false } = {}) {
         for (let i = 0; i < 8; i++) {
           const q = (h.age * 2.6 + spread(i)) % 1, wet = i % 2, way = a + (wet ? Math.PI : 0) + (spread(i, 3) - 0.5) * 2.3, far = 12 + 50 * q;
           const px = x + Math.cos(way) * far, py = y + Math.sin(way) * far * 0.8 - 22 * q + 44 * q * q;
-          if (wet) g.part?.(PACK, "drop", q, px, py, { scale: 1.5, tint: 0x9fe4ff }); else ember(g, px, py, q, i, 2);
+          if (wet) g.part?.(PACK, "drop", q, px, py, { scale: 1.5, tint: 0x9fe4ff }); else if (!sun) ember(g, px, py, q, i, 2);
         }
       });
     },
     /** The push is over: the cloud bursts where it ended and hangs there about twice as long as the push itself. */
-    over({ x, y, floor, ax, ay, winner, melt = false }) {
+    over({ x, y, floor, ax, ay, winner, melt = false, sun = false }) {
       if (melt) return meltOver({ x, y, floor, ax, ay, winner });
       const dir = winner === "fire" ? -1 : 1, a = Math.atan2(ay * dir, ax * dir), even = !winner;
       live(still ? 1.3 : 2.1, (h, t, dt, g) => {
-        const age = h.age, wetFloor = winner !== "fire", mark = clamp((age - 0.1) / 0.18) * clamp((h.life - age) / 0.5);
+        const age = h.age, wetFloor = sun || winner !== "fire", mark = clamp((age - 0.1) / 0.18) * clamp((h.life - age) / 0.5);
         // What is left on the floor, well inside the cloud: a wet patch, or a burnt one if the fire won.
         if (mark > 0) g.part?.(PACK, wetFloor ? "pool-s" : "scorch", wetFloor ? (age * 1.2) % 1 : 0.4, x, floor, { scale: wetFloor ? 1.15 : 1.05, layer: "under", alpha: (wetFloor ? 0.6 : 0.8) * mark, ...(wetFloor ? { tint: 0x49b6e8 } : {}) });
         if (age < 0.12) g.part?.(PACK, "flash-l", age / 0.12, x, y, { scale: even ? 1.3 : 1, tint: 0xf4fbff });
@@ -238,7 +244,7 @@ export function createReactionShow(live, { still = false } = {}) {
         for (let i = 0; i < 6; i++) billow(g, x + (i - 2.5) * 21, y - 24 - 10 * (i % 3), (age - 0.3 - i * 0.04) / 1.2, 0.8, i + 1, { rise: 66 + 9 * i, drift: (i - 2.5) * 9, alpha: 0.72 });
         for (let i = 0; i < 14; i++) {
           const q = age / (0.42 + 0.2 * spread(i)); if (q >= 1) continue;
-          const wet = winner === "water" || (even && i % 2), way = even ? i * TAU / 14 : a + (spread(i, 3) - 0.5) * 1.9, far = 86 * (1 - (1 - q) ** 2) * (0.5 + 0.5 * spread(i, 2));
+          const wet = sun || winner === "water" || (even && i % 2), way = even ? i * TAU / 14 : a + (spread(i, 3) - 0.5) * 1.9, far = 86 * (1 - (1 - q) ** 2) * (0.5 + 0.5 * spread(i, 2));
           const px = x + Math.cos(way) * far, py = y + Math.sin(way) * far * 0.8 - 40 * q + 74 * q * q;
           if (wet) g.part?.(PACK, "drop", q, px, py, { scale: 1.9, tint: 0x9fe4ff }); else ember(g, px, py, q, i, 2.4);
         }
@@ -262,6 +268,58 @@ export function createReactionShow(live, { still = false } = {}) {
         puddle(g, x, floor, 0.6 * size * clamp((age - 0.16) / 0.2), clamp((0.95 - age) / 0.35), age);
         for (let i = 0; i < (still ? 1 : 3); i++) billow(g, x + (i - 1) * 10 * size, y - 4 - (i % 2) * 6, (age - 0.03 * i) / 0.5, 0.42 * size, i, { rise: 34 + 8 * i, drift: (i - 1) * 9 });
       });
+    },
+    /** A jet of water turns to ice from the ray (x, y) back to its mouth (`to`), hangs there, cracks and comes down in pieces. */
+    freeze({ x, y, floor, to, seconds, stand }) {
+      const length = Math.hypot(to.x - x, to.y - y) || 1, a = Math.atan2(to.y - y, to.x - x), n = Math.max(2, Math.min(9, Math.ceil(length / 34))), end = seconds + stand;
+      live(end + 0.6, (h, t, dt, g) => {
+        const age = h.age;
+        if (age < 0.11) g.part?.(PACK, "flash-m", age / 0.11, x, y, { scale: 1.05, tint: 0xe8fbff });
+        for (let i = 0; i < n; i++) {
+          const place = (i + 0.5) / n, up = clamp((age - place * seconds) / 0.07); if (up <= 0) continue;
+          const px = mix(x, to.x, place), py = mix(y, to.y, place), broke = age - end - 0.05 * place, turn = a + Math.PI + (i % 2 ? 0.13 : -0.13), wide = length / n / 34;
+          if (broke < 0) {
+            // Crystals laid over one another, with points standing out above and below. It shivers just before it breaks.
+            const shiver = !still && age > end - 0.09 ? (Math.floor(age * 40) % 2 ? 1.5 : -1.5) : 0;
+            if (i % 2 === 0) g.part?.("glacier", "ice-pillar", 0.45, px, py + 8 + shiver, { scaleX: 0.72 * up, scaleY: 0.62 * up, rotation: (spread(i) - 0.5) * 0.7 });
+            g.part?.("glacier", "lance", (i * 0.25) % 1, px, py + shiver, { rotation: turn, scaleX: (0.72 + 0.22 * wide) * up, scaleY: (1.5 + 0.35 * spread(i, 3)) * up });
+            if (age < place * seconds + 0.16) g.part?.(PACK, "spark", (age - place * seconds) / 0.16, px, py - 12, { scale: 2, tint: 0xf4fdff });
+          } else {
+            const q = broke / 0.42, side = i % 2 ? 1 : -1; if (q >= 1) continue;
+            g.part?.("glacier", "ice-shards", q, px, py, { scale: 1.9, rotation: a + i, tint: 0xd6f6ff });
+            for (const half of still ? [0] : [-1, 1]) icicle(g, px + half * 12 + side * 26 * q, mix(py - 20 * Math.sin(q * Math.PI * 0.8), floor, q * q), turn + half * 1.4 * q * 3, 0.52 - 0.14 * q, 0, i);
+          }
+          if (i % 2 === 0) g.part?.(PACK, "frost", clamp((age - place * seconds) * 5, 0, 0.99), px, floor + 4, { scale: 0.9, layer: "under", alpha: clamp((h.life - age) / 0.4) });
+        }
+      });
+    },
+    /** Thrown water that ice has caught: a lump that drops and breaks. swept: an icicle too thin for the jet it met. */
+    frozen({ x, y, floor, vx = 0, vy = 0, size = 1, swept = false }) {
+      const fall = swept ? 0.16 : 0.26;
+      live(fall + 0.42, (h, t, dt, g) => {
+        const age = h.age, q = Math.min(1, age / fall), px = x + clamp(vx * 0.12, -44, 44) * q, py = mix(y, floor - 6, q * q) + clamp(vy * 0.06, -20, 20) * q;
+        if (age < 0.1) g.part?.(PACK, "flash-m", age / 0.1, x, y, { scale: 0.8 * size, tint: 0xe8fbff });
+        if (q < 1) { g.part?.("glacier", "hail-core", 0, px, py, { scale: 0.78 * size, rotation: (vx < 0 ? -1 : 1) * age * 5 }); return; }
+        const b = (age - fall) / 0.42;
+        g.part?.("glacier", "ice-shards", b, px, py, { scale: 2 * size, tint: 0xd6f6ff });
+        for (let i = 0; i < (still ? 2 : 5); i++) { const way = -Math.PI * (i + 0.5) / (still ? 2 : 5), far = 34 * size * (1 - (1 - b) ** 2); if (b < 0.8) icicle(g, px + Math.cos(way) * far, py + Math.sin(way) * far * 0.7 + 30 * b * b, way + b * 5, 0.34 * size * (1 - 0.5 * b), 0, i); }
+        g.part?.(PACK, "frost", 0.9, px, floor + 2, { scale: 0.8 * size, layer: "under", alpha: 1 - b });
+      });
+    },
+    /** Lightning has jumped to a thing of steel: it crackles on its way. `follow()` -> { x, y, vx, vy }, or null when it is gone. */
+    charged({ follow, radius = 20 }) {
+      const r = clamp(radius * 1.15, 18, 34);
+      live(1.6, (h, t, dt, g) => {
+        const at = follow(); if (!at) { h.age = h.life; return; }
+        const age = h.age, beat = Math.floor(age * 26), speed = Math.hypot(at.vx, at.vy) || 1;
+        if (age < 0.12) g.part?.(PACK, "flash-m", age / 0.12, at.x, at.y, { scale: 1, tint: 0xfff3b0 });
+        for (let i = 0; i < (still ? 2 : 4); i++) {
+          const a = (beat * 0.31 + i / 4) * TAU, b = a + 1.7; if (!still && (beat + i) % 4 === 3) continue;
+          lightning(g, { x: at.x + Math.cos(a) * r, y: at.y + Math.sin(a) * r }, { x: at.x + Math.cos(b) * r, y: at.y + Math.sin(b) * r }, beat + i, 0.85, 7);
+        }
+        if (still) return;
+        for (let i = 0; i < 5; i++) { const q = (age * 4 + spread(i)) % 1; g.part?.(PACK, "spark", q, at.x - at.vx / speed * (r + 34 * q), at.y - at.vy / speed * (r + 34 * q) + (spread(i, 3) - 0.5) * 30, { scale: 2, rotation: i, tint: i % 2 ? GOLD : 0xffffff }); }
+      }, true);
     },
     /** Lightning has touched a jet of water: it is at the other end in a few jumps. `to()` -> the mouth of the jet, or null. */
     conduct({ x, y, to, seconds }) {

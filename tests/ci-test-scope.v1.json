@@ -743,6 +743,7 @@
     "tests/championship-arena-air-reactions-cases.mjs",
     "tests/championship-arena-move-reactions-cases.mjs",
     "tests/championship-arena-move-nature-cases.mjs",
+    "tests/championship-arena-sun-ice-steel-cases.mjs",
     "tests/championship-relay-standing-blows-cases.mjs",
     "tests/championship-review-gate-cases.mjs",
     "tests/championship-old-findings-cases.mjs",

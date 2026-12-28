@@ -3,12 +3,12 @@ import test from "node:test";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { CANNONS, CONDUCT, ICE_STREAM, LEAVES, PILLARS, STONE, WATER_STREAM, WAYS, streamDuelResult } from "../src/championship/modes/dataArena/dataArenaReactions.js";
-import { MOVE_SHOWS, moveShow, openMoveShows, resetMoveShows, showAt } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
+import { MOVE_SHOWS, TURN_NAMES, moveShow, openMoveShows, resetMoveShows, showAt } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
 import { MEETING_PACKS, createReactionShow } from "../src/championship/presentation/dataArena/dataArenaReactionShow.js";
 import { fightSoundOf } from "../src/championship/presentation/dataArena/dataArenaFightSounds.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { campaignMechanic, campaignRivals } from "../src/championship/contracts/productCampaign.js";
-import { arenaDuel } from "./lib/arenaDuel.mjs";
+import { arenaDuel, sameEnd } from "./lib/arenaDuel.mjs";
 import { meet } from "./lib/arenaMeeting.mjs";
 
 const SIDES = ["player", "rival"], sum = (list) => list.reduce((n, e) => n + e.amount, 0);
@@ -17,7 +17,7 @@ const BOLTS = { "pb-300": "boltlance", "pb-296": "cagebars", "pb-080": "grow", "
 
 // ---------------------------------------------------------------- only what is seen to touch
 test("the rules and the picture name the same way, for every move that has several", () => {
-  for (const [id, own] of Object.entries(WAYS)) assert.deepEqual(Object.keys(own), [...MOVE_SHOWS[id].shows], id);
+  for (const [id, own] of Object.entries(WAYS)) assert.deepEqual(Object.keys(own), [...(MOVE_SHOWS[id]?.shows ?? TURN_NAMES[id])], id);
   for (const id of [...Object.keys(LEAVES), ...Object.keys(BOLTS), ...Object.keys(PILLARS), ...CANNONS]) assert.ok(id in WAYS || !MOVE_SHOWS[id], `${id} is shown in several ways: which of them touch?`);
   // The fight counts its own casts, and the picture asks it: five in a row, never the same twice running.
   const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "frost-drake", controlMode: "MANUAL", seed: 5, relayRules: "pb" }), st = sim.getState(), seen = [];
@@ -165,7 +165,7 @@ for (const [name, kind, mine, theirs] of DUELS) test(`two devices see ${name} al
     const match = await arenaDuel({ seed, teams: [mine[0], theirs[0]], cfg: [mine, theirs].map(([ids, moves]) => ({ relayLoadouts: Object.fromEntries(ids.map((id) => [id, moves])) })) });
     await match.meet(); await match.ready(); await match.play();
     const [a, b] = match.sides, met = (me) => me.events.filter((e) => e.type === "REACTION" && e.kind === kind && !e.held && !e.ring && !e.basic);
-    assert.ok(a.result && b.result, `seed ${seed} ends`); assert.equal(a.result.winnerSeat, b.result.winnerSeat, `seed ${seed}: one result`);
+    assert.ok(a.result && b.result, `seed ${seed} ends`); assert.ok(sameEnd(a, b), `seed ${seed}: one result`);
     const others = met(b);
     for (const one of met(a)) { const i = others.findIndex((e) => e.moveId === one.moveId && Math.abs(e.wall - one.wall) < 0.8); if (i < 0) { alone++; continue; } const [other] = others.splice(i, 1); both++; assert.equal(other.winner, one.winner); }
     alone += others.length;

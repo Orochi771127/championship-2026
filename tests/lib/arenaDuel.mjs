@@ -10,6 +10,9 @@ import { arenaRoomSocket, createArenaRoomServer } from "./arenaRoomServer.mjs";
 export const DUEL_TEAMS = [["frost-drake", "corona-cub", "ember-lizard"], ["relay-species-072", "relay-species-076", "relay-species-081"]];
 const MAP = seed => `field_bm${String(seed % 11 + 1).padStart(2, "0")}_01`;
 
+/** Both devices were told the same end: one won and the other lost, or both drew. */
+export const sameEnd = (a, b) => ["me peer", "peer me", "draw draw"].includes(`${a.result?.winner} ${b.result?.winner}`);
+
 export async function arenaDuel({ seed = 5, teams = DUEL_TEAMS, lagMs = 60, control = "AUTO", cfg = [{}, {}] } = {}) {
   let clock = 1_000_000, order = 0; const queue = [];
   const schedule = (ms, run) => { const entry = { at: clock + ms, order: order++, run }; queue.push(entry); queue.sort((a, b) => a.at - b.at || a.order - b.order); return entry; };
