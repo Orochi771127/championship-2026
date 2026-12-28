@@ -47,10 +47,10 @@ test("leaves that fall from the sky and vines from below the floor never touch t
 
 test("a storm that burns gives back only what has not struck yet", () => {
   const way = ways("pb-160", 1)[0], back = (late) => {
-    const wait = [], r = meet({ mine: "pb-160", theirs: "pb-061", late, as: { "pb-160": way }, setup: (f, { me }) => wait.push(me.cooldowns["pb-160"] ?? 0) }), [burn] = r.of("LEAF_BURN");
+    const wait = [], r = meet({ mine: "pb-160", theirs: "pb-061", gap: 380, late, as: { "pb-160": way }, setup: (f, { me }) => wait.push(me.cooldowns["pb-160"] ?? 0) }), [burn] = r.of("LEAF_BURN");
     return burn && { landed: r.theirsTook.filter((e) => e.f <= burn.f).length, gave: wait[burn.f] - wait[burn.f + 1] - 1 / 60 };
   };
-  const seen = [0, 6, 12, 30, 36, 40, 42, 44, 46, 48].map(back).filter(Boolean);
+  const seen = [0, 6, 12, 17, 18, 19].map(back).filter(Boolean);
   const whole = seen.filter((one) => one.landed === 0), late = seen.filter((one) => one.landed >= 3);
   assert.ok(whole.length && late.length, JSON.stringify(seen)); assert.ok(Math.max(...late.map((one) => one.gave)) < Math.min(...whole.map((one) => one.gave)) * 0.6, JSON.stringify(seen));
 });
@@ -174,7 +174,7 @@ const DUELS = [
 ];
 for (const [name, kind, mine, theirs] of DUELS) test(`two devices see ${name} alike and end the match alike`, async () => {
   let both = 0, alone = 0;
-  await Promise.all([5, 8, 11].map(async (seed) => {
+  await Promise.all([5, 8, 11, 14, 17].map(async (seed) => {
     const match = await arenaDuel({ seed, teams: [mine[0], theirs[0]], cfg: [mine, theirs].map(([ids, moves]) => ({ relayLoadouts: Object.fromEntries(ids.map((id) => [id, moves])) })) });
     await match.meet(); await match.ready(); await match.play();
     const [a, b] = match.sides, met = (me) => me.events.filter((e) => e.type === "REACTION" && e.kind === kind && !e.held && !e.ring && !e.basic);
