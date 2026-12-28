@@ -101,6 +101,9 @@ const HOLDER = Object.freeze(Object.fromEntries(FIRST_STEP_GOALS.flatMap((goal, 
 // The order version 1 was claimed in (live 2026-12-27 to 12-28), and what its training goal opened.
 const V1_ORDER = Object.freeze(["STORY_ONE", "FIRST_BATTLE", "CATCH_TWO", "TRAIN_THREE", "JOURNEY_1_3", "FUSE_ONE", "ZONE_ONE",
   "STORY_TWO", "TAMER_FIVE", "ZONE_TWO", "TITLE_ENTRY"]);
+// The opening's own order (live 2026-12-24 to 12-26). It had no fusion goal, so its slices have no fusion count.
+const V1_FIRST_ORDER = Object.freeze(["STORY_ONE", "FIRST_BATTLE", "CATCH_TWO", "JOURNEY_1_3", "TRAIN_THREE", "ZONE_ONE",
+  "STORY_TWO", "TAMER_FIVE", "ZONE_TWO", "TITLE_ENTRY"]);
 const EARLY_OPENS = Object.freeze({ TRAIN_THREE: Object.freeze(["LAND"]) });
 const GOAL_IDS = Object.freeze(FIRST_STEP_GOALS.map((goal) => goal.id));
 
@@ -110,10 +113,12 @@ function stepOver(index, early) {
   while (next < GOAL_IDS.length && early.includes(GOAL_IDS[next])) next += 1;
   return { index: next, early: GOAL_IDS.filter((id, at) => at > next && early.includes(id)) };
 }
-/** A version 1 number in today's order. The tower goal is asked only of a player who had not got past its place. */
-function fromV1(index) {
-  const claimed = V1_ORDER.slice(0, index);
-  return stepOver(0, claimed.includes("CATCH_TWO") ? [...claimed, "SYNC_TOWER_ONE"] : claimed);
+/** A version 1 number in today's order. A goal its own order never had is asked only of a player not yet past its place. */
+function fromV1(index, kept) {
+  const first = !Object.hasOwn(kept ?? {}, "fuse"), claimed = (first ? V1_FIRST_ORDER : V1_ORDER).slice(0, index);
+  if (claimed.includes("CATCH_TWO")) claimed.push("SYNC_TOWER_ONE");
+  if (first && claimed.includes("JOURNEY_1_3")) claimed.push("FUSE_ONE");
+  return stepOver(0, claimed);
 }
 
 const count = (value) => (Number.isSafeInteger(value) && value > 0 ? Math.min(value, COUNT_LIMIT) : 0);
@@ -135,7 +140,7 @@ export function createFirstSteps() {
 export function normalizeFirstSteps(value) {
   if (!value || typeof value !== "object" || Array.isArray(value) || (value.version !== FIRST_STEPS_VERSION && value.version !== 1)) return null;
   if (!Number.isSafeInteger(value.index) || value.index < 0) return null;
-  const place = value.version === 1 ? fromV1(value.index) : stepOver(value.index, Array.isArray(value.early) ? value.early : []);
+  const place = value.version === 1 ? fromV1(value.index, value.counts) : stepOver(value.index, Array.isArray(value.early) ? value.early : []);
   return slice({ version: FIRST_STEPS_VERSION, ...place, counts: counts(value.counts) },
     shownCards(value.cards), shownHints(value.hints));
 }

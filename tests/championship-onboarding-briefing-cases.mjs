@@ -8,6 +8,9 @@ import {createBriefingRun,showUnlockBriefing,showRookiePlaybook,liveUnlockBriefi
 // The chain that was live on 2026-12-27 and 12-28: what each goal paid for and opened.
 const LIVE=[['STORY_ONE',['SHOP']],['FIRST_BATTLE',[]],['CATCH_TWO',['GACHA']],['TRAIN_THREE',['LAND']],['JOURNEY_1_3',['CAGE_LAYOUT']],['FUSE_ONE',[]],
   ['ZONE_ONE',['ARENA']],['STORY_TWO',['TALENTS']],['TAMER_FIVE',['SKILL_CARDS','HUNT_MAP_2']],['ZONE_TWO',['WORLD_MAP']],['TITLE_ENTRY',['CHAMPIONSHIP','SCHEDULE']]];
+// The opening's order, live 2026-12-24 to 12-26: no fusion goal, and no fusion count in the slice.
+const FIRST=[['STORY_ONE',[]],['FIRST_BATTLE',['SHOP']],['CATCH_TWO',['GACHA']],['JOURNEY_1_3',['CAGE_LAYOUT']],['TRAIN_THREE',['LAND']],
+  ['ZONE_ONE',['ARENA']],['STORY_TWO',['TALENTS']],['TAMER_FIVE',['SKILL_CARDS','HUNT_MAP_2']],['ZONE_TWO',['WORLD_MAP']],['TITLE_ENTRY',['CHAMPIONSHIP','SCHEDULE']]];
 const zone=n=>Object.fromEntries(Array.from({length:6},(_,i)=>[`${n}-${i+1}`,3]));
 const ALL={chapter1Seen:true,chapter2Seen:true,storyRead:true,towerBest:1,tamerLevel:9,campaignStars:{...zone(1),...zone(2)}};
 const DONE={catch:9,train:9,fuse:9,story:9,title:9};
@@ -41,6 +44,21 @@ test('a finished old line stays finished',()=>{
   assert.equal(firstStepFrame(normalizeFirstSteps({version:1,index:99,counts:{}}),null),null);
 });
 
+test('a save of the opening days keeps all it opened and is never paid twice',()=>{
+  const {fuse,...counts}=DONE;
+  for(let old=0;old<=FIRST.length;old++){
+    const claimed=FIRST.slice(0,old).map(([id])=>id),open=FIRST.slice(0,old).flatMap(([,features])=>features);
+    let state=normalizeFirstSteps({version:1,index:old,counts});
+    for(const feature of open)assert.equal(firstStepLock(state,feature),null,`${feature} stays open after ${old}`);
+    const paid=[];
+    for(let guard=0;firstStepFrame(state,ALL)?.met&&guard<20;guard++){const claim=claimFirstStep(state,ALL);paid.push(claim.goal.id);state=recordFirstStep(claim.state,'fuse',1);}
+    if(old<3)state=recordFirstStep(state,'fuse',1);
+    for(let guard=0;firstStepFrame(state,ALL)?.met&&guard<20;guard++){const claim=claimFirstStep(state,ALL);paid.push(claim.goal.id);state=claim.state;}
+    assert.equal(paid.some(id=>claimed.includes(id)),false,`paid twice after ${old}: ${paid}`);
+    assert.deepEqual([firstStepFrame(state,ALL)?.id??null,old===3],[old===3?'FUSE_ONE':null,old===3],`the line ends after ${old}`);
+  }
+});
+
 function clock(){
   let now=0,serial=0;const due=new Map();
   return {later:(run,ms)=>{due.set(++serial,{at:now+ms,run});return serial;},forget:id=>due.delete(id),size:()=>due.size,
@@ -54,6 +72,10 @@ test('a briefing waits for the card, and leaving the screen or the game ends wha
   run.claim({unlocks:['SHOP'],briefId:'SHOP',playCard});
   time.tick(700);assert.equal(cards,1);assert.deepEqual(shown,[]);
   time.tick(2000);assert.deepEqual(shown,['SHOP']);
+  // Reduced motion: the icons are home at once, and the briefing still waits until the card has gone.
+  const still={element:{isConnected:true},dispose(){}};
+  run.claim({unlocks:['LAND'],briefId:'JOURNEY',playCard:landed=>{landed();return still;}});
+  time.tick(2500);assert.deepEqual(shown,['SHOP']);still.element.isConnected=false;time.tick(200);assert.deepEqual(shown.splice(1),['JOURNEY']);
   // Left before the card has landed: the card goes, and its landing asks for nothing.
   run.claim({unlocks:['GACHA'],briefId:'GACHA',playCard});time.tick(700);
   screen='SHOP';run.moved();assert.equal(gone>=1,true);time.tick(9000);assert.deepEqual(shown,['SHOP']);

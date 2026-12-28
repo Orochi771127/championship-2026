@@ -264,6 +264,9 @@ const server=http.createServer((req,res)=>{
     await sleep(4000);
     assert.equal(await page.evaluate(()=>document.querySelectorAll('.cm-briefing,.cm-goal-unlock,.cm-playbook').length),0,'nothing opens over the next screen');
     assert.deepEqual([(await save()).progression.firstSteps.version,(await save()).progression.firstSteps.index],[2,12]);
+    // The last goal opened the schedule: its card goes there.
+    await reopen(steps=>{steps.index=12;});await goFromPlaybook('CHAMPIONSHIP');
+    await page.waitForFunction(()=>document.getElementById('cm-root')?.dataset.activeScreen==='SCHEDULE',null,{timeout:30000});await sleep(900);await shot('11-schedule');
   }catch(error){failure=error;try{await shot('failure');}catch{}}
   finally{await browser.close();server.close();}
   fs.writeFileSync(path.join(output,`results-${VIEW.width}.json`),JSON.stringify({facts,pageErrors,missing:[...new Set(missing)],consoleErrors},null,1));

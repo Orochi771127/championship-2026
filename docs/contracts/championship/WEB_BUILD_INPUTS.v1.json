@@ -65536,7 +65536,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "e789606276511393a3031314479068d2f1226e78a9918950e73d69e79fd60065"
+        "sha256": "1741118c60aeb02ba85b33bd37c934f567843e8727fb429f62ce5cea9215b4bb"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -66308,7 +66308,7 @@
       },
       {
         "path": "src/championship/contracts/productFirstSteps.js",
-        "sha256": "c9187d1f689333fc3ae67c46e21ccf691d86b75621c4ee10d747536e49dca7fd"
+        "sha256": "c57d84388e46277879ba07dc37b3840580c8dec256d7a980424b0fb154d800f2"
       },
       {
         "path": "src/championship/contracts/productGrowthRules.js",
@@ -69228,23 +69228,23 @@
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "bc6bcfed1c3ab6b7f366708cb14048e0780c4b552f3939b7d6e1e8eff4f9d989"
+        "sha256": "b7e5be797150143bbad80b070e2a1339aadf42ef8d632c95c4c393b317c5a0e8"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "fd00288429646be1ae23fcaafa59f3e15f2af0a6dc632b414694fb0fa7e32735"
+        "sha256": "ed266435ebbd26caef5da5ea170c2004ee0dac84ff536bb23524cbf5f3c8630e"
       },
       {
         "path": "src/championship/text/uiText.js",
-        "sha256": "77bad3815c0e4d1a0923e0d7fc3cc65dc7010f92d1b276ca7610dbced4f4710e"
+        "sha256": "1a2be950678f37d88e26f09caac2a49fcc9e0512dc3d97eea30e48897af0f3d2"
       },
       {
         "path": "src/championship/text/uiText.th.js",
-        "sha256": "f0abae822b28237882f4c1137f6970853800c5171394d48190a840bc6adf3ac8"
+        "sha256": "5525ad7f77bdb3ef414c2ced96ae387c4b0a13de2141d735bcd496d9c70466bb"
       },
       {
         "path": "src/championship/text/uiText.vi.js",
-        "sha256": "71a284ef95caca1ade420a67f4e0fd9296b93790d62ab29ed6cf09986974bef9"
+        "sha256": "f7ee2d0eaeed7f056e9acc652880b76a77c6fc92cbf91d87373bde0a0b6539cc"
       },
       {
         "path": "src/championship/text/waveRunText.js",
@@ -79060,11 +79060,11 @@
       },
       {
         "path": "src/championship/app/ui/unlockBriefing.js",
-        "sha256": "1d54372a76b1c180afdbe8cbef7bd39173f32b760f1912be91cecd748489092e"
+        "sha256": "5d5d2b3d3d50a8262a6ca4647ade83458457553b9b29087106d65f001238d095"
       },
       {
         "path": "src/championship/app/ui/unlockBriefingData.js",
-        "sha256": "a730dd64cebda8668455b12f3a66fa5196067cd4df4e1a0a550e81751e3f8a17"
+        "sha256": "6ee4e46349cbd2bf7f49e26a686083541c03d1aa1fa96e0204f27ca86f660c27"
       },
       {
         "path": "src/championship/data/storyVnStills.js",

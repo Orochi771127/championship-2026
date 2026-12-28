@@ -2633,10 +2633,9 @@ function enterBattleMode(mode) {
   if (app?.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) return;
   if (mode === 'ARENA') { if (!refusedByGoal('ARENA')) void enterDataArena(document.getElementById('cm-data-arena')); }
   else if (mode === 'WORLD_MAP') { if (worldMapEntryEnabled()) void enterWorldMap(); }
-  else if (mode === 'CHAMPIONSHIP') { if (!refusedByGoal('CHAMPIONSHIP')) app.openChampionship(); }
 }
 function openBriefingDestination(briefId) {
-  if (!app) return;
+  if (!app || (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME && app.hasRaisingPresentation())) return;
   while (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) {
     const before = app.getScreen();
     app.leaveScreen();
@@ -2652,7 +2651,8 @@ function openBriefingDestination(briefId) {
   else if (briefId === 'JOURNEY') { pendingJourney = Object.freeze({ tab: 'ZONES' }); app.openBattle(); }
   else if (briefId === 'CAGE_LAYOUT') runToolbarMenuEntry({ id: 'cageEdit', screen: CHAMPIONSHIP_SCREENS.CAGE_EDIT });
   else if (briefId === 'TALENTS') runToolbarMenuEntry({ id: 'tamer', screen: CHAMPIONSHIP_SCREENS.TAMER_INFO });
-  else if (briefId === 'ARENA' || briefId === 'WORLD_MAP' || briefId === 'CHAMPIONSHIP') {
+  else if (briefId === 'CHAMPIONSHIP') runToolbarMenuEntry({ id: 'schedule', screen: CHAMPIONSHIP_SCREENS.SCHEDULE });
+  else if (briefId === 'ARENA' || briefId === 'WORLD_MAP') {
     pendingBattleMode = briefId;
     app.openBattle();
     if (app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) pendingBattleMode = null;
@@ -2672,7 +2672,8 @@ function leadPartnerBriefingSummary() {
   });
 }
 const briefingRun = createBriefingRun({ screen: () => app?.getScreen?.() ?? null, onGo: openBriefingDestination,
-  blocked: () => Boolean(liveModeCards() || liveFirstHint() || isChoiceDialogOpen() || rankUpRun || rankUpWaits() || root.inert || root.hidden) });
+  blocked: () => Boolean(liveModeCards() || liveFirstHint() || isChoiceDialogOpen() || rankUpRun || rankUpWaits() || storyMap?.isOpen
+    || document.querySelector('dialog[open]') || root.inert || root.hidden) });
 function openRookiePlaybookModal() {
   return briefingRun.playbook({ getPartnerSummary: leadPartnerBriefingSummary,
     getFeatureLock: (feature) => app?.getFirstStepLock?.(feature) ?? null });

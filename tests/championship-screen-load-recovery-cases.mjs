@@ -28,7 +28,7 @@ function fixture({ error = new TypeError('Importing a module script failed.'), s
     mountRaisingHome: async () => { throw error; }
   });
   context.safeSaveRoute = () => () => context.app.save();
-  vm.runInContext('let mountedScreen=null, mounting=null, view=null, raisingSource=null;\n' + helpers + mount, context);
+  vm.runInContext('let mountedScreen=null, pendingBattleMode=null, mounting=null, view=null, raisingSource=null;\n' + helpers + mount, context);
   return { context, root, records, calls, run: code => vm.runInContext(code, context) };
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));

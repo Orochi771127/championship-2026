@@ -401,6 +401,8 @@ export function createBriefingRun({ screen, blocked = () => false, onGo = null, 
       const mine = run;
       const brief = () => {
         if (mine !== run || !briefId || screen() !== home) return;
+        // With reduced motion the icons are home at once and the card stays to be read.
+        if (card?.element?.isConnected) { wait(CARD_GONE_MS, brief); return; }
         if (blocked()) { wait(BRIEF_RETRY_MS, brief); return; }
         show({ id: briefId, onGo });
       };
@@ -413,4 +415,4 @@ export function createBriefingRun({ screen, blocked = () => false, onGo = null, 
     drop
   });
 }
-const REWARD_READ_MS = 650, CARD_LEAVE_MS = 960, BRIEF_RETRY_MS = 1500;
+const REWARD_READ_MS = 650, CARD_LEAVE_MS = 960, CARD_GONE_MS = 120, BRIEF_RETRY_MS = 1500;
