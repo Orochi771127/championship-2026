@@ -57,6 +57,15 @@ test("a swinging tail comes to its end where the body last stood, also when the 
   assert.equal(other.play(0.4).length, 0, "the others still end with the action");
 });
 
+test("a dash keeps its picture until the blow lands on a foe far away", () => {
+  for (const [id, clip, lands] of [["pb-170", "mach-fist", 0.27], ["pb-075", "wings-open", 0.3], ["pb-103", "flip-wheel", 0.95]]) {
+    const it = stage(createReadableEffects, 0);
+    it.effects[id].script.release({ x: 400, y: 400, follow: () => it.me, foe: () => it.foe, angle: 0 });
+    it.play(lands - 0.02); it.drawn.length = 0; it.play(0.02);
+    assert.ok(it.drawn.some((part) => part.clip === clip), id);
+  }
+});
+
 test("大漩渦 and 泥水巨浪 show a whirlpool and a wave in all three of their shows", () => {
   for (const [id, clip, shots] of [["pb-316", "whirlpool", 4], ["pb-187", "mud-wave", 1]]) for (const name of Object.keys(MOVE_SHOWS[id].shows).filter((key) => Number.isNaN(Number(key))).concat(MOVE_SHOWS[id].shows).filter((key, i, all) => typeof key === "string" && all.indexOf(key) === i)) for (const angle of [0, Math.PI / 2, Math.PI]) {
     resetMoveShows(); setNextMoveShow(name);
