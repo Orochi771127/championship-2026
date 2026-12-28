@@ -357,7 +357,7 @@ export function createBattleRuntime(options = {}) {
         } : null;
         const effectResult=effectActors.call(routine,args,origin);if(effectResult!==undefined)return effectResult;
         const soundResult=soundEvents.call(routine,args,session.frame,move.recordIndex);if(soundResult!==undefined)return soundResult;
-        const impactResult=impactEffects.call(nativeActors.memory,routine,args);if(impactResult!==undefined)return impactResult;
+        const impactResult=impactEffects.call(nativeActors.memory,routine,args,{slot,moveId:move.recordIndex});if(impactResult!==undefined)return impactResult;
         if ((routine===0x02114320 || routine===0x0211436c) && args[0]===ownerObject) {
           const movement=BATTLE_SPECIES_MOVEMENT[slots[slot]?.speciesId];
           return movement?.[routine===0x02114320?'walkQ12':'runQ12'];

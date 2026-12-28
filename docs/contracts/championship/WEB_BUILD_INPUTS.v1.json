@@ -395,6 +395,8 @@
     "src/championship/presentation/battleFx/autoCrownWave.js",
     "src/championship/presentation/battleFx/autoMoveAtlas.js",
     "src/championship/presentation/battleFx/autoMoveBindings.js",
+    "src/championship/presentation/battleFx/autoMoveShowRows.js",
+    "src/championship/presentation/battleFx/autoMoveShows.js",
     "src/championship/presentation/battleFx/autoSignatureShow.js",
     "src/championship/presentation/battleFx/battleFxCamera.js",
     "src/championship/presentation/battleFx/battleFxEvents.js",
@@ -12417,6 +12419,8 @@
     "src/championship/presentation/battleFx/autoCrownWave.js",
     "src/championship/presentation/battleFx/autoMoveAtlas.js",
     "src/championship/presentation/battleFx/autoMoveBindings.js",
+    "src/championship/presentation/battleFx/autoMoveShowRows.js",
+    "src/championship/presentation/battleFx/autoMoveShows.js",
     "src/championship/presentation/battleFx/autoSignatureShow.js",
     "src/championship/presentation/battleFx/battleFxCamera.js",
     "src/championship/presentation/battleFx/battleFxEvents.js",
@@ -63070,7 +63074,7 @@
       },
       {
         "path": "src/championship/app/battleRuntime.js",
-        "sha256": "fc8cc720f5701e9ed7e06eba87f9e40003b453e120dd5a24376b5d6e8a9637a0"
+        "sha256": "5064ab8bf7cebcc66b3ff2ee44ed6350dbc5e526f3cda844e0960af9aa2dce0a"
       },
       {
         "path": "src/championship/app/battleSkillHand.js",
@@ -63778,7 +63782,7 @@
       },
       {
         "path": "src/championship/battle/battleImpactEffects.js",
-        "sha256": "83aaed3a9a1b5cadcea2b1f395c3d138ba3c40b255c2fdfde998b4f955a2eb34"
+        "sha256": "97bd39b986c96e90b914d3100a245566aa86789706aa3ab0a4870a97e3dfb5a7"
       },
       {
         "path": "src/championship/battle/battleInFlight.js",
@@ -64670,11 +64674,19 @@
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveAtlas.js",
-        "sha256": "4f41bbb9d280c23da74956fbdaf62638af509f26272c12bd6ce46ba9856b1d22"
+        "sha256": "eebabed794d511fe78df390071ee293fd53689bccb7a5d08abe5d8b8cbf4c6b5"
       },
       {
         "path": "src/championship/presentation/battleFx/autoMoveBindings.js",
         "sha256": "87b282186262063e563a584fdcbe69617202f6f60e939d9aad74c79a516864ac"
+      },
+      {
+        "path": "src/championship/presentation/battleFx/autoMoveShowRows.js",
+        "sha256": "6992cc4a4927e7c8b7d5f6d0c148f35dc5e5810a27958de36446520b22581280"
+      },
+      {
+        "path": "src/championship/presentation/battleFx/autoMoveShows.js",
+        "sha256": "015c00db8042522be65c5d239bd48817fc2fd938801c7e647f347ea4e5b31923"
       },
       {
         "path": "src/championship/presentation/battleFx/autoSignatureShow.js",
@@ -64690,7 +64702,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-        "sha256": "f71e161d206e699cb9c55cd2b8329089a7940f621ca5b1b24abee5f85daba18d"
+        "sha256": "c9b72c992e3d35f2fb0d9bca1f6f6db5e7b748111ac6921de82b40d6600618fb"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -64898,7 +64910,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbReadableInk.js",
-        "sha256": "f3540957300f0d0463f40d7464c484fecb50b15b5dbb03267af1b3c29fc250d9"
+        "sha256": "0145b269c4392a5c44bc059dee5727a4521b242776f49e20ad71917597989c39"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbReadableMoves.js",
@@ -66542,7 +66554,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleVfxThreeOverlay.js",
-        "sha256": "35326b18113bb502be26c55e35b4a9ad0c4513a4fff1bcd66e55583fcf08341a"
+        "sha256": "50669edc470c66609114a12af4df27bf9c241326aa48906410fb932a2134103b"
       },
       {
         "path": "src/championship/presentation/vs5/prepareBattleVfxGpu.js",

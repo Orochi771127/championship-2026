@@ -46,6 +46,7 @@
     "tests/championship-pb-moves-pixel-share-cases.mjs",
     "tests/championship-pb-moves-readable-cases.mjs",
     "tests/championship-pb-moves-redo-cases.mjs",
+    "tests/championship-auto-move-shows-cases.mjs",
     "tests/championship-pb-moves-support-cases.mjs",
     "tests/championship-simplified-chinese-cases.mjs",
     "tests/championship-data-arena-text-cases.mjs",
