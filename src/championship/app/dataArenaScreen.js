@@ -84,6 +84,8 @@ import { createArenaRoomPanel } from "./arenaRoomPanel.js";
 import { isChoiceDialogOpen } from "./uiDialog.js";
 import { createRelayReplayRecorder, createRelayReplayPlayer } from "../modes/dataArena/dataArenaReplay.js";
 import { resolveMoveSpecV2 } from "../modes/dataArena/dataArenaMoveCatalogV2.js";
+import { moveFacts } from "../modes/dataArena/dataArenaMoveFacts.js";
+import { moveFactText } from "../text/dataArenaMoveFactText.js";
 import { pb324Move, pb324MoveName, pb324MoveDesc, PB324_ELEMENT_META } from "../modes/dataArena/dataArenaPb324Catalog.js";
 import { getLocale, formatList, formatPair } from "../text/locale.js";
 import { moveVfxChoreography } from "../presentation/vfx/moveVfxChoreography.js";
@@ -1940,7 +1942,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // Each zone emits its damage events immediately before its own ZONE_BURST.
     let meteorImpact = null;
     if (gameMode === "RELAY") audio?.moves?.primeField(sim.getState(), fieldBasics());
-    audio?.moves?.setPace(root.dataset.state === "REPLAY" ? replaySpeed : spectatorMode ? spectatorSpeed : 1);
+    audio?.moves?.setPace((root.dataset.state === "REPLAY" ? replaySpeed : spectatorMode ? spectatorSpeed : 1) * (sim.getState().relay?.clock?.now ?? 1));
     const relayAudio = gameMode === "RELAY" && events.length ? relayAudioFrame(events) : null;
     for (const event of events) {
       switch (event.type) {
@@ -3719,16 +3721,20 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           }, { signal });
           const headLine = el("div", "da-skill__head");
           const elTag = el10Tag(moveId);
-          const choiceArch = moveSystemPref === "v2" ? [el("span", "da-skill__arch", t(`v2.arch.${resolveMoveSpecV2(moveId, move).v2Archetype}`))] : [];
-          headLine.append(...elTag, ...arenaMoveIcon(moveId), el("strong", "da-skill__name", moveName(moveId)), ...choiceArch);
+          headLine.append(...elTag, ...arenaMoveIcon(moveId), el("strong", "da-skill__name", moveName(moveId)));
           const footLine = el("div", "da-skill__foot");
           // Owner 2026-12-21: the ▶ 預覽 button is off (「這個預覽要關掉」); tapping a card picks the move.
-          footLine.append(cost(move));
-          choice.append(headLine, el("span", "da-skill__effect", moveEffect(moveId)), footLine,
+          // Owner 2026-12-29 (「那個招式說明也要講清楚」): the numbers first, then how it attacks, then what happens to the one it strikes.
+          const known = moveFacts(moveId), say = (key, n) => moveFactText(key, getLocale(), n);
+          const numbers = el("div", "da-skill__facts");
+          numbers.append(...[known.kind && say(known.kind), known.power && say("power", known.power), move.cooldown && say("seconds", move.cooldown), `${move.energy} TP`, known.reach && say(known.reach)]
+            .filter(Boolean).map((text) => el("span", "", text)));
+          footLine.append(...known.facts.map((key) => { const tag = el("span", "da-skill__fact", say(key)); tag.dataset.fact = key; return tag; }));
+          choice.append(headLine, numbers, el("span", "da-skill__effect", moveEffect(moveId).replace(/^\[[^\]]*\]\s*/, "")), ...(known.facts.length ? [footLine] : []),
             ...(at >= 0 && at !== slot ? [el("span", "da-skill__key", kitKey(touchActive, at))] : []));
           choices.appendChild(choice);
         }
-        wrap.appendChild(choices);
+        wrap.append(choices, el("p", "da-chips__hint", moveFactText("hint", getLocale())));
         // Keep both scroll containers and the original skill button mounted.
         // Rebuilding the dock here loses the player's place in long lists.
         let preview = null;

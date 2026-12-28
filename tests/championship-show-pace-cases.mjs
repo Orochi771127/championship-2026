@@ -1,0 +1,112 @@
+// SHOW_PACE_20261229: every kind of move is shown at its own pace, the next one waits for it, and a stagger can be dashed or
+// guarded out of (Owner 2026-12-29).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
+import { RELAY_SHOW_PACE } from "../src/championship/modes/dataArena/dataArenaRelay.js";
+
+function duel(moves, gap = 110, options = {}) {
+  const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", relayRules: "pb", relayFilms: true, seed: 5, controlMode: "MANUAL", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard", ...options });
+  const s = sim.getState(), P = s.player;
+  for (let i = 0; i < 600 && s.tournament.status !== "FIGHT"; i++) sim.step({});
+  for (let i = 0; i < 120 && s.relay.performance; i++) sim.step({});
+  const R = s.rivals[0];
+  sim.reviewPuppetRivals?.(true);
+  P.kit = { ...P.kit, moves: [...moves, "pb-005", "pb-008", "pb-017"].slice(0, 4) };
+  const still = { vx: 0, vy: 0, kbx: 0, kby: 0, cast: null, lunge: null, recovery: 0, playOut: 0, followThrough: 0, cooldowns: {}, energy: 100, invulnerable: 0, hitstun: 0, guardTimer: 0, guardCooldown: 0, maxHp: 5000, hp: 5000 };
+  Object.assign(P, still, { x: 520, y: 480, state: "NORMAL" }); Object.assign(R, still, { cooldowns: {}, x: 520 + gap, y: 480 });
+  s.projectiles.length = 0; sim.drainEvents();
+  return { sim, s, P, R };
+}
+const aim = (R, cast) => ({ cast, aimX: R.x, aimY: R.y });
+
+test("a combo runs slower to the eye, a flying shot does not, and nothing but the clock changes", () => {
+  const combo = duel(["pb-037"]);
+  combo.sim.step(aim(combo.R, 0));
+  let slowest = 1, wall = 0, from = null, inCombo = 0;
+  for (let i = 0; i < 400; i++) {
+    combo.sim.step({});
+    if (combo.P.lunge?.combo) { from ??= combo.s.time; wall++; inCombo = combo.s.time - from; slowest = Math.min(slowest, combo.s.relay.clock.now); }
+  }
+  assert.ok(Math.abs(slowest - RELAY_SHOW_PACE.combo) < 1e-6, `${slowest}`);
+  assert.ok(wall / 60 > inCombo * 1.35, `${(wall / 60).toFixed(2)} s to watch for ${inCombo.toFixed(2)} s of the fight`);
+  const shot = duel(["pb-013"], 320);
+  shot.sim.step(aim(shot.R, 0));
+  let flying = 0;
+  for (let i = 0; i < 200; i++) { shot.sim.step({}); if (shot.s.projectiles.length) { flying++; assert.equal(shot.s.relay.clock.now, 1); } }
+  assert.ok(flying > 3);
+});
+
+test("a volley of leaves takes shape in view and then flies at full speed", () => {
+  const { sim, s, P, R } = duel(["pb-160"], 300);
+  sim.step(aim(R, 0));
+  let shaping = 0, flying = 0;
+  for (let i = 0; i < 200; i++) { sim.step({}); if (P.cast) shaping++; else if (s.projectiles.length && !P.burstShots) { flying++; assert.equal(s.relay.clock.now, 1); } }
+  assert.ok(shaping / 60 > 0.33, `${(shaping / 60).toFixed(2)} s`); assert.ok(flying > 0);
+});
+
+test("the next move waits for the end of the last one and then goes out at once", () => {
+  const { sim, P, R } = duel(["pb-002", "pb-013"]);
+  sim.step(aim(R, 0));
+  let tapped = false, wentAt = null, homeAt = null;
+  for (let i = 0; i < 400 && wentAt === null; i++) {
+    const tap = !tapped && P.playOut > 0 && !P.lunge && !P.cast; tapped ||= tap;
+    sim.step(tap ? aim(R, 1) : {});
+    if (tapped && homeAt === null && P.playOut <= 0 && P.recovery <= 0) homeAt = i;
+    if (sim.drainEvents().some(e => e.type === "CAST" && e.casterId === P.id && e.moveId === "pb-013")) wentAt = i;
+  }
+  assert.ok(tapped && wentAt !== null && homeAt !== null, `${tapped} ${homeAt} ${wentAt}`);
+  assert.ok(wentAt - homeAt <= 4, `${homeAt} -> ${wentAt}`);
+});
+
+test("whoever is caught in a combo is staggered until it is over, unless it dashes or guards its way out", () => {
+  for (const way of ["none", "dash", "guard"]) {
+    const { sim, P, R } = duel(["pb-005"], 90);
+    assert.notEqual(sim.internals.beginCast(R, "pb-037", P.x, P.y), false);
+    let caught = 0, free = 0, blows = 0, out = false, broke = null;
+    for (let i = 0; i < 400; i++) {
+      const act = R.lunge?.combo && R.lunge.combo.i === 3 && !out && way !== "none";
+      if (act) out = true;
+      sim.step(act ? (way === "dash" ? { dash: true, moveX: -1, moveY: 0.4 } : { guard: true }) : {});
+      if (R.lunge?.combo && !out) { caught++; if (!(P.hitstun > 0)) free++; }
+      if (out && broke === null && (way === "dash" ? P.state === "DASH" : P.guardTimer > 0)) broke = true;
+      blows += sim.drainEvents().filter(e => e.type === "MOVE_CONTACT" && e.contact.moveId === "pb-037").length;
+    }
+    assert.ok(caught > 10 && free === 0, `${way}: free in ${free} of ${caught}`);
+    assert.equal(broke, way === "none" ? null : true, `${way} works in a stagger`);
+    if (way === "none") assert.equal(blows, 8); else if (way === "dash") assert.ok(blows < 8, `${blows}`);
+  }
+});
+
+test("struck by the first leaf of a volley, a fighter dashes or guards before the rest arrive", () => {
+  const hurt = {};
+  for (const way of ["none", "dash", "guard"]) {
+    const { sim, P, R } = duel(["pb-005"], 260);
+    assert.notEqual(sim.internals.beginCast(R, "pb-160", P.x, P.y), false);
+    let struck = false;
+    for (let i = 0; i < 300; i++) {
+      const act = !struck && P.hp < P.maxHp && P.hitstun > 0;
+      if (act) struck = true;
+      sim.step(act && way !== "none" ? (way === "dash" ? { dash: true, moveX: 0, moveY: -1 } : { guard: true }) : {});
+    }
+    assert.ok(struck, way);
+    hurt[way] = P.maxHp - P.hp;
+  }
+  assert.ok(hurt.dash < hurt.none * 0.75 && hurt.guard < hurt.none * 0.85, JSON.stringify(hurt));
+});
+
+test("a move's card says what its rules do, in every language", async () => {
+  const { moveFacts } = await import("../src/championship/modes/dataArena/dataArenaMoveFacts.js");
+  const { MOVE_FACT_COPY, MOVE_FACT_KEYS, moveFactText } = await import("../src/championship/text/dataArenaMoveFactText.js");
+  const { PB324_MOVES } = await import("../src/championship/modes/dataArena/dataArenaPb324Catalog.js");
+  for (const copy of Object.values(MOVE_FACT_COPY)) assert.deepEqual(Object.keys(copy), [...MOVE_FACT_KEYS]);
+  for (const { id } of PB324_MOVES) {
+    const known = moveFacts(id);
+    for (const key of [known.kind, known.reach, ...known.facts].filter(Boolean)) assert.ok(MOVE_FACT_KEYS.includes(key), `${id} ${key}`);
+    if (known.power) assert.ok(known.reach && known.facts.length >= 1, id);
+  }
+  assert.deepEqual(moveFacts("pb-243").facts[0], "GRAB"); // the shoulder throw
+  assert.ok(moveFacts("pb-257").facts.includes("LAUNCH")); // the uppercut
+  assert.ok(moveFacts("pb-138").facts.includes("PUSH") && !moveFacts("pb-100").facts.includes("PUSH")); // water pushes, fire does not
+  assert.equal(moveFactText("power", "zh-Hant", 42), "威力 42");
+});

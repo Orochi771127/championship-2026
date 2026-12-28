@@ -103,9 +103,11 @@ export function readSnapshot(event) {
  */
 export function createArenaTimeline({ margin = 0.02, windowSeconds = 2.5, aheadSeconds = 30, frameEvents = 64, waitingEvents = 2000 } = {}) {
   const waiting = [], lags = [];
-  let offset = null, at = 0;
+  let offset = null, at = 0, first = null, drift = 0;
   return Object.freeze({
     get offset() { return offset ?? 0; },
+    /** How far our clock has run ahead of the other one since the first frames: a slowed fight slows on one side first. */
+    get lead() { return drift; },
     get waiting() { return waiting.length; },
     /** A frame that arrived while our clock read `now`. `still`: our clock stands (a film), so its lag says nothing. */
     receive(frame, now, { still = false } = {}) {
@@ -118,6 +120,8 @@ export function createArenaTimeline({ margin = 0.02, windowSeconds = 2.5, aheadS
       if (lag < -aheadSeconds || frame.length - 1 > frameEvents || waiting.length + events.length > waitingEvents) return false;
       if (!still) {
         lags.push({ now, lag });
+        first ??= lag;
+        drift += (lag - first - drift) * 0.25;
         while (lags.length > 1 && now - lags[0].now > windowSeconds) lags.shift();
       }
       if (offset === null || lag + margin > offset) offset = lag + margin;

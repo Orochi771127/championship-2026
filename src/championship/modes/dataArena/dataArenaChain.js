@@ -33,6 +33,8 @@ const PULL = new Set(['VORTEX_PULL', 'DRAG_WAVE']);
 const HEAVY = new Set(['LEAP_SLAM', 'GUARD_BREAK_SLAM', 'GRAB_SLAM', 'METEOR_RAIN', 'GROUND_SPIKES', 'TELEKINESIS_SLAM']);
 const AIR = new Set(['STREAM_BEAM', 'HOMING_ORB', 'VOLLEY_BARRAGE']);
 
+const LAUNCH = new Set(['pb-257']); // the uppercut: drawn as one from the start, so the foe it sends up is up
+
 const cache = new Map();
 /** The chain tags of a move (empty for moves that do no damage or fit no route). */
 export function chainTags(moveId) {
@@ -41,7 +43,7 @@ export function chainTags(moveId) {
   const tags = [];
   if (m && (m.damage ?? 0) > 0) {
     const mech = String(m.mechanic ?? '').split(':').at(-1);
-    if ((PB324_BY_ID[moveId]?.hitFeel?.launch ?? 0) > 0 && !m.noLaunch) tags.push('LAUNCH');
+    if (LAUNCH.has(moveId) || ((PB324_BY_ID[moveId]?.hitFeel?.launch ?? 0) > 0 && !m.noLaunch)) tags.push('LAUNCH');
     if (PULL.has(mech)) tags.push('PULL');
     if (m.effect === 'ROOT') tags.push('ROOT');
     if (RUSH.has(mech)) tags.push('RUSH');

@@ -34,6 +34,7 @@ export const brawlLook = (bx, by, x = 0, y = 0) => Math.atan2((by - y) / FLOOR, 
  * beat = seconds, bx/by = foe from the caster's feet, facing = +1 / -1 as the drawing faces now, base = the angle from the foe
  * to the caster's own feet (followAngle), way = +1 / -1 round the foe, lap = how much of the ring the combo runs (half: the
  * last blow comes from behind, brawlHome runs the rest).
+ * near = how far it still keeps to the ring: below 1 the foe has got away and the body stays with its own feet.
  * Returns the offset on the ground (x, y), the height above it, the size, the tilt, and the horizontal factor of the drawing.
  */
 export function brawlPose({ index, count, ph, beat, bx, by, facing, base = Math.atan2(-by, -bx), way = 1, lap = 1 }) {
@@ -47,20 +48,23 @@ export function brawlPose({ index, count, ph, beat, bx, by, facing, base = Math.
   const on = index > 1 ? 1 : clamp(ph / 0.25), near = clamp((230 - Math.hypot(bx, by)) / 80) * on;
   const lift = last ? Math.min(58, beat * 150) * Math.sin(Math.PI * clamp((ph - 0.3) / 0.65)) : 0;
   const x = place.x * near, y = place.y * near, side = bx - x < 0 ? -1 : 1;
-  return { x, y, angle, lift: Math.max(0, lift), scale: 1 + (place.scale - 1) * near, moving: go > 0.05 && go < 1,
+  return { x, y, angle, near, lift: Math.max(0, lift), scale: 1 + (place.scale - 1) * near, moving: go > 0.05 && go < 1,
     // Seen from the side it leans into the blow; seen from the front or the back there is no side to lean to.
     tilt: clamp(-1.6 * Math.cos(angle), -1, 1) * (0.16 * Math.sin(Math.PI * go) + (last ? 0.42 : 0.26) * hit), scaleX: side * facing < 0 ? -1 : 1 };
 }
 
-/** Where the body is `t` seconds after a combo that ended at `end`: a whole lap steps back to its feet, a half one stands a
- *  moment behind the foe and then runs the other half. Null = back on its own feet. */
+/** Where the body is `t` seconds after a combo that ended at `end`, and how large it is drawn there: a whole lap, or a foe that
+ *  got away, steps back to its feet; a half lap stands a moment behind the foe and then runs the other half. Null = back on its own feet. */
 export function brawlHome(end, t) {
-  if (!end.half) { const left = t < 0.14 ? (1 - t / 0.14) ** 2 : 0; return left ? { x: end.x * left, y: end.y * left } : null; }
+  if (!end.half || (end.near ?? 1) < 1) {
+    const left = t < 0.14 ? (1 - t / 0.14) ** 2 : 0;
+    return left ? { x: end.x * left, y: end.y * left, scale: 1 + ((end.scale ?? 1) - 1) * left } : null;
+  }
   const wait = 0.1, run = 0.24, k = clamp((t - wait) / run);
   if (k >= 1) return null;
   const way = end.angle >= end.base ? 1 : -1, s = k * k * (3 - 2 * k), gap = Math.hypot(end.bx, end.by);
   const from = Math.hypot(end.x - end.bx, (end.y - end.by) / FLOOR);
   const at = ringPlace(end.bx, end.by, end.angle + (end.base + way * TAU - end.angle) * s, from + (gap - from) * s);
   // The ring lies flatter than its own feet may stand: the last steps meet them.
-  return { x: at.x, y: at.y - s * end.by * (1 - FLOOR) };
+  return { x: at.x, y: at.y - s * end.by * (1 - FLOOR), scale: at.scale + (1 - at.scale) * s };
 }

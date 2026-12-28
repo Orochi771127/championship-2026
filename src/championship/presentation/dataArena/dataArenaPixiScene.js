@@ -816,7 +816,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // A hard knockback lifts the body in a short arc (2026-11-27 blind review: "a short knockback arc").
     let knockPeak = 0, knockStart = -1;
     // The staged move this body is acting out (PB_MOVE_BY_MOVE_20261127).
-    let stage = { id: null };
+    let stage = { id: null }, glide = { time: -1, x: Infinity, y: Infinity };
     shadow.scale.set((roleHeight / 64) * 0.9, (roleHeight / 64) * 0.75);
     // Pure arcade fighting-game white hit-flash overlay (PixiJS tint=0xffffff is normal color, NOT white!)
     const flashSprite = new PIXI.Sprite(sprite.texture);
@@ -971,6 +971,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       update(dtMs, { x, y, facing, flash = 0, alpha = 1, lift = 0, seq = DATA_ARENA_SEQUENCES.STAND, sink = 0, flight = null }) {
         flightZ = flight?.z ?? 0;
         lift = Math.max(lift, flightZ + flightBob);
+        // Between two steps of a slowed fight; a jump to another place is not drawn as a way.
+        if (glide.time !== state.time) { const far = Math.hypot(x - glide.x, y - glide.y) > 70; glide = { time: state.time, x, y, px: far ? x : glide.x, py: far ? y : glide.y }; }
+        const behind = state.relay?.clock?.behind ?? 0;
+        if (behind > 0) { x += (glide.px - x) * behind; y += (glide.py - y) * behind; }
         const pin = contactHolds.get(body.id);
         if (pin && !body.zoneBoss) {
           const age = elapsed - pin.start;
@@ -1164,7 +1168,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           } else showAction = null;
           // A body that a move carries round its foe, past it or once about itself is drawn from the side it is seen from by now
           // (Owner 2026-12-29). The pose code below names that way each frame; the drawing follows it one frame later.
-          const bodyTurn = !boss && !interrupted && !reducedMotion && Number.isFinite(stage.turn) ? stage.turn : null;
+          const bodyTurn = !boss && !interrupted && !reducedMotion && Number.isFinite(stage.turn) && (!body.action || body.action.id === stage.id) ? stage.turn : null;
           stage.turn = null;
           // Hold the original hurt and kneeling cels before handing off to
           // the terminal faint clip. This is a playback input only.
@@ -1408,6 +1412,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (cue && !reducedMotion && state.gameMode === 'RELAY') {
             const live = Boolean(sa) && sa.id === stage.id;
             const sCos = Math.cos(stage.angle), sDir = sCos >= 0 ? 1 : -1;
+            // Forward for a lean: the side its drawing looks to, none when it is seen from the front or the back.
+            const forward = () => (stage.turned && Number.isFinite(stage.turn) ? clamp(1.6 * Math.cos(stage.turn), -1, 1) : null);
+            const upright = cue.top && Boolean(reviewedArena) && !(partial && !onReviewed);
             const low = (amount) => { sprite.scale.y *= 1 - amount; sprite.scale.x *= 1 + amount * 0.5; };
             /** The drawing looks at the foe from where the move has put the body (`within` px of it). */
             const lookAtFoe = (within = Infinity) => {
@@ -1559,7 +1566,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   actionTilt = sDir * (d.lean ?? 1.25) * belly;
                   if (belly > 0.2) flatten(0.22 * belly);
                 } else if (d.lean) actionTilt = sDir * d.lean;
-                if (d.flip && cue.top) stage.turn = stage.angle + sDir * TAU * d.flip * q;
+                if (d.flip && upright) stage.turn = stage.angle + sDir * TAU * d.flip * q;
                 else if (d.flip) actionTilt = sDir * TAU * ((cue.windup?.flip?.turns ?? 0) + d.flip * q);
                 // Height through the dash: the windup hop carried down, a leap arc, a downward swoop, or a dive from a height.
                 const descent = d.landAt ? clamp(q / d.landAt, 0, 1) : q;
@@ -1619,7 +1626,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                     bx, by, facing, base: stage.brawlBase, way: sCos >= 0 ? 1 : -1, lap: cc.brawl === 'half' ? 0.5 : 1 });
                   stage.turn = brawlLook(bx, by, pose.x, pose.y);
                   pose.lift += stage.comboUp;
-                  stage.offX = pose.x; stage.offY = pose.y; stage.lift = pose.lift; stage.brawlEnd = { x: pose.x, y: pose.y, bx, by, angle: pose.angle, base: stage.brawlBase, half: cc.brawl === 'half' };
+                  stage.offX = pose.x; stage.offY = pose.y; stage.lift = pose.lift; stage.brawlEnd = { x: pose.x, y: pose.y, bx, by, angle: pose.angle, base: stage.brawlBase, half: cc.brawl === 'half', near: pose.near, scale: pose.scale };
                   sprite.x += pose.x; sprite.y += pose.y - pose.lift; actionHop += pose.lift;
                   sprite.scale.x *= (stage.turned ? 1 : pose.scaleX) * pose.scale; sprite.scale.y *= pose.scale; actionTilt = pose.tilt;
                   container.zIndex = body.y + pose.y; // behind the foe it is hidden by it, in front it covers it
@@ -1639,7 +1646,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   // Through the foe it looks where it goes; on the far side it has turned round to it.
                   stage.turn = stage.angle + (outbound && sweep < 1 ? 0 : Math.PI);
                   if (!outbound && !stage.turned) sprite.scale.x *= -1;
-                  actionTilt = (outbound ? 1 : -1) * sDir * 0.42;
+                  actionTilt = (forward() ?? (outbound ? 1 : -1) * sDir) * 0.42;
                   if (!reducedMotion && sweep > 0 && sweep < 1 && state.time >= (stage.nextCutEcho ?? 0)) {
                     afterimage(container.x+sprite.x,container.y+sprite.y,facing,sprite,0xb5dd7a,"normal");
                     stage.nextCutEcho = state.time+0.065;
@@ -1666,7 +1673,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   sprite.x += stage.offX; sprite.y -= stage.lift; actionHop += stage.lift;
                   lookAtFoe();
                   if (ph >= 0.48 && ph < 0.98 && !stage.turned) sprite.scale.x *= -1;
-                  actionTilt = (ph < 0.52 ? 1 : -1) * sDir * 0.45;
+                  actionTilt = (forward() ?? (ph < 0.52 ? 1 : -1) * sDir) * 0.45;
                 } else if (cc.rollLoop) {
                   const rl = cc.rollLoop;
                   const back = (rl.back ?? 110) + (combo.i - 1) * (rl.step ?? 52);
@@ -1679,7 +1686,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   sprite.y += stage.offY - stage.lift;
                   actionHop += stage.lift;
                   low(0.26);
-                  if (cue.top) stage.turn = stage.angle + sDir * TAU * 4 * ph; // a top turns upright, through all its sides
+                  if (upright) stage.turn = stage.angle + sDir * TAU * 4 * ph; // a top turns upright, through all its sides
                   else actionTilt = sDir * (ph * Math.PI * 6 + combo.i * 1.7);
                 } else if (cc.popupSpots) {
                   const spot = cc.popupSpots[Math.min(cc.popupSpots.length - 1, Math.max(0, combo.i - 1))];
@@ -1693,8 +1700,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                     sprite.y += stage.offY + (1 - emerge) * 20;
                     lookAtFoe();
                     if (spot.flip && !stage.turned) sprite.scale.x *= -1;
-                    if (ph < 0.72) actionTilt = (spot.flip ? 1 : -1) * sDir * 0.22;
-                    else actionTilt = (spot.flip ? -1 : 1) * sDir * 0.28;
+                    if (ph < 0.72) actionTilt = -(forward() ?? (spot.flip ? -1 : 1) * sDir) * 0.22;
+                    else actionTilt = (forward() ?? (spot.flip ? -1 : 1) * sDir) * 0.28;
                   }
                 } else {
                   const jab = Math.sin(Math.PI * Math.min(1, ph * 1.6)) * (cc.jab ?? 10) * (combo.i % 2 ? 1 : 0.7);
@@ -1709,6 +1716,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (stage.endAt !== null) {
               const t = sinceBlow(stage, state.time), st = cue.strike ?? {}, af = cue.after ?? {};
               const hold = st.hold ?? 0, hopTime = af.time ?? 0;
+              // Out of a brawl the drawing runs back to its own feet instead of jumping there, however short the last pose is.
+              const home = stage.brawlEnd ? brawlHome(stage.brawlEnd, t) : null;
+              if (home) {
+                sprite.x += home.x; sprite.y += home.y; container.zIndex = body.y + home.y;
+                sprite.scale.x *= home.scale; sprite.scale.y *= home.scale;
+                if (stage.brawlEnd.half) stage.turn = brawlLook(stage.brawlEnd.bx, stage.brawlEnd.by, home.x, home.y);
+              }
               if (t < hold + hopTime) {
                 if (st.hiddenFor) actionAlphaMult *= clamp((t-st.hiddenFor)/0.09,0,1);
                 const k = t < hold ? 0 : clamp((t - hold) / Math.max(0.01, hopTime), 0, 1), ke = k * k * (3 - 2 * k);
@@ -1716,14 +1730,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 const sepShift = Math.hypot(stage.ax - body.x, stage.ay - body.y);
                 const pinKeep = st.free ? 0 : sepShift > 26 && !af.hop ? Math.max(0, 1 - t / Math.max(0.08, Math.min(0.16, hold || 0.12))) : (1 - ke);
                 sprite.x += (stage.ax - body.x) * pinKeep; sprite.y += (stage.ay - body.y) * pinKeep;
-                // Out of a brawl the drawing steps back to its own feet instead of jumping there.
-                if (stage.brawlEnd) {
-                  const home = brawlHome(stage.brawlEnd, t);
-                  if (home) {
-                    sprite.x += home.x; sprite.y += home.y; container.zIndex = body.y + home.y;
-                    if (stage.brawlEnd.half) stage.turn = brawlLook(stage.brawlEnd.bx, stage.brawlEnd.by, home.x, home.y);
-                  }
-                }
                 const held = (st.lift ?? 0) * (1 - ke);
                 if (held) { stage.lift = held; sprite.y -= held; actionHop += held; }
                 if (st.emergeFromTarget) {
@@ -1775,7 +1781,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (leadY) { stage.offY = leadY * (1 - ke); sprite.y += stage.offY; }
                 }
                 if (t < hold) {
-                  if (st.lean) actionTilt = sDir * st.lean;
+                  if (st.lean) actionTilt = (forward() ?? sDir) * st.lean;
                   if (st.low) low(st.low);
                   if (st.alpha) actionAlphaMult = st.alpha;
                   if (st.rise) {
@@ -1810,7 +1816,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (st.tint) scriptTint = st.tint;
                 } else {
                   if (af.hop) { const h = Math.sin(Math.PI * k) * af.hop; sprite.y -= h; actionHop += h; }
-                  if (af.spin && cue.top) { if (k > 0 && k < 1) stage.turn = stage.angle + sDir * TAU * af.spin * k; }
+                  if (af.spin && upright) { if (k > 0 && k < 1) stage.turn = stage.angle + sDir * TAU * af.spin * k; }
                   else if (af.spin) actionTilt = sDir * Math.PI * 2 * ((af.spinFrom ?? 0) + af.spin * k);
                   if (af.turnBack) {
                     const half = k < 0.8 ? 1 : 1 - (k - 0.8) / 0.2;
@@ -4750,10 +4756,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
   }
 
-  /** While a switch slows the fight a shot is drawn on its way between two steps; the rules stay in steps. */
+  /** While the fight is slowed everything is drawn on its way between two steps; the rules stay in steps. */
   function shotAt(projectile) {
-    const ahead = (state.relay?.slow?.share ?? 0) * DATA_ARENA_STEP_SECONDS;
-    return ahead > 0 ? { x: projectile.x + projectile.vx * ahead, y: projectile.y + projectile.vy * ahead } : projectile;
+    const behind = (state.relay?.clock?.behind ?? 0) * DATA_ARENA_STEP_SECONDS;
+    return behind > 0 ? { x: projectile.x - projectile.vx * behind, y: projectile.y - projectile.vy * behind } : projectile;
   }
   function relayDeployment(view, body) {
     if (!relayMode || state.relayRules !== 'pb') return;
@@ -4768,7 +4774,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const swap = film?.cues.find(c => c.kind === 'SWAP' && c.side === side);
     // A send-in: the body forms inside the light column and is whole on the landing beat.
     if (body.recall && !swap) {
-      const ahead = (state.relay?.slow?.share ?? 0) * DATA_ARENA_STEP_SECONDS;
+      const ahead = (state.relay?.clock?.share ?? 0) * DATA_ARENA_STEP_SECONDS;
       const shown = switchBody(body.recall, state.time + ahead);
       view.container.scale.set(shown.scaleX, shown.scaleY);
       view.container.alpha = shown.alpha;
@@ -4837,8 +4843,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const performanceMs = ambientPaused ? 0 : dtMs;
     // Camera trauma decays on the display clock even as the contact cel holds.
     if (bossArt && hitStop > 0 && state.relay.boss.action !== 'DOWN') dtMs=0;
-    // A switch slows the fight (relay.slow): everything in the picture keeps its pace with it.
-    const slowed = film ? 1 : state.relay?.slow?.now ?? 1;
+    // A switch and every move that is being shown slow the fight (relay.clock): everything in the picture keeps its pace with it.
+    const slowed = film ? 1 : state.relay?.clock?.now ?? 1;
     // A send-in film holds the fight but its own light column (and any smoke already in the air) keeps playing.
     const swapOnly = Boolean(film?.cues.length) && film.cues.every(c => c.kind === 'SWAP');
     const fxDt = Math.min(0.1, (film ? (swapOnly ? performanceMs : 0) : ambientPaused ? 0 : dtMs * slowed) / 1000);

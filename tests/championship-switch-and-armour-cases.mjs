@@ -69,6 +69,7 @@ test("a switch is slow motion: the shock breaks out where the first one stood, t
     R.x = 420 + (perfect ? 220 : 130);
     if (perfect) { assert.notEqual(sim.internals.beginCast(R, "pb-139", P.x, P.y), false); for (let i = 0; i < 90 && R.cast.timer > .3; i++) sim.step({}); }
     sim.step({ switchPartner: 2 });
+    for (let i = 0; i < 3 && !P.recall; i++) sim.step({}); // a volley that takes shape slows the clock: the press waits for the next step
     assert.ok(P.recall && !P.recall.arriving);
     assert.equal(P.recall.perfect, perfect);
     const was = P.recall.perfect, show = was ? RELAY_SWITCH_SHOW.perfect : RELAY_SWITCH_SHOW.normal, hp = R.hp;

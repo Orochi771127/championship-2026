@@ -206,7 +206,7 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
     const last=hurt.frames.length-1;
     return {...hurt.frames[last],frameIndex:last,clipId:hurt.id,complete:true,terminal:true,action:'ko',phase:'KO_HURT_HOLD_NO_APPROVED_KO',direction,actionId:null};
   };
-  let cast=null,lastId=-1,direction='D',stateKey=null,start=0,ko=false,koStarted=null,hurtStarted=null,hurtDirection='D',wasHurt=false;
+  let cast=null,lastId=-1,direction='D',stateKey=null,start=0,ko=false,koStarted=null,hurtStarted=null,hurtDirection='D',wasHurt=false,aimed=null;
   // Walking advances on an accumulated phase so a cadence (moveRate) change never jumps frames.
   let movePhaseMs=0,lastTime=null;
   // Source-event clips keep the attachment available during windup: the scene
@@ -268,7 +268,7 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
         authoredHeading:terminalClip.direction,actionId:null}:hurtHold(direction)??{fallbackSequenceId:15,terminal:true,direction,actionId:null};
       // Victory faces the camera and plays a 'win' clip once (else the ranged clip), holding its last key.
       if(victory){
-        cast=null;direction='D';
+        cast=null;direction='D';aimed=null;
         const action=reviewedArenaClip(document,'win','D')?'win':'ranged',clip=reviewedArenaClip(document,action,'D');
         if(stateKey!=='WIN'){stateKey='WIN';start=time;}
         if(!clip)return {fallbackSequenceId:33,direction,action:'win',phase:'WIN',actionId:null,release:null};
@@ -276,6 +276,7 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
         return {...withRelease(clip,sample),direction,action,actionId:null,phase:'WIN'};
       }
       const aim=cast && Number.isFinite(cast.angle)?cast.angle:angle;
+      if(aimed!==null){direction=aimed;aimed=null;} // a turn lasts only while the move asks for it
       direction=Number.isFinite(aim)&&cast?reviewedDirection(Math.cos(aim),Math.sin(aim),direction)
         :reviewedDirection(vx,vy,Math.abs(vx)+Math.abs(vy)<0.001?direction:facing>0?'R':'L');
       if (completeMove && cast?.finishedAt != null && time > cast.finishedAt) cast = null;
@@ -303,7 +304,7 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
             actionId:frontGesture.actionId, phase:'FRONT_GESTURE', release:null, complete:false};
         }
       } else if(cast) {
-        direction=turned??direction;
+        if(turned){aimed=direction;direction=turned;}
         const typeAction=['LUNGE','MELEE'].includes(cast.moveType)?'melee':'ranged';
         // The named pose is used only when its clip declares its release key; otherwise the type's clip keeps the
         // release key on the release event (alignment beats variety).

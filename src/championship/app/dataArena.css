@@ -735,6 +735,14 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-skill__name { font-size:calc(13px * var(--text-scale-hud, 1)); font-weight:900; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ax-ink, #14141f); }
 .da-skill__cost { display:flex; flex-wrap:wrap; gap:0 4px; font-size:calc(10.5px * var(--text-scale-hud, 1)); font-weight:800; color:#4a4458; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .da-skill__effect { font-size:calc(11px * var(--text-scale-hud, 1)); font-weight:700; color:#5a5468; line-height:1.4; }
+.da-skill__facts { display:flex; flex-wrap:wrap; gap:1px 10px; font-size:calc(11px * var(--text-scale-hud, 1)); font-weight:900; color:#4a4458; font-variant-numeric:tabular-nums; }
+.da-skill--choice .da-skill__facts > span:first-child { color:color-mix(in srgb, var(--chip) 62%, #14141f); }
+.da-skill--choice .da-skill__el10 { width:auto; min-width:18px; padding:0 4px; } /* "Fire" and "Hỏa" are words */
+.da-skill--choice .da-skill__foot { flex-wrap:wrap; justify-content:flex-start; gap:4px; }
+.da-skill__fact { padding:1px 7px 2px; border-radius:999px; font-size:calc(10.5px * var(--text-scale-hud, 1)); font-weight:900; line-height:1.3; color:#3b3650; background:#e9e2f7; }
+.da-skill__fact:is([data-fact="GRAB"], [data-fact="LAUNCH"]) { color:#8c1f2b; background:#ffdcd8; }
+.da-skill__fact:is([data-fact="ARMOUR"], [data-fact="BREAKS"]) { color:#6b4700; background:#ffe7a3; }
+.da-chips__hint { margin:0; font-size:calc(11px * var(--text-scale-hud, 1)); font-weight:800; line-height:1.4; color:#5a5468; }
 .da-skill--choice .da-skill__key { position:absolute; top:5px; right:7px; }
 .da-panel--select .da-skill--ult { --face:var(--ax-purple, #a259ff); --shade:var(--ax-purple-sh, #5b2aa8); --chip:var(--ax-yellow, #ffd23f); cursor:default; }
 .da-panel--select .da-skill--ult :is(.da-skill__name, .da-skill__key, .da-skill__cost) { color:#fff; }
