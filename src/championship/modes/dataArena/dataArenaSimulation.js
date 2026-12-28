@@ -4155,7 +4155,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       (target !== player || !['DOWNED','DEFEATED','FALLING'].includes(player.state)) && target.speciesId === zone.targetSpecies;
     if (!active || zone.done) {
       if (caster?.coffinAction === zone.actionId) caster.coffinHiddenUntil = 0;
-      if (target?.coffinAction === zone.actionId) target.coffinHeldUntil = target.coffinHiddenUntil = 0;
+      if (target?.coffinAction === zone.actionId) target.coffinHeldUntil = 0;
       zone.done = true;
       return;
     }
@@ -4211,8 +4211,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     target.hitstun = Math.max(target.hitstun ?? 0,0.06);
     target.recovery = Math.max(target.recovery ?? 0,0.06);
     target.coffinHeldUntil = state.time+0.06;
+    // Owner 2026-12-29: only the one who strikes goes unseen; the held one stays in sight for every blow.
     if (age >= 0.60 && age < 3.46) caster.coffinHiddenUntil = state.time + 0.055;
-    if (age >= 0.88 && age < 3.15) target.coffinHiddenUntil = state.time + 0.055;
     const beats = [1.58,2.06,2.57,3.16];
     if (zone.hitIndex < beats.length && age >= beats[zone.hitIndex]) {
       const index = zone.hitIndex++;
@@ -4223,7 +4223,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       confirmMoveContact(before,oldHp,target,zone,zone.caster,target.x,target.y,zone.angle,{hitIndex:index,final:index===3});
     }
     if (age >= 3.50) {
-      target.coffinHeldUntil = target.coffinHiddenUntil = caster.coffinHiddenUntil = 0;
+      target.coffinHeldUntil = caster.coffinHiddenUntil = 0;
       zone.done = true;
     }
   }

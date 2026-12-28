@@ -122,10 +122,16 @@ test('everything else the native rules decide passes through untouched', () => {
     assert.deepEqual(evaluateProductEvolution(blank(row.index), context(row.index, {lifetime: true, rank: 0, syncLevel: 1}), noDraw), native, `${row.index}`);
   }
   assert.ok(ends > 0, 'some 成長期 partners end their life without a form at rank 0');
-  // a full cage stays a full cage
+  // a full ranch stays a full ranch, whichever cage the others live in, and says by how much
   const crowded = context(index, {roster: [index, ...Array(40).fill(72)]});
   const native = evaluateProductEvolution(profile, crowded, noDraw);
   assert.equal(native.capacityBlocked, true);
+  // the card works out how much is missing from this step: the same sum must open the way exactly there
+  const G = index => PRODUCT_GROWTH_RULES.species[index].capacity;
+  const short = crowded.roster.reduce((sum, i) => sum + G(i), 0) + native.capacityStep - PRODUCT_GROWTH_RULES.ranks[crowded.rank].capacity;
+  assert.ok(short > 1);
+  assert.equal(evaluateProductEvolution(profile, {...crowded, capacityBonusG: short - 1}, noDraw).capacityBlocked, true);
+  assert.equal(evaluateProductEvolution(profile, {...crowded, capacityBonusG: short}, noDraw).capacityBlocked, undefined, 'exactly that much is enough');
   assert.deepEqual(evaluateProductEvolution(profile, {...crowded, syncLevel: 1}, noDraw), native);
   // a licence too low stays the native life extension
   const licence = evaluateProductEvolution(profile, context(index, {rank: 0}), noDraw);

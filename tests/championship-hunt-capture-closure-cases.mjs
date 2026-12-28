@@ -1,4 +1,5 @@
 import test from "node:test";
+import {PRODUCT_RAISING_LIFECYCLE_RULES} from '../src/championship/contracts/productSpeciesData.js';
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { initializeWildHp, createNativeRope, stepNativeRope, createWildCaptureFlow, CAPTURE_REPLAY_AUTHORITY } from "../src/championship/hunt/capture/wildCaptureFlow.js";
@@ -370,7 +371,7 @@ test("product land increases the displayed and enforced ranch G, persists, and h
   await app.dispose();
 });
 
-test("product rank zero keeps four residents and two early fusion catches at the old 88 G boundary", async () => {
+test("product rank zero keeps four residents and two early fusion catches, and all of them may still grow", async () => {
   const store = storage(), app = appFor(store, {productEconomy: true});
   await app.newGame();
   while (app.getRaisingInstances().length < 4)
@@ -382,6 +383,8 @@ test("product rank zero keeps four residents and two early fusion catches at the
     assert.equal(app.getRaisingInstances().length, 4 + catchNumber);
   }
   assert.equal(app.getRanchCapacity().used, 108);
+  // Owner 2026-12-29: what the ranch can keep it can also grow; 108 G stopped every evolution under the old 88 G limit.
+  assert.equal(PRODUCT_RAISING_LIFECYCLE_RULES.ranks[0].capacity, app.getRanchCapacity().max);
   await app.dispose();
 });
 // FIRST_STEPS_20261211: a confirmed hunt counts its catches for the new player's goal line, in the same save as

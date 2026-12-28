@@ -198,6 +198,7 @@ export function evaluateProductEvolution(profile, {capacityBonusG = 0, syncLevel
       code: 2,
       target: null,
       capacityBlocked: Boolean(effectiveResult.capacityBlocked),
+      capacityStep: effectiveResult.capacityStep ?? 0,
       rankBlocked,
       actor: {
         ...effectiveResult.actor,

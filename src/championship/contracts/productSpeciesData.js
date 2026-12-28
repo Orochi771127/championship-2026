@@ -1,3 +1,4 @@
+import {productRanchRankG} from '../raising/productRanchCapacity.js';
 import nativeSpecies from '../../data/championship/catalogs/creature-species.r1.json' with {type:'json'};
 import nativeHunt from '../../data/championship/catalogs/hunt-entry.r1.json' with {type:'json'};
 import nativeLifecycle from '../../data/championship/catalogs/raising-lifecycle.r1.json' with {type:'json'};
@@ -27,10 +28,11 @@ export function productLifecycleSpecies(index){return PRODUCT_RAISING_LIFECYCLE_
 // rank 2 (紅階).
 // GACHA_FULL_EFFECTS_20261109 (Owner 2026-11-09 「連牧場一起調」): every partner weighs partnerBonusG more (18-24 G up
 // to 成熟期), and each rank's ranch capacity grows by rankScale with it, so a rank holds about as many partners as
-// before (about 4 at the first rank, 12 at the top; land expansion adds memory-card G on top in the app).
+// before (about 6 at the first rank, 12 at the top; land expansion adds memory-card G on top in the app).
 export const PRODUCT_CAPACITY=Object.freeze({partnerBonusG:6,rankScale:1.375});
 const productRankCapacity=capacity=>Math.round(capacity*PRODUCT_CAPACITY.rankScale/2)*2;
-export const PRODUCT_RANK_GROWTH=Object.freeze(nativeLifecycle.ranks.map((rank,index)=>Object.freeze({...rank,capacity:productRankCapacity(rank.capacity),
+// Owner 2026-12-29: what the ranch can keep, it can also grow. The early ranks' keeping budget is their evolution limit too.
+export const PRODUCT_RANK_GROWTH=Object.freeze(nativeLifecycle.ranks.map((rank,index)=>Object.freeze({...rank,capacity:productRanchRankG(index,productRankCapacity(rank.capacity)),
   ...(index===1?{generation:nativeLifecycle.ranks[2].generation}:{})})));
 const PRODUCT_LIFECYCLE_BEFORE_WEIGHT=Object.freeze(withReadyProductOriginals({...nativeLifecycle,ranks:PRODUCT_RANK_GROWTH,species:Object.freeze(Object.assign({},nativeLifecycle.species,Object.fromEntries(listProductExtensions().map(e=>[e.speciesIndex,nativeLifecycle.species[e.baseSpeciesIndex]]))))}));
 export const PRODUCT_RAISING_LIFECYCLE_RULES=Object.freeze({...PRODUCT_LIFECYCLE_BEFORE_WEIGHT,species:Object.freeze(Object.fromEntries(

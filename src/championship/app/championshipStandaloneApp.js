@@ -162,7 +162,6 @@ import {createRanchRaisingGround as createNativeRaisingGround,ranchRaisingSpawnP
 import {createNativeRaisingFood,stepNativeRaisingFood,foodVisualQuarter,nativeRaisingFeast,reconcileNativeFoodReservations,spoilNativeRaisingFoods} from "../raising/nativeRaisingFood.js";
 import {separateNativeRaisingGroundActors} from '../raising/nativeGroundSpacing.js';
 import {stepRanchConveyor} from '../raising/ranchConveyor.js';
-import {productRanchRankG} from '../raising/productRanchCapacity.js';
 import {NATIVE_RANCH_SLOTS} from '../raising/ranchActorSlots.js';
 import {PRODUCT_RANCH_GRID,PRODUCT_WAITING_ROOM_SLOT,productGridCell,productPlacementCells,repairProductRanchPlacements} from '../cage/productRanchGrid.js';
 import {ownedModuleCount} from '../cage/cageInventory.js';
@@ -979,6 +978,18 @@ export function createChampionshipStandaloneApp({
     const ageRate=realtime?realtimeAgeRate(species.generation):null;
     return classifyCollapseState(profile,{state:actor.state,ageRate});
   }
+  // How many G the ranch lacks for this partner's next form, as it stands now: a release or a land step shows at once.
+  // The partner card reads this often and the land frame is costly to build, so the ranch total is kept half a second.
+  let evolutionRoom=null;
+  function ranchEvolutionShortG(actor){
+    const now=Date.now();
+    if(!evolutionRoom||now<evolutionRoom.at||now-evolutionRoom.at>=500){
+      const rank=playtestPolicy?.enabled===true?9:Math.min(9,Math.max(0,tamerRank()|0));
+      const used=currentInstanceIds().reduce((sum,other)=>sum+productPartnerG(raisingNativeProfile(other).fields['000']),0);
+      evolutionRoom={at:now,over:used-PRODUCT_GROWTH_RULES.ranks[rank].capacity-ranchLandBonusG()};
+    }
+    return evolutionRoom.over+(actor.capacityStep??0);
+  }
   function partnerReading(id,actor=nativeRaisingActor(id)){
     const profile=raisingNativeProfile(id);if(!actor||!profile||actor.speciesIndex<8)return null;
     const fields=profile.fields,maxHp=Number(fields['058'])||0,home=actor.cageInstanceId??actor.cageDefinitionIndex;
@@ -1002,8 +1013,8 @@ export function createChampionshipStandaloneApp({
     return Object.freeze({mood,icon:PARTNER_MOODS[mood].icon,habitat,raceHabitat,hearts:partnerAffectionHearts(fields),
       moodScore:moodScore.score,moodTier:moodScore.tier,moodReasons:moodScore.reasons,
       affection:Math.max(0,Math.min(100,Number(fields['020'])||0)),greeting:partnerLifeState.greetings.some(g=>g.a===id||g.b===id),
-      // Owner 2026-11-04: its next form would overfill the cage for this tamer rank.
-      crowded:Boolean(actor.capacityBlocked),
+      // Owner 2026-11-04: its next form would overfill the ranch (every partner counts, whatever its cage), and by how much.
+      crowded:Boolean(actor.capacityBlocked)&&ranchEvolutionShortG(actor)>0,crowdedG:actor.capacityBlocked?ranchEvolutionShortG(actor):0,
       rankBlocked:Boolean(actor.rankBlocked),
       collapse,
       star:syncOf(syncLevels,id).star, // R3: the star emblem on the ranch card
@@ -2466,8 +2477,8 @@ export function createChampionshipStandaloneApp({
     return families.find(f=>f.productItemId===itemId&&f.tier>=0)??families.filter(f=>f.tier>=0).at(-1)??families[0];
   }
   // GACHA_FULL_EFFECTS_20261109 (Owner 2026-11-09): the ranch holds partners up to its capacity in G -- the rank's
-  // capacity plus the land bonus (8 G per expansion). Product play has a separate early
-  // ranch budget for keeping fusion fodder; per-cage evolution and the Hunt card are unchanged.
+  // capacity plus the land bonus (8 G per expansion). The early ranks have
+  // room for fusion fodder, and evolution reads the same limit (Owner 2026-12-29); the Hunt card is unchanged.
   function ranchLandBonusG(){
     let land=null;try{land=cageEdit?.getFrame(...cageEditArgs())?.landCapacity??null;}catch{land=null;}
     return Number.isFinite(land)?landExpansionTier(land)*LAND_EXPANSION.ranchGPerTier:0;
@@ -2475,8 +2486,7 @@ export function createChampionshipStandaloneApp({
   function ranchCapacityG(){
     if(Number.isSafeInteger(ranchCapacityOverrideG))return ranchCapacityOverrideG;
     const rank=playtestPolicy?.enabled===true?9:Math.min(9,Math.max(0,tamerRank()|0));
-    const base=PRODUCT_RAISING_LIFECYCLE_RULES.ranks[rank].capacity;
-    return (productLand ? productRanchRankG(rank,base) : base)+ranchLandBonusG();
+    return PRODUCT_RAISING_LIFECYCLE_RULES.ranks[rank].capacity+ranchLandBonusG();
   }
   const partnerGOf=speciesId=>{const m=/species-(\d+)$/.exec(speciesId??'');return m?productPartnerG(Number(m[1])):0;};
   function ranchUsedG(entries=cachedRaisingInstances()){

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {nativeBattleWinPercent} from '../src/championship/battle/nativeTitleProgression.js';
 import {NATIVE_RAISING_LIFECYCLE_RULES} from '../src/championship/raising/nativeRaisingLifecycle.js';
 import {PRODUCT_CAPACITY} from '../src/championship/contracts/productSpeciesData.js';
+import {productRanchRankG} from '../src/championship/raising/productRanchCapacity.js';
 import {slotCountForTamerRank} from '../src/championship/cage/cageCatalog.js';
 
 import {
@@ -25,7 +26,8 @@ test('Tamer counters and rank limits match original OVL4 CPU across every rank',
     assert.equal(tamerCompletionPercent(row.registeredCount,216),row.actual.guid);
     assert.equal(nativeBattleWinPercent(row.record),row.actual.win);
     // GACHA_FULL_EFFECTS_20261109: the product scales the ROM rank capacity ×1.375 (even G) along with partner weights.
-    assert.equal(NATIVE_RAISING_LIFECYCLE_RULES.ranks[row.rank].capacity,Math.round(row.actual.have*PRODUCT_CAPACITY.rankScale/2)*2);
+    // Owner 2026-12-29: ranks 0-3 may evolve up to the same G they may keep (productRanchRankG), never below the ROM's.
+    assert.equal(NATIVE_RAISING_LIFECYCLE_RULES.ranks[row.rank].capacity,productRanchRankG(row.rank,Math.round(row.actual.have*PRODUCT_CAPACITY.rankScale/2)*2));
     assert.equal(slotCountForTamerRank(row.rank),row.actual.cage);
   }
 });
