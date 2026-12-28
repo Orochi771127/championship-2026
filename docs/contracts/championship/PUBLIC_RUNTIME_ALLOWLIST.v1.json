@@ -164310,7 +164310,7 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "b7e5be797150143bbad80b070e2a1339aadf42ef8d632c95c4c393b317c5a0e8"
+      "sha256": "5c38429b5e14da7c11a5789650c9ce9bb764633d57e0fc8186452441ba296c59"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
@@ -164318,7 +164318,7 @@
     },
     {
       "path": "src/championship/text/uiText.js",
-      "sha256": "1a2be950678f37d88e26f09caac2a49fcc9e0512dc3d97eea30e48897af0f3d2"
+      "sha256": "4cbca6e51e993a811d8b77e0a6be2293e09d87ed9d6a399b1e5f5299cf553ee0"
     },
     {
       "path": "src/championship/text/uiText.th.js",
