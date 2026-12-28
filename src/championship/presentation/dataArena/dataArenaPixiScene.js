@@ -1,3 +1,4 @@
+import { PILLARS } from '../../modes/dataArena/dataArenaReactions.js';
 import { createCallLine } from "./dataArenaCallLine.js";
 import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
 import { drawHoneycombGuardDome } from './dataArenaPbVfxPrimitives.js';
@@ -2367,6 +2368,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           gold: projectile.gold, actionId: projectile.actionId, casterId: projectile.casterId, burstIndex: projectile.burstIndex, angle: Math.atan2(projectile.vy, projectile.vx) };
       };
       entry.kitDrawn = elementFx.projectile({
+        ...(PILLARS[projectile.moveId] && { meet: { now: () => metNow(projectile.actionId), hold: Infinity } }), // a row of stone goes when it is blown to pieces
         follow: torsoShot ? followTorso : useReleaseOrigin ? followShot : followDefaultShot,
         moveId: projectile.moveId,
         speciesId: ownerSpecies,
@@ -3108,7 +3110,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   };
   const casterBody = (event) => event.team === 'player' || event.casterId === state.player.id ? state.player
     : (state.rivals ?? []).find(r => r.id === event.casterId) ?? null;
-  openMoveShows((casterId) => { const body = casterBody({ casterId }); return body ? `${body === state.player ? 'own' : 'foe'}:${body.speciesId}` : null; });
+  openMoveShows((casterId) => { const body = casterBody({ casterId }); return body ? `${body === state.player ? 'own' : 'foe'}:${body.speciesId}` : null; }, (actionId) => state.shows?.get(actionId) ?? null);
 
   // ------------------------------------------------------------------ events -> presentation
   const elementTint = { BURN: 0xff7a2a, DROWN: 0x4fc3ff, STEAM: 0xeef7ff, FROST: 0xb8f0ff, CRYO_BRIDGE: 0xb8f0ff };
@@ -3975,14 +3977,36 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "REACTION": {
           if (!purePixelFx) { if (event.kind !== 'DUEL_START') puff(event.x, event.y - 14, event.kind === 'LEAF_BURN' ? 0x5a504c : 0xeef7ff, 5, 1.4); break; }
           if (event.kind === 'DUEL_START') {
-            elementFx.reaction('duel', { head: () => { const { duel } = state; if (duel?.id !== event.duelId) return null; return (lastHead = duelHead(duel)); } });
+            elementFx.reaction('duel', { melt: event.melt, head: () => { const { duel } = state; if (duel?.id !== event.duelId) return null; return (lastHead = duelHead(duel)); } });
             camera.addTrauma(0.12);
           } else if (event.kind === 'DUEL_END') {
             const at = lastHead ?? { x: event.x, y: event.y - BEAM_ELEVATION, floor: event.y, ax: 1, ay: 0 }; lastHead = null;
             for (const side of ['water', 'fire']) if (event.winner !== side) endAction(event[side], 'over', { x: at.x, y: at.y, footY: at.floor });
-            elementFx.reaction('over', { ...at, winner: event.winner });
+            elementFx.reaction('over', { ...at, winner: event.winner, melt: event.melt });
             camera.addTrauma(event.winner ? 0.24 : 0.3);
-          } else if (event.kind === 'STEAM') elementFx.reaction('steam', { x: event.x, y: event.y - BEAM_ELEVATION, size: event.size });
+          } else if (event.kind === 'STEAM') elementFx.reaction(event.melt ? 'melt' : 'steam', { x: event.x, y: event.y - BEAM_ELEVATION, floor: event.y, size: event.size });
+          else if (event.kind === 'CONDUCT') {
+            // The thrown bolt ends where it went into the water; what comes out at the other end is the lightning.
+            const at = { x: event.x, y: event.y - BEAM_ELEVATION - flightRise(event.waterCaster), footY: event.y }, holder = casterBody({ casterId: event.waterCaster });
+            if (!(state.beams ?? []).some((beam) => beam.actionId === event.actionId)) endAction(event.actionId, 'over', at);
+            const mouth = bodyCenter(holder), ux = Math.cos(event.angle), uy = Math.sin(event.angle);
+            elementFx.reaction('conduct', { x: at.x, y: at.y, seconds: event.seconds, to: () => { const now = mouth(); return now && { x: now.x - ux * 14, y: now.y - uy * 14 }; } });
+          } else if (event.kind === 'NUMB') {
+            endAction(event.water, 'over');
+            elementFx.reaction('numb', { follow: bodyCenter(casterBody({ casterId: event.targetId })), seconds: event.seconds });
+          }
+          else if (event.kind === 'GROUNDED') {
+            // The bolt ends at the face of the stone. A held beam already stops there by itself.
+            const at = { x: event.x, y: event.y - BEAM_ELEVATION, footY: event.y };
+            if (!event.basic && !event.from && !(state.beams ?? []).some((beam) => beam.actionId === event.actionId)) endAction(event.actionId, 'over', at);
+            elementFx.reaction('grounded', { ...at, floor: event.y, angle: event.angle, basic: event.basic, held: event.held, from: event.from ? bodyCenter(casterBody({ casterId: event.from })) : null });
+            if (!event.held && !event.basic) camera.addTrauma(0.14);
+          }
+          else if (event.kind === 'SHATTER') {
+            if (!event.ring) endAction(event.rockAction, 'burnt', { x: event.x, y: event.y - BEAM_ELEVATION, footY: event.y }); // its stones are in pieces: the old picture goes
+            elementFx.reaction('shatter', { ...event, y: event.y - BEAM_ELEVATION, floor: event.y });
+            camera.addTrauma(0.34);
+          }
           else if (event.kind === 'LEAF_BURN') {
             if (event.whole) endAction(event.actionId, 'burnt', { x: event.x, y: event.y - BEAM_ELEVATION, footY: event.y });
             elementFx.reaction('burn', { ...event, y: event.y - BEAM_ELEVATION - 10, floor: event.y });
@@ -4092,7 +4116,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "POD_BURST": ring(event.x, event.y, 120, 0xd8f6ff, 0.45); burst(event.x, event.y - 20, { count: 16, speed: 300, tint: 0xd8f6ff, texture: textures.shard, scale: 1.8 }); camera.addTrauma(0.15); break;
         case "CANCEL": {
           // Stage four clashes: steam where water or frost meets fire, sparks where shots meet.
-          if (event.rule === 'STEAM_CLASH' && purePixelFx) { elementFx.reaction('steam', { x: event.x, y: event.y - BEAM_ELEVATION, size: 1 }); break; }
+          if (event.rule === 'STEAM_CLASH' && purePixelFx) { elementFx.reaction(event.melt ? 'melt' : 'steam', { x: event.x, y: event.y - BEAM_ELEVATION, floor: event.y, size: 1 }); break; }
           if (event.rule === 'STEAM_CLASH') { puff(event.x, event.y - 12, 0xeef7ff, 5, 1.4); ring(event.x, event.y - 12, 34, 0xeef7ff, 0.3); break; }
           if (['WAVE_SWALLOWS_SHOT', 'HEAVY_SHOT_WINS', 'SHOTS_TRADE'].includes(event.rule)) {
             burst(event.x, event.y - 12, { count: event.rule === 'SHOTS_TRADE' ? 10 : 6, speed: 260, tint: 0xffffff, life: 0.3 });

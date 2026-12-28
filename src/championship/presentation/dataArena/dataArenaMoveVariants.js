@@ -10,6 +10,7 @@
 //
 // Both devices of an online match must pick the same show, so the choice comes from the count of casts, not from a
 // random number.
+import { noise, showTurn } from "../../modes/dataArena/dataArenaReactions.js";
 import { reviewedDirection } from "../reviewedCharacterAnimation.js";
 import { MOVE_ACTS, createMoveActEffects, sampleActBody } from "./dataArenaMoveActs.js";
 import { createCardScripts, sampleCardBody } from "./dataArenaMoveActKit.js";
@@ -35,16 +36,13 @@ export const MOVE_SHOWS = Object.freeze({
 
 // ---------------------------------------------------------------- which show
 const counts = new Map(), playing = new Map(), turns = new Map();
-let nextShow = null, seatOf = null;
-const noise = (text) => { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ (h >>> 13)) >>> 0; };
+let nextShow = null, seatOf = null, toldShow = null;
 
 /** The show number `count` of a move picks: any but the one before it. */
 export function showAt(moveId, count) {
   const total = MOVE_SHOWS[moveId]?.shows.length ?? 0;
   if (!total) return null;
-  let index = noise(moveId) % total;
-  for (let i = 1; i <= count; i++) index = (index + 1 + noise(`${moveId}:${i}`) % (total - 1)) % total;
-  return MOVE_SHOWS[moveId].shows[index];
+  return MOVE_SHOWS[moveId].shows[showTurn(moveId, total, count)];
 }
 
 /** The show of this cast. The body and the jet both ask with the same cast, whichever comes first. */
@@ -54,7 +52,7 @@ export function moveShow(moveId, casterId, actionId) {
   if (held) return held;
   const who = `${seatOf?.(casterId) ?? casterId}:${moveId}`, count = (counts.get(who) ?? -1) + 1;
   counts.set(who, count);
-  const show = { moveId, name: nextShow ?? showAt(moveId, count), side: noise(`${moveId}/${count}`) % 2 ? 1 : -1, windup: null, clock: null, speciesId: null, casterId: null, speed: null, tall: null, ended: null, shiftX: 0, shiftY: 0, x: 0, y: 0 };
+  const show = { moveId, name: nextShow ?? toldShow?.(actionId) ?? showAt(moveId, count), side: noise(`${moveId}/${count}`) % 2 ? 1 : -1, windup: null, clock: null, speciesId: null, casterId: null, speed: null, tall: null, ended: null, shiftX: 0, shiftY: 0, x: 0, y: 0 };
   nextShow = null;
   playing.set(key, show);
   if (playing.size > 12) playing.delete(playing.keys().next().value);
@@ -75,10 +73,11 @@ export function castTurn(moveId, casterId, actionId, total = 2) {
 export function showsOwnBody(moveId) { const it = MOVE_SHOWS[moveId]; return it ? (it.own ? "own" : "after") : null; }
 /** Review and tests: name the show of the next cast. */
 export function setNextMoveShow(name) { nextShow = name; }
-export function resetMoveShows() { counts.clear(); playing.clear(); turns.clear(); nextShow = seatOf = null; }
+export function resetMoveShows() { counts.clear(); playing.clear(); turns.clear(); nextShow = seatOf = toldShow = null; }
 /** A new match: every count starts at 0. `seat(casterId)` names a fighter in words both devices of an online match share: on
- *  its own device all three partners of a player have one id, on the other one three. */
-export function openMoveShows(seat = null) { resetMoveShows(); seatOf = seat; }
+ *  its own device all three partners of a player have one id, on the other one three. `told(actionId)`: the show the rules
+ *  have chosen for this cast, where it matters to them how a move travels (dataArenaReactions.js), else null. */
+export function openMoveShows(seat = null, told = null) { resetMoveShows(); seatOf = seat; toldShow = told; }
 
 // ---------------------------------------------------------------- the partner's own frames
 // A look = frames of one clip (looped while it lasts) and where the water leaves the body then:

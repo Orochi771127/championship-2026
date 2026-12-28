@@ -67,7 +67,14 @@ export function fightSoundOf(event) {
     case "BURST": return event.side === "player" ? "burstgo" : "burstfoe";
     case "STATUS": return AILMENTS[event.status] ?? null;
     // Moves that met in the air: steam while water holds fire and when it bursts, fire where leaves burn.
-    case "REACTION": return event.kind === "LEAF_BURN" ? (event.whole ? "boom" : "burn") : "steam";
+    // Ice hisses when the flame touches it and splashes when it is water; lightning in a jet crackles once, at its end.
+    case "REACTION":
+      if (event.kind === "LEAF_BURN") return event.whole ? "boom" : "burn";
+      if (event.kind === "NUMB") return "paralyze";
+      if (event.kind === "CONDUCT") return null;
+      if (event.kind === "SHATTER") return "wallbreak";
+      if (event.kind === "GROUNDED") return event.held ? null : event.basic ? "paralyze" : "shock"; // it cracks into the stone
+      return event.melt && event.kind !== "DUEL_START" ? "splash" : "steam";
     case "CLASH": return event.kind === "STEAM_CLASH" ? "steam" : "clash";
     case "STATUS_REACT": case "SURFACE_REACT": case "WALL_REACT": case "ZONE_TRANSFORM": return REACTIONS[event.kind] ?? "steam";
     default: return EVENTS[event?.type] ?? null;

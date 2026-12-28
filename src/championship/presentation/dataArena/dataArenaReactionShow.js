@@ -1,7 +1,8 @@
 // How moves that meet are seen (rules: modes/dataArena/dataArenaReactions.js, Owner 2026-12-29). Water against fire boils
 // where they meet and the steam rises from there until one of them has won the ground; what burns catches fire in the air,
-// turns black and falls as ash. Drawing only, from parts every match has loaded (shared-ink) and from those of the moves that
-// met. No words: the picture has to say it. `live(seconds, draw(h, t, dt, g))` adds one drawing. `still`: less motion.
+// turns black and falls as ash; ice in a flame drips away into a puddle; lightning jumps along a jet of water to whoever
+// holds it, who stands there twitching; a pillar of stone takes lightning and leads it down into the floor, and flies apart before a cannon of light. Drawing only, from parts every match has loaded (shared-ink) and from those of the moves that
+// met. No words: the picture has to say it. `live(seconds, draw(h, t, dt, g), front)` adds one drawing, `front` over all others. `still`: less motion.
 const TAU = Math.PI * 2, PACK = "shared-ink";
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const mix = (a, b, k) => a + (b - a) * k;
@@ -9,7 +10,9 @@ const STEAM = [0xffffff, 0xe6f1f7, 0xf6fbff, 0xd2e2ec];
 const FIRE = [0xffe08a, 0xff9a3c, 0xff6a2a];
 /** While two streams hold each other a move's own picture runs on the spot. hold: the second of its script it does not pass
  *  meanwhile. letGo: where it goes on when it has lost, its own way of running dry. A held flame (none here) ends with its beam. */
-export const STREAM_CLOCK = Object.freeze({ "pb-138": { hold: 0.74, letGo: 1.1 }, "pb-139": { hold: 0.68, letGo: 0.7 }, "pb-241": { hold: 0.5, letGo: 0.53 }, "pb-309": { hold: 0.58, letGo: 0.6 }, "pb-066": { hold: 0.42, letGo: 0.5 } });
+export const STREAM_CLOCK = Object.freeze({ "pb-138": { hold: 0.74, letGo: 1.1 }, "pb-139": { hold: 0.68, letGo: 0.7 }, "pb-241": { hold: 0.5, letGo: 0.53 }, "pb-309": { hold: 0.58, letGo: 0.6 }, "pb-066": { hold: 0.42, letGo: 0.5 }, "pb-113": { hold: 0.6, letGo: 0.64 } });
+/** Sheets a move needs only when it meets another one: the lightning that runs along a jet of water or down a stone. */
+export const MEETING_PACKS = Object.freeze({ "pb-317": Object.freeze(["kit-bolt"]), "pb-055": Object.freeze(["kit-bolt"]), "pb-252": Object.freeze(["kit-bolt"]) });
 /** The clock of one drawing whose move has met another. `now`: "held" while they push, "over" when it lost, "burnt" when it is ash. */
 export function meetClock(h, now, { hold, letGo = null }) {
   if (now === "held") {
@@ -48,6 +51,26 @@ export function createReactionShow(live, { still = false } = {}) {
   // Flakes of ash: each its own size and way, rocking as they come down.
   const ash = (g, x, y, w, i, wide) => g.part?.(PACK, i % 2 ? "chip-b" : "chip-c", (w * 1.4 + i * 0.2) % 1, x + (spread(i, 3) - 0.5) * wide + Math.sin(w * 7 + i * 2) * 7, y - 16 * spread(i, 5) + (18 + 22 * spread(i, 2)) * w * w,
     { scale: 0.4 + 0.5 * spread(i, 4), rotation: i + w * 3, tint: i % 2 ? 0x4a4240 : 0x2b2627, alpha: 1 - w * 0.7 });
+  // A drop of melted ice: it falls from where the ice was, and leaves a wet dot on the floor.
+  const drip = (g, d, age) => {
+    const fall = age / d.fall;
+    if (fall < 1) g.part?.(PACK, "mote", 0.3, d.x + d.vx * age, mix(d.y, d.floor, fall * fall), { scaleX: d.size * 1.1, scaleY: d.size * (1.3 + 0.7 * fall), tint: 0xb4ecff });
+    else if (age < d.fall + 0.42) { const q = (age - d.fall) / 0.42; g.part?.(PACK, "pool-s", 0.2 + q * 0.6, d.x + d.vx * d.fall, d.floor, { scale: 0.32 + 0.2 * q, tint: 0x8fdcff, alpha: 1 - q ** 2, layer: "under" }); }
+  };
+  const puddle = (g, x, floor, size, alpha, age) => alpha > 0 && g.part?.(PACK, "pool-s", (age * 1.2) % 1, x, floor, { scale: size, layer: "under", alpha: 0.72 * alpha, tint: 0x5cc4ee });
+  // A splinter of ice, `gone` of it turned to water: it grows thinner and bluer.
+  const icicle = (g, x, y, angle, size, gone, i = 0) => gone < 1 && g.part?.(PACK, "ice", (i * 0.25) % 1, x, y, { rotation: angle, scaleX: size * (1 - 0.35 * gone), scaleY: size * (1.15 - 0.75 * gone), tint: gone < 0.35 ? 0xffffff : gone < 0.7 ? 0xb8ecff : 0x7fd2f4 });
+  // Lightning between two points, in short legs that lie differently every other frame.
+  const GOLD = 0xffd84a;
+  function lightning(g, a, b, beat, size = 1, sway = 9) {
+    const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy); if (length < 6) return;
+    const legs = Math.max(1, Math.round(length / 58)), nx = -dy / length, ny = dx / length;
+    const at = (i) => { const off = i === 0 || i === legs ? 0 : (spread(i + beat * 3, 5) - 0.5) * 2 * sway; return { x: a.x + dx * i / legs + nx * off, y: a.y + dy * i / legs + ny * off }; };
+    for (let i = 0; i < legs; i++) {
+      const p = at(i), q = at(i + 1), o = { rotation: Math.atan2(q.y - p.y, q.x - p.x), scaleX: Math.hypot(q.x - p.x, q.y - p.y) / 46, scaleY: size * ((i + beat) % 2 ? -1 : 1) }, t = spread(i * 3 + beat, 7);
+      g.part?.("kit-bolt", "bolt-loop", t, p.x, p.y, { ...o, tint: GOLD }); g.part?.("kit-bolt", "bolt-loop-shine", t, p.x, p.y, o);
+    }
+  }
   const burning = new Map(); // action -> the leaves of one volley, drawn by one drawing
 
   /** One leaf or petal: it is carried a little way into the heat, held up by it, and comes down as ash. */
@@ -115,9 +138,59 @@ export function createReactionShow(live, { still = false } = {}) {
     });
   }
 
+  /** Ice and fire hold each other: splinters grow at the fire and drip away, the drops fall where the ice has been. */
+  function meltDuel({ head }) {
+    const drips = [], puffs = []; let born = 0, next = 0, last = null, wet = 0;
+    live(6, (h, t, dt, g) => {
+      const at = head(), age = h.age;
+      if (at) last = at;
+      if (!last || (!at && !drips.length)) { h.age = h.life; return; }
+      while (at && age >= next) {
+        const i = born++; next += still ? 0.1 : 0.035;
+        drips.push({ at: age, x: at.x + (spread(i) - 0.5) * 34 - at.ax * 10, y: at.y + 4 + spread(i, 2) * 8, floor: at.floor + (spread(i, 3) - 0.5) * 12, vx: (spread(i, 4) - 0.5) * 34, fall: 0.2 + 0.1 * spread(i, 5), size: 1.5 + 0.7 * spread(i, 2) });
+        if (i % 4 === 0) puffs.push({ i: i / 4, at: age, x: at.x + (spread(i) - 0.5) * 26, y: at.y - 10 });
+      }
+      while (drips.length && age - drips[0].at > 0.75) drips.shift();
+      while (puffs.length && age - puffs[0].at > 0.62) puffs.shift();
+      for (const d of drips) drip(g, d, age - d.at);
+      for (const p of puffs) billow(g, p.x, p.y, (age - p.at) / 0.62, 0.5, p.i, { rise: 46, drift: (p.i % 2 ? 1 : -1) * 14, alpha: 0.85 });
+      if (!at) return;
+      wet = Math.min(1, wet + dt * 1.6);
+      puddle(g, at.x, at.floor, 0.5 + 0.55 * wet, wet, age);
+      const shake = still ? 0 : 1, x = at.x + Math.sin(age * 67) * 1.6 * shake, y = at.y + Math.sin(age * 49) * 1.3 * shake, a = Math.atan2(at.ay, at.ax), beat = age * 7;
+      if (age < 0.1) g.part?.(PACK, "flash-l", age / 0.1, x, y, { scale: still ? 0.55 : 0.75, tint: 0xf4fbff });
+      for (let i = 0; i < (still ? 1 : 3); i++) g.part?.(PACK, "flame", (beat + i * 0.31) % 1, x + at.ax * 12, y + at.ay * 12, { rotation: a + Math.PI + (i - 1) * 0.72 + 0.16 * Math.sin(age * 23 + i * 2), scaleX: 1 + 0.2 * Math.sin(beat * 3 + i), scaleY: 1.4 });
+      // Each splinter shoots out at the fire, stands, and is eaten back from its tip.
+      for (let i = 0; i < 5; i++) {
+        const q = (age * 2.1 + i * 0.381) % 1, out = clamp(q / 0.16), way = a + (i - 2) * 0.36 + 0.06 * Math.sin(age * 31 + i), size = (0.5 + 0.22 * (i % 2)) * out;
+        icicle(g, x - at.ax * 20 + Math.cos(way) * 20 * out, y - at.ay * 20 + Math.sin(way) * 20 * out, way, size, clamp((q - 0.3) / 0.68), i);
+      }
+      g.part?.(PACK, "burst", 0.12 + 0.2 * (beat % 1), x, y, { scale: 0.42 + 0.1 * Math.sin(age * 47), rotation: beat * 0.7, tint: 0xffffff });
+      if (still) return;
+      for (let i = 0; i < 4; i++) { const q = (age * 2.4 + spread(i)) % 1, way = a + (spread(i, 3) - 0.5) * 2, far = 10 + 40 * q; ember(g, x + Math.cos(way) * far, y + Math.sin(way) * far * 0.8 - 26 * q, q, i, 1.9); }
+    });
+  }
+  /** The ice has lost, both are spent, or (its foe is down) it stands. */
+  function meltOver({ x, y, floor, ax, ay, winner }) {
+    const a = Math.atan2(ay, ax), even = !winner, held = winner === "water", drops = still ? 6 : even ? 16 : 13;
+    const drips = Array.from({ length: drops }, (_, i) => ({ x: x - ax * 8, y, floor: floor + (spread(i, 3) - 0.5) * 26, vx: (spread(i, 2) - 0.5) * 300, fall: 0.24 + 0.16 * spread(i, 5), size: 1.6 + 0.9 * spread(i, 4) }));
+    live(still ? 1.1 : 1.5, (h, t, dt, g) => {
+      const age = h.age;
+      if (!held) puddle(g, x, floor, 1.15 * clamp(age / 0.2) ** 0.5, clamp((h.life - age) / 0.5), age); else g.part?.(PACK, "frost", clamp(age / 0.2, 0, 0.99), x, floor, { scale: 1.2, layer: "under", alpha: clamp((h.life - age) / 0.5) });
+      if (age < 0.12) g.part?.(PACK, "flash-l", age / 0.12, x, y, { scale: even ? 1 : 0.8, tint: 0xf4fbff });
+      if (age < 0.5) g.part?.("glacier", "ice-shards", age / 0.5, x, y, { scale: 2.1, rotation: a, tint: 0xcdf3ff });
+      if (!held) for (const d of drips) drip(g, d, age);
+      for (let i = 0; i < (still ? 2 : even ? 7 : 4); i++) billow(g, x + (i - (even ? 3 : 1.5)) * 15, y - 8 - (i % 3) * 7, (age - i * 0.03) / (0.7 + 0.2 * spread(i)), even ? 0.72 : 0.55, i, { rise: 50 + 26 * spread(i), drift: (i - (even ? 3 : 1.5)) * 8, alpha: 0.9 });
+      // The last splinters come down and are water before they lie still.
+      for (let i = 0; i < 3; i++) { const q = age / (0.34 + 0.1 * spread(i)); if (q < 1) icicle(g, x + (i - 1) * 34 * q, y - 26 * Math.sin(q * Math.PI * 0.7) + (floor - y) * q * q, a + i + q * 4, 0.6, q, i); }
+      if (even && !still) for (let i = 0; i < 3; i++) { const w = (age - 0.05 - i * 0.07) / 0.7; if (w > 0 && w < 1) g.part?.(PACK, "puff-m", 0.2 + w * 0.79, x + ax * 30 + (i - 1) * 13, y - 10 - 44 * w, { scale: 1.2, tint: 0x8d8581, alpha: 0.9 * (1 - w ** 3) }); } // and the flame is out
+    });
+  }
+
   return Object.freeze({
     /** Two streams hold each other. `head()` -> { x, y, floor, ax, ay (from the water to the fire), push } while they do, then null. */
-    duel({ head }) {
+    duel({ head, melt = false }) {
+      if (melt) return meltDuel({ head });
       const puffs = [], every = still ? 0.16 : 0.05; let born = 0, next = 0, last = null;
       live(6, (h, t, dt, g) => {
         const at = head();
@@ -149,7 +222,8 @@ export function createReactionShow(live, { still = false } = {}) {
       });
     },
     /** The push is over: the cloud bursts where it ended and hangs there about twice as long as the push itself. */
-    over({ x, y, floor, ax, ay, winner }) {
+    over({ x, y, floor, ax, ay, winner, melt = false }) {
+      if (melt) return meltOver({ x, y, floor, ax, ay, winner });
       const dir = winner === "fire" ? -1 : 1, a = Math.atan2(ay * dir, ax * dir), even = !winner;
       live(still ? 1.3 : 2.1, (h, t, dt, g) => {
         const age = h.age, wetFloor = winner !== "fire", mark = clamp((age - 0.1) / 0.18) * clamp((h.life - age) / 0.5);
@@ -176,6 +250,94 @@ export function createReactionShow(live, { still = false } = {}) {
         if (t < 0.12) g.part?.(PACK, "flash-m", t / 0.12, x, y, { scale: 0.8 * size, tint: 0xf4fbff });
         for (let i = 0; i < (still ? 2 : 5); i++) billow(g, x + (i - 2) * 11 * size, y - (i % 2) * 7, h.age / (0.52 + 0.06 * i), 0.55 * size, i, { rise: 34 + 9 * i, drift: (i - 2) * 10 });
       });
+    },
+    /** A thrown icicle in a flame, or a fireball against ice: it is water before it gets there. */
+    melt({ x, y, floor, size = 1, angle = 0 }) {
+      const drips = Array.from({ length: still ? 3 : Math.round(8 * size) }, (_, i) => ({ x: x + (spread(i) - 0.5) * 16, y, floor: floor + (spread(i, 3) - 0.5) * 16, vx: (spread(i, 2) - 0.5) * 130, fall: 0.2 + 0.14 * spread(i, 5), size: 1.4 + 0.8 * spread(i, 4) }));
+      live(0.95, (h, t, dt, g) => {
+        const age = h.age, q = age / 0.3;
+        if (age < 0.09) g.part?.(PACK, "flash-m", age / 0.09, x, y, { scale: 0.7 * size, tint: 0xf4fbff });
+        if (q < 1) icicle(g, x + Math.cos(angle) * 10 * q, y + 10 * q * q, angle + 0.5 * q, 0.85 * size, q);
+        for (const d of drips) drip(g, d, age);
+        puddle(g, x, floor, 0.6 * size * clamp((age - 0.16) / 0.2), clamp((0.95 - age) / 0.35), age);
+        for (let i = 0; i < (still ? 1 : 3); i++) billow(g, x + (i - 1) * 10 * size, y - 4 - (i % 2) * 6, (age - 0.03 * i) / 0.5, 0.42 * size, i, { rise: 34 + 8 * i, drift: (i - 1) * 9 });
+      });
+    },
+    /** Lightning has touched a jet of water: it is at the other end in a few jumps. `to()` -> the mouth of the jet, or null. */
+    conduct({ x, y, to, seconds }) {
+      let end = null;
+      live(seconds + 0.2, (h, t, dt, g) => {
+        const age = h.age; end = to() ?? end; if (!end) return;
+        const k = clamp(age / seconds), jump = Math.ceil(k * 4) / 4, beat = Math.floor(age * 30), from = { x, y }, front = { x: mix(x, end.x, jump), y: mix(y, end.y, jump) };
+        if (age < 0.1) g.part?.(PACK, "flash-m", age / 0.1, x, y, { scale: 0.95, tint: 0xfff3b0 });
+        const after = (age - seconds) / 0.2;
+        // Two strands wind along the water, and the one they have reached stays lit.
+        if (after < 0) for (const [turn, size] of still ? [[0, 1.2]] : [[0, 1.5], [7, 1]]) lightning(g, from, front, beat + turn, size, 15); else if (still ? after < 0.5 : beat % 2 === 0) lightning(g, { x: mix(x, end.x, after * 0.6), y: mix(y, end.y, after * 0.6) }, end, beat, 1.1 * (1 - after * 0.6), 15);
+        if (still) return;
+        const length = Math.hypot(end.x - x, end.y - y) || 1, nx = -(end.y - y) / length, ny = (end.x - x) / length;
+        for (let i = 0; i < 7; i++) {
+          const place = (i + 0.5) / 7; if (place > jump) continue;
+          const q = (age * 4.5 + spread(i)) % 1, side = (i % 2 ? 1 : -1) * (10 + 26 * q);
+          g.part?.(PACK, "spark", q, mix(x, end.x, place) + nx * side, mix(y, end.y, place) + ny * side, { scale: 2, rotation: Math.atan2(ny * side, nx * side), tint: i % 2 ? GOLD : 0xffffff });
+        }
+      }, true);
+    },
+    /** Whoever held the jet is numbed: lightning crawls over the body for a moment. `follow()` -> { x, y, footY } or null. */
+    numb({ follow, seconds }) {
+      const time = seconds + 0.2;
+      live(time, (h, t, dt, g) => {
+        const at = follow(); if (!at) { h.age = h.life; return; }
+        const age = h.age, beat = Math.floor(age * 24), fade = clamp((time - age) / 0.12), foot = at.footY ?? at.y + 34;
+        if (age < 0.3) g.part?.("arc-contact", "contact-splinters", age / 0.3, at.x, at.y, { scale: 1.9 });
+        for (let i = 0; i < (still ? 1 : 2); i++) {
+          const o = { scaleX: 0.62 - i * 0.14, scaleY: 0.5, alpha: fade }, y = mix(foot - 4, at.y - 20, i), p = (age * 2.4 + i * 0.4) % 1;
+          g.part?.("kit-bolt", "spark-ring-loop", p, at.x, y, { ...o, tint: GOLD }); g.part?.("kit-bolt", "spark-ring-loop-shine", p, at.x, y, o);
+        }
+        for (let i = 0; i < (still ? 1 : 3); i++) {
+          const a = (beat * 0.37 + i / 3) * TAU, b = a + 1.9; if ((beat + i) % 3 === 2) continue;
+          lightning(g, { x: at.x + Math.cos(a) * 24, y: at.y + Math.sin(a) * 28 }, { x: at.x + Math.cos(b) * 22, y: at.y + Math.sin(b) * 26 }, beat + i, 0.5 * fade, 4);
+        }
+      }, true);
+    },
+    /** Lightning struck a standing stone. `from()` -> the body it came from, when it was there at once. held: a beam goes on striking it. */
+    grounded({ x, y, floor, angle, from = null, basic = false, held = false }) {
+      const time = held ? 0.28 : basic ? 0.3 : 0.5, c = Math.cos(angle), s = Math.sin(angle), size = basic ? 0.6 : 1, foot = { x: x + c * 10, y: floor + 12 };
+      live(time, (h, t, dt, g) => {
+        const age = h.age, beat = Math.floor(age * 30), last = clamp((time - age) / 0.12);
+        if (!basic) g.part?.(PACK, "scorch", clamp(age * 4, 0, 0.999), foot.x, foot.y, { scale: 1.1, layer: "under", alpha: last });
+        if (age < 0.12) { g.part?.(PACK, "flash-m", age / 0.12, x, y, { scale: (still ? 0.7 : 1.15) * size, tint: 0xfff3b0 }); g.part?.(PACK, "burst", age / 0.12 * 0.5, x, y, { scale: 0.8 * size, rotation: angle, tint: GOLD }); }
+        const start = age < 0.16 ? from?.() : null; if (start) lightning(g, start, { x, y }, beat, 1.4, 13);
+        if (!(still && beat % 2)) {
+          // Down the face of the stones, then out over the floor in front of them in short legs.
+          for (const side of basic || still ? [0] : [-1, 1]) lightning(g, { x, y: y + side * 4 }, { x: foot.x + side * 15, y: foot.y }, beat + (side + 1) * 5, 1.35 * size, 9);
+          const out = clamp((age - 0.03) / 0.07), arms = basic ? 2 : still ? 3 : 5;
+          for (let i = 0; i < arms; i++) { if ((beat + i) % 4 === 3) continue; const a = Math.PI * (i + 0.5) / arms + (spread(i + beat) - 0.5) * 0.4, far = (44 + 30 * spread(i, 3)) * out * size; lightning(g, foot, { x: foot.x + Math.cos(a) * far, y: foot.y + Math.sin(a) * far * 0.42 }, beat + i * 5, (0.7 + 0.35 * last) * size, 6); }
+        }
+        if (still) return;
+        for (let i = 0; i < (basic ? 3 : 7); i++) {
+          const q = age / (0.34 + 0.12 * spread(i)); if (q >= 1) continue;
+          const way = angle + Math.PI + (spread(i, 3) - 0.5) * 2.4, far = (22 + 44 * spread(i, 2)) * (1 - (1 - q) ** 2) * size;
+          g.part?.(PACK, i % 2 ? "chip-b" : "chip-c", q, x + Math.cos(way) * far, y + Math.sin(way) * far * 0.7 - 34 * q + 66 * q * q, { scale: 1.7 * size, rotation: i + q * 7, tint: 0xcaa273 });
+        }
+      }, true);
+    },
+    /** A cannon of light met a row of stone. Every stone in `stones` snaps: its top is thrown along with the light, its foot sinks. */
+    shatter({ x, y, floor, angle, stones }) {
+      const c = Math.cos(angle), s = Math.sin(angle), first = stones.map(([sx, sy]) => Math.max(0, (sx - x) * c + (sy - floor) * s) / 1500); // the light needs a moment from one to the next
+      live(0.95, (h, t, dt, g) => {
+        const age = h.age;
+        stones.forEach(([sx, sy], i) => {
+          const q = (age - first[i]) / 0.62; if (q < 0) return void g.part?.(PACK, "spire-s", 0, sx, sy + 4, { scaleX: 1.3, scaleY: 1.9, tint: 0xffe6bc });
+          if (q >= 1) return;
+          const sway = spread(i, 3) - 0.5, far = (70 + 60 * spread(i)) * (1 - (1 - q) ** 2), up = 92 * q - 150 * q * q + 30, out = 1 - clamp((q - 0.75) / 0.25);
+          if (q < 0.5) g.part?.(PACK, "spire-s", 0, sx, sy + 4, { scaleX: 1.3, scaleY: 0.6 * (1 - q * 2), tint: 0xd6b48c });
+          g.part?.(PACK, "spire-s", 0, sx + c * far - s * sway * 40, sy + s * far * 0.8 + c * sway * 30 - up, { scaleX: 1.15, scaleY: 1.05, rotation: (c < 0 ? -1 : 1) * (0.5 + q * (5 + 3 * sway)), tint: 0xffe6bc, alpha: out });
+          g.part?.(PACK, i % 2 ? "puff-m" : "puff-m-b", 0.12 + q * 0.87, sx + c * 18 * q, sy - 14 - 26 * q, { scale: 1.5, tint: 0xd9c6a4, alpha: 0.7 * (1 - q) });
+          for (let k = 0; k < (still ? 1 : 2); k++) { const way = angle + (spread(i * 3 + k) - 0.5) * 2.2, fly = (46 + 70 * spread(k + i, 2)) * (1 - (1 - q) ** 2); g.part?.(PACK, k % 2 ? "chip-b" : "chip-c", q, sx + Math.cos(way) * fly, sy - 26 + Math.sin(way) * fly * 0.7 - 56 * q + 96 * q * q, { scale: 2, rotation: k + q * 9, tint: k ? 0xcaa273 : 0x9a7a55, alpha: out }); }
+        });
+        if (age < 0.12) { g.part?.(PACK, "flash-l", age / 0.12, x, y, { scale: still ? 0.7 : 1.15, tint: 0xfffbe8 }); if (!still) g.part?.(PACK, "burst", age / 0.12 * 0.6, x, y, { scale: 1.3, rotation: angle }); }
+        if (age < 0.4) g.part?.(PACK, "crack", clamp(age * 6, 0, 0.99), x, floor + 6, { scale: 1.2, layer: "under", alpha: clamp((0.4 - age) * 6) });
+      }, true);
     },
     burn({ leaf: kind, whole, x, y, floor, vx, vy, actionId, burstIndex = 0, moveId }) {
       const v = Math.hypot(vx, vy) || 1, dx = vx / v, dy = vy / v;

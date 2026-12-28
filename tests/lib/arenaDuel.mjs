@@ -50,7 +50,7 @@ export async function arenaDuel({ seed = 5, teams = DUEL_TEAMS, lagMs = 60, cont
       const wait = me.sync.waitingFor();
       if (wait) { me.waits[wait] = (me.waits[wait] ?? 0) + 1; continue; }
       me.sync.before(); me.sim.step(inputs[me.i]); me.sync.after();
-      me.events.push(...me.sim.drainEvents());
+      for (const event of me.sim.drainEvents()) me.events.push({ ...event, wall: clock / 1000 }); // `t` is each device's own fight clock; `wall` is common to both
     }
   }
   /** Lets the made-up clock run until a promise of the link is answered. */

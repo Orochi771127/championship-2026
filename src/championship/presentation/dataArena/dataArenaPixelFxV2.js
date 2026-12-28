@@ -473,7 +473,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   function addHero(h) {
     if (reducedMotion && heroEffects.length >= 6) return;
     if (heroEffects.length >= MAX_HEROES) heroEffects.splice(Math.max(0, heroEffects.findIndex(old => !old.keep)), 1); // the oldest goes, but not a decoy that still stands
-    heroEffects.push({ pixel: pixelMove,
+    heroEffects[h.front ? 'unshift' : 'push']({ pixel: pixelMove, // painted from the last to the first: `front` lies over all the others
       age: 0,
       detonated: false,
       seed: rand() * 100,
@@ -528,7 +528,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // The four beats of a beam round the move's own picture; left out when the player asked for less motion.
   const switchShow = createSwitchShow((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true}), { still: reducedMotion });
   // Moves that meet: steam where water holds fire, leaves that burn (dataArenaReactionShow.js).
-  const reactionShow = createReactionShow((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true}), { still: reducedMotion });
+  const reactionShow = createReactionShow((life,draw,front=false) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true,front}), { still: reducedMotion });
   const beamDress = reducedMotion ? {} : createBeamDress((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}));
   // What a move's name promises, drawn large, in place of the same phases of its older script.
   const readableEffects = createReadableEffects((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}), undefined, reducedMotion), readableMerged = new Map();

@@ -180,7 +180,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   /** The kit moves this fighter is willing to use (任性: only its favourites). */
   const personaMoves = (body) => { const ids = kitMoveIds(body), n = personaOf(body).favourite; return n > 0 ? ids.slice(0, n) : ids; };
   /** canCast, plus 悠閒 keeping a share of its TP back for anything but the ultimate. */
-  const personaCanCast = (body, id) => canCast(body, id) && !reactions?.wasted(body === player ? state.rivals[0] : player, id) && (id === body.kit?.ultimate
+  const personaCanCast = (body, id) => canCast(body, id) && !reactions?.wasted(body, body === player ? state.rivals[0] : player, id) && (id === body.kit?.ultimate
     || (body.energy ?? 0) - (moveFor(id)?.energy ?? 0) >= personaOf(body).tpFloor * DATA_ARENA_RELAY.tpMax);
   /** 冷靜: a foe that has just committed to a move or a dash is answered at once. */
   const foeCommitted = (foe) => Boolean(foe && (foe.cast || foe.lunge || (foe.dashTimer ?? 0) > 0));
@@ -2301,6 +2301,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const armour = pbRules && !bossFight && !ultimate && !linking && !secondSlash && castWindup >= ARMOUR.windup - 1e-6 && chargeDamage(move) >= ARMOUR.damage;
     caster.cast = { hurtBeforeCast, armour, actionId: nextActionId++, moveId, move, t: 0, windup: castWindup, secondSlash, angle, aimX: targetX, aimY: targetY, ultimate };
     if (caster === player && remote) remote.casts.note(0, caster.cast.actionId);
+    reactions?.begun(caster, moveId, caster.cast.actionId);
     if (caster === player && remote) tell('c', moveId, Math.round(targetX), Math.round(targetY), (ultimate ? 1 : 0) | (fromSleepTalk ? 2 : 0) | (linking ? 4 : 0) | (move.gold ? 8 : 0),
       Math.round(castWindup * 1000) / 1000, Math.round(caster.x), Math.round(caster.y), move.cutLevel ?? 0, ...(secondSlash ? [secondSlash.dx, secondSlash.dy] : []));
     // Online the caster's next report already carries its new HP: what it gained is told from what it had as it began.
@@ -2725,6 +2726,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (!target || target.hp <= 0 || target.recall ||
           distance(caster.x, caster.y, target.x, target.y) > move.range + target.radius ||
           !hasSight(caster.x, caster.y, target.x, target.y)) return;
+      if (reactions?.shielded(caster, target, {moveId, actionId})) return;
       const direction = Math.atan2(target.y - caster.y, target.x - caster.x);
       strikeMove({moveId, actionId}, caster.id, direction, target, move.damage * damageScale, 'LANCE', null,
         target.x, target.y, arenaElement, attackElement, false, {moveId, move, actionId});
@@ -2736,6 +2738,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (target.hp <= 0 || !hasSight(caster.x, caster.y, target.x, target.y)) continue;
         const reach = target === locked ? move.range : move.radius;
         if (distance(caster.x, caster.y, target.x, target.y) > reach + target.radius) continue;
+        if (reactions?.shielded(caster, target, {moveId, actionId})) continue;
         if (target === player && player.dashGrace > 0) { perfectDodge(caster.x, caster.y); continue; }
         const direction = Math.atan2(target.y - caster.y, target.x - caster.x);
         strikeMove({moveId, actionId}, caster.id, direction, target, move.damage * damageScale, 'NOVA', null,
@@ -3194,6 +3197,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           zone.pulseIndex = 0;
           zone.damage *= 1 - move.secondPulse.share;
         }
+        reactions?.placed({ ...zone, angle }, caster);
         emit({ type: "ZONE_PLACED", moveId, team: caster.team, x: zone.x, y: zone.y, radius: move.radius, delay: move.delay });
         break;
       }
@@ -4393,6 +4397,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
   function updateZones() {
     for (const zone of state.zones) {
+      if (zone.held) continue; // the ray it belongs to pushes at a flame (dataArenaReactions.js)
       zone.t += DT;
       if (zone.move?.nightWell || zone.move?.dreamSiphon || zone.move?.crownCrush) {
         advanceMindZone(zone);
@@ -5216,6 +5221,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
   // Distance along the beam to the first cover in its way.
   function beamCoverLimit(o, beam, len) {
+    len = reactions?.stoneLimit(o, beam, len) ?? len;
     if (hasSight(o.x, o.y, o.x + beam.dirX * len, o.y + beam.dirY * len)) return len;
     let lo = 0, hi = len;
     for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (hasSight(o.x, o.y, o.x + beam.dirX * mid, o.y + beam.dirY * mid)) lo = mid; else hi = mid; }
@@ -5268,7 +5274,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const live = state.beams.filter((b) => !b.dead);
     for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
       const a = live[i], b = live[j];
-      if (a.team === b.team || a.clash || b.clash || a.duel || b.duel || a.dirX * b.dirX + a.dirY * b.dirY > -0.3) continue;
+      if (a.team === b.team || a.clash || b.clash || a.duel || b.duel || reactions?.melts(a, b) || a.dirX * b.dirX + a.dirY * b.dirY > -0.3) continue;
       const aTip = { x: a.o.x + a.dirX * a.len, y: a.o.y + a.dirY * a.len }, bTip = { x: b.o.x + b.dirX * b.len, y: b.o.y + b.dirY * b.len };
       const reach = (a.width + b.width) / 2;
       const meet = pointSegmentDistance(aTip.x, aTip.y, b.o.x, b.o.y, bTip.x, bTip.y) <= reach
@@ -5331,10 +5337,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const a = shots[i];
       for (let j = i + 1; j < shots.length && !a.dead; j++) {
         const b = shots[j];
-        if (b.dead || a.owner === b.owner || reactions?.waiting(a) || reactions?.waiting(b) || (reactions?.gapOf(a, b) ?? distance(a.x, a.y, b.x, b.y)) > a.radius + b.radius) continue;
+        if (b.dead || a.owner === b.owner || reactions?.waiting(a) || reactions?.waiting(b) || reactions?.apart(a, b) || (reactions?.gapOf(a, b) ?? distance(a.x, a.y, b.x, b.y)) > a.radius + b.radius) continue;
         const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
         const douses = (p, q) => ['water', 'frost'].includes(p.arenaElement) && q.arenaElement === 'fire';
-        if (douses(a, b) || douses(b, a)) { a.dead = b.dead = true; chain('STEAM', x, y); emit({ type: 'CANCEL', rule: 'STEAM_CLASH', x, y }); emit({ type: 'CLASH', kind: 'STEAM_CLASH', x, y }); continue; }
+        if (douses(a, b) || douses(b, a)) { a.dead = b.dead = true; chain('STEAM', x, y); emit({ type: 'CANCEL', rule: 'STEAM_CLASH', x, y, melt: [a, b].some((p) => p.arenaElement === 'frost') }); emit({ type: 'CLASH', kind: 'STEAM_CLASH', x, y }); continue; }
         const wave = (p) => p.moveType === 'WAVE';
         if (wave(a) !== wave(b)) { (wave(a) ? b : a).dead = true; emit({ type: 'CANCEL', rule: 'WAVE_SWALLOWS_SHOT', x, y }); emit({ type: 'CLASH', kind: 'WAVE_CLASH', x, y }); continue; }
         const weight = (p) => p.radius * 4 + p.damage / (p.powerShare ?? 1); // the rule for power moves lowers what a shot does to a fighter, not its weight in the air

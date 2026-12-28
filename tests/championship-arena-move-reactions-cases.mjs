@@ -3,37 +3,15 @@ import test from "node:test";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
-import { FIRE_STREAM, LEAVES, STREAM_DUEL, WATER_STREAM, movePower, segmentGap, streamDuelAt, streamDuelResult, sweptGap } from "../src/championship/modes/dataArena/dataArenaReactions.js";
+import { FIRE_STREAM, ICE_STREAM, LEAVES, STREAM_DUEL, WATER_STREAM, WAYS, movePower, segmentGap, streamDuelAt, streamDuelResult, sweptGap } from "../src/championship/modes/dataArena/dataArenaReactions.js";
 import { ARENA_NET_VERSION, createCastLedger } from "../src/championship/modes/dataArena/dataArenaRemote.js";
 import { campaignMechanic, campaignRivals } from "../src/championship/contracts/productCampaign.js";
 import { NO_INK, STREAM_CLOCK, burnTint, createReactionShow, meetClock } from "../src/championship/presentation/dataArena/dataArenaReactionShow.js";
 import { fightSoundOf } from "../src/championship/presentation/dataArena/dataArenaFightSounds.js";
 import { arenaDuel } from "./lib/arenaDuel.mjs";
+import { meet } from "./lib/arenaMeeting.mjs";
 import { createMoveActEffects } from "../src/championship/presentation/dataArena/dataArenaMoveActs.js";
 import { moveShow } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
-
-/** Two fighters on open floor cast at each other; `late`: how many steps the second one waits. */
-function meet({ mine, theirs, gap = 210, angle = 0, late = 0, by = "player", frames = 240, setup = null, at = [600, 480] }) {
-  const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard",
-    controlMode: "MANUAL", seed: 5, relayRules: "pb", relayRivalDraft: false });
-  for (let i = 0; i < 200; i++) sim.step({});
-  const st = sim.getState(), P = st.player, R = st.rivals[0]; st.reviewPuppetRivals = true;
-  for (const b of [P, R]) Object.assign(b, { vx: 0, vy: 0, kbx: 0, kby: 0, cast: null, lunge: null, recovery: 0, followThrough: 0, playOut: 0, cooldowns: {}, energy: 100,
-    invulnerable: 0, hitstun: 0, guardTimer: 0, tagShield: 0, ccImmune: 0, maxHp: 9000, hp: 9000 });
-  const c = Math.cos(angle) * gap / 2, s = Math.sin(angle) * gap / 2;
-  P.x = at[0] - c; P.y = at[1] - s; R.x = at[0] + c; R.y = at[1] + s; sim.drainEvents();
-  const [me, foe] = by === "player" ? [P, R] : [R, P], events = [], heads = [];
-  for (let f = 0; f < frames; f++) {
-    if (f === Math.max(0, -late)) assert.ok(sim.internals.beginCast(me, mine, foe.x, foe.y), mine);
-    if (f === Math.max(0, late)) assert.ok(sim.internals.beginCast(foe, theirs, me.x, me.y), theirs);
-    setup?.(f, { sim, st, me, foe });
-    sim.step({});
-    if (st.duel) heads.push({ f, s: st.duel.s, x: st.duel.x, y: st.duel.y, phase: st.duel.phase });
-    for (const e of sim.drainEvents()) events.push({ ...e, f });
-  }
-  const took = (body) => events.filter((e) => e.type === (body === P ? "PLAYER_HIT" : "RIVAL_HIT"));
-  return { events, heads, st, me, foe, mineTook: took(me), theirsTook: took(foe), of: (kind) => events.filter((e) => e.type === "REACTION" && e.kind === kind) };
-}
 
 test("the winner follows from the two moves, the same whichever device asks", () => {
   for (const water of Object.keys(WATER_STREAM)) for (const fire of Object.keys(FIRE_STREAM)) {
@@ -101,16 +79,18 @@ test("a stream whose caster goes down, sleeps or is thrown lets the other throug
   assert.equal(r.me.playOut, 0); assert.equal(r.foe.playOut, 0);
 });
 
+/** The ways a move is shown in that go straight across, or [null] when it has only one. */
+const straight = (id) => (WAYS[id] ? Object.keys(WAYS[id]).filter((way) => WAYS[id][way] === 1) : [null]);
 test("leaves, petals and vines burn in a flame and in front of a fireball; the fire goes on", () => {
-  for (const by of ["player", "rival"]) for (const leaf of Object.keys(LEAVES)) for (const order of ["leaf", "fire"]) {
-    const r = order === "leaf" ? meet({ mine: leaf, theirs: "pb-061", by }) : meet({ mine: "pb-061", theirs: leaf, by });
-    const burnt = r.of("LEAF_BURN"), name = `${leaf} by ${by}, ${order} first`;
+  for (const by of ["player", "rival"]) for (const leaf of Object.keys(LEAVES)) for (const way of straight(leaf)) for (const order of ["leaf", "fire"]) {
+    const as = way ? { [leaf]: way } : {}, r = order === "leaf" ? meet({ mine: leaf, theirs: "pb-061", by, as }) : meet({ mine: "pb-061", theirs: leaf, by, as });
+    const burnt = r.of("LEAF_BURN"), name = `${leaf} ${way} by ${by}, ${order} first`;
     assert.ok(burnt.length > 0, name); assert.equal(burnt[0].leaf, LEAVES[leaf]);
     assert.equal((order === "leaf" ? r.theirsTook : r.mineTook).length, 0, `${name}: no leaf comes through`);
     assert.ok((order === "leaf" ? r.mineTook : r.theirsTook).length >= 3, `${name}: the flame burns as long as ever`);
     if (["STORM", "PETALS"].includes(LEAVES[leaf])) assert.ok(burnt.length === 1 && burnt[0].whole, `${name}: one whirl, one fire`);
   }
-  const ball = meet({ mine: "pb-020", theirs: "pb-223", late: 26, gap: 260 });
+  const ball = meet({ mine: "pb-020", theirs: "pb-223", late: 26, gap: 260, as: { "pb-020": "trio" } });
   assert.ok(ball.of("LEAF_BURN").length >= 2, "a fireball burns every leaf in its way"); assert.ok(ball.theirsTook.length > 0, "and still arrives");
 });
 
@@ -178,16 +158,16 @@ test("casts are counted alike on both devices, also one the other device does no
 test("who throws leaves into a flame gets most of the move back, and a computer player waits for the flame to end", () => {
   for (const by of ["player", "rival"]) {
     let last = 100, rise = 0;
-    const burnt = meet({ mine: "pb-160", theirs: "pb-061", by, frames: 90, setup: (f, { me }) => { rise = Math.max(rise, me.energy - last); last = me.energy; } }), landed = meet({ mine: "pb-160", theirs: "pb-211", by, late: 85, frames: 90 });
+    const burnt = meet({ mine: "pb-160", theirs: "pb-061", by, frames: 90, as: { "pb-160": "ring" }, setup: (f, { me }) => { rise = Math.max(rise, me.energy - last); last = me.energy; } }), landed = meet({ mine: "pb-160", theirs: "pb-211", by, late: 85, frames: 90 });
     assert.equal(burnt.of("LEAF_BURN").length, 1);
     assert.ok(landed.me.cooldowns["pb-160"] - burnt.me.cooldowns["pb-160"] > 4, `${by}: ${burnt.me.cooldowns["pb-160"]} left, ${landed.me.cooldowns["pb-160"]} when it lands`);
     assert.ok(rise > 15, `${by}: ${rise} energy back at once`);
   }
   let seen = 0;
-  const asked = meet({ mine: "pb-061", theirs: "pb-211", late: 200, frames: 170, setup: (f, { sim, st, me, foe }) => {
+  const asked = meet({ mine: "pb-061", theirs: "pb-211", late: 200, frames: 170, as: { "pb-160": "ring" }, setup: (f, { sim, st, me, foe }) => {
     const flame = me.cast?.moveId === "pb-061" || st.beams.some((beam) => beam.casterId === me.id && !beam.dead);
-    seen += flame; assert.equal(sim.internals.reactions.wasted(foe, "pb-160"), false, "nobody breathes fire at the one who does");
-    assert.equal(sim.internals.reactions.wasted(me, "pb-160"), flame, `step ${f}`); assert.equal(sim.internals.reactions.wasted(me, "pb-139"), false, "only leaves wait");
+    seen += flame; assert.equal(sim.internals.reactions.wasted(me, foe, "pb-160"), false, "nobody breathes fire at the one who does");
+    assert.equal(sim.internals.reactions.wasted(foe, me, "pb-160"), flame, `step ${f}`); assert.equal(sim.internals.reactions.wasted(foe, me, "pb-139"), false, "only leaves wait");
   } });
   assert.ok(asked && seen > 40);
 });
@@ -231,7 +211,7 @@ test("steam and burning end by themselves, stay inside a phone's budget, and use
 
 test("a stream keeps running on the spot while it is held; the beaten one runs dry, the burnt one is not drawn", () => {
   for (const [move, clock] of Object.entries(STREAM_CLOCK)) {
-    assert.ok(move in WATER_STREAM || FIRE_STREAM[move] > 0, move); assert.ok(clock.letGo >= clock.hold, move);
+    assert.ok(move in WATER_STREAM || FIRE_STREAM[move] > 0 || ICE_STREAM[move] > 0, move); assert.ok(clock.letGo >= clock.hold, move);
     const h = { age: 0.2, life: 1.4 }; let back = 0;
     for (let f = 0; f < 90; f++) { const was = h.age; h.age += 1 / 60; meetClock(h, "held", clock); assert.ok(h.age <= clock.hold); if (h.age < was) back++; }
     assert.ok(back > 0, `${move} goes round`);
