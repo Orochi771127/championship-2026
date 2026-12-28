@@ -6,6 +6,7 @@ import {BATTLE_FX_PALETTES} from './battleFxPalettes.js';
 import {autoMoveBindings} from './autoMoveBindings.js';
 import {CROWN_WAVE_MOVE, CROWN_WAVE_PACK, createCrownWaves} from './autoCrownWave.js';
 import {createSignatureShows} from './autoSignatureShow.js';
+import {autoMoveShowPacks, autoMoveShowPacksOf, createAutoMoveShows, isAutoMoveSheet} from './autoMoveShows.js';
 import {loadSignatureShows, SIGNATURE_SHOW_MOVES, signatureShowMovesOf, signatureShowPacks} from '../signatureShows/index.js';
 import {CLEAR_HIT, createClearHits} from './clearHits.js';
 
@@ -97,6 +98,7 @@ function prepareShow(prepare, key) {
 function prepareParts(prepare, key) {
   if (key === CROWN_WAVE_MOVE) prepare(CROWN_WAVE_PACK);
   prepareShow(prepare, key);
+  for (const pack of autoMoveShowPacks(key)) prepare(pack);
   const path = pathArt.get(key);
   if (path) prepare(path.pack);
   const lead = leadArt.get(key);
@@ -517,9 +519,12 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     assetRoot:'assets/production/vfx/auto-moves/', labelPrefix:'auto-move'});
   const flights = new Map(), owned = new Set(), contactIds = new Set();
   const attachedContacts = new Map(), ownedTaunts = new Set();
-  const parts = createPbPartLibrary(PIXI, ground, front, null, pack => showPacks.has(pack));
+  const parts = createPbPartLibrary(PIXI, ground, front, null, pack => showPacks.has(pack) || isAutoMoveSheet(pack));
   const crowns = createCrownWaves({parts, reducedMotion}), shows = createSignatureShows({parts, reducedMotion});
+  const acts = createAutoMoveShows({parts, reducedMotion});
+  const played = origin => shows.owns(origin) || acts.owns(origin); // a show carries this cast, its flying art and its blow too
   const hits = createClearHits({parts, reducedMotion, enabled: plainHits});
+  const takesHit = (moveId, slot) => hits.takes(moveId) && !acts.owns({slot, moveId}); // a paid blow with a show of its own is more than the plain mark
   const falls = [], fielded = new Set();
   let settled = false;
   const strokes = new Map(), impacts = new Map(), loading = new Set(), contactClips = new Map();
@@ -572,7 +577,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     return parts.draw('motion-ink','hit-spark',t,x,y,{tint,scale:width/50,alpha});
   }
   function impact(event, hit, target) {
-    if (shows.owns({slot:event.attackerSlot, moveId:event.moveId})) return; // the show has its own blow
+    if (played({slot:event.attackerSlot, moveId:event.moveId})) return; // the show has its own blow
     const key = event.moveId, finisher = beamFinishers.get(key), element = finisher?.element ?? singleBeamHits.get(key);
     if (!element && !fistContacts.has(key) && !rosterStrike(key) && key !== 337) return;
     if (finisher && !finisher.packs.every(parts.ready)) return element;
@@ -668,10 +673,11 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
       else if (clip.strike) mark(clip.strike);
     }
     if (!reducedMotion) charge(parts,view,bodies);
-    for (const event of events) if (event.type === 'MOVE_CONTACT' && (crowns.contact(event.contact,bodies) || shows.contact(event.contact))) contactIds.add(event.contact.id);
-    crowns.update(view,bodies,partDt,rect,scale); shows.update(view,bodies,partDt,rect,scale);
+    acts.follow(view,bodies);
+    for (const event of events) if (event.type === 'MOVE_CONTACT' && (crowns.contact(event.contact,bodies) || shows.contact(event.contact) || acts.contact(event.contact,bodies))) contactIds.add(event.contact.id);
+    crowns.update(view,bodies,partDt,rect,scale); shows.update(view,bodies,partDt,rect,scale); acts.update(view,bodies,partDt);
     // An ordinary attack shows its one mark (clearHits) and none of the sheets below.
-    for (const event of events) if (event.type === 'MOVE_CONTACT' && hits.takes(event.contact.moveId)) contactIds.add(event.contact.id);
+    for (const event of events) if (event.type === 'MOVE_CONTACT' && takesHit(event.contact.moveId,event.contact.slot)) contactIds.add(event.contact.id);
     hits.update(partDt,bodies);
     drawFalls(partDt,bodies);
     for (const [slot,accent] of impacts) {
@@ -730,6 +736,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     for (const c of view.combatants ?? []) if (c?.speciesId && !fielded.has(c.speciesId)) {
       fielded.add(c.speciesId);
       for (const move of signatureShowMovesOf(c.speciesId)) prepareShow(prepare,move);
+      for (const pack of autoMoveShowPacksOf(c.speciesId)) prepare(pack);
     }
     if (!settled && fielded.size) { settled = true; parts.settle(); }
     for (const event of events) if (event.type === 'LAUNCH') {
@@ -744,7 +751,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     for (const a of view.nativeLifecycle?.effectActors ?? []) {
       const o = a.origin;
       if (straightPart(o) === 1 && straightTips.has(castOf(o))) continue;
-      if (shows.owns(o)) continue; // the show carries this cast, its flying art too
+      if (played(o)) continue; // the show carries this cast, its flying art too
       const family = autoMoveBindings.get(o?.moveId)?.family;
       if (family !== 'travel' && family !== 'beam') continue;
       if (!o.contactProbe && !(nativeFlightSelectors.has(o.moveId) && nativeFlightSelectors.get(o.moveId) === o.selector)) continue;
@@ -939,9 +946,9 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     for (const id of replaced.keys()) if (!actors.some(a=>a.id===id)) replaced.delete(id);
     for (const actor of actors) {
       const o=actor.origin;
-      if (crowns.owns(o) || shows.owns(o) || (o && o.selector !== BLOCKED && hits.takes(o.moveId))) owned.add(actor.id);
+      if (crowns.owns(o) || played(o) || (o && o.selector !== BLOCKED && takesHit(o.moveId,o.slot))) owned.add(actor.id);
       if (o?.moveId === 38 && o.selector === 0x5101 && !o.contactProbe) ramLead.set(actor.id,o);
-      const lead = shows.owns(o) ? null : leadArt.get(o?.moveId);
+      const lead = played(o) ? null : leadArt.get(o?.moveId);
       if (lead && !o.contactProbe && impactDiscs.has(o.selector) && !showing(o) && !replaced.has(actor.id)
         && parts.ready(lead.pack) && atlas.ready(o.moveId,o.moveId === 337 ? 'target_single' : 'contact')) {
         const t = reducedMotion ? 0.3 : ((view.animationFrame ?? 0) % 18)/18;
@@ -971,14 +978,14 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion, plainHi
     atlas.endFrame(dt);
   }
   return {update, supports:key=>records.has(key), ownsActor:id=>owned.has(id), ownsContact:id=>contactIds.has(id),
-    impact, hasBeamFinisher:key=>beamFinishers.has(key), body:slot=>shows.body(slot) ?? crowns.body(slot), specialTick:shows.clock, settle, takesHit:hits.takes, strike:hits.strike,
+    impact, hasBeamFinisher:key=>beamFinishers.has(key), body:slot=>shows.body(slot) ?? crowns.body(slot), specialTick:shows.clock, settle, takesHit, showsMove:acts.ready, strike:hits.strike,
     ownsTaunt:id=>ownedTaunts.has(id),
-    ownsNativeImpact:id=>claimedContacts.has(id),
+    ownsNativeImpact:key=>claimedContacts.has(key) || acts.owns(key), // a hit's id, or whose move laid a ring on the ground
     ownsSupport:r=>ownedSupport.has(r), ownsHeal:(slot,amount)=>heals.has(slot+"/"+amount),
     diagnostics:()=>({...atlas.diagnostics(),flightIds:[...owned],contactIds:[...contactIds],
       pb:{draws:parts.drawCount(),misses:parts.misses(),pending:loading.size,strokes:strokes.size,impacts:impacts.size}}),
     dispose(passOn = false){
-      parts.dispose(passOn); if (!passOn) releasePbMoveParts(); crowns.clear(); shows.clear(); hits.clear(); falls.length = 0; loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
+      parts.dispose(passOn); if (!passOn) releasePbMoveParts(); crowns.clear(); shows.clear(); acts.clear(); hits.clear(); falls.length = 0; loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
       waitingRevives.clear(); attachedContacts.clear(); ownedTaunts.clear(); claimedContacts.clear();
       claimedSupport.clear(); cues.clear(); recipients.clear(); ownedSupport.clear(); heals.clear();
       flights.clear(); owned.clear(); contactIds.clear(); contactClips.clear(); atlas.dispose();

@@ -269,7 +269,7 @@ export async function mountBattleVfxThreeOverlay({
         // record lingers in the published view (Owner 2026-11-03: orphan bar).
         if(!effect||item.effectId!==effect.id){item.effectId=effect?.id??null;item.shownMs=0;}
         else item.shownMs=(item.shownMs??0)+effectiveDeltaMS;
-        item.container.visible=Boolean(effect&&field&&item.shownMs<IMPACT_MAX_MS)&&!atlasOwnsImpact(effect?.contactId)&&!(HIT_SPARK_TYPES.has(item.type)&&pixelHitsOwnSparks());
+        item.container.visible=Boolean(effect&&field&&item.shownMs<IMPACT_MAX_MS)&&!atlasOwnsImpact(effect?.contactId??effect?.origin)&&!(HIT_SPARK_TYPES.has(item.type)&&pixelHitsOwnSparks());
         if(effect&&!item.container.visible&&HIT_SPARK_TYPES.has(item.type))handedSparks++;
         if(!item.container.visible)continue;
         visibleImpacts++;

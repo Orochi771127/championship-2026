@@ -140,7 +140,7 @@ test("a battle's own special pictures go with it; the shared ones stay for the n
     assert.match(fs.readFileSync("src/championship/presentation/vs5/createBattleFieldPixiPresentation.js", "utf8"), /resetWaveState\(\)\{[\s\S]{0,900}autoMoveAtlas\.dispose\(true\)/, "a new wave passes them on");
     const atlas = fs.readFileSync("src/championship/presentation/battleFx/autoMoveAtlas.js", "utf8");
     assert.match(atlas, /if \(!settled && fielded\.size\) \{ settled = true; parts\.settle\(\); \}/);
-    assert.match(atlas, /createPbPartLibrary\(PIXI, ground, front, null, pack => showPacks\.has\(pack\)\)/, "the ordinary battle names its shows' packs");
+    assert.match(atlas, /createPbPartLibrary\(PIXI, ground, front, null, pack => showPacks\.has\(pack\) \|\| isAutoMoveSheet\(pack\)\)/, "the ordinary battle names its shows' packs");
   } finally {
     for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; }
   }
