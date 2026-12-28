@@ -2,6 +2,7 @@
 // The table in dataArenaPbReadableMoves.js lists, per move, which drawn parts carry the name and where they stand;
 // this file lays them out. Drawing only: contact, range, timing and damage come from the arena's events.
 import { READABLE_MOVES } from "./dataArenaPbReadableMoves.js";
+import { BEAM_DRESS, followStream } from "./dataArenaBeamDress.js";
 import { drawFireJet } from "./dataArenaPixelJets.js";
 import { MOVE_SHOWS, createMoveShowEffects } from "./dataArenaMoveVariants.js";
 
@@ -59,7 +60,7 @@ export function readablePart(id, part) {
 export const readableSlow = id => READABLE_MOVES[id]?.slow ?? 1;
 
 /** `table`: the 3v3 table with its shows, or another table of the same rows (the normal battle's: battleFx/autoMoveShowRows.js). */
-export function createReadableEffects(live, table = READABLE_MOVES) {
+export function createReadableEffects(live, table = READABLE_MOVES, calm = false) {
   const body = (point, foot = null) => point && { x: point.waistX ?? point.x, y: point.waistY ?? point.y, foot: foot ?? point.footY ?? point.y + 34 };
   const put = (g, sheet, clip, t, x, y, o) => {
     g.part?.(sheet, clip, clamp(t, 0, .999), x, y, o);
@@ -103,6 +104,7 @@ export function createReadableEffects(live, table = READABLE_MOVES) {
     const tip = ends.tip ?? reach(ends.from, ends.foe, angle, o.range ?? 560), full = clamp(age / .07);
     const end = { x: mix(from.x, tip.x, full), y: mix(from.y, tip.y, full) };
     const turn = tiles(g, sheet, name, { tile: 64, ...o }, scale, age, life, from, end);
+    ends.line = { from, to: end };
     if (o.bare) return;
     const at = (clip, x, y, size) => { const [c, t] = frame(clip, o, age, life, 0); put(g, "kit-beam", c, t, x, y, { rotation: turn, scale: size, tint: o.tint }); };
     at("muzzle-*", from.x, from.y, scale);
@@ -154,12 +156,17 @@ export function createReadableEffects(live, table = READABLE_MOVES) {
       const ends = { from, foe: body(foe?.()) };
       for (const row of layers) layer(g, row, h.age, windup + .02, ends, angle, 0);
     }),
-    release: (layers, move) => ({ follow, foe, x, y, angle = 0 }) => { const life = span(layers, move.life ?? .4); let last = null; live(life, (h, t, dt, g) => {
+    release: (layers, move, look) => ({ follow, foe, x, y, angle = 0 }) => { const life = span(layers, move.life ?? .4); let last = null, line = null;
+      live(life, (h, t, dt, g) => {
       // `keep`: a tail swings on to its end, also when the blow has already ended the action.
       const now = follow ? follow() : { x, y }, from = body(now) ?? (move.keep ? last ?? body({ x, y }) : null); if (!from) { if (last) h.age = h.life; return; } last = from; // a dash that is over stays over
       const ends = { from, foe: body(foe?.()) };
       for (const row of layers) layer(g, row, h.age, life, ends, now?.aim ?? angle, 0); // `aim`: a body that dives turns its picture with it
-    }); },
+      line = ends.line ?? null;
+    });
+      // A beam the caster sends out itself: pressure runs along it and embers stay where it was (dataArenaBeamDress.js).
+      if (look && layers.some(([, , o]) => o?.beam)) followStream(live, look, () => { const drawn = line; line = null; return drawn; }, life);
+    },
     projectile: layers => { let count = 0; return ({ follow, angle = 0, life }) => { const index = count++; let start = null; live(life, (h, t, dt, g) => {
       const p = follow(); if (!p) { h.age = h.life; return; }
       const from = { x: p.x, y: p.y, foot: p.y + 26 }; start ??= from;
@@ -198,7 +205,7 @@ export function createReadableEffects(live, table = READABLE_MOVES) {
     for (const [key, layers] of Object.entries(move)) {
       if (key === "boost" || !Array.isArray(layers)) continue;
       const plus = key[0] === "+", name = plus ? key.slice(1) : key, phase = PHASES[name] ?? name;
-      script[phase] = (paint[phase] ?? paint.place)(layers, move);
+      script[phase] = (paint[phase] ?? paint.place)(layers, move, table === READABLE_MOVES && !calm ? BEAM_DRESS[id] : null);
       if (plus) added.add(phase);
     }
     return [id, Object.freeze({ script, added, solo })];

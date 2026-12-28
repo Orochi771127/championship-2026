@@ -68,9 +68,9 @@ test("a move that was already good has no row, and without a row nothing about i
 });
 
 test("the layer only draws: it reads no rule and sends nothing back to the fight", () => {
-  for (const file of ["dataArenaPbReadableInk.js", "dataArenaPbReadableMoves.js"]) {
+  for (const file of ["dataArenaPbReadableInk.js", "dataArenaPbReadableMoves.js", "dataArenaBeamDress.js", "dataArenaBrawl.js"]) {
     const source = fs.readFileSync(`src/championship/presentation/dataArena/${file}`, "utf8");
-    for (const [, from] of source.matchAll(/from "([^"]+)"/g)) assert.match(from, /^\.\/dataArenaPb|^\.\/dataArenaPixelJets|^\.\/dataArenaMoveVariants/, `${file} reads ${from}`);
+    for (const [, from] of source.matchAll(/from "([^"]+)"/g)) assert.match(from, /^\.\/dataArenaPb|^\.\/dataArenaPixelJets|^\.\/dataArenaMoveVariants|^\.\/dataArenaBeamDress/, `${file} reads ${from}`);
   }
 });
 

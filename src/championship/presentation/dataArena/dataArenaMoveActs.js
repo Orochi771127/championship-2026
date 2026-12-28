@@ -7,6 +7,7 @@
 // Presentation only. The arena's own shot says where a thing is along its way and when it lands; a show only adds height,
 // a way round and what is left behind, and all of that is back at the target when the shot gets there. A shot that found
 // nobody comes down on the floor where the foe had been. No random numbers: both devices of an online match draw the same.
+import { drawFireJet } from "./dataArenaPixelJets.js";
 import { reviewedDirection } from "../reviewedCharacterAnimation.js";
 import { electricOrb } from "./dataArenaElectroBallParts.js";
 import { CHARGE, DRAW, REAR, TAU, THROW, bolt, clamp, ease, keep, mix, move, out, scatter, shade, shed, spark } from "./dataArenaMoveActTools.js";
@@ -437,6 +438,8 @@ export function createMoveActEffects(live, moveShow) {
           for (let j = 0; j <= n; j += 2) { const q = j / n; if (q <= full && q >= dying) forge(g, "ember", (age * 5 + j * 0.17) % 1, mix(from.x, to.x, q), mix(from.y, to.y, q), { scale: 0.35 + 0.3 * q, rotation: a }); }
           for (const b of beads.sort((p, q) => p.depth - q.depth)) forge(g, "flame-wake", (age * 4 + b.j * 0.13) % 1, b.x, b.y, { rotation: a + b.turn, scale: (0.46 + 0.4 * b.q) * (1 + b.depth * 0.26), tint: b.depth < -0.2 ? 0xd98a7a : 0xffffff });
         } else {
+          // One flame from the mouth to the foe the whole time (Owner 2026-12-29: 「從施放者開始一路噴到打到的人」); the balls roll along it.
+          if (dying < 1) drawFireJet(g.top, { x: mix(from.x, to.x, dying), y: mix(from.y, to.y, dying) }, { x: mix(from.x, to.x, full), y: mix(from.y, to.y, full) }, age, g.part);
           // Three breaths, each bigger, there when the flame's burns count (0.12 to 0.54 s after it starts).
           for (const [n, born, way] of [[0, 0, 0.13], [1, 0.17, 0.17], [2, 0.34, 0.2]]) {
             const q = (age - born) / way; if (q < 0 || q > 2.4) continue;

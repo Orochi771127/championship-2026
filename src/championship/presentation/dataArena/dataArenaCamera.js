@@ -100,6 +100,9 @@ export function relayStand({ viewport, zoom, own, foe, boxes = [], safe = null, 
   return best;
 }
 
+/** How much larger two fighters hand to hand are drawn than two that stand apart. */
+export const NEAR_SCALE = 1.45;
+
 export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null, relayWide = false, landscapeRelay = false, stage = null, bleed = null } = {}) {
   // How far the field's picture reaches past the grid (world px): the 3v3 shot may look that far beyond the border.
   const bleedX = bleed?.x ?? 0, bleedY = bleed?.y ?? 0;
@@ -109,7 +112,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
   const stageW = stage?.width ?? worldWidth, stageH = stage?.height ?? worldHeight;
   const hill=hillDirector(worldWidth,worldHeight,reducedMotion);
   let x = worldWidth / 2, y = worldHeight / 2, zoom = null, trauma = 0, time = 0;
-  let heldEvolution = null, evolutionTail = null, areaScale = 1;
+  let heldEvolution = null, evolutionTail = null, areaScale = 1, near = false;
   let fitWidth = 0, fitHeight = 0, relayFit = Infinity;
   let boostScale = 1, boostTimer = 0, boostDuration = 0.45, settle = 0;
   let punchScale = 1, punchTimer = 0, punchDuration = 0.22;
@@ -176,12 +179,18 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           relayFit = Math.min(relayFit, (freeW - 4 - (boxes ? (safe?.left ?? 0) + (safe?.right ?? 0) : 0)) / spanX, (freeH - 4) / spanY);
           // Two field tiles of escape space outside the tell.
           const fit = danger ? Math.min((freeW - 8) / (danger.right - danger.left),
-            (freeH - 8) / (danger.bottom - danger.top)) / relayFit : 1;
-          const desired = areaFrame ? Math.min(.89, fit) : 1;
-          areaScale += (desired - areaScale) * battleFxApproach(dtMs, areaFrame ? 115 : 270);
+            (freeH - 8) / (danger.bottom - danger.top)) / relayFit : 9;
+          // Two fighters hand to hand are shown larger (Owner 2026-12-29: 「近身對打…沒有很清楚」); a wider gap to leave than to
+          // enter, and a slow approach, keep the picture calm.
+          near = Boolean(opponent) && Math.hypot(target.x - other.x, target.y - other.y) < (near ? 380 : 260);
+          // Larger, but never so large that a body, its number overhead or the escape space would leave the shot.
+          const room = Math.min((freeW - 4 - (safe?.left ?? 0) - (safe?.right ?? 0)) / (spanX + 80), (freeH - 4) / (spanY + 60)) / relayFit;
+          const desired = areaFrame ? Math.min(near ? 1.3 : .89, fit) : near ? Math.max(1, Math.min(NEAR_SCALE, room)) : 1;
+          areaScale += (desired - areaScale) * battleFxApproach(dtMs, areaFrame && !near ? 115 : near ? 700 : 500);
           areaScale = Math.min(areaScale, fit);
           if (Math.abs(areaScale - 1) < 0.0002) areaScale = 1;
-          zoom = relayFit * areaScale;
+          // A fighter thrown or dashing out of a close-up stays in the shot while the picture widens again.
+          zoom = Math.min(relayFit * areaScale, (freeW - 4 - (boxes ? (safe?.left ?? 0) + (safe?.right ?? 0) : 0)) / spanX, (freeH - 4) / spanY);
           if (Number.isFinite(visibleHeadY)) {
             // The revealed cel can be taller than the combat body's nominal envelope.
             // Reserve the overhead tracks in screen pixels without changing the stored wide zoom.

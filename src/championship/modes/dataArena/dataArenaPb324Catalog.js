@@ -554,7 +554,7 @@ export const PB_MOVE_TUNING = Object.freeze({
     axelCross: true, impactFrame: 'white',
     comboHits: Object.freeze([{ share: 1/6 }, { dt: 0.60, share: 2/6 }, { dt: 0.70, share: 3/6, knock: 520, knockDelay: 0.34 }]) }),
   'pb-143': Object.freeze({ type: 'BOLT', windup: 0.16, range: 540, radius: 9, speed: 9000, beamSeconds: 0.71,
-    beamTick: 0.18, beamKnock: 0, freezeChance: 0.15 }),
+    beamTick: 0.18, beamKnock: 30, freezeChance: 0.15 }),
   'pb-281': Object.freeze({ type: 'BLINK', windup: 0.12, range: 360, distance: 360, shadowStep: true, ambush: true, knockback: 38 }),
   'pb-292': Object.freeze({ type: 'NOVA', windup: 0.62, range: 525, radius: 0, damage: 0, taunt: true }),
   'pb-294': Object.freeze({ type: 'LUNGE', windup: 0.22, speed: 570, distance: 260, width: 54, singleDash: true,
@@ -1023,12 +1023,32 @@ const PB_MOVE_PLAY_OUT = Object.freeze({
   "224":.94, "225":1.08, "226":.94, "227":.72, "228":1.1, "229":.45, "230":.28, "231":.3, "232":.38, "233":.4, "234":.24, "235":.45, "236":.44,
   "237":.72, "238":.66, "239":.44, "240":.68, "241":.72, "242":.78, "243":.67, "244":.6, "245":.49, "246":.42, "247":.43, "248":0, "249":.53,
   "250":.6, "251":.22, "252":.38, "253":1.04, "254":1.4, "255":.25, "256":.34, "257":.75, "258":1.3, "259":.6, "260":1.4, "261":.72, "262":0,
-  "263":.3, "264":.33, "265":.32, "266":.68, "267":.3, "268":.35, "269":.36, "270":.88, "271":.44, "272":.32, "273":1.6, "274":.72, "275":.28,
+  "263":.3, "264":.33, "265":.32, "266":.95, "267":.3, "268":.35, "269":.36, "270":.88, "271":.44, "272":.32, "273":1.6, "274":.72, "275":.28,
   "276":1.06, "277":.46, "278":.38, "279":.4, "280":1.4, "281":.57, "282":.96, "283":.45, "284":.9, "285":.36, "286":.6, "287":.5, "288":.68,
-  "289":.37, "290":.72, "291":.5, "292":.32, "293":.6, "294":.64, "295":.88, "296":.66, "297":.62, "298":.57, "299":.31, "300":.89, "301":.12,
+  "289":.37, "290":.72, "291":.5, "292":.32, "293":.78, "294":.64, "295":.88, "296":.66, "297":.62, "298":.57, "299":.31, "300":.89, "301":.12,
   "302":.19, "303":.37, "304":.5, "305":.29, "306":.43, "307":.56, "308":.48, "309":.78, "310":.45, "311":.34, "312":.78, "313":1, "314":.36,
   "315":.38, "316":.48, "317":.56, "318":.73, "319":.24, "320":.5, "321":.5, "322":.58, "323":.9, "324":.42, "325":1.28, "326":1.32
 });
+// Owner 2026-12-29 (「如果距離夠近的話就可以把對方推開，噴射火焰的話不行推開」): how a stream pushes.
+/** Breath of fire burns what it touches and moves nobody. The exploding cannon (pb-065) is a blast, not a breath. */
+export const FIRE_BREATH = new Set(["pb-061", "pb-066", "pb-100"]);
+/** Water columns and rays push harder the nearer the foe stands. */
+const PUSHING_STREAMS = new Set(["pb-102", "pb-107", "pb-114", "pb-138", "pb-139", "pb-140", "pb-143", "pb-241", "pb-265", "pb-266", "pb-276", "pb-293", "pb-309", "pb-310", "pb-317"]);
+/** Push speed of a stream that has come `gap` px from its caster: 1.6 times at arm's length, 0.5 times from 330 px on. The
+ * strongest cannons keep their own push at arm's length: they already throw a body across the screen. */
+/** Moves that take hold of the foe and keep it: seconds from the first blow in which it hangs in their grip, as the picture
+ *  shows it. Whoever is held cannot start a move, guard, dash or change partner (Owner 2026-12-29). A combo holds for as long
+ *  as it goes on and lets go when it is broken off, so its seconds are not needed here. */
+export const PB_GRIP_SECONDS = Object.freeze({ "pb-137": 1.62, "pb-220": 0.62, "pb-259": 0.74 });
+export const PB_GRIP_COMBOS = Object.freeze(new Set(["pb-243", "pb-279"]));
+export function streamPush(moveId, push, gap) {
+  if (FIRE_BREATH.has(moveId)) return 0;
+  if (!PUSHING_STREAMS.has(moveId) || !(push > 0)) return push;
+  if (moveId === "pb-317") push *= 0.65; // it strikes six times in one ray
+  const share = 1.6 - 1.1 * Math.min(1, Math.max(0, (gap - 90) / 240));
+  return Math.min(push * share, Math.max(push, 330));
+}
+
 /**
  * A move the 3v3 draws as a held beam instead of a shot: a stream move of the 324 pool the reference draws as a pure
  * beam (flag "beam" without "projectile", or a stream hit), except a move staged one at a time, which keeps its own
@@ -1049,8 +1069,8 @@ export const PB_TAIL_PACE = Object.freeze({ free: 0.3, share: 0.42, most: 0.92 }
 // list equal to the shows).
 const PB_OWN_CLOCK = new Set('006 007 009 010 016 020 023 027 035 040 041 045 054 062 065 067 070 074 077 078 080 083 089 090 091 099 100 105 106 112 115 118 121 126 130 131 137 138 145 147 160 165 176 185 187 188 194 199 200 201 205 210 213 217 233 234 235 242 243 245 249 255 257 260 261 265 268 272 274 279 281 285 296 300 301 307 308 310 311 313 315 316'.split(' '));
 // Moves whose own last blow, slam or brace comes later than `free` keep their length as well: the body must still be in
-// it when it lands (a test plays every faster move at five distances and looks for a later blow).
-const PB_LATE_BLOW = new Set('022 046 079 092 113 148 173 175 182 190 191 208 209 212 216 238 247 264 278 295 325 326'.split(' '));
+// it when it lands (a test plays every faster move at five distances and looks for a later blow). pb-266 keeps firing.
+const PB_LATE_BLOW = new Set('022 046 079 092 113 148 173 175 182 190 191 208 209 212 216 238 247 264 266 278 295 325 326'.split(' '));
 /** Seconds the body script of a move was written to last after the blow. */
 export const pbMoveScriptTail = (id) => PB_MOVE_PLAY_OUT[String(id).slice(3)] ?? 0;
 const heldFor = new Map();

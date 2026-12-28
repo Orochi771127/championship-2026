@@ -5225,8 +5225,8 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
   },
   'pb-293': {
     key:'driveBreech', template:'ORB_SHOT', palette:'metal',
-    body:{attachToSprite:true,hideShotShadow:true,pose:{windup:'charge',release:'ranged',holdKey:0.34},
-      windup:{back:13,low:0.22,lean:-0.26},strike:{free:true,squash:0.24,lean:0.19,hold:0.38,path:[{t:0,ox:7,oy:0},{t:0.07,ox:-16,oy:4},{t:0.21,ox:-12,oy:3},{t:0.38,ox:0,oy:0}]},after:{time:0.22}}
+    body:{attachToSprite:true,hideShotShadow:true,pose:{windup:'charge',release:'ranged',holdKey:0.52},
+      windup:{back:13,low:0.22,lean:-0.26},strike:{free:true,squash:0.24,lean:0.19,hold:0.56,path:[{t:0,ox:7,oy:0},{t:0.07,ox:-16,oy:4},{t:0.40,ox:-12,oy:3},{t:0.56,ox:0,oy:0}]},after:{time:0.22}}
   },
   'pb-205': {
     key:'venomBite', template:'DASH_STRIKE', palette:'moon', impactFrame:'once', impactStyle:'white',
@@ -5331,7 +5331,7 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
   'pb-271': {
     key:'spiritFracture',template:'MULTI_JAB_FINISHER',palette:'moon',impactFrame:'final',impactStyle:'white',
     body:{attachToSprite:true,contactAtWaist:true,pose:{windup:'melee',release:'melee',holdKey:0.24},windup:{back:8,lean:-0.24},
-      dash:{lean:0.64,afterimage:0xeb6dab},combo:{jab:25,lean:0.43,low:0.14},strike:{lean:0.60,hold:0.12},after:{hop:19,time:0.32}}
+      dash:{lean:0.64,afterimage:0xeb6dab},combo:{brawl:true,jab:25,lean:0.43,low:0.14},strike:{lean:0.60,hold:0.12},after:{hop:19,time:0.32}}
   },
   'pb-047': {
     key:'curseWisps',template:'SELF_BUFF_AURA',palette:'moon',
@@ -5375,7 +5375,7 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
   'pb-043': {
     key:'venomCross',template:'DASH_STRIKE',palette:'moon',
     body:{attachToSprite:true,axelCross:true,contactAtWaist:true,localImpact:true,pose:{windup:'charge',release:'melee',holdKey:0.22},
-      windup:{hop:12,lean:-0.24,tintTo:0xf7c6f9},dash:{arc:17,lean:0.50},combo:{lean:0.45,jab:12},after:{hop:16,time:0.28}}
+      windup:{hop:12,lean:-0.24,tintTo:0xf7c6f9},dash:{arc:17,lean:0.50},combo:{brawl:true,lean:0.45,jab:12},after:{hop:16,time:0.28}}
   },
   'pb-067': {
     key:'spiralBreath',template:'BEAM_STREAM',palette:'ice',impactFrame:'once',impactStyle:'white',
@@ -5392,7 +5392,7 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
   'pb-193': {
     key:'emberRiot',template:'MULTI_JAB_FINISHER',palette:'fire',
     body:{attachToSprite:true,contactAtWaist:true,localImpact:true,dim:3.05,pose:{windup:'charge',release:'melee',holdKey:0.52},
-      windup:{squash:0.26,shake:4,hop:10,tintTo:0xffa052},dash:{arc:26,lean:0.50},combo:{jab:24,lean:0.55},
+      windup:{squash:0.26,shake:4,hop:10,tintTo:0xffa052},dash:{arc:26,lean:0.50},combo:{brawl:true,jab:24,lean:0.55},
       target:{onFinal:true,lift:{height:87,up:0.19,hang:0.13,down:0.34}},after:{hop:13,time:0.3}}
   },
   'pb-046': {

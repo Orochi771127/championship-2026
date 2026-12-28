@@ -17,13 +17,13 @@ test('a blow marks the ground where it lands, stays, and heals', () => {
   assert.ok(at(marks, 800, 600, 'broken') > 240);
   assert.equal(at(marks, 1100, 600, 'broken'), 0);
   assert.equal(marks.lookAt(800, 600), 'broken');
-  marks.compose(12);
+  marks.compose(1.6);
   const healing = at(marks, 800, 600, 'broken');
   assert.ok(healing > 0 && healing < 240, `healing ${healing}`);
-  marks.compose(20);
-  assert.equal(at(marks, 800, 600, 'broken'), 0);
+  marks.compose(3.2);
+  assert.equal(at(marks, 800, 600, 'broken'), 0, 'the ground is clean again within about three seconds');
   assert.equal(marks.count, 0);
-  assert.equal(marks.compose(21), false, 'nothing left to draw: no more uploads');
+  assert.equal(marks.compose(3.3), false, 'nothing left to draw: no more uploads');
 });
 
 test('fire melts ice and dries water; water puts fire out', () => {

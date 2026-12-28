@@ -163,7 +163,7 @@ export function createArenaFlightView({ moveKind }) {
       let left = last === null ? 0 : time - last; last = time;
       if (left < 0 || left > 1.5) { flight = createArenaFlight(speciesId); left = 0; }
       const down = body.hp <= 0 || Boolean(body.air) || (body.airZ ?? 0) > 2 || (body.sleep ?? 0) > 0 || (body.root > 0 && body.frozenByIce === true)
-        || (body.tkHeld ?? 0) > 0 || (body.vortexHeld ?? 0) > 0 || (body.coffinHeldUntil ?? 0) > time || foe?.grabSlam?.target === body
+        || (body.tkHeld ?? 0) > 0 || (body.vortexHeld ?? 0) > 0 || (body.coffinHeldUntil ?? 0) > time || (body.gripUntil ?? 0) > time || foe?.grabSlam?.target === body
         || ['FALLING', 'DOWNED', 'DEFEATED'].includes(body.state);
       const planted = !fighting || hold || Boolean(body.burrow || body.leapSlam || body.grabSlam || body.recall || body.homeRun || body.regen)
         || Boolean(body.cast) && moveKind(body.cast.moveId) === 'GROUND';

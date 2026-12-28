@@ -736,6 +736,7 @@
     "tests/championship-review-findings-cases.mjs",
     "tests/championship-relay-hand-play-cases.mjs",
     "tests/championship-relay-feel-cases.mjs",
+    "tests/championship-close-fight-cases.mjs",
     "tests/championship-relay-standing-blows-cases.mjs",
     "tests/championship-review-gate-cases.mjs",
     "tests/championship-old-findings-cases.mjs",

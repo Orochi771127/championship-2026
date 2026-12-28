@@ -7,7 +7,7 @@ import { relayBattleMap, relayRotateCell, RELAY_MAP_IDS, RELAY_RANGE, relayMapFo
 import { RELAY_FIELD_PAD } from '../src/championship/modes/dataArena/dataArenaRelayArena.js';
 import { createDataArenaGrid } from '../src/championship/modes/dataArena/dataArenaGrid.js';
 import { RELAY_SWAP_SECONDS } from '../src/championship/modes/dataArena/dataArenaRelay.js';
-import { createDataArenaCamera, relayPerformanceShot } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
+import { createDataArenaCamera, NEAR_SCALE, relayPerformanceShot } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
 import { createDataArenaSimulation, RELAY_POWER_HOLD_SECONDS } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 import { createReviewedArenaPlayback, reviewedArenaClip } from '../src/championship/presentation/reviewedCharacterAnimation.js';
 
@@ -112,10 +112,14 @@ test('standalone landscape fills the viewport and keeps both bodies through a re
   assert.ok(opening.x <= 0 && opening.x + 1664 * opening.zoom >= viewport.width);
   assert.ok(opening.y <= 0 && opening.y + 1088 * opening.zoom >= viewport.height);
   camera.focusBoost(1.32);
-  assert.equal(frame(west, west).zoom, opening.zoom);
+  assert.ok(frame(west, west).zoom >= opening.zoom, 'a pair hand to hand is never drawn smaller');
   const far = frame({ x: 1488, y: 940 }, { x: 176, y: 240, airZ: 120 }, 32);
   assert.ok(far.zoom < opening.zoom);
-  assert.equal(frame(east, west).zoom, far.zoom);
+  // Out of a full close-up in one frame: `frame` checks that both are still in the picture.
+  for (let i = 0; i < 300; i++) frame({ x: 800, y: 600 }, { x: 880, y: 600 });
+  for (let i = 0; i < 300; i++) frame({ x: 1488, y: 940 }, { x: 176, y: 240, airZ: 120 }, 32);
+  let back; for (let i = 0; i < 300; i++) back = frame(east, west);
+  assert.ok(Math.abs(back.zoom - far.zoom) < 1e-6, 'the wider framing is kept once the pair stands apart again');
 });
 
 // The keys of a phone on its side with a cut-out (852 x 393, 59 px each side), as the page measures them.
@@ -126,11 +130,15 @@ const mirrored = { ...PHONE, boxes: PHONE.boxes.map(b => ({ ...b, left: 852 - b.
 const FIELD = { worldWidth: 1920, worldHeight: 1344, stage: { width: 1664, height: 1088 }, bleed: { x: 768, y: 448 }, relayWide: true, landscapeRelay: true, shake: false };
 
 test('the own partner leads the shot: never under a key, the thumb pad or the cut-out, on both hands', () => {
-  const pairs = [[[1616,752],[304,752]],[[304,752],[1616,752]],[[1790,752],[1100,752]],[[130,752],[900,752]],[[1700,1090],[1200,900]],[[220,1090],[700,900]],[[220,330],[700,500]],[[1700,330],[1200,500]],[[1000,752],[900,752]]];
+  const pairs = [[[1616,752],[304,752]],[[304,752],[1616,752]],[[1790,752],[1100,752]],[[130,752],[900,752]],[[1700,1090],[1200,900]],[[220,1090],[700,900]],[[220,330],[700,500]],[[1700,330],[1200,500]],[[1000,752],[900,752]],
+    // hand to hand: drawn larger, and still never under a key, at every edge of the field
+    [[1600,752],[1690,752]],[[320,752],[230,752]],[[900,1090],[980,1000]],[[1650,1080],[1700,1000]],[[240,330],[300,420]],[[900,700],[900,900]],[[900,900],[900,700]],[[1000,600],[1180,740]]];
   for (const phone of [PHONE, mirrored]) for (const [[x, y], [ox, oy]] of pairs) {
     const camera = createDataArenaCamera(FIELD), target = { x, y }, opponent = { x: ox, y: oy };
-    let v; for (let i = 0; i < 90; i++) v = camera.update({ dtMs: 1000 / 60, ...phone, target, opponent });
-    assert.ok(Math.abs(v.zoom - 852 / 1664) < 1e-9, 'partners keep their size');
+    let v; for (let i = 0; i < 300; i++) v = camera.update({ dtMs: 1000 / 60, ...phone, target, opponent });
+    const size = v.zoom / (852 / 1664), near = Math.hypot(x - ox, y - oy) < 260;
+    if (near) assert.ok(size > 1.1 && size <= NEAR_SCALE + 1e-6, `hand to hand they are drawn larger: ${size}`);
+    else assert.ok(Math.abs(size - 1) < 1e-6, 'partners keep their size');
     const box = (b, half, tall) => ({ l: v.x + (b.x - half) * v.zoom, r: v.x + (b.x + half) * v.zoom, t: v.y + (b.y - tall) * v.zoom, b: v.y + (b.y + 14) * v.zoom });
     const me = box(target, 34, 90), foe = box(opponent, 34, 90), where = JSON.stringify({ x, y, ox, oy, me });
     assert.ok(me.l >= 59 && me.r <= 793 && me.t >= 0 && me.b <= 372, where);
@@ -141,11 +149,12 @@ test('the own partner leads the shot: never under a key, the thumb pad or the cu
 
 test('the shot rests under small steps, follows a long walk and glides to a partner sent in at the far end', () => {
   const camera = createDataArenaCamera(FIELD), opponent = { x: 900, y: 752 }, step = (x, dtMs = 1000 / 60) => camera.update({ dtMs, ...PHONE, target: { x, y: 752 }, opponent });
-  let v; for (let i = 0; i < 90; i++) v = step(1000);
+  let v; for (let i = 0; i < 300; i++) v = step(1000);
   const rest = v;
   for (let i = 0; i < 90; i++) { v = step(1000 + 12 * Math.sin(i / 6)); assert.ok(Math.abs(v.x - rest.x) < 1.5, `a small step moved the shot by ${v.x - rest.x}`); }
   for (let i = 0; i < 160; i++) v = step(1000 + i * 4);
-  assert.ok(v.x < rest.x - 40, 'it goes along');
+  const centre = view => (PHONE.viewport.width / 2 - view.x) / view.zoom;
+  assert.ok(centre(v) > centre(rest) + 80, 'it goes along');
   let last = v, moved = 0;
   for (let i = 0; i < 60; i++) { v = step(300); assert.ok(Math.abs(v.x - last.x) < 28, `jump of ${v.x - last.x}`); moved += v.x - last.x; last = v; }
   assert.ok(moved > 60 && v.x + 300 * v.zoom > 59 + 17, 'and arrives');
@@ -557,7 +566,7 @@ test('wide shot includes the entire danger footprint plus a two-tile escape befo
   }
   assert.ok(last.zoom<base*.93);
   let held=last.zoom;
-  for(let i=0;i<140;i++){
+  for(let i=0;i<300;i++){
     last=draw();
     assert.ok(last.zoom>=held && last.zoom<=base);
     held=last.zoom;
@@ -690,8 +699,8 @@ test('a close pair can keep the reveal shot through the wave and settle after it
     assert.ok(firstLive.x + (body.x-44)*firstLive.zoom >= 0);
     assert.ok(firstLive.x + (body.x+44)*firstLive.zoom <= 812);
   }
-  for (let i=0; i<24; i++) camera.update(input);
-  assert.equal(camera.update(input).zoom,base);
+  for (let i=0; i<300; i++) camera.update(input);
+  assert.ok(Math.abs(camera.update(input).zoom - 812 / 1664 * NEAR_SCALE) < 0.005, 'then the size of a pair hand to hand');
 });
 
 test('a frozen lingering hazard permits a new caster shot, then regains the two fighters and escape space at handback', () => {

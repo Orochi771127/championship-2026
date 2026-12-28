@@ -5,6 +5,7 @@
 // (one sheet, 2 x 2: broken, burnt / frozen, wet) and are shown through one small mask in a single draw call.
 
 import { groundRuleOf } from './dataArenaGroundMoves.js';
+import { castTurn } from './dataArenaMoveVariants.js';
 
 /** What the sheet covers, in the field picture's own pixels (the fighting range and 64 px round it). */
 export const GROUND_BOX = Object.freeze({ x: -112, y: 52, width: 1888, height: 1208 });
@@ -13,11 +14,11 @@ const TEXEL = 12, MAX_STAMPS = 56, MAX_HOLES = 6, MAX_CHIPS = 56, MAX_LIFTED = 2
 /** Fire dries and melts, water and ice put out. */
 const DRIVES_OUT = Object.freeze({ burnt: ['frozen', 'wet'], frozen: ['burnt'], wet: ['burnt'], broken: ['frozen'] });
 /** Seconds a mark stays, then the seconds it needs to heal from its edge inward. */
-const STAY = Object.freeze({ broken: [9, 5], burnt: [9, 6], frozen: [3, 3.5], wet: [0.6, 1.4] });
+const STAY = Object.freeze({ broken: [1.1, 1.2], burnt: [1.1, 1.4], frozen: [3, 3.5], wet: [0.6, 1.4] });
 /** Seconds until a mark has run out from the point of the blow to its full size: cracks shoot, water splashes, fire and frost creep. */
 const SPREAD = Object.freeze({ broken: 0.22, wet: 0.26, burnt: 0.36, frozen: 0.42 });
 /** What passes leaves less than what lands. */
-const TRAIL = Object.freeze({ stay: 5, heal: 4 }), STAY_ARC = Object.freeze({ stay: 7, heal: 5 });
+const TRAIL = Object.freeze({ stay: 0.6, heal: 1 }), STAY_ARC = Object.freeze({ stay: 0.8, heal: 1.2 });
 const WHIRL = Object.freeze({ stay: 0.6, heal: 0.9 }), WHIRL_WET = Object.freeze({ stay: 0.25, heal: 0.7 });
 const PATCH_LOOK = Object.freeze({ WATER_PUDDLE: 'wet', ELECTRIFIED_WATER: 'wet', ICE_PATCH: 'frozen', FIRE_PATCH: 'burnt' });
 const ELEMENT_LOOK = Object.freeze({ FIRE: 'burnt', SUN: 'burnt', THUNDER: 'burnt', ICE: 'frozen', WATER: 'wet', EARTH: 'broken', METAL: 'broken' });
@@ -271,7 +272,7 @@ export function createDataArenaGroundMarks({ PIXI, renderer, layer, front, sheet
     if (!h && holeSprites.length < MAX_HOLES) { h = { sprite: new PIXI.Sprite(holeFrames[kind][0]) }; h.sprite.anchor.set(0.5); holeLayer.addChild(h.sprite); holeSprites.push(h); }
     h ??= holeSprites.reduce((a, o) => o.born < a.born ? o : a);
     // A dent (2) lies inside its cracks; a dug hole is as wide as the body that came through.
-    h.kind = kind; h.size = Math.min(1.2, Math.max(0.42, r * (kind === 2 ? 0.8 : 1) / HOLE_RADIUS[kind])); h.sprite.position.set(x, y); h.sprite.visible = true; h.born = now; h.stay = kind === 2 ? 6 : 8; show(h, now);
+    h.kind = kind; h.size = Math.min(1.2, Math.max(0.42, r * (kind === 2 ? 0.8 : 1) / HOLE_RADIUS[kind])); h.sprite.position.set(x, y); h.sprite.visible = true; h.born = now; h.stay = kind === 2 ? 1 : 1.2; show(h, now);
   }
 
   /** The ground bulges, opens and lies open; later it fills up again from picture to picture. */
@@ -475,7 +476,7 @@ export function createDataArenaGroundMarks({ PIXI, renderer, layer, front, sheet
       if (wait <= 0) {
         wait = 1 / 20;
         const bodies = arena ? [arena.player, ...arena.rivals] : [];
-        for (const p of arena?.projectiles ?? []) { const rule = groundRuleOf(p.moveId), key = `p${p.id ?? p.actionId}`; if (rule?.path) follow(key, p, rule.path, false); else if (rule?.arc) swing(p, rule.arc, p.owner === 'player' ? arena.rivals.find(r => r.active !== false && r.hp > 0) : arena.player); else if (rule?.wash) wash(key, p, rule.wash); }
+        for (const p of arena?.projectiles ?? []) { const rule = groundRuleOf(p.moveId), key = `p${p.id ?? p.actionId}`; if (rule?.path) follow(key, p, rule.path, false); else if (rule?.arc && castTurn(p.moveId, p.casterId, p.actionId) === 1) follow(key, p, rule.arc, false); else if (rule?.arc) swing(p, rule.arc, p.owner === 'player' ? arena.rivals.find(r => r.active !== false && r.hp > 0) : arena.player); else if (rule?.wash) wash(key, p, rule.wash); }
         for (const beam of arena?.beams ?? []) { const rule = beam.dead ? null : groundRuleOf(beam.moveId); if (rule?.path) scar(beam, rule.path); else if (rule?.touch) spray(beam, rule.touch); }
         for (const b of bodies) {
           if (!b || b.hp <= 0) continue;
@@ -518,8 +519,8 @@ export function createDataArenaGroundMarks({ PIXI, renderer, layer, front, sheet
           c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.vz -= 980 * dt; c.turn += dt * 9;
           if (c.z <= 0) { c.z = 0; if (c.vz < -190) { c.vz *= -0.32; c.vx *= 0.45; c.vy *= 0.45; } else { c.vz = 0; c.age = 0; } }
           c.sprite.rotation = Math.floor(c.turn) * Math.PI / 2; // quarter turns keep the pixels square
-        } else if (c.age > c.rest) {
-          c.sprite.alpha = Math.max(0, 1 - (c.age - c.rest) / 0.5);
+        } else if (c.age > c.rest * 0.2) {
+          c.sprite.alpha = Math.max(0, 1 - (c.age - c.rest * 0.2) / 0.25);
           if (c.sprite.alpha <= 0) { c.sprite.removeFromParent(); chipPool.push(c.sprite); liveChips.splice(i, 1); continue; }
         }
         c.sprite.position.set(c.x, c.y - c.z); c.sprite.zIndex = c.y;

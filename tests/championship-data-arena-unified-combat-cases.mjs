@@ -2155,8 +2155,10 @@ test("the third rival of a Journey stage can launch and release its own special 
     if (ult) stage = { zone, s, ult };
   }
   assert.ok(stage, "a Journey lead with its own special");
+  // It holds the move about every third match (its last partner often falls first), so one fixed seed proves nothing.
+  for (let seed = 1; seed <= 24; seed++) {
   const sim = createDataArenaSimulation({
-    seed: 3, mode: "RELAY", relayRules: "pb", moveSystem: "v2", controlMode: "AUTO", aiDifficulty: "normal",
+    seed, mode: "RELAY", relayRules: "pb", moveSystem: "v2", controlMode: "AUTO", aiDifficulty: "normal",
     partnerId: "ember-lizard", relayReserveId: "relay-species-079", relayThirdId: "relay-species-087",
     portrait: true, relayPlayerSide: "right", relayFilms: true, relayManualBurst: true,
     relayArenaId: stage.zone.field, relayRivals: campaignRivals(stage.zone.zone, stage.s),
@@ -2178,6 +2180,7 @@ test("the third rival of a Journey stage can launch and release its own special 
         return;
       }
     }
+  }
   }
   assert.fail(`No rival ${stage.ult} release in Journey ${stage.zone.zone}-${stage.s}`);
 });

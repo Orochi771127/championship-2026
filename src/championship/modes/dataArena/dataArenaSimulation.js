@@ -34,7 +34,7 @@ import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCirc
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { relayBattleMap, relayMapForSide } from './dataArenaRelayMaps.js';
 import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayHeldBeam, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
-import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING, pbMovePlayOut, pbMoveScriptTail } from './dataArenaPb324Catalog.js';
+import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING, pbMovePlayOut, pbMoveScriptTail, FIRE_BREATH, PB_GRIP_COMBOS, PB_GRIP_SECONDS, streamPush } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { TEAM_METER, isOwnSpecial, ownSpecialMove, withOwnSpecial } from './dataArenaSignature.js';
 import { createRelayArenaEvents, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
@@ -495,7 +495,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (art.kind === "DECOY" && (body.decoyUsed || body.decoy || body.hp <= Math.ceil(body.maxHp * art.hpShare))) return "SPENT";
     if ((body.tacticalCooldown ?? 0) > 0) return "COOLDOWN";
     if (body.energy < art.energy) return "ENERGY";
-    if (body.cast || body.lunge || body.flurry || body.backstab || (body.recovery ?? 0) > 0 || (body.sleep ?? 0) > 0 || (body.root ?? 0) > 0 || body.regen) return "BUSY";
+    if (body.cast || body.lunge || body.flurry || body.backstab || (body.recovery ?? 0) > 0 || (body.sleep ?? 0) > 0 || (body.root ?? 0) > 0 || body.regen || gripped(body)) return "BUSY";
     if (body === player && player.state !== "NORMAL") return "BUSY";
     return null;
   }
@@ -1925,7 +1925,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     return pbRules && Boolean(body && (body.cast || (body.beam && !body.beam.dead) || body.burstShots || (body.followThrough ?? 0) > 0 || (body.playOut ?? 0) > 0));
   }
   // PB_SUPPORT_EFFECTS_20261222: a locked-on body stands until the marked move has come; a confused one walks the wrong way.
-  const held = (body) => (body.pinnedUntil ?? 0) > state.time || Boolean(body.regen);
+  const gripped = (body) => (body.gripUntil ?? 0) > state.time;
+  const held = (body) => (body.pinnedUntil ?? 0) > state.time || Boolean(body.regen) || gripped(body);
   const strays = (body) => (body.dazedUntil ?? 0) > state.time;
   // AI audit 2026-12-21: in 3v3 a fighter that is asleep, rooted (frozen) or staggered cannot side-step; the auto player
   // and the rival both read this (the rival used to dodge rooted, and both dodged asleep or staggered).
@@ -2135,7 +2136,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function canCast(caster, moveId, fromSleepTalk = false) {
     const move = moveFor(moveId);
     if (!move || caster.cast || caster.lunge || caster.beam || ((caster.sleep ?? 0) > 0 && !(pbRules && (move.sleepTalk || fromSleepTalk))) || (relayMode && (caster.regen || (caster.root > 0 && !(move.selfThaw && caster.frozenByIce)) || (caster.recovery > 0 && !chainCanLink(caster, moveId) && !slashFollowup(caster, moveId))))) return false;
-    if (pbRules && (moveInPlay(caster) || caster.homeRun || caster.air)) return false;
+    if (pbRules && (moveInPlay(caster) || caster.homeRun || caster.air || gripped(caster))) return false;
     if (artRestricted(caster, moveId) || remainingCooldown(caster, moveId) > 0) return false;
     return fromSleepTalk || caster.energy >= (move.energy ?? 0);
   }
@@ -3728,8 +3729,17 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   // Report only a recipient whose HP actually changed during this resolved contact.
   // The existing damage events retain their HUD/audio roles and share this contact identity.
+  /** Hold a fighter in a move's grip: it can do nothing of its own until the grip ends. A gatekeeper is not carried, so not held. */
+  function grip(target, seconds, holderId = null) {
+    // Online, only the held fighter's own device knows that it was caught.
+    if (!(seconds > 0) || !(target?.hp > 0) || target.zoneBoss || target.remote) return;
+    target.gripBy = holderId;
+    target.gripUntil = Math.max(target.gripUntil ?? 0, state.time + seconds);
+    target.hitstun = Math.max(target.hitstun ?? 0, seconds + DT);
+  }
   function confirmMoveContact(start, oldHp, target, source, casterId, x, y, angle, extra = null) {
     if (!source.moveId || source.actionId == null || !(target.hp < oldHp)) return;
+    if (pbRules && (extra?.hitIndex ?? 0) === 0 && (target.guardTimer ?? 0) <= 0) grip(target, PB_GRIP_SECONDS[source.moveId] ?? 0, casterId);
     const contact = { actionId: source.actionId, instanceId: source.id ?? source.actionId,
       casterId, targetId: target.id, moveId: source.moveId, x, y, angle, ...(source.gold == null ? {} : {gold: source.gold}), ...(extra ?? {}) };
     for (let i = start; i < events.length; i++) {
@@ -3854,6 +3864,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (caster.hp <= 0 || (caster.hitstun ?? 0) > 0) { interruptAction(caster, caster.hp <= 0 ? "KO" : "HITSTUN", true); return; }
     if (!target || target.hp <= 0) { caster.lunge = null; return; }
     combo.timer -= DT;
+    if (pbRules && PB_GRIP_COMBOS.has(lunge.moveId)) grip(target, 2.5 * DT); // held from blow to blow, free as soon as the move breaks off
     const axel = Boolean(lunge.move?.axelCross);
     if (axel) advanceAxelCross(caster, lunge);
     if (combo.timer > 0) return;
@@ -4974,6 +4985,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     return Math.abs(wrapAngle(angle - target.barrierAngle)) <= (target.barrierArc ?? 2) / 2;
   }
 
+  /** Push of a shot where it lands; a stream pushes by how far it has come (see streamPush). */
+  function shotPush(projectile, push) {
+    return projectile.isBasic || !pbRules ? push : streamPush(projectile.moveId, push, projectile.travelled + 28);
+  }
   function updatePlayerShot(projectile) {
     for (const target of targetsFor("player")) {
       if (projectile.lostRecallTarget || projectile.hits.has(target.id)) continue;
@@ -4991,7 +5006,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       // 2026-11-26 blind review: "the promised knockback never happens"). Basics give a small shove.
       if (relayMode && target !== player && !PB_MOVE_TUNING[projectile.moveId]?.noShotPush) {
         const v = Math.hypot(projectile.vx, projectile.vy) || 1;
-        launch(target, projectile.vx / v, projectile.vy / v, projectile.knockback || (projectile.isBasic ? 60 : 110));
+        launch(target, projectile.vx / v, projectile.vy / v, shotPush(projectile, projectile.knockback || (projectile.isBasic ? 60 : 110)));
       }
       emit({ type: "SKILL_HIT", actionId: projectile.actionId, x: projectile.x, y: projectile.y, moveId: projectile.moveId });
       if (applied) confirmMoveContact(beforeContact, oldHp, target, projectile, projectile.casterId, projectile.x, projectile.y, Math.atan2(projectile.vy, projectile.vx),
@@ -5087,6 +5102,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     return best ? { target: best, along: Math.max(0, bestAlong - (best.radius ?? 20) * 0.6) } : null;
   }
+  /** Flames a body may step out of: they burn without pushing (Owner 2026-12-29: 「所以對手就要閃招啊」). */
+  function burningFlames(body) {
+    return pbRules && (body.hitstun ?? 0) <= 0 ? state.beams.filter((beam) => FIRE_BREATH.has(beam.moveId) && beam.team !== body.team) : [];
+  }
   function updateBeams() {
     if (!state.beams.length) return;
     for (const beam of state.beams) {
@@ -5096,7 +5115,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       // AI audit 2026-12-21: sleep or a launch cuts a held beam short, as it cuts a windup or a lunge (it used to keep
       // hitting for up to 46 frames from a sleeping caster). Online, the caster's own device decides and tells the other
       // ('x' with bit 2), so both stop the beam.
-      if (pbRules && !c.remote && ((c.sleep ?? 0) > 0 || c.air)) {
+      if (pbRules && !c.remote && ((c.sleep ?? 0) > 0 || c.air || gripped(c))) {
         if (c === player) { tell('x', 'BEAM', 2); tellSoon(); }
         endBeam(beam, "INTERRUPTED"); continue;
       }
@@ -5156,7 +5175,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (beam.tickTimer > 0 || beam.ticks >= beam.tickLimit) continue;
       beam.tickTimer += beam.tickInterval;
       if (target === player && (player.dashGrace > 0 || player.invulnerable > 0)) continue; // a dash goes through the beam
-      const before = events.length, oldHp = target.hp;
+      const before = events.length, oldHp = target.hp, stagger = target.hitstun ?? 0;
       const landed = strike(target, beam.tickDamage, "BEAM", null, beam.contact.x, beam.contact.y, beam.arenaElement, beam.attackElement, false,
         { guardBreak: beam.guardBreak, moveId: beam.moveId, move: beam.move?.beamTick ? beam.move : null, actionId: beam.actionId });
       if (landed) {
@@ -5164,7 +5183,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           // One impact per beam (game feel: a held attack freezes once): the first tick is the hit, the rest are follow-ups.
           { hitIndex: beam.ticks, beam: true, ...(beam.move.beamHits ? { final: beam.ticks + 1 === beam.tickLimit } : beam.ticks > 0 ? { final: false } : {}) });
         settleSteelBeam(beam);
-        if (beam.knock) launch(target, beam.dirX, beam.dirY, beam.knock);
+        // Only a flame's first lick staggers: after it the burnt one can dash out, it is not nailed to the spot tick by tick.
+        if (pbRules && beam.ticks > 0 && FIRE_BREATH.has(beam.moveId)) target.hitstun = Math.min(target.hitstun ?? 0, stagger);
+        const push = streamPush(beam.moveId, beam.knock, beam.len);
+        if (push) launch(target, beam.dirX, beam.dirY, push);
         beam.ticks++;
       }
     }
@@ -5357,7 +5379,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             if (landed) {
               confirmMoveContact(beforeContact, oldHp, player, projectile, projectile.casterId, projectile.x, projectile.y, Math.atan2(projectile.vy, projectile.vx),
                 projectile.burstCount ? { hitIndex: projectile.burstIndex, final: projectile.burstIndex === projectile.burstCount - 1 } : null);
-              if (projectile.knockback) { const v = Math.hypot(projectile.vx, projectile.vy) || 1; launch(player, projectile.vx / v, projectile.vy / v, projectile.kind === "WAVE" ? DATA_ARENA_ENERGY.launch.WAVE : projectile.knockback); }
+              if (projectile.knockback) { const v = Math.hypot(projectile.vx, projectile.vy) || 1; launch(player, projectile.vx / v, projectile.vy / v, projectile.kind === "WAVE" ? DATA_ARENA_ENERGY.launch.WAVE : shotPush(projectile, projectile.knockback)); }
             }
             if (projectile.kind !== "WAVE" && (projectile.pierce ?? 0) <= 0) { projectile.dead = true; if (landed) terrainEffect(projectile); }
             break;
@@ -6116,6 +6138,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         projectiles: state.projectiles,
         zones: state.zones,
         telegraphs: state.telegraphs,
+        flames: rival.zoneBoss ? [] : burningFlames(rival),
         threatSeen: rival.threatSeen,
         horizon: 0.45
       });
@@ -6491,6 +6514,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         projectiles: state.projectiles,
         zones: state.zones,
         telegraphs: state.telegraphs,
+        flames: burningFlames(player),
         threatSeen: ai.threatSeen,
         horizon: 0.45
       });
@@ -6668,7 +6692,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // ------------------------------------------------------------------ tournament flow
   function clearSpectralHolds() {
     for (const body of [player, ...state.rivals]) {
-      body.coffinHeldUntil = body.coffinHiddenUntil = body.confusedUntil = 0;
+      body.gripUntil = body.coffinHeldUntil = body.coffinHiddenUntil = body.confusedUntil = 0;
       body.coffinAction = body.confuseAction = null;
     }
   }
@@ -6822,13 +6846,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (!body.recall) { body.recall = { slot, start: state.time, end: state.time + RECALL_SECONDS }; if (body === player) tell('r', slot); }
   }
   function isCaptured(body) {
-    if ((body.coffinHeldUntil ?? 0) > state.time) return true;
+    if ((body.coffinHeldUntil ?? 0) > state.time || (body.gripUntil ?? 0) > state.time) return true;
     const opponent = body === player ? state.rivals[0] : player;
     return (opponent?.grabSlam?.target === body && opponent.grabSlam.phase !== 'RUSH') ||
       opponent?.tkSlam?.target === body;
   }
   function releaseTracking(outgoing) {
-    outgoing.coffinHeldUntil = outgoing.coffinHiddenUntil = outgoing.confusedUntil = 0;
+    outgoing.gripUntil = outgoing.coffinHeldUntil = outgoing.coffinHiddenUntil = outgoing.confusedUntil = 0;
     outgoing.coffinAction = outgoing.confuseAction = null;
     outgoing.regen = outgoing.decoy = null; outgoing.lockOnUntil = outgoing.pinnedUntil = outgoing.dazedUntil = 0;
     const playerLeaving = outgoing === player;
@@ -7364,6 +7388,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       t.winner='player';
       state.score+=1500;
       return;
+    }
+    // A holder that falls lets go.
+    for (const [body, holder] of [[player, state.rivals[0]], [state.rivals[0], player]]) {
+      if (body && gripped(body) && body.gripBy != null && holder?.id === body.gripBy && holder.hp <= 0) { body.gripUntil = 0; body.hitstun = Math.min(body.hitstun ?? 0, 0.2); }
     }
     if (player.recall && isCaptured(player)) player.recall = null;
     if (state.rivals[0]?.recall && isCaptured(state.rivals[0])) state.rivals[0].recall = null;
