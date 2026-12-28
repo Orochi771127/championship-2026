@@ -156,7 +156,7 @@ export function createReadableEffects(live, table = READABLE_MOVES) {
     }),
     release: (layers, move) => ({ follow, foe, x, y, angle = 0 }) => { const life = span(layers, move.life ?? .4); let last = null; live(life, (h, t, dt, g) => {
       // `keep`: a tail swings on to its end, also when the blow has already ended the action.
-      const now = follow ? follow() : { x, y }, from = body(now) ?? (move.keep ? last ?? body({ x, y }) : null); if (!from) return; last = from;
+      const now = follow ? follow() : { x, y }, from = body(now) ?? (move.keep ? last ?? body({ x, y }) : null); if (!from) { if (last) h.age = h.life; return; } last = from; // a dash that is over stays over
       const ends = { from, foe: body(foe?.()) };
       for (const row of layers) layer(g, row, h.age, life, ends, now?.aim ?? angle, 0); // `aim`: a body that dives turns its picture with it
     }); },

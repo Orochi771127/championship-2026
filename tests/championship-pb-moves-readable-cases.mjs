@@ -109,6 +109,25 @@ test("凝視光束 opens an eye over the caster and the eye fires a beam that re
   assert.ok(beam.some((part) => part.clip.startsWith("muzzle-") && part.y < 170), "it starts at the eye");
 });
 
+test("the drops of 吸血蟲落 leave the struck foe and reach the caster", () => {
+  const { effects, drawn, play } = stage();
+  effects["pb-161"].script.hit({ x: 360, y: 200, groundY: 236, angle: 0, follow: foe, caster, hitIndex: 0 });
+  play(0.6);
+  const xs = drawn.filter((part) => part.clip === "vital-drop").map((part) => part.x);
+  assert.ok(xs[0] > 340, "the first drop starts on the foe");
+  assert.ok(Math.min(...xs) < 220, "the drops reach the caster");
+});
+
+test("a dash that is over takes its picture along: the next dash starts clean", () => {
+  for (const id of ["pb-059", "pb-124", "pb-220", "pb-289"]) {
+    const { effects, drawn, play } = stage(); let dashing = true;
+    effects[id].script.release({ x: 200, y: 200, follow: () => (dashing ? caster() : null), foe, angle: 0 });
+    play(0.2); assert.ok(drawn.length, id); dashing = false; play(0.05);
+    drawn.length = 0; dashing = true; play(0.3);
+    assert.equal(drawn.length, 0, `${id} came back on the next dash`);
+  }
+});
+
 test("a phase replaces the older one, adds to it, or stands alone", () => {
   const seen = [], older = (name) => () => { seen.push(name); };
   const base = { cast: older("cast"), release: older("release"), hit: older("hit"), area: older("area") };

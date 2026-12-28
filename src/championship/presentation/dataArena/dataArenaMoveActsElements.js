@@ -263,7 +263,7 @@ export function createElementKits({ live, dust }) {
           const z = H * mix(0.7, 1.95, ease(k)), x = body.x + c * 16 * k, y = body.y + s * 10 * k;
           for (let i = 0; i < 4; i++) spots[i] = { x: x + (i % 2 ? 9 : -9), y, z: z + (i < 2 ? 9 : -9) };
           if (u >= 0) { if (u < 0.2) stone(g, "prism-flash", u / 0.2, x, y - z, { scale: 1.5, alpha: 1 - u * 3 }); return; }
-          shade(g, x, y, 9 + 12 * k); gem(g, 0, age, x, y - z, 0.3 + 1.05 * ease(k), { rotation: 0.16 * Math.sin(age * 9), scaleX: (0.3 + 1.05 * ease(k)) * (0.8 + 0.2 * Math.cos(age * 12)) });
+          shade(g, x, y, 9 + 12 * k); gem(g, 0, age, x, y - z, 0.3 + 1.05 * ease(k), { rotation: 0.16 * Math.sin(age * 9), scaleX: 1.35 * (0.3 + 1.05 * ease(k)) * (0.8 + 0.2 * Math.cos(age * 12)) });
           for (let i = 0; i < 4; i++) ink(g, "twinkle", (age * 3 + i * 0.25) % 1, x + Math.cos(i * 1.7 + age * 3) * 40 * k, y - z + Math.sin(i * 1.7 + age * 3) * 34 * k, { scale: 2, tint: GEMS[i] });
           return;
         }
