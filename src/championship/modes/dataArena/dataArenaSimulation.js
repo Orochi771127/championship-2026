@@ -3390,6 +3390,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       emit({ type: 'EVOLUTION_WAVE', side: cue.side, x: cue.x, y: cue.y, radius: 132, pushed });
     }
   }
+  /** The whole team is beaten. Its winner stays in its form to the end: a burst that ran out in that last moment never reached
+   *  the other device, and the two health bars differed. */
+  function teamDown(ours) {
+    const relay = state.relay;
+    if (!pbRules || bossFight || !relay?.team || !relay.rivals?.length) return false;
+    return ours ? relay.team.every((entry, i) => (i === relay.active ? player.hp : entry.hp) <= 0) : relay.rivals.every(rival => rival.hp <= 0);
+  }
   function stepArenaBurst(body, b, side, silent = false) {
     if (!b) return;
     const down = !body || body.hp <= 0, display = body === player ? 'burstPartnerId' : 'burstSpeciesId';
@@ -3418,7 +3425,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     } else if (b.phase === 'READY') {
       if (down) b.phase = 'SPENT';
       else if (b.requested) begin();
-    } else if (b.phase === 'BURST' && (down || state.time >= b.until)) {
+    } else if (b.phase === 'BURST' && (down || state.time >= b.until && !teamDown(body !== player))) {
       const exhausted = b.netEnd ? b.netEnd === 'EXHAUSTED' : b.overLimit && !down && b.foe && b.foe.hp > 0 && b.bloodline !== OVER_LIMIT_RULES.immuneBloodline;
       b.phase = down ? 'SPENT' : exhausted ? 'EXHAUSTED' : b.overLimit || !b.weak ? 'SPENT' : 'WEAK';
       b.until = state.time + (exhausted ? OVER_LIMIT_RULES.exhaustSeconds : BURST_RULES.weaknessSeconds);

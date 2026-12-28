@@ -254,7 +254,7 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
     // 3v3 trial: a combo's next swing replays the attack from its release key (each claw strike reads as a swing).
     restrike(time, actionId = cast?.id) {if(cast && cast.id === actionId && cast.releasedAt !== null && Number.isFinite(time)){cast.releasedAt=time;cast.finishedAt=null;}},
     reset() {flightArt?.reset();cast=null;lastId=-1;stateKey=null;ko=false;koStarted=null;hurtStarted=null;wasHurt=false;movePhaseMs=0;lastTime=null;},
-    sample({time,hp,vx=0,vy=0,facing=1,hit=false,attack=false,castId=null,sourceCastId=null,angle=null,moveRate=1,victory=false,hold=false,completeMove=false,hitTime=null,sustainActionId=null,frontGesture=null,flight=null}) {
+    sample({time,hp,vx=0,vy=0,facing=1,hit=false,attack=false,castId=null,sourceCastId=null,angle=null,moveRate=1,victory=false,hold=false,completeMove=false,hitTime=null,sustainActionId=null,frontGesture=null,flight=null,turn=null}) {
       if(!Number.isFinite(time))throw Error('REVIEWED_ARENA_TIME');
       const dt=lastTime===null?0:Math.max(0,time-lastTime);lastTime=time;
       if(hp<=0){if(!ko)koStarted=time;ko=true;cast=null;}
@@ -284,6 +284,8 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
         hurtDirection = direction;
       } else if (hit && !wasHurt && !Number.isFinite(hitTime)) { hurtStarted = time; hurtDirection = direction; }
       wasHurt=hit;
+      // A move that carries or turns its body names the way the body looks by now: the same pose, from its own drawing of that side.
+      const turned=Number.isFinite(turn)?reviewedDirection(Math.cos(turn),Math.sin(turn)):null;
       let action='move',elapsed=0,holdFirst=Math.hypot(vx,vy)<2;
       const hurt=reviewedArenaClip(document,'hurt',hurtDirection);
       const hurtDuration=hurt?.frames.reduce((n,f)=>n+f.durationMs,0)??0;
@@ -292,7 +294,7 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
         if (completeMove && cast?.releasedAt != null) cast.releasedAt += Math.min(dt, Math.max(0, time - cast.releasedAt));
         direction=hurtDirection;action='hurt';elapsed=(time-hurtStarted)*1000;holdFirst=false;
       } else if (frontGesture) {
-        const gestureDirection = frontGesture.direction ?? 'D';
+        const gestureDirection = turned ?? frontGesture.direction ?? 'D';
         const clip = blowClip(document, frontGesture, gestureDirection)
           || reviewedArenaClip(document, frontGesture.pose, gestureDirection) || reviewedArenaClip(document, "move", gestureDirection);
         if (clip?.frames.length) {
@@ -301,6 +303,7 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
             actionId:frontGesture.actionId, phase:'FRONT_GESTURE', release:null, complete:false};
         }
       } else if(cast) {
+        direction=turned??direction;
         const typeAction=['LUNGE','MELEE'].includes(cast.moveType)?'melee':'ranged';
         // The named pose is used only when its clip declares its release key; otherwise the type's clip keeps the
         // release key on the release event (alignment beats variety).

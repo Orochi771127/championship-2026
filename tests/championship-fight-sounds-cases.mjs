@@ -124,6 +124,9 @@ test("in the 3v3 rules the damage of a partner's landing comes with the landing'
     const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard",
       controlMode: "MANUAL", seed, relayRules: "pb", relayRivalDraft: false });
     for (let i = 0; i < 600; i += 1) sim.step({});
+    // Only with this card does the wave of a switch hurt (Owner 2026-12-29).
+    Object.assign(sim.getState(), { mode: "LEVEL_UP", offer: ["relayThunder"], pendingLevels: 1 });
+    assert.equal(sim.choose("relayThunder"), true);
     sim.drainEvents();
     let events = [];
     // The one on the field is called back first; the rival waits beside it.

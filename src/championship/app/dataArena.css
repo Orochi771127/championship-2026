@@ -2316,7 +2316,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 @media (orientation: landscape) {
   /* The rival's words stop short of its faces, however narrow the screen. */
   .da-root.da-standalone[data-mode="RELAY"][data-input="touch"]:not(.da-gatekeeper) .da-call--foe {
-    max-width: max(74px, calc(50 * var(--cm-vw, 1vw) - var(--da-control-right) - 262px)); white-space: normal; text-wrap: balance;
+    width: max-content; max-width: max(74px, calc(50 * var(--cm-vw, 1vw) - var(--da-control-right) - 262px)); white-space: normal; text-wrap: balance;
   }
   /* On a phone the clock hung lower, where fighters walk: clock and words take the free strip at the very top. */
   .da-root.da-root.da-standalone[data-mode="RELAY"][data-input="touch"]:not(.da-gatekeeper) .da-hud__center { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
