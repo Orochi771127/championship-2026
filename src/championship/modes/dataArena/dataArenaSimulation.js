@@ -34,7 +34,7 @@ import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCirc
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { relayBattleMap, relayMapForSide } from './dataArenaRelayMaps.js';
 import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, RELAY_SWITCH_SHOW, RELAY_SHOW_PACE, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayHeldBeam, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
-import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING, pbMovePlayOut, pbMoveScriptTail, FIRE_BREATH, PB_GRIP_COMBOS, PB_GRIP_SECONDS, streamPush } from './dataArenaPb324Catalog.js';
+import { relayWindup, PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING, pbMovePlayOut, pbMoveScriptTail, FIRE_BREATH, PB_GRIP_COMBOS, PB_GRIP_SECONDS, streamPush } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { TEAM_METER, isOwnSpecial, ownSpecialMove, withOwnSpecial } from './dataArenaSignature.js';
 import { createRelayArenaEvents, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
@@ -65,8 +65,7 @@ import { arenaPersonality, arenaPersonalityNow, rivalPersonalityIndex } from './
 import { RELAY_STAT_MEDIANS, relaySpeciesStats, relayHitRatio } from './dataArenaSpeciesStats.js';
 import { RIVAL_EASE, rivalEase } from './dataArenaRivalEase.js';
 import { draftRivalTeam } from './dataArenaRivalDraft.js';
-import { PB324_BY_ID } from './dataArenaPb324Catalog.js';
-import { CHAIN_RULES, chainStarterTag, chainLinkTag } from './dataArenaChain.js';
+import { CHAIN_RULES, chainStarterTag as starterTagOf, chainLinkTag as linkTagOf } from './dataArenaChain.js';
 import { ARENA_NET, NET_TIMERS, NET_VALUES, netMoveId, netNumber, readSnapshot, writeSnapshot } from './dataArenaRemote.js';
 import { BRAWLER_COMBAT_RULES, brawlerAiProfile, brawlerWhiffWindow, brawlerCastWindup, brawlerProjectileSpeed, brawlerLungeSpeed, brawlerEaseOutVelocity } from './dataArenaCombatFeel.js';
 
@@ -230,14 +229,6 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const trialWalk = bossSpec ? 1.1 : pbRules ? TRIAL_WALK_SCALE : 1;
   const survivalMode = mode === "SURVIVAL";
   const tournamentMode = mode === "TOURNAMENT" || relayMode;
-  // Trial (reference: a strike is read before it lands; review 2026-11-30 found 13 moves landing under 0.2 s): a move
-  // that hits for 30 or more, or launches, winds up for at least 0.25 s. Moves the per-move staging task has tuned
-  // (stagedTuning) keep their own timing.
-  const TRIAL_MIN_WINDUP = 0.25;
-  // Owner 2026-12-01 (PB pace: 「依照每一招不同的前搖蓄力」「我們的招式演出時間都很短」): every damaging move charges for
-  // its own windup stretched 1.6x, at least 0.28 s (0.45 s for a power move) and at most 1 s (1.2 s), so a cast is
-  // read before it lands and moves still differ in charge time. Moves the per-move staging task has tuned keep theirs.
-  const TRIAL_WINDUP_SCALE = 1.6, TRIAL_WINDUP_FLOOR = 0.28, TRIAL_WINDUP_CAP = 1, TRIAL_ULT_WINDUP = Object.freeze([0.45, 1.2]);
   const trialWindupCache = new Map();
   const baseMoveFor = (id, ultimate = false) => {
     const special = pbRules && ownSpecialMove(id, { boss: Boolean(bossSpec) });
@@ -245,15 +236,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const base = relayMode ? relayMove(id, ultimate) : DATA_ARENA_MOVES[id];
     return v2Mode && base ? calibrateV2Move(id, base, { ultimate }) : base;
   };
+  // The gatekeepers' fights keep the chain routes they were tuned with.
+  const chainStarterTag = id => starterTagOf(id, Boolean(bossSpec)), chainLinkTag = (tag, id) => linkTagOf(tag, id, Boolean(bossSpec));
   const moveFor = (id, ultimate = false) => {
     const move = baseMoveFor(id, ultimate);
     if (!pbRules || !move || move.stagedTuning || (move.damage ?? 0) <= 0) return move;
     const key = `${id}:${ultimate ? 1 : 0}`;
     if (!trialWindupCache.has(key)) {
-      const heavy = (move.damage ?? 0) * (move.count ?? 1) >= 30 || (PB324_BY_ID[id]?.hitFeel?.launch ?? 0) > 0;
-      const [floor, cap] = ultimate ? TRIAL_ULT_WINDUP : [Math.max(TRIAL_WINDUP_FLOOR, heavy ? TRIAL_MIN_WINDUP : 0), TRIAL_WINDUP_CAP];
-      const windup = Math.round(Math.min(cap, Math.max(floor, (move.windup ?? 0) * TRIAL_WINDUP_SCALE)) * 1000) / 1000;
-      trialWindupCache.set(key, { ...move, windup });
+      trialWindupCache.set(key, { ...move, windup: relayWindup(move, ultimate) });
     }
     return trialWindupCache.get(key);
   };
@@ -3102,7 +3092,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (move.burstShots && move.type === "BOLT") {
       const count = Math.max(2, move.burstShots.count ?? 3);
-      const dt = Math.max(0.08, move.burstShots.dt ?? 0.35);
+      const dt = Math.max(0.08, (pbRules && !bossFight ? move.burstShots.shown : null) ?? move.burstShots.dt ?? 0.35);
       const dts = Array.isArray(move.burstShots.dts) ? move.burstShots.dts : null;
       const extra = { actionId, moveId, arenaElement, attackElement, damageBonus: castBonus / count, powerShare, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: 0, knockback: move.knockback ?? 0 };
       if (move.burstShots.fanWidth || move.burstShots.fanLanes) {
@@ -7948,8 +7938,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       advanceRelayPerformance(state.relay.performance);
       return true;
     }
-    if (remote) playRemoteEvents();
     if (state.relay && !clockTick()) { keepPress(rawInput); return true; }
+    if (remote) playRemoteEvents(); // only on a step the fight takes: a burst begins inside the step that hears of it
     if (heldPress) { rawInput = { ...rawInput, ...heldPress }; heldPress = null; }
     // Replays store analogue axes to three decimals. Run this encounter at
     // precisely that precision too, before vector normalisation or aiming.

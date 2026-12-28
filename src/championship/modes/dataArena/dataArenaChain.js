@@ -36,14 +36,15 @@ const AIR = new Set(['STREAM_BEAM', 'HOMING_ORB', 'VOLLEY_BARRAGE']);
 const LAUNCH = new Set(['pb-257']); // the uppercut: drawn as one from the start, so the foe it sends up is up
 
 const cache = new Map();
-/** The chain tags of a move (empty for moves that do no damage or fit no route). */
-export function chainTags(moveId) {
-  if (cache.has(moveId)) return cache.get(moveId);
+/** The chain tags of a move (empty for moves that do no damage or fit no route). `boss`: as in a gatekeeper's fight. */
+export function chainTags(moveId, boss = false) {
+  const key = boss && LAUNCH.has(moveId) ? `${moveId}:boss` : moveId;
+  if (cache.has(key)) return cache.get(key);
   const m = relayMove(moveId, false);
   const tags = [];
   if (m && (m.damage ?? 0) > 0) {
     const mech = String(m.mechanic ?? '').split(':').at(-1);
-    if (LAUNCH.has(moveId) || ((PB324_BY_ID[moveId]?.hitFeel?.launch ?? 0) > 0 && !m.noLaunch)) tags.push('LAUNCH');
+    if ((LAUNCH.has(moveId) && !boss) || ((PB324_BY_ID[moveId]?.hitFeel?.launch ?? 0) > 0 && !m.noLaunch)) tags.push('LAUNCH');
     if (PULL.has(mech)) tags.push('PULL');
     if (m.effect === 'ROOT') tags.push('ROOT');
     if (RUSH.has(mech)) tags.push('RUSH');
@@ -56,18 +57,18 @@ export function chainTags(moveId) {
     }
   }
   const out = Object.freeze(tags);
-  cache.set(moveId, out);
+  cache.set(key, out);
   return out;
 }
 /** The tag a move opens a chain with, or null. */
-export function chainStarterTag(moveId) {
-  const tags = chainTags(moveId);
+export function chainStarterTag(moveId, boss = false) {
+  const tags = chainTags(moveId, boss);
   return STARTER_ORDER.find((t) => tags.includes(t) && CHAIN_ROUTES[t].length) ?? null;
 }
 /** The tag this move links as after `previousTag`, or null when it is not on the route. */
-export function chainLinkTag(previousTag, moveId) {
+export function chainLinkTag(previousTag, moveId, boss = false) {
   const next = CHAIN_ROUTES[previousTag] ?? [];
-  return chainTags(moveId).find((t) => next.includes(t)) ?? null;
+  return chainTags(moveId, boss).find((t) => next.includes(t)) ?? null;
 }
 
 /** The tag a link leaves behind for the next one: a launcher stays a launcher, whatever route it came by. */

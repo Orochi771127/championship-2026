@@ -109,4 +109,54 @@ test("a move's card says what its rules do, in every language", async () => {
   assert.ok(moveFacts("pb-257").facts.includes("LAUNCH")); // the uppercut
   assert.ok(moveFacts("pb-138").facts.includes("PUSH") && !moveFacts("pb-100").facts.includes("PUSH")); // water pushes, fire does not
   assert.equal(moveFactText("power", "zh-Hant", 42), "威力 42");
+  // The charge is read off the wind-up of the fight, and a volley's single shot does not break one.
+  for (const id of ["pb-020", "pb-065", "pb-084", "pb-091", "pb-093", "pb-130", "pb-131", "pb-296", "pb-300"]) {
+    const { sim, P, R } = duel([id], 200); sim.step(aim(R, 0));
+    assert.ok(P.cast?.armour && moveFacts(id).facts.includes("ARMOUR"), id);
+  }
+  for (const id of ["pb-115", "pb-138", "pb-160", "pb-313"]) assert.ok(!moveFacts(id).facts.includes("BREAKS"), id);
+  for (const id of ["pb-259", "pb-274", "pb-279"]) assert.ok(moveFacts(id).facts.includes("BREAKS"), id); // two grabs and a sleep
+  assert.deepEqual([moveFacts("pb-249").power, moveFacts("pb-249").facts[0]], [0, "DOWN"]); // the frost shot that knocks out
+});
+
+test("a gatekeeper's fight keeps the beats and the chain routes it was tuned with", async () => {
+  const { chainStarterTag } = await import("../src/championship/modes/dataArena/dataArenaChain.js");
+  const { campaignMechanic, campaignRivals } = await import("../src/championship/contracts/productCampaign.js");
+  assert.equal(chainStarterTag("pb-257"), "LAUNCH");
+  assert.notEqual(chainStarterTag("pb-257", true), "LAUNCH");
+  const beat = (options) => {
+    const { sim, P, R } = duel(["pb-160"], 300, options);
+    sim.step(aim(R, 0));
+    for (let i = 0; i < 200 && !P.burstShots; i++) sim.step({});
+    return P.burstShots?.dt;
+  };
+  assert.equal(beat({}), 0.11);
+  assert.ok(beat({ relayMechanic: campaignMechanic(1, 6), relayRivals: campaignRivals(1, 6) }) < 0.09);
+});
+
+test("two clocks compare themselves without the line's delay, and a burst is not lost on a step the fight skips", async () => {
+  const { createArenaTimeline, arenaLoadout, readArenaLoadout, writeSnapshot } = await import("../src/championship/modes/dataArena/dataArenaRemote.js");
+  for (const [ahead, before, after] of [[0, 0.04, 0.24], [0, 0.3, 0.04], [0.2, 0.04, 0.2]]) {
+    const mine = createArenaTimeline(), theirs = createArenaTimeline();
+    for (let i = 1; i < 200; i++) {
+      const t = i / 20, delay = i < 60 ? before : after; // `mine` runs `ahead` seconds before `theirs`
+      mine.receive([t - ahead - delay, ["n"], ...(theirs.heard === null ? [] : [["l", theirs.heard]])], t);
+      theirs.receive([t + ahead - delay, ["n"], ...(mine.heard === null ? [] : [["l", mine.heard]])], t);
+      assert.ok(mine.due(t + 9).every(([kind]) => kind === "n")); theirs.due(t + 9);
+    }
+    assert.ok(Math.abs(mine.lead - ahead) < 0.01 && Math.abs(theirs.lead + ahead) < 0.01, `${mine.lead} ${theirs.lead}`);
+  }
+  const team = readArenaLoadout(arenaLoadout({ teamIds: ["relay-species-072", "relay-species-076", "relay-species-081"], relayBurstPlans: { "relay-species-072": { form: 146, tier: 1 } } }));
+  const { sim, s, P, R } = duel(["pb-037"], 90, { relayManualBurst: true, relayArenaId: "field_bm02_01", relayPlayerSide: "left", relayRemote: { team, host: true } });
+  Object.assign(R.net, { x: R.x, y: R.y });
+  sim.step(aim(R, 0));
+  for (let i = 0; i < 200 && !P.lunge?.combo; i++) sim.step({});
+  for (let i = 0; i < 8; i++) sim.step({});
+  for (let i = 0; i < 20 && s.relay.clock.share + s.relay.clock.now >= 1; i++) sim.step({});
+  assert.ok(s.relay.clock.share + s.relay.clock.now < 1, "the next step is a skipped one");
+  sim.drainEvents();
+  sim.remote.apply([["b", 0], writeSnapshot({ ...R, burst: null }, { slot: 0, hp: s.relay.rivals.map((r) => r.hp), energy: s.relay.rivals.map((r) => r.energy), burst: { phase: "BURST", gauge: 0 } })]);
+  for (let i = 0; i < 6; i++) sim.step({});
+  assert.equal(R.burst.phase, "BURST");
+  assert.equal(sim.drainEvents().filter((event) => event.type === "BURST").length, 1);
 });

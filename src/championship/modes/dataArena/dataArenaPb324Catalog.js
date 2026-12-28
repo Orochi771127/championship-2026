@@ -802,7 +802,7 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Hyper Voice: four sound waves ~0.13 s apart, each crossing ~7 bodies in 0.4 s; the target slides about a body in all.
   'pb-141': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.2, knockback: 90, noHoming: true, pierce: 0, radius: 40 }),
   // Swift: five stars ~0.07 s apart, barely pushing.
-  'pb-286': Object.freeze({ type: 'BOLT', speed: 1100, windup: 0.1, knockback: 8, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 5, dt: 0.1 }) }),
+  'pb-286': Object.freeze({ type: 'BOLT', speed: 1100, windup: 0.1, knockback: 8, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 5, dt: 0.07, shown: 0.1 }) }),
   // Tri Attack: 0.45 s to form, one spinning triangle crossing ~5 bodies in 0.35 s.
   'pb-304': Object.freeze({ type: 'BOLT', speed: 860, windup: 0.45, knockback: 100, noHoming: true, pierce: 0, radius: 40 }),
   // Sonic Boom: 0.35 s, a crescent crossing ~8 bodies in 0.35 s.
@@ -871,18 +871,18 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Leaf Blade: glowing blade poise (0.30s) -> blazing pass-through dash stopping just past foe + white HS (grounded).
   'pb-159': Object.freeze({ singleDash: true, windup: 0.30, speed: 2400, distance: 560, passThrough: true, noLaunch: true, lungeKnock: 110, reboundSpeed: 0 }),
   // Leaf Storm: twin white ground rings + ascending leaf vortex (0.22s) -> leaf tornado glides & grinds 6 hits -> burst lift.
-  'pb-160': Object.freeze({ type: 'BOLT', speed: 880, windup: 0.22, knockback: 112, noHoming: true, pierce: 0, radius: 36, burstShots: Object.freeze({ count: 6, dt: 0.11, marks: true }) }),
+  'pb-160': Object.freeze({ type: 'BOLT', speed: 880, windup: 0.22, knockback: 112, noHoming: true, pierce: 0, radius: 36, burstShots: Object.freeze({ count: 6, dt: 0.065, shown: 0.11, marks: true }) }),
   // Leech Seed: high-arc lobbed brown seed -> triggers hit() sprout + leafy red-thorn cocoon + arched draining vine.
   'pb-162': Object.freeze({ type: 'BOLT', speed: 860, windup: 0.12, damage: 12, knockback: 0, noHoming: true, pierce: 0, radius: 22 }),
   // Magical Leaf: falling rainbow leaves + orbiting 6-leaf halo (0.24s) -> curving homing leaves -> clean white HS + crisp starburst.
-  'pb-171': Object.freeze({ type: 'BOLT', speed: 1450, windup: 0.24, knockback: 108, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 6, dt: 0.11, marks: true }) }),
+  'pb-171': Object.freeze({ type: 'BOLT', speed: 1450, windup: 0.24, knockback: 108, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 6, dt: 0.068, shown: 0.11, marks: true }) }),
   // Petal Blizzard: dense crimson-pink petal blizzard column (0.22s) -> glides kicking dust -> 4 grinds -> razor-sharp 8-point starburst.
-  'pb-199': Object.freeze({ type: 'BOLT', speed: 1180, windup: 0.22, knockback: 112, noHoming: true, pierce: 0, radius: 36, burstShots: Object.freeze({ count: 5, dt: 0.11, marks: true }) }),
+  'pb-199': Object.freeze({ type: 'BOLT', speed: 1180, windup: 0.22, knockback: 112, noHoming: true, pierce: 0, radius: 36, burstShots: Object.freeze({ count: 5, dt: 0.08, shown: 0.11, marks: true }) }),
   // Petal Dance: dimmed arena + 7-ring inverted pink/blue halo cone -> leaning dance rush -> 4 grinds + big petal burst knockback.
   'pb-200': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.20, speed: 940, distance: 560, standOff: 0.25, strikeDelay: 0.04, noLaunch: true, lungeKnock: 0, reboundSpeed: 0, width: 44,
     comboHits: Object.freeze([{ share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.10, share: 0.28, knock: 340 }]) }),
   // Razor Leaf: swirling leaves + wind arcs (0.18s) -> 7 bold arcing razor leaves -> massive X-slash finisher + fluttering leaves.
-  'pb-223': Object.freeze({ type: 'BOLT', speed: 1280, windup: 0.18, knockback: 32, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 7, dt: 0.1, marks: true }) }),
+  'pb-223': Object.freeze({ type: 'BOLT', speed: 1280, windup: 0.18, knockback: 32, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 7, dt: 0.065, shown: 0.1, marks: true }) }),
   // ---- Grass Batch G3 (pb-242, pb-261, pb-266, pb-270, pb-274, pb-288, pb-307, pb-321) ----
   // Seed Bomb: 4 low-arc lobbed green seeds 0.15s apart (4th huge & dark forest green) -> grassy blast + ground cracks.
   'pb-242': Object.freeze({ type: 'BOLT', speed: 1080, windup: 0.14, range: 520, knockback: 42, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 4, dt: 0.15, marks: true }) }),
@@ -1030,6 +1030,14 @@ const PB_MOVE_PLAY_OUT = Object.freeze({
   "315":.38, "316":.48, "317":.56, "318":.73, "319":.24, "320":.5, "321":.5, "322":.58, "323":.9, "324":.42, "325":1.28, "326":1.32
 });
 // Owner 2026-12-29 (「如果距離夠近的話就可以把對方推開，噴射火焰的話不行推開」): how a stream pushes.
+/** Seconds a 3v3 move charges (Owner 2026-12-01, PB pace: 「依照每一招不同的前搖蓄力」「我們的招式演出時間都很短」): its own
+ *  wind-up stretched 1.6 times, at least 0.28 s (a power move 0.45 s) and at most 1 s (1.2 s), so a cast is read before it
+ *  lands and moves still differ. Moves without damage and moves with staged timing keep theirs. */
+export function relayWindup(move, ultimate = false) {
+  if (move.stagedTuning || (move.damage ?? 0) <= 0) return move.windup;
+  const [floor, cap] = ultimate ? [0.45, 1.2] : [0.28, 1];
+  return Math.round(Math.min(cap, Math.max(floor, (move.windup ?? 0) * 1.6)) * 1000) / 1000;
+}
 /** Breath of fire burns what it touches and moves nobody. The exploding cannon (pb-065) is a blast, not a breath. */
 export const FIRE_BREATH = new Set(["pb-061", "pb-066", "pb-100"]);
 /** Water columns and rays push harder the nearer the foe stands. */

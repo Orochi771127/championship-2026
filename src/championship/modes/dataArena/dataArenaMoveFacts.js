@@ -2,9 +2,9 @@
 // dataArenaPb324Text.js says what is special about a move; these say what every player asks first: from how far, what
 // happens to the one it strikes, and whether its charge holds.
 import { relayMove } from "./dataArenaRelay.js";
-import { pb324Move, FIRE_BREATH, PB_GRIP_COMBOS, PB_GRIP_SECONDS, PUSHING_STREAMS, relayHeldBeam } from "./dataArenaPb324Catalog.js";
+import { pb324Move, FIRE_BREATH, PB_GRIP_COMBOS, PB_GRIP_SECONDS, PUSHING_STREAMS, relayHeldBeam, relayWindup } from "./dataArenaPb324Catalog.js";
 import { chainStarterTag } from "./dataArenaChain.js";
-import { resolveMoveSpecV2 } from "./dataArenaMoveCatalogV2.js";
+import { calibrateV2Move, resolveMoveSpecV2 } from "./dataArenaMoveCatalogV2.js";
 import { BRAWLER_COMBAT_RULES } from "./dataArenaCombatFeel.js";
 
 const { armour: ARMOUR } = BRAWLER_COMBAT_RULES;
@@ -22,12 +22,15 @@ export function moveFacts(moveId) {
     else {
       const facts = [];
       const launches = chainStarterTag(moveId) === "LAUNCH", breaks = Boolean(resolveMoveSpecV2(moveId, move)?.guardBreak || move.guardBreak);
-      const blow = damage * Math.max(...(move.comboHits ?? [{ share: 1 }]).map((hit) => hit.share ?? 1));
+      const grabs = PB_GRIP_COMBOS.has(moveId) || Boolean(PB_GRIP_SECONDS[moveId]), sleeps = Boolean(move.onHit?.sleep);
+      // The heaviest single blow: a combo, a volley and a field of several beats share the damage among theirs.
+      const shares = move.comboHits?.map((hit) => hit.share ?? 1) ?? move.hitShares ?? [1 / Math.max(1, move.burstShots?.count ?? 1, move.count ?? 1, move.zoneHits ?? 1)];
+      const blow = damage * Math.max(...shares);
       const stream = relayHeldBeam(move) || FIRE_BREATH.has(moveId) || PUSHING_STREAMS.has(moveId);
-      facts.push(PB_GRIP_COMBOS.has(moveId) || PB_GRIP_SECONDS[moveId] ? "GRAB" : launches ? "LAUNCH" : PUSHING_STREAMS.has(moveId) ? "PUSH" : stream ? "BURN_IN" : "STAGGER");
-      if ((move.windup ?? 0) >= ARMOUR.windup - 1e-6 && damage >= ARMOUR.damage) facts.push("ARMOUR");
-      if (launches || breaks || blow >= ARMOUR.breakerDamage) facts.push("BREAKS");
-      out = { kind: category === "spec" ? "SPECIAL" : "ATTACK", power: Math.round(damage), reach: { close: "NEAR", mid: "MIDDLE" }[reach] ?? "LONG", facts: Object.freeze(facts) };
+      facts.push(move.absoluteCold ? "DOWN" : grabs ? "GRAB" : launches ? "LAUNCH" : PUSHING_STREAMS.has(moveId) ? "PUSH" : stream ? "BURN_IN" : "STAGGER");
+      if (relayWindup(calibrateV2Move(moveId, move)) >= ARMOUR.windup - 1e-6 && damage >= ARMOUR.damage) facts.push("ARMOUR");
+      if (launches || breaks || grabs || sleeps || blow >= ARMOUR.breakerDamage) facts.push("BREAKS");
+      out = { kind: category === "spec" ? "SPECIAL" : "ATTACK", power: move.absoluteCold ? 0 : Math.round(damage), reach: { close: "NEAR", mid: "MIDDLE" }[reach] ?? "LONG", facts: Object.freeze(facts) };
     }
   }
   cache.set(moveId, Object.freeze(out));

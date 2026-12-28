@@ -38,7 +38,7 @@ export function createArenaMatchSync({ link, sim, now = () => Date.now(),
     after() {
       const told = sim.remote.drain();
       if (over) return;
-      if (told.length) { spokeAt = now(); link.sendFrame(sim.getState().time, told); }
+      if (told.length) { spokeAt = now(); link.sendFrame(sim.getState().time, line.heard === null ? told : [...told, ["l", Math.round(line.heard * 1000) / 1000]]); }
       const claim = sim.remote.takeClaim();
       if (claim) link.claim(claim);
     },

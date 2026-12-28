@@ -8,6 +8,7 @@
 //   s snapshot   c cast        x cast cut short   d dash     g guard     p parry     t tactical art     h a rush touched
 //   r recall     w next one in b burst begins     e burst ends
 //   O energy orb appears (seat 0 only)            o energy orb taken     f fate bond
+//   l how late the other one's frames read here (kept by the timeline, never played)
 import { relayPartner } from './dataArenaRelayRoster.js';
 import { partnerLook } from '../../contracts/championshipContracts.js';
 
@@ -103,27 +104,31 @@ export function readSnapshot(event) {
  */
 export function createArenaTimeline({ margin = 0.02, windowSeconds = 2.5, aheadSeconds = 30, frameEvents = 64, waitingEvents = 2000 } = {}) {
   const waiting = [], lags = [];
-  let offset = null, at = 0, first = null, drift = 0;
+  let offset = null, at = 0, heard = null, theirs = null;
   return Object.freeze({
     get offset() { return offset ?? 0; },
-    /** How far our clock has run ahead of the other one since the first frames: a slowed fight slows on one side first. */
-    get lead() { return drift; },
+    /** How late the other one's frames read on our clock, smoothed; told to it with every frame. */
+    get heard() { return heard; },
+    /** How far our clock runs ahead of the other one's. Each side's lag is the line's delay plus or minus this, so half the
+     *  difference of the two is free of the delay, however the line changes. */
+    get lead() { return heard === null || theirs === null ? 0 : (heard - theirs) / 2; },
     get waiting() { return waiting.length; },
     /** A frame that arrived while our clock read `now`. `still`: our clock stands (a film), so its lag says nothing. */
     receive(frame, now, { still = false } = {}) {
       if (!Array.isArray(frame) || !Number.isFinite(frame[0])) return false;
       const sent = frame[0], lag = now - sent;
-      const events = frame.slice(1).filter(event => Array.isArray(event) && typeof event[0] === 'string');
+      const spoken = frame.slice(1).filter(event => Array.isArray(event) && typeof event[0] === 'string');
+      const events = spoken.filter(event => event[0] !== 'l');
       // Never from an honest device: a time far ahead of ours (it would hold everything behind it), a frame with more
       // events than a step can make, or a pile that is not being played. AI audit 2026-12-21: the pile is counted with
       // this frame's events (a full pile used to take one more frame and grow past the cap).
-      if (lag < -aheadSeconds || frame.length - 1 > frameEvents || waiting.length + events.length > waitingEvents) return false;
+      if (lag < -aheadSeconds || events.length > frameEvents || spoken.length > frameEvents + 1 || waiting.length + events.length > waitingEvents) return false;
       if (!still) {
         lags.push({ now, lag });
-        first ??= lag;
-        drift += (lag - first - drift) * 0.25;
+        heard = heard === null ? lag : heard + (lag - heard) * 0.25;
         while (lags.length > 1 && now - lags[0].now > windowSeconds) lags.shift();
       }
+      for (const event of spoken) if (event[0] === 'l' && Number.isFinite(event[1])) theirs = event[1];
       if (offset === null || lag + margin > offset) offset = lag + margin;
       for (const event of events) waiting.push({ sent, event });
       return true;

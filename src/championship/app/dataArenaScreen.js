@@ -3729,12 +3729,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const numbers = el("div", "da-skill__facts");
           numbers.append(...[known.kind && say(known.kind), known.power && say("power", known.power), move.cooldown && say("seconds", move.cooldown), `${move.energy} TP`, known.reach && say(known.reach)]
             .filter(Boolean).map((text) => el("span", "", text)));
-          footLine.append(...known.facts.map((key) => { const tag = el("span", "da-skill__fact", say(key)); tag.dataset.fact = key; return tag; }));
-          choice.append(headLine, numbers, el("span", "da-skill__effect", moveEffect(moveId).replace(/^\[[^\]]*\]\s*/, "")), ...(known.facts.length ? [footLine] : []),
+          const facts = bossStage ? [] : known.facts; // a gatekeeper has its own answers to a blow
+          footLine.append(...facts.map((key) => { const tag = el("span", "da-skill__fact", say(key)); tag.dataset.fact = key; return tag; }));
+          choice.append(headLine, numbers, el("span", "da-skill__effect", moveEffect(moveId).replace(/^\[[^\]]*\]\s*/, "")), ...(facts.length ? [footLine] : []),
             ...(at >= 0 && at !== slot ? [el("span", "da-skill__key", kitKey(touchActive, at))] : []));
           choices.appendChild(choice);
         }
-        wrap.append(choices, el("p", "da-chips__hint", moveFactText("hint", getLocale())));
+        wrap.append(choices, ...(bossStage ? [] : [el("p", "da-chips__hint", moveFactText("hint", getLocale()))]));
         // Keep both scroll containers and the original skill button mounted.
         // Rebuilding the dock here loses the player's place in long lists.
         let preview = null;
