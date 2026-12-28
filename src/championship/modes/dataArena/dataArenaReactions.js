@@ -343,7 +343,7 @@ export function createMoveReactions({ state, dt, emit, chain, mouthOf, coverLimi
       const water = state.projectiles.find((one) => !one.dead && !waiting(one) && one.owner !== shot.owner && one.arenaElement === 'water' && crosses(one) && !(one.moveId in WATER_STREAM && !one.isBasic) && sweptGap(shot, one, dt) <= shot.radius + one.radius);
       if (!water) continue;
       if (net && !water.isBasic) say('F', shot.actionId, water.actionId, water.burstIndex ?? 0, shot.moveId);
-      shot.dead = true;
+      if (!water.isBasic) shot.dead = true; // a plain shot does not stop it
       chill(water, water, shot.moveId);
     }
   }
