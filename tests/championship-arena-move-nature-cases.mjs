@@ -29,6 +29,9 @@ test("the rules and the picture name the same way, for every move that has sever
     const { actionId } = st.player.cast, name = st.shows.get(actionId); seen.push(name);
     assert.equal(name, showAt("pb-160", i)); assert.equal(moveShow("pb-160", st.player.id, actionId).name, name);
   }
+  // Online: a cast that was told but not played here is counted as well, or every later one is shown another way than on the other device.
+  sim.internals.reactions.missed(st.player, "pb-160"); Object.assign(st.player, { cast: null, recovery: 0, cooldowns: {}, energy: 100, playOut: 0, followThrough: 0 });
+  assert.ok(sim.internals.beginCast(st.player, "pb-160", st.rivals[0].x, st.rivals[0].y)); assert.equal(st.shows.get(st.player.cast.actionId), showAt("pb-160", 6));
   resetMoveShows();
   assert.ok(new Set(seen).size === 3 && seen.every((name, i) => name !== seen[i - 1]), seen.join());
 });
@@ -40,6 +43,16 @@ test("leaves that fall from the sky and vines from below the floor never touch t
     assert.equal(r.of("LEAF_BURN").length, 0, `${leaf} ${way}`); assert.ok(r.theirsTook.length > 0, `${leaf} ${way} by ${by}, ${late}: it lands`);
   }
   assert.ok(tried >= 24, `${tried}`);
+});
+
+test("a storm that burns gives back only what has not struck yet", () => {
+  const way = ways("pb-160", 1)[0], back = (late) => {
+    const wait = [], r = meet({ mine: "pb-160", theirs: "pb-061", late, as: { "pb-160": way }, setup: (f, { me }) => wait.push(me.cooldowns["pb-160"] ?? 0) }), [burn] = r.of("LEAF_BURN");
+    return burn && { landed: r.theirsTook.filter((e) => e.f <= burn.f).length, gave: wait[burn.f] - wait[burn.f + 1] - 1 / 60 };
+  };
+  const seen = [0, 6, 12, 30, 36, 40, 42, 44, 46, 48].map(back).filter(Boolean);
+  const whole = seen.filter((one) => one.landed === 0), late = seen.filter((one) => one.landed >= 3);
+  assert.ok(whole.length && late.length, JSON.stringify(seen)); assert.ok(Math.max(...late.map((one) => one.gave)) < Math.min(...whole.map((one) => one.gave)) * 0.6, JSON.stringify(seen));
 });
 
 // ---------------------------------------------------------------- ice and fire

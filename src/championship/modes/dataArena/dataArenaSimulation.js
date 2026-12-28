@@ -7505,7 +7505,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       case 's': applyRemoteSnapshot(readSnapshot(event)); return;
       case 'c': {
         const moveId = netMoveId(a), ultimate = Boolean(d & 1);
-        const missed = () => remote.casts.note(1, null); // told but not played here: it still counts
+        const missed = () => { reactions?.missed(rival, moveId); return remote.casts.note(1, null); }; // told but not played here: it still counts
         if (!fighting || player.hp <= 0 || rival.homeRun || !moveId || ![b, c].every(Number.isFinite)) return missed();
         let move = null; try { move = moveFor(moveId, ultimate); } catch { return missed(); }
         if (!move) return missed();

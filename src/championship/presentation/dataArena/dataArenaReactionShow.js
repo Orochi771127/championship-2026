@@ -158,7 +158,7 @@ export function createReactionShow(live, { still = false } = {}) {
       while (drips.length && age - drips[0].at > 0.75) drips.shift();
       while (puffs.length && age - puffs[0].at > 0.62) puffs.shift();
       for (const d of drips) drip(g, d, age - d.at);
-      for (const p of puffs) billow(g, p.x, p.y, (age - p.at) / 0.62, 0.5, p.i, { rise: 46, drift: (p.i % 2 ? 1 : -1) * 14, alpha: 0.85 });
+      for (const p of puffs) billow(g, p.x, p.y, (age - p.at) / 0.62, sun ? 0.78 : 0.5, p.i, { rise: sun ? 62 : 46, drift: (p.i % 2 ? 1 : -1) * 14, alpha: 0.85 });
       if (!at) return;
       wet = Math.min(1, wet + dt * 1.6);
       puddle(g, at.x, at.floor, 0.5 + 0.55 * wet, wet, age);
@@ -269,25 +269,26 @@ export function createReactionShow(live, { still = false } = {}) {
         for (let i = 0; i < (still ? 1 : 3); i++) billow(g, x + (i - 1) * 10 * size, y - 4 - (i % 2) * 6, (age - 0.03 * i) / 0.5, 0.42 * size, i, { rise: 34 + 8 * i, drift: (i - 1) * 9 });
       });
     },
-    /** A jet of water turns to ice from the ray (x, y) back to its mouth (`to`), hangs there, cracks and comes down in pieces. */
+    /** A jet of water stops moving and turns to ice from the ray (x, y) back to its mouth (`to`): the same water, crystals standing
+     *  out of it. It hangs there, cracks and comes down in pieces. */
     freeze({ x, y, floor, to, seconds, stand }) {
-      const length = Math.hypot(to.x - x, to.y - y) || 1, a = Math.atan2(to.y - y, to.x - x), n = Math.max(2, Math.min(9, Math.ceil(length / 34))), end = seconds + stand;
-      live(end + 0.6, (h, t, dt, g) => {
-        const age = h.age;
+      const length = Math.hypot(to.x - x, to.y - y) || 1, a = Math.atan2(y - to.y, x - to.x), n = Math.max(3, Math.min(11, Math.ceil(length / 24))), m = Math.max(1, Math.min(4, Math.ceil(length / 86))), end = seconds + stand;
+      const nx = -Math.sin(a), ny = Math.cos(a);
+      live(end + 0.62, (h, t, dt, g) => {
+        const age = h.age, shiver = !still && age > end - 0.09 && age < end ? (Math.floor(age * 40) % 2 ? 1.5 : -1.5) : 0;
         if (age < 0.11) g.part?.(PACK, "flash-m", age / 0.11, x, y, { scale: 1.05, tint: 0xe8fbff });
+        if (age < end) for (let i = 0; i < m; i++) g.part?.("estuary", "pressure-stream", 0.3 + 0.21 * i, mix(to.x, x, i / m), mix(to.y, y, i / m) + shiver, { rotation: a, scaleX: length / m / 90, scaleY: 1.5 });
         for (let i = 0; i < n; i++) {
           const place = (i + 0.5) / n, up = clamp((age - place * seconds) / 0.07); if (up <= 0) continue;
-          const px = mix(x, to.x, place), py = mix(y, to.y, place), broke = age - end - 0.05 * place, turn = a + Math.PI + (i % 2 ? 0.13 : -0.13), wide = length / n / 34;
+          const px = mix(x, to.x, place), py = mix(y, to.y, place), broke = age - end - 0.05 * place, over = i % 2 ? 1 : -1, size = (0.82 + 0.36 * spread(i, 3)) * (0.6 + 0.4 * up), lean = (spread(i) - 0.5) * 0.7;
           if (broke < 0) {
-            // Crystals laid over one another, with points standing out above and below. It shivers just before it breaks.
-            const shiver = !still && age > end - 0.09 ? (Math.floor(age * 40) % 2 ? 1.5 : -1.5) : 0;
-            if (i % 2 === 0) g.part?.("glacier", "ice-pillar", 0.45, px, py + 8 + shiver, { scaleX: 0.72 * up, scaleY: 0.62 * up, rotation: (spread(i) - 0.5) * 0.7 });
-            g.part?.("glacier", "lance", (i * 0.25) % 1, px, py + shiver, { rotation: turn, scaleX: (0.72 + 0.22 * wide) * up, scaleY: (1.5 + 0.35 * spread(i, 3)) * up });
-            if (age < place * seconds + 0.16) g.part?.(PACK, "spark", (age - place * seconds) / 0.16, px, py - 12, { scale: 2, tint: 0xf4fdff });
+            // One stands up, the next hangs down: its foot is inside the water.
+            g.part?.("glacier", "ice-pillar", 0.45, px - nx * over * 6, py - ny * over * 6 + shiver, { scale: size, rotation: a + (over < 0 ? lean : Math.PI + lean) });
+            if (age < place * seconds + 0.16) g.part?.(PACK, "spark", (age - place * seconds) / 0.16, px, py + over * 14, { scale: 2, tint: 0xf4fdff });
           } else {
-            const q = broke / 0.42, side = i % 2 ? 1 : -1; if (q >= 1) continue;
-            g.part?.("glacier", "ice-shards", q, px, py, { scale: 1.9, rotation: a + i, tint: 0xd6f6ff });
-            for (const half of still ? [0] : [-1, 1]) icicle(g, px + half * 12 + side * 26 * q, mix(py - 20 * Math.sin(q * Math.PI * 0.8), floor, q * q), turn + half * 1.4 * q * 3, 0.52 - 0.14 * q, 0, i);
+            const q = broke / 0.44; if (q >= 1) continue;
+            if (i % 2 === 0) g.part?.("glacier", "ice-shards", q, px, py + 10, { scale: 1.7, tint: 0xd6f6ff });
+            for (const half of still ? [0] : [-1, 1]) g.part?.("glacier", half * over < 0 ? "ice-pillar" : "hail-core", 0.45, px + half * (6 + 26 * q), mix(py - 16 * Math.sin(q * Math.PI * 0.8), floor, q * q), { scale: (half * over < 0 ? 0.66 : 0.46) * (1 - 0.35 * q), rotation: lean + half * (1 + 4 * q), alpha: clamp((1 - q) * 4) });
           }
           if (i % 2 === 0) g.part?.(PACK, "frost", clamp((age - place * seconds) * 5, 0, 0.99), px, floor + 4, { scale: 0.9, layer: "under", alpha: clamp((h.life - age) / 0.4) });
         }
@@ -306,8 +307,9 @@ export function createReactionShow(live, { still = false } = {}) {
         g.part?.(PACK, "frost", 0.9, px, floor + 2, { scale: 0.8 * size, layer: "under", alpha: 1 - b });
       });
     },
-    /** Lightning has jumped to a thing of steel: it crackles on its way. `follow()` -> { x, y, vx, vy }, or null when it is gone. */
-    charged({ follow, radius = 20 }) {
+    /** Lightning has jumped to a thing of steel: it crackles on its way. `follow()` -> { x, y, vx, vy }, or null when it is gone.
+     *  long: a blade this long, which the lightning runs along. */
+    charged({ follow, radius = 20, long = 0 }) {
       const r = clamp(radius * 1.15, 18, 34);
       live(1.6, (h, t, dt, g) => {
         const at = follow(); if (!at) { h.age = h.life; return; }
@@ -315,6 +317,10 @@ export function createReactionShow(live, { still = false } = {}) {
         if (age < 0.12) g.part?.(PACK, "flash-m", age / 0.12, at.x, at.y, { scale: 1, tint: 0xfff3b0 });
         for (let i = 0; i < (still ? 2 : 4); i++) {
           const a = (beat * 0.31 + i / 4) * TAU, b = a + 1.7; if (!still && (beat + i) % 4 === 3) continue;
+          if (long) {
+            const ux = at.vx / speed, uy = at.vy / speed, side = i % 2 ? 9 : -9, from = long * (i / 4 - 0.35), to = from + long * 0.42;
+            lightning(g, { x: at.x + ux * from - uy * side, y: at.y + uy * from + ux * side }, { x: at.x + ux * to + uy * side, y: at.y + uy * to - ux * side }, beat + i, 0.95, 8); continue;
+          }
           lightning(g, { x: at.x + Math.cos(a) * r, y: at.y + Math.sin(a) * r }, { x: at.x + Math.cos(b) * r, y: at.y + Math.sin(b) * r }, beat + i, 0.85, 7);
         }
         if (still) return;
@@ -405,10 +411,11 @@ export function createReactionShow(live, { still = false } = {}) {
       const volley = burning.get(actionId);
       if (volley) return void volley.push(one);
       const leaves = [one]; burning.set(actionId, leaves);
-      live(3, (h, t, dt, g) => {
+      const shown = live(3, (h, t, dt, g) => {
         for (const each of leaves) { each.at ??= h.age; if (h.age - each.at < each.life) leaf(g, each, h.age - each.at); }
         if (leaves.every((each) => h.age - each.at >= each.life)) { burning.delete(actionId); h.age = h.life; }
       });
+      if (shown === false) burning.delete(actionId); // no room for it now: the next leaf asks again
     }
   });
 }
