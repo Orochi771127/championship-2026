@@ -131,6 +131,7 @@ export function createReactionShow(live, { still = false } = {}) {
         for (const p of puffs) billow(g, p.x, p.y, (h.age - p.at) / p.life, p.size, p.i, { rise: p.rise, drift: p.drift, alpha: 0.94 });
         if (!at) return;
         const shake = still ? 0 : 1, x = at.x + Math.sin(h.age * 71) * 2 * shake, y = at.y + Math.sin(h.age * 53) * 1.6 * shake, a = Math.atan2(at.ay, at.ax), beat = h.age * 7;
+        if (h.age < 0.1) g.part?.(PACK, "flash-l", h.age / 0.1, x, y, { scale: still ? 0.6 : 0.85, tint: 0xf4fbff }); // the instant they touch
         // The water is thrown back on its side and the flame on the other; between them it is white.
         for (let i = 0; i < (still ? 1 : 3); i++) {
           const off = (i - 1) * 0.85 + 0.16 * Math.sin(h.age * 23 + i * 2);
@@ -150,8 +151,10 @@ export function createReactionShow(live, { still = false } = {}) {
     /** The push is over: the cloud bursts where it ended and hangs there about twice as long as the push itself. */
     over({ x, y, floor, ax, ay, winner }) {
       const dir = winner === "fire" ? -1 : 1, a = Math.atan2(ay * dir, ax * dir), even = !winner;
-      live(still ? 0.7 : 1.7, (h, t, dt, g) => {
-        const age = h.age;
+      live(still ? 1.3 : 2.1, (h, t, dt, g) => {
+        const age = h.age, wetFloor = winner !== "fire", mark = clamp((age - 0.1) / 0.18) * clamp((h.life - age) / 0.5);
+        // What is left on the floor, well inside the cloud: a wet patch, or a burnt one if the fire won.
+        if (mark > 0) g.part?.(PACK, wetFloor ? "pool-s" : "scorch", wetFloor ? (age * 1.2) % 1 : 0.4, x, floor, { scale: wetFloor ? 1.15 : 1.05, layer: "under", alpha: (wetFloor ? 0.6 : 0.8) * mark, ...(wetFloor ? { tint: 0x49b6e8 } : {}) });
         if (age < 0.12) g.part?.(PACK, "flash-l", age / 0.12, x, y, { scale: even ? 1.3 : 1, tint: 0xf4fbff });
         for (let i = still ? 3 : even ? 13 : 9; i >= 0; i--) {
           const q = age / (0.86 + 0.34 * spread(i)), b = i * TAU * 0.381, out = 1 - (1 - clamp(q * 1.6)) ** 3, r = (even ? 70 : 54) * out * Math.sqrt(i / (even ? 14 : 10));
