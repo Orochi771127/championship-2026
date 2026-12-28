@@ -76,7 +76,9 @@ export async function mountBattleVfxThreeOverlay({
   getCues = () => [],
   // SPECIAL_HEX_DECLUTTER_20261111 (Owner chose plan B): while the 2D layer's pixel hit bursts mark every contact
   // in the move's element colour, the two hit-spark families (fixed cyan hex shards) are not drawn over them.
-  // The native pools, their timing and the impact and ground-impact families are unchanged.
+  // Since 2026-12-28 neither are the two impact families: their fixed yellow star, up to half a screen wide on a heavy
+  // hit, lay over the move and also flashed where a blow missed. Without the pixel bursts all four are drawn as before.
+  // The native pools, their timing and the ground-impact family are unchanged.
   pixelHitsOwnSparks = () => false,
   atlasOwnsImpact = () => false
 }) {
@@ -162,7 +164,7 @@ export async function mountBattleVfxThreeOverlay({
   const cueSystems = new Map(); // systemId -> {fx, container, until, loop, span, ready}
   const CUE_COMPANION = Object.freeze({'common-snowstome': 'common-snow', 'common-rain': 'common-mist'});
   const BUFF_MS = 1100, IMPACT_MAX_MS = 1500;
-  const HIT_SPARK_TYPES = new Set([0, 1]); // battle-hitspark_small, battle-hitspark_big (BATTLE_IMPACT_FAMILIES order)
+  const HIT_SPARK_TYPES = new Set([0, 1, 2, 3]); // hitspark_small, hitspark_big, s_impact_s, s_impact_b (BATTLE_IMPACT_FAMILIES order)
   function cueSystem(systemId) {
     if (!runtime.resolveSystemId(systemId)) return null;
     let entry = cueSystems.get(systemId);

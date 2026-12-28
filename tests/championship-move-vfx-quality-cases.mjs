@@ -131,13 +131,13 @@ test("the hold follows the blow: light never, medium 45, heavy 65, critical or s
   assert.equal(BATTLE_FX_JUICY.hitStopMs, BATTLE_FX_JUICY.hitStopByTier.heavy);
 });
 
-test("the 3D overlay leaves the two hit-spark families to the pixel hit bursts, nothing else", async () => {
+test("the 3D overlay leaves the hit-spark and impact families to the pixel hit bursts, never the ground impact", async () => {
   const fs = await import("node:fs");
   const overlay = fs.readFileSync("src/championship/presentation/vs5/createBattleVfxThreeOverlay.js", "utf8");
-  assert.match(overlay, /HIT_SPARK_TYPES = new Set\(\[0, 1\]\)/);
+  assert.match(overlay, /HIT_SPARK_TYPES = new Set\(\[0, 1, 2, 3\]\)/);
   assert.match(overlay, /pixelHitsOwnSparks = \(\) => false/, "off unless the scene says its pixel bursts own the contact");
   const { BATTLE_IMPACT_FAMILIES } = await import("../src/championship/battle/battleImpactEffects.js");
-  assert.deepEqual([0, 1].map(t => BATTLE_IMPACT_FAMILIES[t].systemId), ["battle-hitspark_small", "battle-hitspark_big"]);
+  assert.deepEqual(BATTLE_IMPACT_FAMILIES.map(f => f.systemId), ["battle-hitspark_small", "battle-hitspark_big", "battle-s_impact_s", "battle-s_impact_b", "battle-earth_hit"]);
   const layer = fs.readFileSync("src/championship/presentation/battleFx/battleFxLayer.js", "utf8");
   assert.match(layer, /ownsHitSparks: \(\) => Boolean\(pixelHits\)/);
   const main = fs.readFileSync("src/championship/app/main.js", "utf8");
