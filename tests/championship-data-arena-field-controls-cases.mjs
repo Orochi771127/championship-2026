@@ -175,7 +175,8 @@ function match() {
   return { sim, s };
 }
 
-test('voluntary withdrawal is targetable, commits once, preserves cooldown and leaves ground damage live', () => {
+// Owner 2026-12-29: switching is a way to dodge. From the press on, the one called back is out of reach.
+test('voluntary withdrawal is out of reach, commits once, preserves cooldown and leaves ground damage live', () => {
   const { sim, s } = match(), p = s.player;
   const zone = { id: 9001, team: 'rival', x: p.x, y: p.y, radius: 110, t: 0, delay: 2,
     moveId: 'pb-016', move: { type: 'ZONE' }, damage: 16 };
@@ -185,26 +186,29 @@ test('voluntary withdrawal is targetable, commits once, preserves cooldown and l
   assert.ok(p.recall);
   const hp = p.hp;
   sim.internals.hurtPlayer(8, 'TEST', p.x - 40, p.y);
-  assert.ok(p.hp < hp);
-  for (let i = 0; i < 17; i++) sim.step({ switchPartner: 3 });
+  assert.equal(p.hp, hp);
+  for (let i = 0; i < 60 && s.relay.active !== 1; i++) sim.step({ switchPartner: 3 });
   assert.equal(s.relay.active, 1);
   assert.equal(sim.drainEvents().filter(e => e.type === 'RELAY_SWITCH').length, 1);
   assert.ok(s.relay.team[0].cooldowns['pb-016'] > 0);
   assert.ok(s.zones.includes(zone));
+  for (let i = 0; i < 90 && p.recall; i++) sim.step({});
+  Object.assign(p, { x: zone.x, y: zone.y, invulnerable: 0 });
   const fresh = p.hp;
   for (let i = 0; i < 110; i++) sim.step({});
   assert.ok(p.hp < fresh);
   assert.ok(sim.drainEvents().some(e => e.type === 'ZONE_BURST' && e.instanceId === zone.id));
 });
 
-test('a KO before withdrawal finishes follows the existing KO path', () => {
+test('a blow that would have felled it does not stop a withdrawal', () => {
   const { sim, s } = match();
   sim.step({ switchPartner: 2 });
   sim.internals.hurtPlayer(s.player.maxHp * 10, 'TEST', s.player.x, s.player.y);
-  for (let i = 0; i < 22; i++) sim.step({});
-  assert.equal(s.relay.active, 0);
-  assert.ok(!s.player.recall);
-  assert.ok(!sim.drainEvents().some(e => e.type === 'RELAY_SWITCH'));
+  for (let i = 0; i < 60 && s.relay.active !== 1; i++) sim.step({});
+  assert.equal(s.relay.active, 1);
+  assert.ok(s.relay.team[0].hp > 0);
+  const events = sim.drainEvents();
+  assert.ok(events.some(e => e.type === 'RELAY_SWITCH') && events.some(e => e.type === 'SWITCH_DODGE'));
 });
 
 test('a lock acquired on the withdrawing fighter cannot transfer to the substitute', () => {
@@ -221,7 +225,7 @@ test('a lock acquired on the withdrawing fighter cannot transfer to the substitu
   assert.equal(s.player.hp, s.player.maxHp);
 });
 
-test('an actual grab during withdrawal holds the outgoing fighter for the existing slam', () => {
+test('a grab on its way misses the fighter that is called back', () => {
   const { sim, s } = match(), p = s.player, r = s.rivals[0];
   r.x = p.x - 60; r.y = p.y;
   assert.ok(sim.internals.beginCast(r, 'thornRush', p.x, p.y));
@@ -229,10 +233,9 @@ test('an actual grab during withdrawal holds the outgoing fighter for the existi
   sim.step({ switchPartner: 2 });
   assert.ok(p.recall);
   for (let i = 0; i < 70; i++) sim.step({});
-  assert.equal(s.relay.active, 0);
-  assert.ok(!p.recall);
-  assert.ok(sim.drainEvents().some(e => e.type === 'GRAB_SLAM_HIT'));
-  assert.ok(p.hp < p.maxHp);
+  assert.equal(s.relay.active, 1);
+  assert.ok(!sim.drainEvents().some(e => e.type === 'GRAB_LIFT' || e.type === 'GRAB_SLAM_HIT'));
+  assert.equal(s.relay.team[0].hp, s.relay.team[0].maxHp);
 });
 
 test('a guard pressed during a windup waits: the move plays out and releases once (Owner 2026-12-12)', () => {
@@ -400,23 +403,18 @@ test('our end is picked per match: either end, the two open facing each other, a
 });
 
 // Owner 2026-12-08: 「換隻…的特效都要完整呈現，並且要特寫然後暫停整場的打鬥…換隻的時候，新換的那一支要從一開始的位置出現」.
-test('a swap is its own held film: the newcomer is set down on its own end and the fight waits for it', () => {
+// Owner 2026-12-29: a switch no longer stops the fight; it is slow motion.
+test('a swap is shown in slow motion: the newcomer is set down on its own end and the fight goes on', () => {
   const {sim,s,p,r} = fieldMatch(19, { relayPlayerSide: 'left' });
   sim.step({ switchPartner: true });
-  for (let i = 0; i < 40 && !s.relay.performance; i++) sim.step({});
-  const film = s.relay.performance;
-  assert.ok(film, 'the switch starts a film once the recall ends');
-  assert.deepEqual(film.cues.map(c => [c.kind, c.side, c.duration]), [['SWAP', 'player', RELAY_SWAP_SECONDS]]);
+  const events = []; let steps = 0; const clock = s.time;
+  while (!events.some(e => e.type === 'RELAY_LANDED') && steps < 300) { sim.step({}); steps++; events.push(...sim.drainEvents()); assert.ok(!s.relay.performance, 'no film holds the fight'); }
+  assert.ok(s.time > clock && s.time - clock < steps / 60 * .6, 'the clock goes on, slower');
   assert.ok(Math.abs(p.x - 304) <= 30 && p.y === 752, `the newcomer stands on the player's own end (${p.x})`);
-  assert.equal(r.x, 622, 'the rival is not moved');
+  assert.ok(Math.abs(r.x - 622) < 140, 'the rival stays where the fight is');
   assert.equal(p.facing, 1, 'the newcomer faces the rival');
-  const events = sim.drainEvents().map(e => e.type);
-  assert.ok(['RELAY_SWITCH', 'DEPLOY_SHIELD', 'RELAY_TAG_BURST'].every(type => events.includes(type)));
-  const ticks = checkFilm(sim, {}, Math.round(RELAY_SWAP_SECONDS * 60) + 1);
-  assert.ok(Math.abs(ticks - RELAY_SWAP_SECONDS * 60) <= 1, `the film lasts ${RELAY_SWAP_SECONDS} s (${ticks} ticks)`);
-  assert.equal(p.deployedAt, null, 'whole once the film ends');
-  const clock = s.time; sim.step({});
-  assert.ok(s.time > clock, 'the fight resumes');
+  assert.ok(['RELAY_SWITCH', 'DEPLOY_SHIELD', 'RELAY_TAG_BURST'].every(type => events.some(e => e.type === type)));
+  assert.equal(p.recall, null, 'whole once it has landed');
 });
 
 // Owner 2026-12-08 「征途關卡不是跟3v3一樣的嗎」: a Journey zone fights the same 3v3, so it holds and films too.
@@ -441,8 +439,9 @@ test('a Journey zone holds and films swaps and bursts like the public 3v3; witho
     assert.deepEqual(s.relay.performance?.cues.map(c => c.kind), ['EVOLVE'], 'the burst is held');
     assert.equal(checkFilm(sim, { burst: true }, 300), 300, 'for the whole 5 s');
     sim.step({ switchPartner: true });
-    for (let i = 0; i < 40 && !s.relay.performance; i++) sim.step({});
-    assert.deepEqual(s.relay.performance?.cues.map(c => [c.kind, c.side]), [['SWAP', 'player']], 'the swap is held');
+    const pressed = s.time; let steps = 0;
+    for (; steps < 300 && !(s.relay.active === 1 && !s.player.recall); steps++) { sim.step({}); assert.ok(!s.relay.performance, 'the swap is not held'); }
+    assert.ok(s.time - pressed < steps / 60 * .6, 'it is slow motion');
     assert.ok(Math.abs(s.player.x - 304) <= 30, `on the player's own end (${s.player.x})`);
   }
   {

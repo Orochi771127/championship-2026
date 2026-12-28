@@ -92,6 +92,16 @@ export const BRAWLER_COMBAT_RULES = Object.freeze({
     extraHitstun: 0.14,
     minWindupElapsed: 0.04
   }),
+  // Owner 2026-12-29: a long, heavy charge has armour (a light hit neither stops, delays nor moves it, but hurts in full);
+  // a heavy blow, a launch, a throw or a guard break stops any charge. 0.55 s leaves time to see it and answer.
+  armour: Object.freeze({
+    windup: 0.55,
+    damage: 30,
+    breakerDamage: 40,
+    brokenCooldown: 4,
+    brokenStun: 0.33,
+    again: 3
+  }),
   // Whiff-Punish: punishing an opponent during post-whiff recovery frames.
   whiffPunish: Object.freeze({
     damageMult: 1.25,
@@ -105,10 +115,11 @@ export const BRAWLER_COMBAT_RULES = Object.freeze({
     damageMult: 1.25,
     tpGain: 15
   }),
-  // RELAY Dash: 2 charges in RELAY so players can Dash-in -> Strike -> Dash-out
-  // and cancel post-animation recovery frames cleanly without mid-cast clipping.
+  // RELAY Dash: one, the same as the rival has (Owner 2026-12-29), so when to spend it is a choice and the upgrade
+  // card that adds one is worth taking. The gatekeepers' fights were tuned with two and keep them.
   dash: Object.freeze({
-    relayCharges: 2,
+    relayCharges: 1,
+    gatekeeperCharges: 2,
     rechargeSeconds: 1.65
   }),
   // Tighten melee auto-approach leash from 230 px -> 95 px to restore footsies/spacing.

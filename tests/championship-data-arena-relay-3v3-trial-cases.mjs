@@ -862,9 +862,9 @@ test("trial chain: root claw -> leap slam (launch) -> air shot is a three-move c
   const airHit = events.find((e) => e.type === "RIVAL_HIT" && e.t > chains[1].t);
   assert.ok(airHit && airHit.z > 10, "the air shot lands on a body still in the air");
   assert.ok(events.some((e) => e.type === "CHAIN_END" && e.count === 3));
-  // A link starts at once: no attack wait between the hit that opened the window and the link.
-  const firstLinkHit = events.filter((e) => e.type === "RIVAL_HIT" && e.t <= chains[0].t).at(-1);
-  assert.ok(chains[0].t - firstLinkHit.t < 0.1, `linked at once (${(chains[0].t - firstLinkHit.t).toFixed(2)} s)`);
+  // A link waits until the move before it has been shown (Owner 2026-12-29), and no longer than that.
+  const firstLinkHit = events.filter((e) => e.type === "RIVAL_HIT" && e.t <= chains[0].t).at(-1), waited = chains[0].t - firstLinkHit.t;
+  assert.ok(waited > 0.1 && waited < 1.1, `linked after the show (${waited.toFixed(2)} s)`);
   assert.ok((ctx.R.chainImmuneUntil ?? 0) > 0, "the target is safe from a fresh chain for a moment");
 });
 
@@ -873,7 +873,7 @@ test("trial chain: a manual player links by pressing the next move inside the wi
   const { events } = chainRun(["pb-001", "pb-021", "pb-006"], { control: "MANUAL", gap: 150, press: (f, ctx) => {
     if (f === 0) return { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y };
     if (ctx.P.chain && opened === null) opened = f;
-    return opened !== null && f >= opened + 3 && f <= opened + 12 ? { cast: 1, aimX: ctx.R.x, aimY: ctx.R.y } : {};
+    return opened !== null && f === opened + 3 ? { cast: 1, aimX: ctx.R.x, aimY: ctx.R.y } : {}; // one early tap is enough
   } });
   assert.ok(opened !== null, "the dash opens a window");
   assert.ok(events.some((e) => e.type === "CHAIN" && e.count === 2 && e.moveId === "pb-021"), "the press links the slam");
@@ -1078,7 +1078,7 @@ test("Icy Wind only hurts and slows a fighter when its advancing front reaches t
   }
 });
 
-test("Triple Axel crosses the target twice and ends at the first missed kick", () => {
+test("Triple Axel crosses the target twice, and whoever it caught is staggered until it dashes out", () => {
   for (const dodge of [false, true]) {
     const ctx = fight();
     stage(ctx, 205);

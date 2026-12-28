@@ -24,7 +24,7 @@ export function createArenaMatchSync({ link, sim, now = () => Date.now(),
     if (!peer?.online || peer.away) return "PEER";
     return now() - peerHeardAt > ARENA_SYNC.quietMs ? "QUIET" : null;
   }
-  const offFrame = link.onFrame(frame => { if (!over) line.receive(frame, sim.getState().time, { still: filming() || waitingFor() !== null }); });
+  const offFrame = link.onFrame(frame => { if (!over) line.receive(frame, sim.getState().time, { still: filming() || Boolean(sim.getState().relay?.slow) || waitingFor() !== null }); });
   return Object.freeze({
     waitingFor,
     get over() { return over; },
@@ -34,11 +34,11 @@ export function createArenaMatchSync({ link, sim, now = () => Date.now(),
       if (stalled) { stalled = false; if (!over && !globalThis.document?.hidden) link.away(false); }
       if (!over && now() - spokeAt > ARENA_SYNC.pulseMs) { spokeAt = now(); link.pulse(); }
     },
-    before() { if (!over && !filming()) sim.remote.apply(line.due(sim.getState().time)); },
+    before() { if (over || filming()) return; sim.remote.setLead(line.lead); sim.remote.apply(line.due(sim.getState().time)); },
     after() {
       const told = sim.remote.drain();
       if (over) return;
-      if (told.length) { spokeAt = now(); link.sendFrame(sim.getState().time, told); }
+      if (told.length) { spokeAt = now(); link.sendFrame(sim.getState().time, line.heard === null ? told : [...told, ["l", Math.round(line.heard * 1000) / 1000]]); }
       const claim = sim.remote.takeClaim();
       if (claim) link.claim(claim);
     },

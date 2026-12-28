@@ -65,7 +65,8 @@ test("each event of the rules has the sound the Owner heard for it", () => {
   for (const kind of kinds) assert.ok(NAMES.includes(fightSoundOf({ type: "SURFACE_REACT", kind })), kind);
   // Every sound can be reached by an event or a beat of the scene.
   const source = fs.readFileSync("src/championship/presentation/dataArena/dataArenaFightSounds.js", "utf8").split("const REACTIONS")[1];
-  for (const name of NAMES) assert.ok(source.includes(`"${name}"`) || /^(chain|halo)\d$/.test(name), name);
+  for (const name of NAMES) assert.ok(source.includes(`"${name}"`) || /^(chain|halo)\d$/.test(name) || name === "slowin", name);
+  assert.match(fs.readFileSync("src/championship/app/dataArenaScreen.js", "utf8"), /fight\?\.play\('slowin'/, "the slowing itself is asked for by the screen");
 });
 
 test("one moment is one sound: repeats too close stay quiet, and never wake the old voice", () => {
@@ -78,7 +79,7 @@ test("one moment is one sound: repeats too close stay quiet, and never wake the 
   playRelayImpact(audio, { contact: { moveId: "pb-002", actionId: 1 }, t: 2 }, { guarded: true, amount: 5 });
   assert.deepEqual(take(), ["block"]);
   fight.answer({ type: "RELAY_SWITCH" }); fight.answer({ type: "RELAY_TAG_BURST" });
-  assert.deepEqual(take(), ["landin"], "the landing and its shockwave");
+  assert.deepEqual(take(), ["landin", "wallslam"], "the shockwave breaks out where the first one left, the landing comes later elsewhere");
   assert.equal(fight.answer({ type: "ROUND_WON" }), false, "not one of these sounds");
 });
 
@@ -88,7 +89,7 @@ test("a body thrown against the wall is one sound, the wall's; so are a landing 
   assert.deepEqual(old, [], "the receipt adds no older thud");
   fight.answer({ type: "WALL_SLAM", target: "player" });
   assert.deepEqual(take(), ["wallslam"]);
-  assert.equal(fightSoundOf({ type: "RELAY_TAG_BURST" }), "landin");
+  assert.equal(fightSoundOf({ type: "RELAY_TAG_BURST" }), "wallslam");
   assert.equal(playRelayImpact(audio, { type: "PLAYER_HIT", source: "SLAM" }, { guarded: true, amount: 5 }), null);
   assert.deepEqual(take(), ["block"], "a guard keeps its own answer");
   // Damage that nothing else speaks for keeps the engine's voice, and so does every mode without these sounds.
@@ -123,6 +124,9 @@ test("in the 3v3 rules the damage of a partner's landing comes with the landing'
     const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard",
       controlMode: "MANUAL", seed, relayRules: "pb", relayRivalDraft: false });
     for (let i = 0; i < 600; i += 1) sim.step({});
+    // Only with this card does the wave of a switch hurt (Owner 2026-12-29).
+    Object.assign(sim.getState(), { mode: "LEVEL_UP", offer: ["relayThunder"], pendingLevels: 1 });
+    assert.equal(sim.choose("relayThunder"), true);
     sim.drainEvents();
     let events = [];
     // The one on the field is called back first; the rival waits beside it.

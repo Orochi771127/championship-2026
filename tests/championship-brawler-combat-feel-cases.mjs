@@ -195,15 +195,17 @@ test("Manual Guard Parry empowers the player's next strike with PARRY_COUNTER", 
   assert.equal(s.player.parryEmpowerUntil, 0, "PARRY_COUNTER consumes empowerment");
 });
 
-test("RELAY provides 2 Dash Charges and humanized AI difficulty tiers stay well below 95% script-dodging", () => {
+test("RELAY gives one dash as the rival has (a gatekeeper fight keeps two) and humanized AI difficulty tiers stay well below 95% script-dodging", () => {
   const sim = startRelayFight({ seed: 404 });
   const s = sim.getState();
   assert.equal(s.player.dashCharges, BRAWLER_COMBAT_RULES.dash.relayCharges);
-  assert.equal(BRAWLER_COMBAT_RULES.dash.relayCharges, 2);
+  assert.equal(BRAWLER_COMBAT_RULES.dash.relayCharges, 1);
+  assert.equal(BRAWLER_COMBAT_RULES.dash.gatekeeperCharges, 2);
 
-  // Dash once -> still has 1 charge left for Dash-out
+  // Spent at once, and back after its wait
   sim.step({ dash: true, moveX: 1, moveY: 0 });
-  assert.equal(s.player.dashCharges, 1);
+  assert.equal(s.player.dashCharges, 0);
+  assert.ok(s.player.dashRecharge > 0);
 
   assert.ok(BRAWLER_AI_FEEL.easy.dodgeCap < BRAWLER_AI_FEEL.normal.dodgeCap);
   assert.ok(BRAWLER_AI_FEEL.normal.dodgeCap < BRAWLER_AI_FEEL.hard.dodgeCap);

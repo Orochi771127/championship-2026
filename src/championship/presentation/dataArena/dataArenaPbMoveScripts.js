@@ -147,7 +147,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // Close Combat: one big step in, feet planted, arms jab in turn seven times, then one heavy blow.
   'pb-037': { key: 'closeCombat', windup: { crouch: 0.06 }, combo: { brawl: true, jab: 13, lean: 0.16 }, strike: { lean: -0.12, hold: 0.16 }, impactFrame: 'final' },
   // Double Kick: springs straight up, dives foot first onto the target, crouches and kicks again from the ground.
-  'pb-057': { key: 'doubleKick', windup: { crouch: 0.1, hop: 110 }, dash: { lean: 0.5 }, combo: { jab: 16, low: 0.2 }, strike: { low: 0.22, hold: 0.2 }, impactFrame: 'first' },
+  'pb-057': { key: 'doubleKick', windup: { crouch: 0.1, hop: 110 }, dash: { lean: 0.5 }, combo: { brawl: 'half', jab: 16, low: 0.2 }, strike: { low: 0.22, hold: 0.2 }, impactFrame: 'first' },
   // High Jump Kick: crouch, straight up three bodies, dives knee first, stays pressed in the air, bounces back.
   'pb-135': { key: 'highJumpKick', windup: { crouch: 0.15, hop: 210, tint: 0xffb050 }, dash: { lean: 0.6, tint: 0xffa040 }, strike: { lift: 34, lean: 0.5, tint: 0xffa040, hold: 0.35 }, after: { hop: 40, time: 0.25 } },
   // Sky Uppercut: low run, crouch, then spins straight up three bodies with the target carried on the fist.
@@ -196,9 +196,9 @@ export const PB_MOVE_BODY = Object.freeze({
   // Drill Peck: elevated hop & diagonal dive, spiral cone drill jabs 5 times rapidly, hops straight back on explosive finale.
   'pb-072': { key: 'drillPeck', windup: { hop: 54, lean: -0.28 }, dash: { lean: 0.65 }, combo: { jab: 10, lean: 0.5 }, strike: { lean: 0.3, hold: 0 }, after: { hop: 58, time: 0.28 } },
   // Dual Wingbeat: hover rise, low horizontal dash, two curved wing slashes with white-bg impact frame on 2nd hit.
-  'pb-075': { key: 'dualWingbeat', windup: { hop: 34, lean: -0.2 }, dash: { lean: 0.35 }, combo: { jab: 18, lean: 0.32 }, strike: { hold: 0.2 }, after: { hop: 42, time: 0.26 }, impactFrame: 'final', impactStyle: 'white' },
+  'pb-075': { key: 'dualWingbeat', windup: { hop: 34, lean: -0.2 }, dash: { lean: 0.35 }, combo: { brawl: 'half', jab: 18, lean: 0.32 }, strike: { hold: 0.2 }, after: { hop: 42, time: 0.26 }, impactFrame: 'final', impactStyle: 'white' },
   // Wing Attack: hovering double wing-flap, sweeping dive, two wing slashes with circular 2nd hit + black-bg impact.
-  'pb-319': { key: 'wingAttack', windup: { hop: 44, pump: { count: 2, amount: 0.18 } }, dash: { lean: 0.5 }, combo: { jab: 16, lean: 0.35 }, strike: { hold: 0.24 }, impactFrame: 'final', impactStyle: 'black' },
+  'pb-319': { key: 'wingAttack', windup: { hop: 44, pump: { count: 2, amount: 0.18 } }, dash: { lean: 0.5 }, combo: { brawl: 'half', jab: 16, lean: 0.35 }, strike: { hold: 0.24 }, impactFrame: 'final', impactStyle: 'black' },
   // Defog: stationary rhythmic flapping emitting a wide spiky white wind ring and field-wide wind streaks.
   'pb-052': { key: 'defog', pose: { holdKey: 0.95 }, windup: { hop: 14 }, strike: { hold: 0.85 } },
   // Roost: stationary crouch-sit on glowing white disc, brief white flash, rising golden-tan feathers.
@@ -256,7 +256,7 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-269': { key: 'spikes', pose: { windup: 'charge', release: 'cast' }, windup: { hop: 18, spin: 0.38 }, strike: { hold: 0.36 } },
   // ---- Ground Batch D1 (pb-025 Bone Rush, pb-054 Dig, pb-073 Drill Run, pb-077 Earth Power, pb-134 High Horsepower) ----
   // Bone Rush: low dash cleanly left of target, feet planted, 5 glowing-bone strikes, overhead twirl, huge white-cyan smash.
-  'pb-025': { key: 'boneRush', pose: { windup: 'charge', release: 'melee', holdKey: 0.85 }, windup: { crouch: 0.10 }, dash: { low: 0.12, lean: 0.16 }, combo: { jab: 0, lean: 0.08 }, strike: { lean: 0.18, hop: 28, hold: 0.24 } },
+  'pb-025': { key: 'boneRush', pose: { windup: 'charge', release: 'melee', holdKey: 0.85 }, windup: { crouch: 0.10 }, dash: { low: 0.12, lean: 0.16 }, combo: { brawl: 'half', jab: 0, lean: 0.08 }, strike: { lean: 0.18, hop: 28, hold: 0.24 } },
   // Dig: squash, small hop, dives head first and vanishes; braided ridge runs along g.under; bursts up under target + white HS.
   'pb-054': { key: 'dig', pose: { windup: 'charge', release: 'melee', holdKey: 0.52 }, windup: { crouch: 0.34, hop: 10 }, dash: { hide: true }, strike: { low: 0.32, hold: 0.55 }, target: { lift: { height: 140, up: 0.18, hang: 0.38, down: 0.24 } }, impactFrame: true, impactStyle: 'white' },
   // Drill Run: pulls back, grows spiral drill, ploughs persistent furrow along g.under, bores target 3 times + black HS.
@@ -313,9 +313,9 @@ export const PB_MOVE_BODY = Object.freeze({
   // Feint: arcs cleanly over target leaving cream afterimages, plants on far right with dust pillar, pounces back via afterPass.
   'pb-090': { key: 'feint', pose: { windup: 'charge', release: 'melee', holdKey: 0.44 }, dash: { arc: 66, lean: 0.32, afterimage: 0xf4e8cc }, ready: { lean: -0.12 }, strike: { lean: -0.34, low: 0.12, hold: 0.32 } },
   // Rapid Spin: pulls into a blue shell spinning in place, slides into the target, loops round and hits again.
-  'pb-222': { key: 'rapidSpin', windup: { crouch: 0.2 }, dash: { low: 0.16, flip: 3 }, combo: { rollLoop: { back: 150, step: 60 } }, strike: { low: 0.16, hold: 0.12 }, after: { hop: 30, time: 0.5, spin: 2 }, target: { topple: 0.5 } },
+  'pb-222': { key: 'rapidSpin', top: true, windup: { crouch: 0.2 }, dash: { low: 0.16, flip: 3 }, combo: { rollLoop: { back: 150, step: 60 } }, strike: { low: 0.16, hold: 0.12 }, after: { hop: 30, time: 0.5, spin: 2 }, target: { topple: 0.5 } },
   // Retaliate: pounces onto the target, claws left and right, then one heavy shove.
-  'pb-229': { key: 'retaliate', dash: { lean: 0.55 }, combo: { jab: 12, lean: 0.24 }, strike: { lean: 0.2, hold: 0.2 }, after: { hop: 30, time: 0.25 } },
+  'pb-229': { key: 'retaliate', dash: { lean: 0.55 }, combo: { brawl: 'half', jab: 12, lean: 0.24 }, strike: { lean: 0.2, hold: 0.2 }, after: { hop: 30, time: 0.25 } },
   // Rock Climb: a rock pillar pushes the body up, it leaps off the top and drops onto the target.
   'pb-231': { key: 'rockClimb', windup: { hop: 64, lean: -0.12 }, dash: { arc: 50, lean: 0.42 }, strike: { low: 0.16, lean: 0.3, hold: 0.3 }, impactFrame: true, impactStyle: 'black' },
   // Raging Bull: a flaming outline, paws the ground three times, charges horns first, tosses the target over its back.

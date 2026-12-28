@@ -3,9 +3,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { FIRE_BREATH, pb324Move, streamPush } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
-import { brawlPose } from "../src/championship/presentation/dataArena/dataArenaBrawl.js";
+import { brawlHome, brawlLook, brawlPose } from "../src/championship/presentation/dataArena/dataArenaBrawl.js";
 import { BEAM_DRESS, createBeamDress } from "../src/championship/presentation/dataArena/dataArenaBeamDress.js";
 import { castTurn, openMoveShows, resetMoveShows } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
+import { REVIEWED_DIRECTIONS, createReviewedArenaPlayback, reviewedDirection } from "../src/championship/presentation/reviewedCharacterAnimation.js";
 import { pbMoveBody } from "../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js";
 
 /** One cast across `gap` px, by the player's side or by the rival's: how far the struck body slid, and what it lost. */
@@ -198,4 +199,45 @@ test("a holder that falls lets go", () => {
   assert.ok(until > sim.getState().time + 1, "held");
   caster.hp = 0; sim.step({}); sim.step({});
   assert.ok(!((foe.gripUntil ?? 0) > sim.getState().time) && foe.hitstun <= 0.21, "let go");
+});
+
+test("round its foe a body is drawn from every side, and half a lap ends behind the foe and runs home (Owner 2026-12-29)", () => {
+  const side = (angle) => reviewedDirection(Math.cos(angle), Math.sin(angle));
+  for (const [bx, by] of [[60, 0], [-60, 0], [0, 60], [45, -45]]) {
+    const seen = new Set();
+    for (let index = 1; index < 8; index++) for (let ph = 0; ph <= 1.0001; ph += 0.05) {
+      const p = brawlPose({ index, count: 8, ph, beat: 0.15, bx, by, facing: 1 });
+      if (index > 1) seen.add(side(brawlLook(bx, by, p.x, p.y)));
+    }
+    assert.equal(seen.size, 8, `all eight drawings, got ${[...seen]}`);
+    const last = brawlPose({ index: 1, count: 2, ph: 1, beat: 0.3, bx, by, facing: 1, lap: 0.5 });
+    const from = side(brawlLook(bx, by)), behind = side(brawlLook(bx, by, last.x, last.y));
+    assert.equal(behind, { R: "L", L: "R", D: "U", U: "D", UR: "DL", DL: "UR", UL: "DR", DR: "UL" }[from]);
+    const end = { x: last.x, y: last.y, bx, by, angle: last.angle, base: Math.atan2(-by, -bx), half: true };
+    let before = last;
+    for (let t = 0; t < 0.36; t += 0.01) {
+      const at = brawlHome(end, t) ?? { x: 0, y: 0 };
+      assert.ok(Math.hypot(at.x - before.x, at.y - before.y) < 26, `no jump at ${t.toFixed(2)}`);
+      before = at;
+    }
+    assert.equal(brawlHome(end, 0.36), null, "back on its own feet");
+  }
+});
+
+test("the drawing of a move turns without starting the move again, and a struck body does not turn", () => {
+  const frame = (id) => ({ assetId: id, durationMs: 100 });
+  const clips = [];
+  for (const direction of REVIEWED_DIRECTIONS) for (const action of ["move", "melee", "ranged", "charge", "hurt"])
+    clips.push({ id: `${action}-${direction}`, mode: "arena", action, direction, loop: action === "move", frames: [0, 1, 2, 3].map((n) => frame(`${action}-${direction}-${n}`)),
+      ...(["melee", "ranged"].includes(action) ? { release: { frameIndex: 1, alignSourceEvent: true, point: [0, 0] } } : {}) });
+  const play = createReviewedArenaPlayback({ clips }, { nativeFallback: false });
+  play.observe({ type: "CAST", actionId: 1, t: 0, angle: 0, moveType: "LUNGE", moveId: "pb-037" });
+  play.observe({ type: "CAST_RELEASE", actionId: 1, t: 0.1 });
+  assert.equal(play.sample({ time: 0.1, hp: 1 }).assetId, "melee-R-1");
+  assert.equal(play.sample({ time: 0.22, hp: 1, turn: Math.PI }).assetId, "melee-L-2");
+  assert.equal(play.sample({ time: 0.32, hp: 1, turn: Math.PI / 2 }).assetId, "melee-D-3");
+  const gesture = { actionId: 1, pose: "melee", phase: 1, direction: "R" };
+  assert.equal(play.sample({ time: 0.33, hp: 1, frontGesture: gesture, turn: -Math.PI / 2 }).assetId, "melee-U-3");
+  assert.equal(play.sample({ time: 0.34, hp: 1, frontGesture: gesture }).assetId, "melee-R-3");
+  assert.equal(play.sample({ time: 0.35, hp: 1, hit: true, turn: Math.PI }).direction, "R");
 });

@@ -127,7 +127,26 @@ export function createPageMotion({ reduced = pageMotionReduced(), view = globalT
     };
     view.requestAnimationFrame(step);
   }
-  return Object.freeze({ reduced, sweep, title, deal, flip, sprout, leaf, turn, hop, slam, beacon, shine, enter, fill, count,
+  // What an icon says by the way it moves, for as long as the page is open.
+  const IDLES = {
+    power: [900, [{ transform: "none" }, { transform: "scale(1.16) rotate(-5deg)", offset: 0.22 }, { transform: "scale(0.98) rotate(2deg)", offset: 0.4 }, { transform: "none", offset: 0.56 }, { transform: "none" }]],
+    time: [3600, [{ transform: "none" }, { transform: "rotate(180deg)", offset: 0.24 }, { transform: "rotate(180deg)", offset: 0.5 }, { transform: "rotate(360deg)", offset: 0.74 }, { transform: "rotate(360deg)" }]],
+    thunder: [1600, [{ transform: "none" }, { transform: "translateY(-10px) scale(1.08)", offset: 0.3 }, { transform: "translateY(5px) scale(1.12, 0.9)", offset: 0.4 }, { transform: "none", offset: 0.56 }, { transform: "none" }]],
+    speed: [1300, [{ transform: "none" }, { transform: "translateX(-7px) rotate(-6deg)", offset: 0.2 }, { transform: "translateX(9px) rotate(5deg)", offset: 0.38 }, { transform: "none", offset: 0.6 }, { transform: "none" }]],
+    heal: [1500, [{ transform: "none" }, { transform: "scale(1.12)", offset: 0.18 }, { transform: "none", offset: 0.34 }, { transform: "scale(1.12)", offset: 0.5 }, { transform: "none", offset: 0.68 }, { transform: "none" }]]
+  };
+  function idle(node, look, { delay = 0 } = {}) {
+    const [duration, frames] = IDLES[look] ?? IDLES.power;
+    forever(node, frames, { duration, delay, easing: "cubic-bezier(0.42, 0, 0.58, 1)" });
+  }
+  /** One card is taken: it comes forward, the others drop out of the page, and the page follows. Resolves when it is over. */
+  function take(card, others, page) {
+    others.forEach((node, index) => run(node, [{ transform: "none", opacity: 1 }, { transform: `translateY(90px) rotate(${index % 2 ? 9 : -9}deg)`, opacity: 0 }], { duration: 240, fill: "forwards", easing: EASE_OUT }));
+    run(card, [{ transform: "none" }, { transform: "scale(0.94)", offset: 0.14 }, { transform: "scale(1.12) rotate(-2deg)", offset: 0.5 }, { transform: "scale(1.08)" }], { duration: 380, fill: "forwards", easing: EASE_OUT });
+    const out = run(page, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.04)" }], { duration: 170, delay: 400, fill: "forwards", easing: EASE_OUT });
+    return out ? out.finished.then(() => {}, () => {}) : Promise.resolve();
+  }
+  return Object.freeze({ reduced, idle, take, sweep, title, deal, flip, sprout, leaf, turn, hop, slam, beacon, shine, enter, fill, count,
     dispose() { disposed = true; for (const id of timers) view.clearTimeout?.(id); timers.clear(); for (const animation of endless) animation.cancel?.(); endless.clear(); } });
 }
 

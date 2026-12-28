@@ -326,7 +326,8 @@ test('the spiral takes the active relay partner even after a voluntary switch',(
   assert.equal(s.relay.active,1);
   while(s.relay.performance) sim.step({});
   r.hp=1;
-  sim.step({});
+  // The switch is shown in slow motion: the fight's own step comes a few steps of the clock later.
+  for(let i=0;i<40 && !b.rescue;i++) sim.step({});
   assert.equal(b.rescue.slot,1);
   assert.equal(b.rescue.partnerId,'frost-drake');
   for(let i=0;i<240;i++) sim.step({switchPartner:3});
