@@ -147,6 +147,17 @@ test('reaching the tamer level opens the second field only once the goal is clai
   assert.notEqual(app.learnTamerTalent('x').reason,'FIRST_STEP_LOCKED');
 });
 
+test('a finished line, old or new, hands the ranch over to the main-line compass',async t=>{
+  for(const kept of [{version:1,index:11,counts:{}},steps(12)]){
+    const {app}=await started(t,save=>{save.progression.firstSteps=kept;});
+    assert.equal(app.getFirstSteps(),null);
+    assert.equal(app.isFirstStepsCompleted(),true);
+    assert.deepEqual(app.getFirstStepLocks(),[]);
+  }
+  const {app}=await started(t,save=>{save.progression.firstSteps=steps(11);});
+  assert.equal(app.isFirstStepsCompleted(),false);
+});
+
 test('entering a title match counts toward the last goal, whatever the result',async t=>{
   const {app,storage}=await started(t,save=>{save.progression.firstSteps=steps(11);});
   assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().met],['TITLE_ENTRY',false]);

@@ -213,46 +213,36 @@ test('with no tool in hand a tap on an egg counts, and its card does not cover t
   assert.match(view,/goal\.go === "EGG"\) field\.focusResident/,'the key looks at the egg');
 });
 
-test('3-second unlock briefings cover all 10 systems, valid assets, goal mappings, and 5 locales',t=>{
+test('the ten feature cards: art that exists, the goal that leads to each, and short lines in five languages',t=>{
   t.after(()=>setLocale('zh-Hant'));
   assert.equal(UNLOCK_BRIEFING_IDS.length,10);
   assert.equal(CORE_LOOP_NODES.length,4);
   assert.equal(briefingForGoalClaim('STORY_ONE',['SHOP']),'SHOP');
   assert.equal(briefingForGoalClaim('FIRST_BATTLE',[]),'SYNC_TOWER');
   assert.equal(briefingForGoalClaim('CATCH_TWO',['GACHA']),'GACHA');
-  assert.equal(briefingForGoalClaim('FUSE_ONE',['LAND']),'FUSION');
+  assert.equal(briefingForGoalClaim('SYNC_TOWER_ONE',[]),'FUSION','told before the catches it needs');
+  assert.equal(briefingForGoalClaim('FUSE_ONE',['LAND']),null,'just done: no lesson after it');
   assert.equal(briefingForGoalClaim('ZONE_ONE',['ARENA']),'ARENA');
   assert.equal(briefingForGoalClaim('ZONE_TWO',['WORLD_MAP']),'WORLD_MAP');
   assert.equal(briefingForGoalClaim('TITLE_ENTRY',['CHAMPIONSHIP','SCHEDULE']),'CHAMPIONSHIP');
 
-  const keys=[
-    'FIRST_STEPS_SYNC_TOWER_ONE','FIRST_STEPS_NEED_SYNC_TOWER_ONE','FIRST_STEPS_STEP_TAG','FIRST_STEPS_GUIDE_BTN','FIRST_STEPS_GUIDE_LABEL',
-    'BRIEF_AICHAN_NAME','BRIEF_KICKER_GUIDE','BRIEF_KICKER_PREVIEW','BRIEF_SEC_WHAT','BRIEF_SEC_HOW','BRIEF_SEC_REWARD','BRIEF_BTN_GOT_IT',
-    'PLAYBOOK_TITLE','PLAYBOOK_SUB','PLAYBOOK_HELP_BTN','PLAYBOOK_HELP_SUB','PLAYBOOK_LOOP_TITLE','PLAYBOOK_LOOP_HINT','PLAYBOOK_VIEW_BRIEF',
-    'PLAYBOOK_DUET_TITLE','PLAYBOOK_DUET_STATUS','PLAYBOOK_DUET_HINT','PLAYBOOK_TRACK_LV_TITLE','PLAYBOOK_TRACK_LV_DESC','PLAYBOOK_TRACK_LV_BTN',
-    'PLAYBOOK_TRACK_STAR_TITLE','PLAYBOOK_TRACK_STAR_DESC','PLAYBOOK_TRACK_STAR_BTN','PLAYBOOK_ENCY_TITLE','PLAYBOOK_ENCY_COUNT','PLAYBOOK_CARD_REPLAY','PLAYBOOK_CARD_PREVIEW'
-  ];
-  for(const node of CORE_LOOP_NODES){
-    const u=node.id.toUpperCase();
-    keys.push(`PLAYBOOK_NODE_${u}_TITLE`,`PLAYBOOK_NODE_${u}_SUB`,`PLAYBOOK_NODE_${u}_DESC`);
-  }
+  const keys=['FIRST_STEPS_SYNC_TOWER_ONE','FIRST_STEPS_NEED_SYNC_TOWER_ONE','FIRST_STEPS_STEP_TAG','FIRST_STEPS_GUIDE_BTN','FIRST_STEPS_GUIDE_LABEL',
+    'BRIEF_KICKER_NEW','BRIEF_KICKER_PREVIEW','BRIEF_SEC_HOW','BRIEF_SEC_REWARD','BRIEF_BTN_GOT_IT','BRIEF_BTN_GO','PLAYBOOK_TITLE','PLAYBOOK_HELP_SUB',
+    'PLAYBOOK_LOOP_TITLE','PLAYBOOK_VIEW_BRIEF','PLAYBOOK_DUET_STATUS','PLAYBOOK_NEXT_LEVEL','PLAYBOOK_NEXT_STAR','PLAYBOOK_ENCY_TITLE','PLAYBOOK_ENCY_COUNT'];
+  for(const node of CORE_LOOP_NODES)keys.push(`PLAYBOOK_NODE_${node.id.toUpperCase()}_TITLE`,`PLAYBOOK_NODE_${node.id.toUpperCase()}_SUB`);
   for(const id of UNLOCK_BRIEFING_IDS){
     const spec=UNLOCK_BRIEFINGS[id];
     assert.ok(spec&&spec.steps.length===3&&spec.rewards.length===3,id);
-    assert.ok(fs.existsSync(spec.icon),`${id} icon exists: ${spec.icon}`);
-    if(spec.shot)assert.ok(fs.existsSync(spec.shot),`${id} shot exists: ${spec.shot}`);
-    for(const st of spec.steps)assert.ok(fs.existsSync(st.icon),`${id} step icon exists: ${st.icon}`);
-    for(const rw of spec.rewards)assert.ok(fs.existsSync(rw.icon),`${id} reward icon exists: ${rw.icon}`);
-    keys.push(`BRIEF_${id}_SHORT`,`BRIEF_${id}_KICKER`,`BRIEF_${id}_NAME`,`BRIEF_${id}_SUB`,`BRIEF_${id}_QUOTE`,`BRIEF_${id}_WHAT`,
-      `BRIEF_${id}_STEP_1`,`BRIEF_${id}_STEP_2`,`BRIEF_${id}_STEP_3`,`BRIEF_${id}_DEMO_MAIN`,`BRIEF_${id}_DEMO_NOTE`,
-      `BRIEF_${id}_REW_1`,`BRIEF_${id}_REW_2`,`BRIEF_${id}_REW_3`,`BRIEF_${id}_GO`);
-    if(spec.demoKind==='level'||spec.demoKind==='star')keys.push(`BRIEF_${id}_DEMO_UP`);
+    for(const file of [spec.icon,...spec.steps.map(s=>s.icon),...spec.rewards.map(r=>r.icon)])assert.ok(fs.existsSync(file),`${id}: ${file}`);
+    keys.push(`BRIEF_${id}_NAME`,`BRIEF_${id}_QUOTE`,...spec.steps.map(s=>s.textKey),...spec.rewards.map(r=>r.textKey));
+    if(spec.demoKind)keys.push(`BRIEF_${id}_DEMO_MAIN`,`BRIEF_${id}_DEMO_UP`);
   }
   setLocale('zh-Hant');
   for(const key of keys){
     const val=uiText(key,{n:3,total:12,name:'小火角獸',lv:8,cap:10,stars:1,open:6});
     assert.ok(val&&val!==key,`zh-Hant missing ${key}`);
     assert.doesNotMatch(val,/夥伴/,`zh-Hant ${key} must say 拍檔`);
+    if(/^BRIEF_/.test(key))assert.ok([...val].length<=(/DEMO_MAIN$/.test(key)?20:16),`${key} is one glance: ${val}`);
   }
   for(const loc of ['en','ja','th','vi']){
     setLocale(loc);

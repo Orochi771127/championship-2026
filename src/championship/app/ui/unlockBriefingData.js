@@ -1,5 +1,5 @@
 // ONBOARDING_UNLOCK_BRIEFING_20261227: what each feature card and the playbook show.
-// Every icon and picture is existing, allowlisted production art; a feature without a picture of its own shows none.
+// Every icon is existing, allowlisted production art. A mode's pictures belong to its own first-visit cards.
 
 export const UNLOCK_BRIEFING_IDS = Object.freeze([
   "SYNC_TOWER",
@@ -44,15 +44,6 @@ export const BRIEFING_ICONS = Object.freeze({
   bits: "assets/production/public-media-clean-20261017/currency-hud-r1/bits-24.png"
 });
 
-const SHOTS = Object.freeze({
-  journey: "assets/production/ui/mode-cards-r1/journey-1.webp",
-  gacha: "assets/production/ui/mode-cards-r1/gacha-1.webp",
-  cage: "assets/production/ui/mode-cards-r1/cage-1.webp",
-  talents: "assets/production/ui/mode-cards-r1/talents-1.webp",
-  world: "assets/production/ui/mode-cards-r1/world-1.webp",
-  title: "assets/production/ui/mode-cards-r1/title-1.webp"
-});
-
 const entry = (spec) => Object.freeze({
   ...spec,
   steps: Object.freeze(spec.steps.map((s) => Object.freeze(s))),
@@ -65,16 +56,15 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     featureLock: null,
     icon: BRIEFING_ICONS.tower,
     demoKind: "level",
-    shot: null,
     steps: [
       { icon: BRIEFING_ICONS.tower, textKey: "BRIEF_SYNC_TOWER_STEP_1" },
       { icon: BRIEFING_ICONS.battle, textKey: "BRIEF_SYNC_TOWER_STEP_2" },
       { icon: BRIEFING_ICONS.patrol, textKey: "BRIEF_SYNC_TOWER_STEP_3" }
     ],
     rewards: [
-      { icon: BRIEFING_ICONS.exp, textKey: "BRIEF_SYNC_TOWER_REW_1", tone: "cyan" },
-      { icon: BRIEFING_ICONS.lightning, textKey: "BRIEF_SYNC_TOWER_REW_2", tone: "warm" },
-      { icon: BRIEFING_ICONS.evolve, textKey: "BRIEF_SYNC_TOWER_REW_3", tone: "mint" }
+      { icon: BRIEFING_ICONS.lightning, textKey: "BRIEF_SYNC_TOWER_REW_1", tone: "cyan" },
+      { icon: BRIEFING_ICONS.exp, textKey: "BRIEF_SYNC_TOWER_REW_2", tone: "warm" },
+      { icon: BRIEFING_ICONS.gacha, textKey: "BRIEF_SYNC_TOWER_REW_3", tone: "mint" }
     ]
   }),
   FUSION: entry({
@@ -82,7 +72,6 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     featureLock: null,
     icon: BRIEFING_ICONS.fusion,
     demoKind: "star",
-    shot: null,
     steps: [
       { icon: BRIEFING_ICONS.lock, textKey: "BRIEF_FUSION_STEP_1" },
       { icon: BRIEFING_ICONS.fusion, textKey: "BRIEF_FUSION_STEP_2" },
@@ -90,7 +79,7 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     ],
     rewards: [
       { icon: BRIEFING_ICONS.starOn, textKey: "BRIEF_FUSION_REW_1", tone: "warm" },
-      { icon: BRIEFING_ICONS.exp, textKey: "BRIEF_FUSION_REW_2", tone: "cyan" },
+      { icon: BRIEFING_ICONS.lightning, textKey: "BRIEF_FUSION_REW_2", tone: "cyan" },
       { icon: BRIEFING_ICONS.lock, textKey: "BRIEF_FUSION_REW_3", tone: "mint" }
     ]
   }),
@@ -99,7 +88,6 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     featureLock: "SHOP",
     icon: BRIEFING_ICONS.cardPlus,
     demoKind: null,
-    shot: null,
     steps: [
       { icon: BRIEFING_ICONS.bits, textKey: "BRIEF_SHOP_STEP_1" },
       { icon: BRIEFING_ICONS.cardPlus, textKey: "BRIEF_SHOP_STEP_2" },
@@ -116,14 +104,13 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     featureLock: null,
     icon: BRIEFING_ICONS.battle,
     demoKind: null,
-    shot: SHOTS.journey,
     steps: [
       { icon: BRIEFING_ICONS.battle, textKey: "BRIEF_JOURNEY_STEP_1" },
       { icon: BRIEFING_ICONS.starOn, textKey: "BRIEF_JOURNEY_STEP_2" },
       { icon: BRIEFING_ICONS.gift, textKey: "BRIEF_JOURNEY_STEP_3" }
     ],
     rewards: [
-      { icon: BRIEFING_ICONS.bits, textKey: "BRIEF_JOURNEY_REW_1", tone: "warm" },
+      { icon: BRIEFING_ICONS.exp, textKey: "BRIEF_JOURNEY_REW_1", tone: "warm" },
       { icon: BRIEFING_ICONS.tamerBadge, textKey: "BRIEF_JOURNEY_REW_2", tone: "cyan" },
       { icon: BRIEFING_ICONS.evolve, textKey: "BRIEF_JOURNEY_REW_3", tone: "mint" }
     ]
@@ -133,7 +120,6 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     featureLock: "GACHA",
     icon: BRIEFING_ICONS.gacha,
     demoKind: null,
-    shot: SHOTS.gacha,
     steps: [
       { icon: BRIEFING_ICONS.gacha, textKey: "BRIEF_GACHA_STEP_1" },
       { icon: BRIEFING_ICONS.lootBag, textKey: "BRIEF_GACHA_STEP_2" },
@@ -150,7 +136,6 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     featureLock: "CAGE_LAYOUT",
     icon: BRIEFING_ICONS.home,
     demoKind: null,
-    shot: SHOTS.cage,
     steps: [
       { icon: BRIEFING_ICONS.home, textKey: "BRIEF_CAGE_LAYOUT_STEP_1" },
       { icon: BRIEFING_ICONS.lightning, textKey: "BRIEF_CAGE_LAYOUT_STEP_2" },
@@ -158,7 +143,7 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     ],
     rewards: [
       { icon: BRIEFING_ICONS.home, textKey: "BRIEF_CAGE_LAYOUT_REW_1", tone: "mint" },
-      { icon: BRIEFING_ICONS.lightning, textKey: "BRIEF_CAGE_LAYOUT_REW_2", tone: "warm" },
+      { icon: BRIEFING_ICONS.lootBag, textKey: "BRIEF_CAGE_LAYOUT_REW_2", tone: "warm" },
       { icon: BRIEFING_ICONS.altar, textKey: "BRIEF_CAGE_LAYOUT_REW_3", tone: "cyan" }
     ]
   }),
@@ -167,7 +152,6 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     featureLock: "ARENA",
     icon: BRIEFING_ICONS.arena,
     demoKind: null,
-    shot: null,
     steps: [
       { icon: BRIEFING_ICONS.arena, textKey: "BRIEF_ARENA_STEP_1" },
       { icon: BRIEFING_ICONS.battle, textKey: "BRIEF_ARENA_STEP_2" },
@@ -175,7 +159,7 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     ],
     rewards: [
       { icon: BRIEFING_ICONS.trophy, textKey: "BRIEF_ARENA_REW_1", tone: "warm" },
-      { icon: BRIEFING_ICONS.bits, textKey: "BRIEF_ARENA_REW_2", tone: "cyan" },
+      { icon: BRIEFING_ICONS.lightning, textKey: "BRIEF_ARENA_REW_2", tone: "cyan" },
       { icon: BRIEFING_ICONS.gacha, textKey: "BRIEF_ARENA_REW_3", tone: "mint" }
     ]
   }),
@@ -184,7 +168,6 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     featureLock: "TALENTS",
     icon: BRIEFING_ICONS.skillCard,
     demoKind: null,
-    shot: SHOTS.talents,
     steps: [
       { icon: BRIEFING_ICONS.tamerBadge, textKey: "BRIEF_TALENTS_STEP_1" },
       { icon: BRIEFING_ICONS.skillCard, textKey: "BRIEF_TALENTS_STEP_2" },
@@ -192,7 +175,7 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     ],
     rewards: [
       { icon: BRIEFING_ICONS.skillCard, textKey: "BRIEF_TALENTS_REW_1", tone: "warm" },
-      { icon: BRIEFING_ICONS.exp, textKey: "BRIEF_TALENTS_REW_2", tone: "cyan" },
+      { icon: BRIEFING_ICONS.tamerBadge, textKey: "BRIEF_TALENTS_REW_2", tone: "cyan" },
       { icon: BRIEFING_ICONS.hunt, textKey: "BRIEF_TALENTS_REW_3", tone: "mint" }
     ]
   }),
@@ -201,16 +184,15 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     featureLock: "WORLD_MAP",
     icon: BRIEFING_ICONS.lootBag,
     demoKind: null,
-    shot: SHOTS.world,
     steps: [
       { icon: BRIEFING_ICONS.lootBag, textKey: "BRIEF_WORLD_MAP_STEP_1" },
       { icon: BRIEFING_ICONS.skillCard, textKey: "BRIEF_WORLD_MAP_STEP_2" },
       { icon: BRIEFING_ICONS.home, textKey: "BRIEF_WORLD_MAP_STEP_3" }
     ],
     rewards: [
-      { icon: BRIEFING_ICONS.lootBag, textKey: "BRIEF_WORLD_MAP_REW_1", tone: "warm" },
-      { icon: BRIEFING_ICONS.exp, textKey: "BRIEF_WORLD_MAP_REW_2", tone: "cyan" },
-      { icon: BRIEFING_ICONS.cardPlus, textKey: "BRIEF_WORLD_MAP_REW_3", tone: "mint" }
+      { icon: BRIEFING_ICONS.bits, textKey: "BRIEF_WORLD_MAP_REW_1", tone: "warm" },
+      { icon: BRIEFING_ICONS.lightning, textKey: "BRIEF_WORLD_MAP_REW_2", tone: "cyan" },
+      { icon: BRIEFING_ICONS.gift, textKey: "BRIEF_WORLD_MAP_REW_3", tone: "mint" }
     ]
   }),
   CHAMPIONSHIP: entry({
@@ -218,7 +200,6 @@ export const UNLOCK_BRIEFINGS = Object.freeze({
     featureLock: "CHAMPIONSHIP",
     icon: BRIEFING_ICONS.trophy,
     demoKind: null,
-    shot: SHOTS.title,
     steps: [
       { icon: BRIEFING_ICONS.titles, textKey: "BRIEF_CHAMPIONSHIP_STEP_1" },
       { icon: BRIEFING_ICONS.battle, textKey: "BRIEF_CHAMPIONSHIP_STEP_2" },
@@ -242,12 +223,10 @@ export const CORE_LOOP_NODES = Object.freeze([
 const FEATURE_TO_BRIEFING = Object.freeze({
   SHOP: "SHOP",
   GACHA: "GACHA",
-  LAND: "FUSION",
   CAGE_LAYOUT: "CAGE_LAYOUT",
   ARENA: "ARENA",
   TALENTS: "TALENTS",
   SKILL_CARDS: "TALENTS",
-  HUNT_MAP_2: "FUSION",
   WORLD_MAP: "WORLD_MAP",
   CHAMPIONSHIP: "CHAMPIONSHIP",
   SCHEDULE: "CHAMPIONSHIP"
@@ -255,8 +234,7 @@ const FEATURE_TO_BRIEFING = Object.freeze({
 
 const GOAL_TO_BRIEFING = Object.freeze({
   FIRST_BATTLE: "SYNC_TOWER",
-  SYNC_TOWER_ONE: "FUSION",
-  FUSE_ONE: "FUSION"
+  SYNC_TOWER_ONE: "FUSION"
 });
 
 /** The card that follows a claimed goal, or null. */

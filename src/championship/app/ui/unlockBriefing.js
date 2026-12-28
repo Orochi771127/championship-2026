@@ -1,5 +1,5 @@
 // ONBOARDING_UNLOCK_BRIEFING_20261227:
-//   1. showUnlockBriefing(): one feature on one card: what it is in a line, a picture, three steps, three gains.
+//   1. showUnlockBriefing(): one feature on one card: what it is in a line, three steps, three gains.
 //   2. showRookiePlaybook(): the way a partner grows (four stops), what to do next, and the ten cards again.
 // Words stay few (Owner: numbers first, no long sentences); the pictures and icons carry the rest.
 import { uiText } from "../../text/uiText.js";
@@ -119,19 +119,15 @@ export function showUnlockBriefing({
   });
   howBlock.append(howLbl, stepGrid);
 
-  // ---- What changes, or what the mode looks like ----
+  // ---- What changes ----
   let demo = null;
   if (spec.demoKind) {
     demo = el(doc, "div", "cm-briefing__demo");
     demo.append(
-      imgNode(doc, spec.demoKind === "level" ? BRIEFING_ICONS.exp : BRIEFING_ICONS.starBurst, "cm-briefing__demo-emblem"),
+      imgNode(doc, spec.demoKind === "level" ? BRIEFING_ICONS.lightning : BRIEFING_ICONS.starBurst, "cm-briefing__demo-emblem"),
       el(doc, "span", "cm-briefing__demo-main", uiText(`BRIEF_${id}_DEMO_MAIN`)),
       el(doc, "span", "cm-briefing__demo-up", uiText(`BRIEF_${id}_DEMO_UP`))
     );
-  } else if (spec.shot) {
-    demo = imgNode(doc, spec.shot, "cm-briefing__shot");
-    const picture = demo;
-    picture.addEventListener("error", () => { picture.hidden = true; }, { once: true });
   }
 
   // ---- What it pays ----
@@ -288,7 +284,7 @@ export function showRookiePlaybook({
       el(doc, "b", "", uiText("PLAYBOOK_DUET_STATUS", { name: partner.name, lv: partner.level, cap: partner.cap, stars: partner.stars })),
       el(doc, "span", "", uiText(capped ? "PLAYBOOK_NEXT_STAR" : "PLAYBOOK_NEXT_LEVEL"))
     );
-    next.append(imgNode(doc, capped ? BRIEFING_ICONS.starBurst : BRIEFING_ICONS.exp, "cm-playbook__next-ic"), copy,
+    next.append(imgNode(doc, capped ? BRIEFING_ICONS.starBurst : BRIEFING_ICONS.lightning, "cm-playbook__next-ic"), copy,
       el(doc, "span", "cm-playbook__next-cta", uiText("PLAYBOOK_VIEW_BRIEF")));
     next.addEventListener("click", () => openCard(capped ? "FUSION" : "SYNC_TOWER"));
   }
@@ -308,9 +304,9 @@ export function showRookiePlaybook({
     const top = el(doc, "div", "cm-playbook__card-top");
     top.append(
       imgNode(doc, lock ? BRIEFING_ICONS.lockLevel : spec.icon, "cm-playbook__card-ic"),
-      el(doc, "span", "cm-playbook__card-name", uiText(`BRIEF_${id}_SHORT`))
+      el(doc, "span", "cm-playbook__card-name", uiText(`BRIEF_${id}_NAME`))
     );
-    const sub = el(doc, "span", "cm-playbook__card-sub", lock ? firstStepLockText(lock) : uiText(`BRIEF_${id}_SUB`));
+    const sub = el(doc, "span", "cm-playbook__card-sub", lock ? firstStepLockText(lock) : uiText(`BRIEF_${id}_QUOTE`));
     cardBtn.append(top, sub);
     cardBtn.addEventListener("click", () => openCard(id, lock));
     grid.append(cardBtn);

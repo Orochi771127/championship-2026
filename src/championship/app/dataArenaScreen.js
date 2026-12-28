@@ -16,7 +16,7 @@ import { createTeamPickerMotion } from "./ui/teamPickerMotion.js";
 import { moveIcon, moveIconSrc } from './moveIcons.js';
 import { createDataArenaSimulation } from "../modes/dataArena/dataArenaSimulation.js";
 import { DATA_ARENA_KITS, DATA_ARENA_MATE, DATA_ARENA_MAX_STEPS_PER_FRAME, DATA_ARENA_PARTNERS, DATA_ARENA_STEP_SECONDS, DATA_ARENA_TIMELINE,
-  DATA_ARENA_TOURNAMENT } from "../modes/dataArena/dataArenaConfig.js";
+  DATA_ARENA_MOVES, DATA_ARENA_TOURNAMENT } from "../modes/dataArena/dataArenaConfig.js";
 import { dataArenaUpgrade, previewDataArenaUpgrade, createArenaRandom } from "../modes/dataArena/dataArenaUpgrades.js";
 import { draftRivalTeam } from "../modes/dataArena/dataArenaRivalDraft.js";
 import { loadStylesheet } from './loadStylesheet.js';

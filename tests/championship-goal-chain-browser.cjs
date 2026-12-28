@@ -188,7 +188,7 @@ const server=http.createServer((req,res)=>{
     await shot('04-icon-flying');
     await page.waitForFunction(()=>!document.querySelector('.cm-goal-unlock'),null,{timeout:6000});
     assert.ok((await shopLock()).every(lock=>lock===null),'the padlock came off the Shop key');
-    // The 3-second Shop unlock briefing opens right after the icon lands; dismiss it cleanly.
+    // The Shop's card opens right after the icon lands; dismiss it cleanly.
     await waitTap('.cm-briefing__close',8000);
     await page.waitForFunction(()=>!document.querySelector('.cm-briefing'),null,{timeout:5000});
     const second=await waitLine(l=>l.goal==='FIRST_BATTLE','the second goal');
@@ -221,6 +221,49 @@ const server=http.createServer((req,res)=>{
     await tapAt(tab.x,tab.y);
     facts.gachaToast=(await waitToast('抓到 2 隻拍檔')).at(-1);
     assert.equal(await page.evaluate(()=>document.querySelector('[data-gacha="open"]')),null,'the gachapon stays shut');
+
+    // ---- 4. A game saved in the old goal order; the playbook's keys; a card never follows the player ----
+    // Ten of the old eleven goals were claimed: only the title match is left, and only what it opens is held.
+    const reopen=async change=>{
+      // Leaving the page saves the game, so the old slice is written from the title screen and read by the second load.
+      const title=()=>page.waitForFunction(()=>{const seen=id=>{const n=document.getElementById(id);return Boolean(n&&!n.disabled&&n.getClientRects().length);};
+        return document.getElementById('cm-root')?.dataset.activeScreen||seen('cm-continue')||seen('cm-login');},null,{timeout:90000});
+      await page.reload({waitUntil:'networkidle'});await title();
+      const next=await save();change(next.progression.firstSteps);
+      await page.evaluate(({KEY,text})=>{localStorage.setItem(KEY,text);sessionStorage.clear();for(const k of Object.keys(localStorage))if(/checkpoint/i.test(k))localStorage.removeItem(k);},{KEY,text:JSON.stringify(next)});
+      await page.reload({waitUntil:'networkidle'});
+      await title();
+      if(!await screen()){if(!await page.locator('#cm-continue').isVisible())await login(page);await page.click('#cm-continue');}
+      await page.waitForFunction(()=>document.getElementById('cm-root')?.dataset.activeScreen,null,{timeout:90000});
+      if(await screen()!=='RAISING_HOME'){await waitTap('.cm-vs5-exit');}
+      await waitHome();await waitLine(l=>l.goal,'a goal after the reload');await sleep(900);
+    };
+    const oldPlace=steps=>{steps.version=1;steps.index=10;delete steps.early;steps.cards=['GACHA','WORLD_MAP','TITLE_MATCH'];};
+    const goFromPlaybook=async id=>{
+      await waitTap('.int-rh2-goal__guide');await page.waitForSelector('.cm-playbook',{timeout:5000});await sleep(300);
+      await page.locator(`.cm-playbook__card[data-brief-id="${id}"]`).scrollIntoViewIfNeeded();
+      await waitTap(`.cm-playbook__card[data-brief-id="${id}"]`);await page.waitForSelector(`.cm-briefing[data-briefing="${id}"]`,{timeout:5000});
+      if(id==='GACHA')await shot('07-card');
+      await sleep(300);await waitTap('.cm-briefing__go');
+    };
+    await reopen(oldPlace);
+    assert.equal((await line()).goal,'TITLE_ENTRY');
+    assert.deepEqual(await page.evaluate(()=>globalThis.__championshipGoalsQa.locks()),['CHAMPIONSHIP','SCHEDULE'],'what was open stays open');
+    await goFromPlaybook('GACHA');
+    await page.waitForSelector('[data-gacha="open"]',{timeout:30000});
+    assert.equal(await screen(),'SHOP');await shot('08-gacha');
+    await reopen(oldPlace);await goFromPlaybook('ARENA');
+    await page.waitForSelector('.da-root',{timeout:60000});await sleep(1500);await shot('09-arena');
+    await reopen(oldPlace);await goFromPlaybook('WORLD_MAP');
+    await page.waitForFunction(()=>document.getElementById('cm-root').hidden===true||document.querySelector('.wm-root,.cm-world-map,[data-world-map]'),null,{timeout:60000});await sleep(1500);await shot('10-world-map');
+    // The last claim opens the title matches; the player walks off to the Shop at once and is left alone there.
+    await reopen(steps=>{oldPlace(steps);steps.counts.title=1;});
+    await waitLine(l=>l.goal==='TITLE_ENTRY'&&l.state==='met','the last goal met');
+    await waitTap('.int-rh2-goal__go');const shop=await shopKey();await tapAt(shop.x,shop.y);
+    await page.waitForFunction(()=>document.getElementById('cm-root')?.dataset.activeScreen==='SHOP',null,{timeout:30000});
+    await sleep(4000);
+    assert.equal(await page.evaluate(()=>document.querySelectorAll('.cm-briefing,.cm-goal-unlock,.cm-playbook').length),0,'nothing opens over the next screen');
+    assert.deepEqual([(await save()).progression.firstSteps.version,(await save()).progression.firstSteps.index],[2,12]);
   }catch(error){failure=error;try{await shot('failure');}catch{}}
   finally{await browser.close();server.close();}
   fs.writeFileSync(path.join(output,`results-${VIEW.width}.json`),JSON.stringify({facts,pageErrors,missing:[...new Set(missing)],consoleErrors},null,1));

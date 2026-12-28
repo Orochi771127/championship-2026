@@ -2276,7 +2276,6 @@ async function mountBattleSelect() {
   });
   // "Press on" from a tower result comes back here and opens the next floor at once.
   if (pendingJourney) { const prefill = pendingJourney; pendingJourney = null; queueMicrotask(() => void openJourney(prefill)); }
-  if (pendingBattleMode) { const mode = pendingBattleMode; pendingBattleMode = null; queueMicrotask(() => enterBattleMode(mode)); }
   return view;
 }
 
@@ -2638,8 +2637,6 @@ function enterBattleMode(mode) {
 }
 function openBriefingDestination(briefId) {
   if (!app) return;
-  // The card has just said what the mode's own first-visit cards say: they are not opened on top of it.
-  if (app.getModeCardsDue?.(briefId) && app.markModeCardsShown(briefId)) autosave?.request();
   while (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) {
     const before = app.getScreen();
     app.leaveScreen();
@@ -3864,6 +3861,8 @@ async function mountCurrentScreen() {
     gateOutcome = null;
   }
 
+  // A mode asked for from a briefing opens once the battle menu, and the key it goes through, are on the page.
+  if (pendingBattleMode && mountedScreen === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) { const mode = pendingBattleMode; pendingBattleMode = null; enterBattleMode(mode); }
   // A screen change that arrived while this mount was in flight.
   if (app.getScreen() !== mountedScreen) await mountCurrentScreen();
 }

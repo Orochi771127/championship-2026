@@ -3213,8 +3213,9 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   margin: 0;
   flex: 1 1 auto;
   min-width: 0;
+  align-self: center;
   padding: 4px 0 9px;
-  font-size: clamp(11.5px, calc(12px * var(--text-scale, 1)), 15px);
+  font-size: clamp(14px, calc(15px * var(--text-scale, 1)), 19px);
   font-weight: 800;
   line-height: 1.38;
   color: #fff8e2;
@@ -3284,14 +3285,6 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   line-height: 1.22;
   color: var(--ax-ink, #14141f);
 }
-.cm-briefing__shot:where(:not([hidden])) {
-  flex: none;
-  width: 100%;
-  height: clamp(96px, calc(17 * var(--cm-vh, 1vh)), 150px);
-  border-radius: 13px;
-  border: 2.5px solid #14141f;
-  object-fit: cover;
-}
 .cm-briefing__demo {
   flex: none;
   border-radius: 13px;
@@ -3358,6 +3351,9 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 }
 .cm-briefing__actions {
   flex: none;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: grid;
   grid-template-columns: 0.82fr 1.38fr;
   gap: 8px;
@@ -3506,6 +3502,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   background: linear-gradient(135deg, #27375e 0%, #2b5474 58%, #266b64 100%);
 }
 .cm-playbook__loop-title {
+  margin: 0;
   font-size: clamp(12px, calc(12.5px * var(--text-scale, 1)), 15px);
   font-weight: 900;
   color: #ffd23f;
@@ -3658,9 +3655,8 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   font-size: clamp(11.5px, calc(12px * var(--text-scale, 1)), 14.5px);
   font-weight: 900;
   line-height: 1.15;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .cm-playbook__card-sub {
   font-size: clamp(10px, calc(10.5px * var(--text-scale, 1)), 13px);

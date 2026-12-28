@@ -83,7 +83,7 @@ import { panHuntPresentationCamera } from "../hunt/huntPresentationBinding.js";
 import {tutorialHuntStep,TUTORIAL_GATE} from './interactiveTutorialHuntSteps.js';
 import {tutorialReached,tutorialOwnPartner,graduateTutorialRequest} from './tutorialGraduation.js';
 import {createFirstSteps,normalizeFirstSteps,recordFirstStep,claimFirstStep,firstStepFrame,firstStepLock,firstStepLocks,modeCardsDue,markModeCardsShown,
-  firstHintDue,markFirstHintShown,FIRST_HINT_FOOD_FRESHNESS} from '../contracts/productFirstSteps.js';
+  firstHintDue,markFirstHintShown,FIRST_HINT_FOOD_FRESHNESS,FIRST_STEP_GOALS} from '../contracts/productFirstSteps.js';
 import {tutorialBattleStep} from './interactiveTutorialBattleSteps.js';
 // Championship Modern -- standalone application core.
 //
