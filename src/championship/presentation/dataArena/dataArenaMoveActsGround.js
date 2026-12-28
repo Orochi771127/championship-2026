@@ -13,6 +13,9 @@ const recoil = (it, b, n, apart, push = 9) => { if (b.u >= 0 && b.u < n * apart)
 const between = (v, q, aside = 0, up = 0) => ({ x: mix(v.body.x, v.foe.x, q) - v.s * aside, y: mix(v.body.y, v.foe.y, q) + v.c * aside * 0.72 - up });
 const chips = (v, o, n = 6, more = {}) => v.burst("shared-ink/chip-c", o, { n, r1: 66, up: 38, scale: 1.8, tint: EARTH, ...more });
 
+/** The whirlpool that holds the foe while the four blows of 大漩渦 fall: a funnel in the floor and its edge before the feet. */
+const maelstrom = (v, o) => { for (const [clip, layer] of [["whirlpool", "under"], ["whirlpool-lip", "top"]]) v.pop(`turning-tides/${clip}`, { x: o.x, y: o.y + 2 }, 1.2, 0.94, { layer, fade: 0.92 }); };
+
 export const GROUND_CARDS = Object.freeze({
   // 原石彈: six of them.
   "pb-009": card("shot", { stay: 1.35, land(v, at) { v.pop("granite/shale-spray", { x: at.x, y: at.y - 8 }, 0.32, 0.6); v.dust(at, 0.8); v.floorMark("shared-ink/crater-s", at, 0.5, 0.7); } }, {
@@ -212,14 +215,14 @@ export const GROUND_CARDS = Object.freeze({
   }),
 
   // 大漩渦
-  "pb-316": card("shot", { packs: ["estuary"], stay: 1.15, land(v, at) { v.pop("tidal/undertow", at, 0.6, 0.7, { layer: "under" }); v.pop("estuary/break-foam", at, 0.4, 1.2); } }, {
+  "pb-316": card("shot", { packs: ["estuary", "turning-tides"], stay: 1.15, land(v, at) { v.pop("turning-tides/whirlpool", at, 0.6, 0.7, { layer: "under" }); v.pop("estuary/break-foam", at, 0.4, 1.2); } }, {
     // Small whirls slide in from both sides and make the one under the foe bigger.
     maelpool: {
       frames: [RR, FIRE],
       body(it, b) { recoil(it, b, 4, 0.23, 8); if (b.u < 0) squash(it, 0.2 * ease(b.k)); },
       hold(v) { v.p("tidal/undertow", (v.age * 2) % 1, v.body, { scale: 0.2 + 0.7 * v.k, layer: "under" }); },
-      fly(v) { const c = v.course((q, u) => [swing(u.i) * 64 * Math.sin(Math.PI * q), 0]); v.p("tidal/undertow", (v.age * 4) % 1, { x: c.x, y: c.floor }, { scale: 0.55, layer: "under" }); v.p("estuary/break-foam", (v.age * 4) % 1, { x: c.x, y: c.floor - 4 }, { scale: 0.9 }); },
-      hit(v, o, { n, final }) { v.pop("tidal/undertow", o, final ? 0.7 : 0.4, 0.7 + n * 0.22, { layer: "under", fade: 0.7 }); v.slash(o, { from: n * 1.5, to: n * 1.5 + 5.4, r: 34 + n * 7, up: 10 }, { ...INK.water, w: 2, life: 0.36 }); v.pop("estuary/impact-spray", v.by(o, 0, 0, o.chest + 14), 0.32, 1.5); if (final) { rise(v, "tidal/fountain", o, 0.6, 1.3); v.ring("tidal/globule", o, { n: 7, r0: 20, r1: 84, up: 20, rise: 50, out: true, turn: 4, scale: 0.6 }); } }
+      fly(v) { const c = v.course((q, u) => [swing(u.i) * 64 * Math.sin(Math.PI * q), 0]); v.p("turning-tides/whirlpool", 0.25 + (v.age * 2) % 0.5, { x: c.x, y: c.floor }, { scale: 0.42, layer: "under" }); v.p("estuary/break-foam", (v.age * 4) % 1, { x: c.x, y: c.floor - 4 }, { scale: 0.9 }); },
+      hit(v, o, { n, final }) { if (!n) maelstrom(v, o); v.slash(o, { from: n * 1.5, to: n * 1.5 + 5.4, r: 34 + n * 7, up: 10 }, { ...INK.water, w: 2, life: 0.36 }); v.pop("estuary/impact-spray", v.by(o, 0, 0, o.chest + 14), 0.32, 1.5); if (final) { rise(v, "tidal/fountain", o, 0.6, 1.3); v.ring("tidal/globule", o, { n: 7, r0: 20, r1: 84, up: 20, rise: 50, out: true, turn: 4, scale: 0.6 }); } }
     },
     // Lies on its side like a drill and goes in four times.
     maeldrill: {
@@ -227,7 +230,7 @@ export const GROUND_CARDS = Object.freeze({
       body(it, b) { if (b.u < 0) step(it, b, -10 * ease(b.k)); recoil(it, b, 4, 0.23, 12); },
       hold(v) { for (let i = 0; i < 3; i++) stand(v, "tidal/pulse-hoop", v.age * 3 + i / 3, v.by(v.me, 22 + i * 12, 0, v.H * 0.46), (0.3 + 0.3 * i) * v.k * 1.4); },
       fly(v) { const c = v.course(low()); for (let i = 0; i < 4; i++) { const q = v.q - i * 0.09; if (q > 0) v.p("tidal/pulse-hoop", (v.age * 5 + i / 4) % 1, c.at(q), { rotation: c.turn, scaleX: 0.9, scaleY: 0.6 + 0.24 * i }); } head(v, "estuary/water-drill", v.age * 7, { ...c, x: c.x - v.c * 30, y: c.y - v.s * 30 }, 1); },
-      hit(v, o, { n, final }) { v.pop("tidal/pulse-hoop", { ...v.by(o, 0, 0, o.chest), behind: false }, 0.34, 1.2 + n * 0.15, { rotation: v.a, grow: 0.5 }); v.burst("shared-ink/drop", o, { n: 7, wide: 1.4, r1: 84 + n * 8, z: o.chest, up: 16, scale: 2.2, tint: SPRAY, face: true, seed: n }); if (final) { v.pop("tidal/crown", v.by(o, 10, 0, 10), 0.46, 1.3); v.pop("estuary/bow-spray", v.by(o, 34, 0, o.chest), 0.36, 1.6, { rotation: v.a, scaleY: v.c < 0 ? -1 : 1 }); } }
+      hit(v, o, { n, final }) { if (!n) maelstrom(v, o); v.pop("tidal/pulse-hoop", { ...v.by(o, 0, 0, o.chest), behind: false }, 0.34, 1.2 + n * 0.15, { rotation: v.a, grow: 0.5 }); v.burst("shared-ink/drop", o, { n: 7, wide: 1.4, r1: 84 + n * 8, z: o.chest, up: 16, scale: 2.2, tint: SPRAY, face: true, seed: n }); if (final) { v.pop("tidal/crown", v.by(o, 10, 0, 10), 0.46, 1.3); v.pop("estuary/bow-spray", v.by(o, 34, 0, o.chest), 0.36, 1.6, { rotation: v.a, scaleY: v.c < 0 ? -1 : 1 }); } }
     },
     // A waterspout: every blow takes it a storey higher.
     maelspout: {
@@ -235,7 +238,7 @@ export const GROUND_CARDS = Object.freeze({
       body(it, b) { if (b.u >= 0 && b.u < 0.9) spin(it, b, 2 * ease(b.u / 0.9)); },
       hold(v) { const n = 9, w = v.age * 9; v.ribbon(Array.from({ length: n }, (_, i) => v.by(v.me, Math.cos(w - i * 0.6) * (16 + i * 3), Math.sin(w - i * 0.6) * (16 + i * 3), i * 9 * v.k)), { ...INK.water, w: 1.8 * v.k + 0.2 }); },
       fly(v) { const c = v.course(bend(swing(v.i) * 30, 8)); v.ribbon(Array.from({ length: 8 }, (_, i) => { const w = v.age * 24 - i * 0.7, r = 8 + i * 2.4; return { x: c.x + Math.cos(w) * r, y: c.floor - i * 7 + Math.sin(w) * r * 0.4, behind: Math.sin(w) < 0 }; }), { ...INK.water, w: 1.7 }); v.shade({ x: c.x, y: c.floor }, 12); },
-      hit(v, o, { n, final }) { const tall = 40 + n * 28; v.add(final ? 0.62 : 0.34, (t, u) => { u.ribbon(Array.from({ length: 16 }, (_, i) => { const k = i / 15, w = t * 15 * u.side + k * 11, r = 20 + 22 * k; return u.by(o, Math.cos(w) * r, Math.sin(w) * r, 4 + k * tall); }), { ...INK.water, w: 2.5 * (1 - t * 0.5), alpha: clamp((1 - t) * 3) }); }); v.pop("estuary/break-foam", o, 0.34, 1.5); v.pop("estuary/impact-spray", v.by(o, 0, 0, o.chest + 10), 0.3, 1.4); if (final) { v.pop("tidal/crown", v.by(o, 0, 0, tall - 24), 0.46, 1.2, { late: 0.1 }); v.burst("shared-ink/drop", o, { n: 12, r1: 96, z: tall * 0.7, up: 30, scale: 2.4, tint: SPRAY, late: 0.12 }); } }
+      hit(v, o, { n, final }) { if (!n) maelstrom(v, o); const tall = 40 + n * 28; v.add(final ? 0.62 : 0.34, (t, u) => { u.ribbon(Array.from({ length: 16 }, (_, i) => { const k = i / 15, w = t * 15 * u.side + k * 11, r = 20 + 22 * k; return u.by(o, Math.cos(w) * r, Math.sin(w) * r, 4 + k * tall); }), { ...INK.water, w: 2.5 * (1 - t * 0.5), alpha: clamp((1 - t) * 3) }); }); v.pop("estuary/break-foam", o, 0.34, 1.5); v.pop("estuary/impact-spray", v.by(o, 0, 0, o.chest + 10), 0.3, 1.4); if (final) { v.pop("tidal/crown", v.by(o, 0, 0, tall - 24), 0.46, 1.2, { late: 0.1 }); v.burst("shared-ink/drop", o, { n: 12, r1: 96, z: tall * 0.7, up: 30, scale: 2.4, tint: SPRAY, late: 0.12 }); } }
     }
   })
 });

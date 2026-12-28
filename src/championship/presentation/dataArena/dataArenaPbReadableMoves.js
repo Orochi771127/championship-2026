@@ -1,6 +1,7 @@
 // Which drawn parts say each move's name, and where they stand (layout: dataArenaPbReadableInk.js).
 //   boost   the older script keeps its motion; these of its parts are drawn larger, tinted, or as another part ("*" = all its own parts, 0 = gone)
 //   slow    how much longer its contact pictures stay
+//   keep    what the release draws plays to its end where the body last stood, also when the blow has ended the action
 //   self    the whole picture of a gain on the caster's body, in place of the older one (its windup stays)
 //   cast / release / shot / hit / beam / placed ...  replace that phase of the older script; "+hit" adds to it; solo mutes the rest
 // A row is [part, scale, options]. One unit is one world pixel; a fighter stands about 85 tall.
@@ -38,7 +39,7 @@ export const READABLE_MOVES = Object.freeze({
   "pb-081": { life: 1.3, self: [["normal-ink/rim", 3, { at: "foot", under: 1 }], ["normal-ink/rim", 2.4, { at: "head", y: -12 }], orbit("normal-ink/note", 1.5, 5, 62, { flat: .5, spin: 2.6 })] },
   "pb-108": { life: 1, self: [...aura(ICE, 1.2), ["normal-ink/target", 3.4, { grow: .62 }]] },
   "pb-110": { life: 1.4, self: [["normal-ink/target", 2.5, {}], ["normal-ink/star", 1.2, { n: 7, r0: 120, r1: 14, spin: 1.2, flat: .7, front: 1, each: .75, gap: .1 }]] },
-  "pb-129": { life: 1.2, self: [...aura(CREAM, 1.2), ["psion/prayer", 2.7, { at: "head", y: -26 }]] },
+  "pb-129": { keep: 1, life: 1.3, self: [["kit-aura/halo-*", 1.3, { at: "foot", under: 1, tint: CREAM }], ["psion/prayer", 2.7, { at: "head", y: -50, up: 14 }], ["psion/star", .8, { n: 5, r0: 60, r1: 34, spin: 1.4, flat: .4, up: 46, at: "foot" }]] },
   "pb-142": { life: 1.2, self: [["psion/drowse", 2, { at: "head", y: -26 }], ["nocturne/pulse", 1.5, { n: 4, gap: .16, each: .66, path: "go", grow: 1.7 }], ["psion/drowse", 1.4, { on: "foe", at: "head", y: -16, from: .5 }]] },
   "pb-166": { life: 1.5, self: [["normal-ink/target", 4.4, { on: "foe", to: .4, grow: .6 }], ["normal-ink/target", 2.7, { on: "foe", from: .4 }], ["normal-ink/target", 2, { to: .4 }]] },
   "pb-175": { life: 1.3, self: [["alloy-mill/recoil-spring", 1.7, { f: 34, aim: 1 }], ["alloy-mill/armor-scale", .75, { n: 5, r0: 34, r1: 112, flat: .8, from: .35, to: .9, turn: 5 }], ["alloy-mill/shock-chip", 1.8, { f: 40, aim: 1, from: .35, to: .7 }]] },
@@ -69,6 +70,35 @@ export const READABLE_MOVES = Object.freeze({
   "pb-229": { boost: { cross: 0, claw: 0, hit: 1.4 }, "+cast": [fist(RED, .85)], "+hit": [["kit-fist/punch", .8, { to: .26, f: -44, q: -14, aim: 1, tint: RED, only: 0, pop: .03 }], ["kit-fist/punch", .92, { to: .28, f: -48, q: 12, aim: 1, tint: RED, only: 1, pop: .03 }]] },
   "pb-247": { boost: { knuckle: 0, "hit-spark": 1.4 }, "+cast": [fist(SHADE, .95)], "+placed": [["wraith/shadow-seam", 2, { at: "foot", under: 1 }]], "+burst": [["kit-fist/punch", 1.05, { to: .34, f: -50, aim: 1, tint: SHADE, pop: .03 }]] },
   "pb-283": { boost: { crystal: 0 }, "+cast": [fist(ORANGE, .95)], "+release": [fist(ORANGE, 1)], "+hit": punches(ORANGE, .85, 5, .13) },
+
+  // ---- Tails, wings and other drawn bodies that carry the name (Owner 2026-12-28: redo the moves whose name could not be seen) ----
+  "pb-153": { solo: 1, keep: 1, life: .6, stay: .5, cast: [["sweep-tails/steel-raise", 1, { aim: 1, under: 1, pop: 0 }]],
+    release: [["sweep-tails/steel-sweep", 1, { aim: 1, pop: 0, to: .56 }]],
+    hit: [["sweep-tails/steel-clang", .85, { from: .04, to: .42, pop: 0 }], burst("sweep-tails/plate", 1, 6, 96, { turn: 7, to: .46 })] },
+  "pb-012": { solo: 1, keep: 1, life: .95, stay: .55, cast: [["sweep-tails/water-raise", 1, { aim: 1, under: 1, pop: 0 }]],
+    release: [["sweep-tails/water-raise", 1, { aim: 1, under: 1, pop: 0, still: .8, to: .3 }], ["sweep-tails/water-sweep", 1, { aim: 1, pop: 0, from: .3, to: .86 }]],
+    hit: [["sweep-tails/water-splash", .82, { to: .46, pop: 0 }]] },
+  "pb-075": { solo: 1, life: .12, stay: .55, cast: [["beat-wings/wings-open", .95, { y: -12, under: 1, pop: 0 }]],
+    release: [["beat-wings/wings-open", .95, { y: -12, under: 1, pop: 0, still: .7 }]],
+    hit: [["beat-wings/wing-beat", .95, { on: "foe", aim: 1, alt: 1, pop: 0, to: .46 }], ["beat-wings/wing-gust", .6, { pop: 0, to: .34 }], burst("beat-wings/loose-feather", 1, 4, 92, { turn: 4, to: .55 })] },
+  "pb-144": { solo: 1, life: .3, stay: .6, cast: [["rime-fangs/gape-rear", .62, { f: 40, under: 1, pop: 0 }], ["rime-fangs/gape-front", .62, { f: 40, pop: 0 }]],
+    release: [["rime-fangs/gape-rear", .8, { f: 46, under: 1, pop: 0, still: .9 }], ["rime-fangs/gape-front", .8, { f: 46, pop: 0, still: .9 }]],
+    hit: [["rime-fangs/snap-rear", 1, { under: 1, pop: 0, to: .56 }], ["rime-fangs/snap-front", 1, { pop: 0, to: .56 }], burst("rime-fangs/chip", 1.1, 8, 96, { turn: 6, from: .1, to: .56 })] },
+  "pb-113": { solo: 1, life: .9, cast: [["rime-fangs/rime-flare", .8, { f: 30, pop: .25, loop: .3 }], ["glacier/snow-star", 1.6, { n: 6, r0: 78, r1: 16, spin: 2, f: 30, flat: .8, front: 1 }]],
+    release: [["rime-fangs/ray-*", 1.15, { beam: 1, bare: 1, f: 30, range: 440 }], ["rime-fangs/rime-flare", 1, { f: 30, pop: 0, loop: .24 }]],
+    burst: [["rime-fangs/rime-bloom", 1, { at: "foot", pop: 0, to: .8 }]] },
+  "pb-092": { solo: 1, life: .3, cast: [["wrath-orb/orb-grow", 1, { at: "head", y: -34, pop: 0 }]],
+    release: [["wrath-orb/comet", 1.1, { path: "go", land: .27, to: .3, aim: 1, pop: 0, loop: .16 }]],
+    burst: [["wrath-orb/wrath-blast", .8, { pop: 0, to: .46 }], burst("wrath-orb/cinder", 1.2, 8, 104, { up: 40, to: .5 })] },
+
+  "pb-103": { solo: 1, life: .66, stay: .5, cast: [["estuary/break-foam", 1.8, { at: "foot", under: 1, loop: .3 }]],
+    release: [["estuary/break-foam", 1.6, { at: "foot", under: 1, loop: .24, to: .3 }], ["turning-tides/flip-wheel", .92, { y: 14, face: 1, from: .16, to: .66, loop: .26 }]],
+    hit: [["turning-tides/flip-heel", 1, { on: "foe", face: 1, pop: 0, to: .4 }], ["tidal/crown", 1.5, { at: "foot", to: .46, pop: 0 }]] },
+  "pb-170": { solo: 1, life: .16, stay: .46, cast: [["swift-fists/mach-fist", .5, { f: 8, aim: 1, pop: .2, loop: .16 }]],
+    release: [["swift-fists/mach-fist", 1, { f: 46, aim: 1, pop: .04, loop: .12 }]], hit: [["swift-fists/mach-hit", 1, { aim: 1, pop: 0, to: .44 }]] },
+  "pb-222": { life: 1.36, "+cast": [["swift-fists/gale-rear", .8, { under: 1, pop: .25, loop: .2 }], ["swift-fists/gale-front", .8, { pop: .25, loop: .2 }]],
+    "+release": [["swift-fists/gale-rear", 1, { under: 1, pop: 0, loop: .16 }], ["swift-fists/gale-front", 1, { pop: 0, loop: .16 }]],
+    "+hit": [["swift-fists/gale-rear", 1, { on: "foe", under: 1, only: 1, pop: 0, loop: .16, to: .4 }], ["swift-fists/gale-front", 1, { on: "foe", only: 1, pop: 0, loop: .16, to: .4 }]] },
 
   // ---- Claws, bites and blades ----
   "pb-003": { "+hit": [["blades/crescent", 2.1, { n: 3, gap: .1, each: .26, f: -34, go: 260, qs: 22, aim: 1 }]] },

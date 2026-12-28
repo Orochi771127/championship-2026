@@ -16,6 +16,11 @@ const missed = (v, to, age) => age > 0.24 && !v.rec.hits && v.once("nobody") && 
 /** A powder that reached the foe settles on it, not at the edge where its shot ended. */
 const onFoe = (v, at) => { const foe = v.rec.spot; return foe && Math.hypot(foe.x - at.x, foe.y - at.y) < 90 ? { x: foe.x, y: foe.y } : at; };
 
+/** The big wave of mud, from its side: it stands on the floor and leans the way it runs. */
+const mudWave = (v, at, size, tall = size, alpha = 1) => { const o = v.look(); v.p("turning-tides/mud-wave", (v.clock * 1.9 + 9) % 1, { x: at.x, y: at.floor ?? at.y }, { rotation: o.rotation * 0.4, scaleX: o.scaleX * size, scaleY: tall, alpha }); };
+/** It rolls over the foe, from before it to behind it, and sinks into the floor. */
+const mudCrash = (v, o) => v.add(0.5, (t, u) => mudWave(u, u.by(o, mix(-34, 46, out(t))), 1.05 + 0.25 * t, 1.08 * (1 - ease((t - 0.3) / 0.7) * 0.86), clamp((1 - t) * 5))).burst("shared-ink/drop", o, { n: 12, wide: 2.2, r1: 110, z: 60, up: 40, scale: 2.4, tint: 0xc49a6a, late: 0.1 });
+
 export const SHOT_CARDS = Object.freeze({
   // 風刃彈
   "pb-006": card("shot", { land(v, at) { v.floorMark("blades/floor-trace", at, 0.5, 3); v.pop("blades/cast-curls", { x: at.x, y: at.y - 8 }, 0.36, 1.1); v.dust(at, 0.8, 0xcfe9e4); } }, {
@@ -332,21 +337,21 @@ export const SHOT_CARDS = Object.freeze({
   }),
 
   // 泥水巨浪
-  "pb-187": card("shot", { land(v, at) { v.pop("estuary/mud-bed", at, 0.7, 1.5, { layer: "under" }); v.pop("estuary/impact-spray", at, 0.4, 1.2, { tint: 0xc49a6a }); } }, {
+  "pb-187": card("shot", { packs: ["turning-tides"], land(v, at) { v.add(0.34, (t, u) => mudWave(u, at, 0.9, 0.8 * (1 - t), clamp((1 - t) * 4))); v.pop("estuary/mud-bed", at, 0.7, 1.5, { layer: "under" }); v.pop("estuary/impact-spray", at, 0.4, 1.2, { tint: 0xc49a6a }); } }, {
     // One front, as wide as the way.
     muddyfront: {
       frames: [RR, TH],
       body(it, b) { if (b.u < 0) step(it, b, -10 * ease(b.k), 0, b.tall * 0.14 * b.k); },
-      hold(v) { v.wall("estuary/silt-wave", (v.age * 3) % 1, v.body, -46, { n: 3, gap: 34, scale: 0.15 + 0.6 * ease(v.k) }); },
-      fly(v) { v.wall("estuary/silt-wave", (v.age * 4) % 1, v.floor, -46, { n: 3, gap: 38, scale: 0.8 + 0.3 * v.q }); if (v.every(0.05)) stain(v, v.sp((scatter(v.marks.n) - 0.5) * 60), 0xa87c4c, 0.9, 0.6); },
-      hit(v, o) { v.add(0.44, (t, u) => u.wall("estuary/silt-wave", (t * 2) % 1, o, mix(-44, 26, out(t)), { n: 3, gap: 40, scale: 1.15 - 0.4 * t, alpha: clamp((1 - t) * 3) })); v.pop("estuary/impact-spray", v.by(o, 0, 0, 24), 0.4, 2.3, { tint: 0xe2c296 }); stain(v, o, 0xa87c4c, 1.8, 0.9); }
+      hold(v) { mudWave(v, { x: v.body.x, y: v.body.floor ?? v.body.y }, 0.12 + 0.4 * ease(v.k)); },
+      fly(v) { mudWave(v, v.floor, 0.72 + 0.33 * v.q); if (v.every(0.05)) stain(v, v.sp((scatter(v.marks.n) - 0.5) * 60), 0xa87c4c, 0.9, 0.6); },
+      hit(v, o) { mudCrash(v, o); v.pop("estuary/impact-spray", v.by(o, 0, 0, 24), 0.4, 2.3, { tint: 0xe2c296 }); stain(v, o, 0xa87c4c, 1.8, 0.9); }
     },
     // Swings out and takes the foe in the side.
     muddyflank: {
       body(it, b) { if (b.u < 0) it.heading -= b.side * 0.5 * ease(b.k); else it.heading += b.side * 0.4 * Math.exp(-b.u * 5); },
       hold(v) { v.p("estuary/mud-bed", 0, v.by(v.body, 0, v.side * 34), { scale: 0.4 + v.k, layer: "under" }); gather(v, "shared-ink/drop", { n: 5, r: 54, up: 12, scale: 1.8, tint: 0xb98a58 }); },
-      fly(v) { const c = v.course((q) => [96 * v.side * Math.sin(Math.PI * Math.min(1, q * 0.94 + 0.06)), 0]); v.tail({ ...c, at: (q) => { const p = c.at(q); return { ...p, y: p.y - 8 }; } }, 0.55, { ...INK.earth, w: 3.4 }); stand(v, "estuary/silt-wave", v.age * 4, { x: c.x - v.c * 40, y: c.floor }, 0.95 + 0.25 * v.q); },
-      hit(v, o) { v.slash(o, { from: 2.3, to: -1.6, r: 56, up: 20, lean: 0.1 }, { ...INK.earth, w: 4, life: 0.42 }); v.burst("shared-ink/drop", o, { n: 10, aim: -v.side * 1.3, wide: 1.6, r1: 110, up: 40, scale: 2.2, tint: 0xc49a6a }); v.pop("estuary/break-foam", v.by(o, 0, -v.side * 18, 14), 0.42, 1.8, { tint: 0xe2c296 }); }
+      fly(v) { const c = v.course((q) => [96 * v.side * Math.sin(Math.PI * Math.min(1, q * 0.94 + 0.06)), 0]); v.tail({ ...c, at: (q) => { const p = c.at(q); return { ...p, y: p.y - 8 }; } }, 0.55, { ...INK.earth, w: 3.4 }); mudWave(v, { x: c.x - v.c * 30, y: c.floor }, 0.7 + 0.3 * v.q); },
+      hit(v, o) { v.slash(o, { from: 2.3, to: -1.6, r: 56, up: 20, lean: 0.1 }, { ...INK.earth, w: 4, life: 0.42 }); mudCrash(v, o); v.burst("shared-ink/drop", o, { n: 10, aim: -v.side * 1.3, wide: 1.6, r1: 110, up: 40, scale: 2.2, tint: 0xc49a6a }); v.pop("estuary/break-foam", v.by(o, 0, -v.side * 18, 14), 0.42, 1.8, { tint: 0xe2c296 }); }
     },
     // Creeps up as a puddle and closes over the foe.
     muddyclose: {
@@ -354,7 +359,7 @@ export const SHOT_CARDS = Object.freeze({
       body(it, b) { if (b.u < 0) squash(it, 0.24 * ease(b.k)); },
       hold(v) { v.p("estuary/mud-bed", 0, v.body, { scale: 0.5 + 1.1 * v.k, layer: "under" }); },
       fly(v) { v.p("estuary/mud-bed", 0, v.sp(), { scaleX: 0.9 + 0.8 * v.q, scaleY: 0.9 + 0.5 * v.q, layer: "under" }); if (v.every(0.04)) v.pop("shared-ink/drop", v.sp((scatter(v.marks.n) - 0.5) * 40, 6), 0.3, 2, { tint: 0xb98a58, drift: 18 }); },
-      hit(v, o) { v.floorMark("estuary/mud-bed", o, 0.8, 2.1); v.add(0.56, (t, u) => { const up = t < 0.3 ? out(t / 0.3) : 1 - ease((t - 0.45) / 0.55); for (const w of [-1, 1]) u.p("estuary/silt-wave", (t * 3) % 1, { x: o.x + w * mix(92, 58, up), y: o.y + (w < 0 ? -3 : 5) }, { scaleX: -w * 0.9, scaleY: 0.1 + 1.1 * up, layer: w < 0 ? "under" : "top" }); }); v.pop("estuary/impact-spray", v.by(o, 0, 0, o.chest + 16), 0.4, 2, { late: 0.1, tint: 0xe2c296 }); }
+      hit(v, o) { v.floorMark("estuary/mud-bed", o, 0.8, 2.1); v.add(0.56, (t, u) => { const up = t < 0.3 ? out(t / 0.3) : 1 - ease((t - 0.45) / 0.55); for (const w of [-1, 1]) { const tall = 0.08 + 0.8 * up; u.p("turning-tides/mud-wave", (t * 3) % 1, { x: o.x + w * mix(110, 66, up), y: o.y + (w < 0 ? -3 : 5) }, { scaleX: -w * 0.72, scaleY: tall, layer: w < 0 ? "under" : "top" }); } }); v.pop("estuary/impact-spray", v.by(o, 0, 0, o.chest + 16), 0.4, 2, { late: 0.1, tint: 0xe2c296 }); }
     }
   }),
 

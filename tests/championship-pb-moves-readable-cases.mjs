@@ -55,7 +55,8 @@ test("a move that was already good has no row, and without a row nothing about i
   assert.ok(!rows.has("pb-060"), "火流星雨: 「之前的比較好」");
   const untouched = PB324_MOVES.map((move) => move.id).filter((id) => !rows.has(id));
   assert.equal(untouched.length, PB324_MOVES.length - rows.size);
-  assert.ok(untouched.length > rows.size * 2, "most moves keep the look they had");
+  // Two in three until 2026-12-28, when the Owner had the moves redrawn whose name could not be seen.
+  assert.ok(untouched.length > rows.size, "most moves keep the look they had");
   for (const id of untouched) {
     assert.equal(readablePart(id, draw), draw, id);
     assert.equal(readableSlow(id), 1, id);

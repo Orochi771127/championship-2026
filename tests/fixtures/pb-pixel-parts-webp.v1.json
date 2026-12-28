@@ -74,6 +74,12 @@
       "webpSha256": "3314d50a26f3b603e9605eb5c95b8f6b3b969afcad5c6acae4256fd38378e7af",
       "webpBytes": 125180
     },
+    "beat-wings": {
+      "pngSha256": "6836801d7d45581edab5c90f5e1c3122a2fec5c7f29dde0f040665020e427601",
+      "pngBytes": 92120,
+      "webpSha256": "acb3b68484b7be99a499af50a37d37006d39ab4bf2116925956302c55396071e",
+      "webpBytes": 37316
+    },
     "black-mirror": {
       "pngSha256": "9c49d360523ecf609a13f84696ab4b41160edcebb89db6064e230d5a7152d72e",
       "pngBytes": 288571,
@@ -1022,6 +1028,12 @@
       "webpSha256": "4b32b5847798c8acc9eab9b300c5d95ce7df7e8c262f05a8d43a25db268d70f1",
       "webpBytes": 141734
     },
+    "rime-fangs": {
+      "pngSha256": "777fb056fed33a4d3a90f6b67494a0db08d536689a1055d1b8159191fd118c57",
+      "pngBytes": 143481,
+      "webpSha256": "ef8907e92b2237aeeec2675e0031c031e173ad7505af67e62a5f91daf34009f5",
+      "webpBytes": 65976
+    },
     "rocket-fist": {
       "pngSha256": "89cf67a045a3a50940d9b0f2d5510451f346b739a9417dca7f7ace872df57c13",
       "pngBytes": 311760,
@@ -1322,6 +1334,18 @@
       "webpSha256": "373476d07d15a306acbcc9fbd7ff7fb7cab33578f1f6966df0f80e00b68df207",
       "webpBytes": 101782
     },
+    "sweep-tails": {
+      "pngSha256": "1c569b79a0112e6389a2a2994da8e33aff51c6f1894cb23468e6d4ebe38a918a",
+      "pngBytes": 135332,
+      "webpSha256": "7e15560bfedb59d7c5d96b6470a4eb49a6751f52aff3dc304968df0788e8e5c1",
+      "webpBytes": 52170
+    },
+    "swift-fists": {
+      "pngSha256": "4c7fb0d2aab179eaa6609da47ee766e0cb1bd0724e40cfbae0cb284f15a738d6",
+      "pngBytes": 83788,
+      "webpSha256": "ac043ac0f7f806e5a6a4edf6d10de41206d70e5c422b9e14c53f2bc26399da83",
+      "webpBytes": 35246
+    },
     "talisman-ribbon": {
       "pngSha256": "0ec2b975b90533cb84c9d465c1d121ddc5c1980a4a366a2f69afef6b80745bb3",
       "pngBytes": 176057,
@@ -1405,6 +1429,12 @@
       "pngBytes": 208745,
       "webpSha256": "0678f12ccdb79e44876a5875efc46d96308c85e57483a6ff14ed3f6ac8ad1220",
       "webpBytes": 86280
+    },
+    "turning-tides": {
+      "pngSha256": "cfb9bb2b66e4fdcdda5bcc213dd40612aba7364a00955c678a52f2a16de9212c",
+      "pngBytes": 155719,
+      "webpSha256": "48536082990bf15f0b7858ebbc74e298472cb4c93a3a4b89b659c21877dfc692",
+      "webpBytes": 67756
     },
     "tusk-rails": {
       "pngSha256": "6fe38dfc2b1a1ab68f403fc2f6665320b955e0d669d76f5d9a8d1bd2d6570ada",
@@ -1543,6 +1573,12 @@
       "pngBytes": 12483,
       "webpSha256": "29baa0622f46db578882dde4608adf59d6459758e8c1390174b9d76546628692",
       "webpBytes": 5346
+    },
+    "wrath-orb": {
+      "pngSha256": "3e6d95b1a9112ca67ba9a807f2cd8ff364db937f0d669bddbc68bc2f066c0a14",
+      "pngBytes": 95452,
+      "webpSha256": "6eae4132302dd511e6e82644602a2d4effc475e4c30451f9823f89e122cf93c7",
+      "webpBytes": 37386
     },
     "yarn-ball": {
       "pngSha256": "ca39f1fdfd4d99fbbf9cd4a711e846f012524bec5ee24bf94186fccc13784c43",
