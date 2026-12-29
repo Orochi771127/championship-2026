@@ -366,6 +366,8 @@ function relayLearnsetKit(speciesIndex, kit, taken = null) {
 
 // The roster's learnsets, built once in roster order with each partner's own element so the no-repeat rule above
 // gives every call the same answer (a kit asked for another element is built on its own).
+/** 太陽獅神, 半機神, 青火騎, 時鐘神, 大火人: a sword in the hand in the Dex picture; the move shows that sword (dataArenaOwnSwords.js). */
+export const SACRED_SWORD = 'pb-239', SWORD_BEARERS = Object.freeze([220, 138, 186, 198, 113]);
 let rosterLearnsets = null;
 function ROSTER_LEARNSETS() {
   if (rosterLearnsets) return rosterLearnsets;
@@ -395,6 +397,14 @@ function ROSTER_LEARNSETS() {
     const power = options.slice(0, RELAY_POWER_MOVES);
     for (const id of power) dealt.set(id, (dealt.get(id) ?? 0) + 1);
     built.set(key, settlePb324Kit(key.split('|')[0], { ...kit, pool: Object.freeze([...kit.pool, ...power]) }));
+  }
+  // Every partner that carries a sword knows 聖劍斬 and starts with it (Owner 2026-12-29); three of the five had it already.
+  for (const index of SWORD_BEARERS) {
+    const key = [...built.keys()].find(k => k.startsWith(`${index}|`)), kit = built.get(key);
+    if (!kit || kit.moves.includes(SACRED_SWORD)) continue;
+    const moves = [...kit.moves], gone = moves[3];
+    moves[3] = SACRED_SWORD;
+    built.set(key, Object.freeze({ ...kit, moves: Object.freeze(moves), pool: Object.freeze([...new Set([...kit.pool, gone, SACRED_SWORD])]) }));
   }
   return (rosterLearnsets = built);
 }

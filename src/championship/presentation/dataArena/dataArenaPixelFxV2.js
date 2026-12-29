@@ -1497,7 +1497,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       // keeping pb-100 & pb-060 untouched.
       if (script) {
         if (script.cast) {
-          script.cast({ x, y, follow, angle, windup, foe });
+          script.cast({ x, y, follow, angle, windup, foe, speciesId });
         } else if (moveId && moveId !== 'pb-100' && moveId !== 'pb-060' && String(moveId).startsWith('pb-')) {
           const pb = resolveMoveSpecV2(moveId)?.pb324;
           if (pb && pb.power > 0) {
@@ -1611,7 +1611,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       }
       if (script) {
         if (script.release) {
-          script.release({ x, y, follow, angle, foe, zone, zones });
+          script.release({ x, y, follow, angle, foe, zone, zones, speciesId });
         } else if (moveId && moveId !== 'pb-100' && moveId !== 'pb-060' && String(moveId).startsWith('pb-')) {
           const pb = resolveMoveSpecV2(moveId)?.pb324;
           if (pb && pb.power > 0) {
@@ -1741,7 +1741,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         const strong = heavy || pb?.hitFeel?.impact || pb?.hitFeel?.hitstop >= 12;
         if (strong && pb?.vfx.layers.includes("ground-decals")) holdMs = Math.max(holdMs, Math.min(115, spec.hitStopMs || 55));
       }
-      if (script?.hit) { script.hit({ x, y, groundY, angle, heavy, hitIndex, final, caster, follow }); stats.hits++; return; }
+      if (script?.hit) { script.hit({ x, y, groundY, angle, heavy, hitIndex, final, caster, follow, speciesId }); stats.hits++; return; }
       const spec = resolveMoveSpecV2(moveId);
       const pb = spec.pb324 ?? null;
       const fxKey = pb?.vfx?.fx ? normalizePalKey(pb.vfx.fx) : normalizePalKey(spec.paletteKey);

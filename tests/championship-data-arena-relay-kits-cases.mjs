@@ -15,7 +15,7 @@ import themes from '../src/data/championship/move-vfx-themes.r1.json' with { typ
 import { ORIGINAL_FORM_STYLE, RELAY_ELEMENT_KITS, RELAY_POOL_MOVE_ELEMENT, RELAY_STYLE_RULES, relayOwnMoveInfo, relayOwnMoves } from '../src/championship/modes/dataArena/dataArenaRelayKits.js';
 import { isPb324MoveId, pb324Move, pb324CanonicalElement } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
 import { speciesTaxonomy } from '../src/championship/contracts/speciesTaxonomy.js';
-import { relaySecondElement, relaySecondMoves, RELAY_SECOND_MOVES, PB324_POISON_MOVES, relayCoverageMoves, relayCounterElement, RELAY_COVERAGE_MOVES, relaySpeciesKit, relayBodyParts, RELAY_PINCER_SPECIES, relayMayBorrow } from '../src/championship/modes/dataArena/dataArenaRelayKits.js';
+import { relaySecondElement, relaySecondMoves, RELAY_SECOND_MOVES, PB324_POISON_MOVES, relayCoverageMoves, relayCounterElement, RELAY_COVERAGE_MOVES, relaySpeciesKit, relayBodyParts, RELAY_PINCER_SPECIES, relayMayBorrow, SACRED_SWORD, SWORD_BEARERS } from '../src/championship/modes/dataArena/dataArenaRelayKits.js';
 import { pb324FitsBody, pb324BodyTraits, pb324BodyLead, PB324_BODY_NEEDS } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
 import bodyTraits from '../src/data/championship/data-arena-relay-body-traits.v1.json' with { type: 'json' };
 import { DATA_ARENA_PARTNERS } from '../src/championship/modes/dataArena/dataArenaConfig.js';
@@ -31,7 +31,7 @@ const owner = new Map(moves.records.map(m => [m.recordIndex, m.speciesId]));
 function foreignAllowed(partner) {
   const shown = partner.element10 ?? speciesTaxonomy(partner.speciesIndex)?.element;
   const kit = relaySpeciesKit(partner.speciesIndex, shown);
-  return [kit.signature, kit.secondPart, ...relaySecondMoves(partner.speciesIndex, shown), ...relayCoverageMoves(partner.speciesIndex, shown)].filter(Boolean);
+  return [kit.signature, kit.secondPart, ...relaySecondMoves(partner.speciesIndex, shown), ...relayCoverageMoves(partner.speciesIndex, shown), SWORD_BEARERS.includes(partner.speciesIndex) && SACRED_SWORD].filter(Boolean);
 }
 
 test('generated roster, move themes and kits are current', () => {
@@ -125,6 +125,22 @@ test('a partner fights as the element its card shows (Owner 2026-12-21); Tournam
     assert.ok(RELAY_LOADOUTS[partner(index).id].some(id => PB324_POISON_MOVES.includes(id)), `${index} carries a poison move`);
   }
   assert.ok(RELAY_LOADOUTS['frost-drake'].length >= 10 && RELAY_LOADOUTS['frost-drake'].filter(id => pb324Move(id)?.element !== 'ICE').every(id => foreignAllowed({ speciesIndex: 61, element10: 'ICE' }).includes(id)));
+});
+
+test('every partner that carries a sword knows 聖劍斬, starts a 3v3 with it and swings its own sword (Owner 2026-12-29)', async () => {
+  const { OWN_SWORDS, OWN_SWORD_PACK, OWN_SWORD_TEXEL, ownSwordOf } = await import('../src/championship/presentation/dataArena/dataArenaOwnSwords.js');
+  const { readFileSync } = await import('node:fs');
+  const sheet = name => JSON.parse(readFileSync(new URL(`../assets/production/data-arena/pb-pixel-parts/${name}.json`, import.meta.url), 'utf8'));
+  const own = sheet(OWN_SWORD_PACK), golden = sheet('martial'), [, , width, , pivot] = golden.frames[golden.clips.sunblade[7]];
+  assert.deepEqual(Object.keys(OWN_SWORDS).map(Number).sort(), [...SWORD_BEARERS].sort());
+  assert.equal(new Set(Object.values(OWN_SWORDS).map(sword => sword.clip)).size, SWORD_BEARERS.length, 'no two share a sword');
+  for (const index of SWORD_BEARERS) {
+    const partner = RELAY_ROSTER.find(p => p.speciesIndex === index);
+    assert.ok(RELAY_LOADOUTS[partner.id].includes(SACRED_SWORD) && relayKit(partner.id, null, 4).moves.includes(SACRED_SWORD), `${partner.id} starts with 聖劍斬`);
+    const [, , w, , x] = own.frames[own.clips[ownSwordOf(partner.speciesId).clip][0]];
+    assert.ok(Math.abs(w * OWN_SWORD_TEXEL - width * 2.76) < 2 && Math.abs((w - x) * OWN_SWORD_TEXEL - (width - pivot) * 2.76) < 2, `${partner.id}: the length and reach of the golden sword`);
+  }
+  assert.equal(ownSwordOf('species-100'), null); assert.equal(ownSwordOf(null), null);
 });
 
 test('own moves take their mechanic from the style and side effects from the colour, never from stage', () => {

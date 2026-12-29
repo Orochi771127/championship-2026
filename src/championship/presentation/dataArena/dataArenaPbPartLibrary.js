@@ -245,7 +245,7 @@ const movePacks = {
   "pb-236": "granite",
   "pb-237": "motion-ink",
   "pb-238": "forge",
-  "pb-239": "martial",
+  "pb-239": ["martial", "own-swords"],
   "pb-240": "granite",
   "pb-241": "estuary",
   "pb-242": "seeds",

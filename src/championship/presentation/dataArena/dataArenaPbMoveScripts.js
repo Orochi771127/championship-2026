@@ -1,3 +1,4 @@
+import { OWN_SWORD_PACK, OWN_SWORD_TEXEL, ownSwordOf } from "./dataArenaOwnSwords.js";
 import { createForgeFire, stamp } from './dataArenaPbForge.js';
 import { ink, bindTarget } from './dataArenaPbCombatInk.js';
 import { blossomFall, briar, groundRoots, jawParts, petalColumn, powderPlume, rockScatter, rootRing, rootRun } from './dataArenaPbOrganicParts.js';
@@ -2783,8 +2784,9 @@ export function createPbMoveScripts(api) {
     // ------------------------------------------------------------------ Sacred Sword
     sacredSword: {
       // Giant golden-cream broadsword pivoted at hilt (px, py), angle `tilt` (0 = straight up, +PI/2 = lying right).
-      drawBlade(g, px, py, tilt, scale, alpha = 1) {
+      drawBlade(g, px, py, tilt, scale, alpha = 1, own = null) {
         if (!g || alpha <= 0.02 || scale <= 0.05) return;
+        if (own && g.part?.(OWN_SWORD_PACK, own.clip, 0, px, py, {rotation: tilt - Math.PI / 2, scale: scale * OWN_SWORD_TEXEL, alpha})) return;
         if (g.part?.("martial", "sunblade", 0.48, px, py, {rotation: tilt - Math.PI / 2, scaleX: scale * 2.76, scaleY: scale * 1.85, alpha})) return;
         const ux = Math.sin(tilt), uy = -Math.cos(tilt), vx = Math.cos(tilt), vy = Math.sin(tilt);
         const len = 242 * scale, hw = 13.5 * scale;
@@ -2819,7 +2821,8 @@ export function createPbMoveScripts(api) {
         }
         return {x, y, heading: angle, span: 242};
       },
-      cast({ follow, foe, angle = 0, windup = 0.64 }) {
+      cast({ follow, foe, angle = 0, windup = 0.64, speciesId = null }) {
+        const own = ownSwordOf(speciesId);
         live(Math.max(0.12, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const aim = this.bladeAim(at, angle, foe);
@@ -2830,22 +2833,24 @@ export function createPbMoveScripts(api) {
           const swing = raised + travel * k * k;
           const length = aim.span / 242 * Math.min(1, t / 0.16);
           if (k > 0.14 && k < 1) {
-            this.drawBlade(g, aim.x, aim.y, swing + Math.PI / 2 - travel * 0.16, length, 0.22 * Math.sin(k * Math.PI));
+            this.drawBlade(g, aim.x, aim.y, swing + Math.PI / 2 - travel * 0.16, length, 0.22 * Math.sin(k * Math.PI), own);
           }
-          this.drawBlade(g, aim.x, aim.y, swing + Math.PI / 2, length, 0.98);
-          groundRing(g.under ?? g.add, at.x, at.footY + 3, 24 + 14 * Math.sin(t * Math.PI), 0xffd858, 0.65, 2.5);
+          this.drawBlade(g, aim.x, aim.y, swing + Math.PI / 2, length, 0.98, own);
+          groundRing(g.under ?? g.add, at.x, at.footY + 3, 24 + 14 * Math.sin(t * Math.PI), own?.ring ?? 0xffd858, 0.65, 2.5);
         });
       },
-      release({ follow, foe, angle = 0, x, y }) {
+      release({ follow, foe, angle = 0, x, y, speciesId = null }) {
+        const own = ownSwordOf(speciesId);
         const at = follow?.() ?? {x, y: y + 18};
         const aim = this.bladeAim(at, angle, foe);
         live(0.20, (h, t, dt, g) => {
           const fade = 1 - t * t;
-          this.drawBlade(g, aim.x, aim.y, aim.heading + Math.PI / 2, aim.span / 242, fade);
+          this.drawBlade(g, aim.x, aim.y, aim.heading + Math.PI / 2, aim.span / 242, fade, own);
         });
       },
       projectile() {},
-      hit({ x, y, groundY, angle = 0, caster = null }) {
+      hit({ x, y, groundY, angle = 0, caster = null, speciesId = null }) {
+        const own = ownSwordOf(speciesId);
         const c = Math.cos(angle) >= 0 ? 1 : -1;
         const from = caster?.() ?? { x: x - c * 220, y };
         // Post-HS gold-white star blooming into a fine 14-needle golden starburst.
@@ -2854,7 +2859,7 @@ export function createPbMoveScripts(api) {
           const k = Math.min(1, post / 0.38);
           const fade = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
           const r = 34 + 58 * Math.min(1, k * 1.5);
-          spiky(g.top, x, y, r * 0.65, 10, 0xf2b422, 0.85 * fade, h.seed);
+          spiky(g.top, x, y, r * 0.65, 10, own?.glow ?? 0xf2b422, 0.85 * fade, h.seed);
           for (let i = 0; i < 14; i++) {
             const a = (i / 14) * TAU + 0.12;
             const rr = r * (i % 2 ? 0.72 : 1.0);
@@ -2862,7 +2867,7 @@ export function createPbMoveScripts(api) {
               x + Math.cos(a - 0.04) * 8, y + Math.sin(a - 0.04) * 8,
               x + Math.cos(a) * rr, y + Math.sin(a) * rr,
               x + Math.cos(a + 0.04) * 8, y + Math.sin(a + 0.04) * 8
-            ]).fill({ color: 0xfff0a4, alpha: 0.95 * fade });
+            ]).fill({ color: own?.star ?? 0xfff0a4, alpha: 0.95 * fade });
           }
           g.add.circle(x, y, 16 * (1 - k * 0.5)).fill({ color: 0xffffff, alpha: 0.96 * fade });
         });
@@ -2875,7 +2880,7 @@ export function createPbMoveScripts(api) {
             const u = (i + 0.5) / 6;
             const px0 = sx + (ex - sx) * u, py0 = sy + (ey - sy) * u;
             if (h.age < 0.36) {
-              star4(g.add ?? g.top, px0, py0 - 6 * (1 - u), (7 - i * 0.5) * (1 - h.age / 0.36), 0xffe478, 0.92 * (1 - h.age / 0.36));
+              star4(g.add ?? g.top, px0, py0 - 6 * (1 - u), (7 - i * 0.5) * (1 - h.age / 0.36), own?.ring ?? 0xffe478, 0.92 * (1 - h.age / 0.36));
             }
             px.puff(g.under ?? g.top, px0, py0, 9 + (i % 2) * 3, 0x6e5a3e, 0.55 * fade);
           }
