@@ -48,7 +48,7 @@ const REACTIONS = Object.freeze({
 const AILMENTS = Object.freeze({ SLEEP: "sleep", POISON: "poison", PARALYZE: "paralyze", FREEZE: "freeze", ROOT: "root", BURN: "burn", SLOW: "slow" });
 const EVENTS = Object.freeze({
   GUARD_START: "guard", GUARD_BLOCK: "block", GUARD_PARRY: "parry", GUARD_BROKEN: "guardbreak", DECOY_BREAK: "guardbreak", COUNTER_RIPOSTE: "riposte",
-  DASH: "dash", PERFECT_DODGE: "perfect", RELAY_PERFECT_SWITCH: "perfectswitch", CLASH: "clash", WALL_SLAM: "wallslam", SLAM: "wallslam", WALL_SHATTER: "wallbreak",
+  DASH: "dash", PERFECT_DODGE: "perfect", RELAY_PERFECT_SWITCH: "perfectswitch", WALL_SLAM: "wallslam", SLAM: "wallslam", WALL_SHATTER: "wallbreak",
   RIVAL_KO: "ko", PLAYER_DOWN: "down", RELAY_RECALL: "recall", RELAY_SWITCH: "landin", RELAY_TAG_BURST: "wallslam", RELAY_ARRIVE: "throwin", RELAY_LANDED: "landin", CHARGE_BREAK: "chargebreak", RELAY_RIVAL: "rivalnew", RELAY_CHOOSE: "choose",
   ULT_READY: "ready", SUPER_CORE_ACTIVE: "ready", ROUND_START: "fight", TRI_LINK_RUSH: "fight", SUDDEN_DEATH: "sudden",
   ARENA_WARNING: "warn", SUPER_CORE_WARNING: "warn", ROUND_INTRO: "warn", STAGE_MECHANIC: "warn", TACTICAL_REFUSED: "refused", CAST_REFUSED: "refused",
@@ -66,6 +66,23 @@ export function fightSoundOf(event) {
     case "BURST_READY": return event.side === "player" ? "burstready" : null;
     case "BURST": return event.side === "player" ? "burstgo" : "burstfoe";
     case "STATUS": return AILMENTS[event.status] ?? null;
+    // Moves that met in the air: steam while water holds fire and when it bursts, fire where leaves burn.
+    // Ice hisses when the flame touches it and splashes when it is water; lightning in a jet crackles once, at its end.
+    case "REACTION":
+      if (event.kind === "LEAF_BURN") return event.whole ? "boom" : "burn";
+      if (event.kind === "NUMB") return "paralyze";
+      if (event.kind === "CONDUCT") return null;
+      if (event.kind === "SHATTER") return "wallbreak";
+      if (event.kind === "FREEZE" || event.kind === "FROZEN") return "freeze";
+      if (event.kind === "CHARGED") return "shock";
+      if (event.kind === "GROUNDED") return event.held ? null : event.basic ? "paralyze" : "shock"; // it cracks into the stone
+      if (event.kind === "BLOWN") return event.wet ? "splash" : event.whole || !(event.burstIndex % 3) ? "twister" : null;
+      if (event.kind === "FANNED") return "burn";
+      if (event.kind === "SEIZED" || event.kind === "DROPPED") return null; // the hush before it comes back
+      if (event.kind === "RETURNED") return event.order ? null : "riposte";
+      if (event.kind === "DRINK") return "root";
+      return event.melt && event.kind !== "DUEL_START" ? "splash" : "steam";
+    case "CLASH": return event.kind === "STEAM_CLASH" ? "steam" : "clash";
     case "STATUS_REACT": case "SURFACE_REACT": case "WALL_REACT": case "ZONE_TRANSFORM": return REACTIONS[event.kind] ?? "steam";
     default: return EVENTS[event?.type] ?? null;
   }

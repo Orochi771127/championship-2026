@@ -222,10 +222,14 @@ export function pb324SpeciesWithTrait(trait) {
   return [...BODY_TRAITS].filter(([, traits]) => traits.includes(trait)).map(([speciesIndex]) => speciesIndex);
 }
 
+// A scythe cuts as claws do (Owner 2026-12-29: 「拿鐮刀的…給他們那種割裂的技能」): 火鐮騎, 雙槍鬼, 月鐮姬 with 暗夜背斬 and 十字剪擊.
+const SCYTHE_BEARERS = new Set([149, 159, 183]), SCYTHE_CUTS = new Set(['pb-192', 'pb-322']);
+
 /** Whether a species' body can perform a move. */
 export function pb324FitsBody(speciesIndex, id) {
   const need = PB324_BODY_NEEDS[id], traits = pb324BodyTraits(speciesIndex);
   if (!need || traits === null) return true;
+  if (SCYTHE_CUTS.has(id) && SCYTHE_BEARERS.has(Number(speciesIndex))) return true;
   if (need === 'HK') return /[HK]/.test(traits);
   if (need === 'DC') return /[DC]/.test(traits);
   return traits.includes(need);
@@ -464,9 +468,10 @@ export const PB_MOVE_TUNING = Object.freeze({
     beamTick:0.72, beamHits:1, beamKnock:0, fixedHp:40 }),
   'pb-068': Object.freeze({ type:'LUNGE', windup:0.43, distance:470, speed:890, width:56,
     singleDash:true, pinTarget:true, standOff:0.8, lungeKnock:0, flinchChance:0.20 }),
+  // `shown`: the beat in 3v3; a gatekeeper's fight keeps `dt`.
   'pb-193': Object.freeze({ type:'LUNGE', windup:0.58, distance:470, speed:580, width:57, standOff:0.76,
-    pinTarget:true, comboHits:Object.freeze([{share:0.22,knock:0},{dt:0.42,share:0.18,knock:0},
-      {dt:0.37,share:0.18,knock:0},{dt:0.4,share:0.18,knock:0},{dt:0.38,share:0.24,knock:575}]) }),
+    pinTarget:true, comboHits:Object.freeze([{share:0.22,knock:0},{dt:0.42,shown:0.3,share:0.18,knock:0},
+      {dt:0.37,shown:0.27,share:0.18,knock:0},{dt:0.4,shown:0.28,share:0.18,knock:0},{dt:0.38,shown:0.31,share:0.24,knock:575}]) }),
   'pb-046': Object.freeze({type:'ZONE', windup:0.34, recovery:0.48, range:390, radius:82, telekinesisSlam:true, crushGripPower:120}),
   'pb-249': Object.freeze({type:'BOLT', windup:0.44, recovery:0.36, range:600, speed:620, radius:14, damage:1, pierce:0, noHoming:true, onHit:null, effect:'NONE', knockback:0, absoluteCold:true}),
   'pb-276': Object.freeze({type:'BOLT', windup:0.50, recovery:0.45, range:630, speed:1650, beamSeconds:0.78, beamTick:0.78, beamHits:1, beamKnock:440}),

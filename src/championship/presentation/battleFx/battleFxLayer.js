@@ -1406,13 +1406,13 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
       if (!fx) return own && {...own, offsetX: 0, carried: own};
       const wave = Math.sin(elapsed / 28), ownX = own?.squashX ?? 1, ownY = own?.squashY ?? 1;
       if (juicy) {
-        // Wind-up squash (1.12 x 0.88 at its peak) eases out over 140 ms; the
+        // Wind-up squash (1.05 x 0.95 at its peak) eases out over 140 ms; the
         // knock is an eased 8-12 px push along the hit with a small shiver.
         const windup = reducedMotion ? 0 : Math.sin(Math.min(1, 1 - fx.charge) * Math.PI) * (fx.charge > 0 ? 1 : 0);
         const push = easeOut(fx.knock);
         const lungeSnap = reducedMotion ? 0 : Math.sin(fx.lunge * Math.PI) * fx.lungeDir * 7;
         return {flash: fx.flash, flashTint: fx.flashTint,
-          squashX: (1 + fx.squash * 0.1 + windup * 0.12) * ownX, squashY: (1 - fx.squash * 0.08 - windup * 0.12) * ownY,
+          squashX: (1 + fx.squash * 0.1 + windup * 0.05) * ownX, squashY: (1 - fx.squash * 0.08 - windup * 0.05) * ownY,
           offsetX: reducedMotion ? 0 : push * fx.knockDir * fx.knockPx + fx.knock * wave * 1.2 + lungeSnap, carried: own};
       }
       return {flash: fx.flash, squashX: (1 + fx.squash * 0.1) * ownX, squashY: (1 - fx.squash * 0.08) * ownY,

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { movesTaughtByLook, moveWornByLook } from '../src/championship/modes/dataArena/dataArenaMoveLooks.js';
 import test from 'node:test';
 import {
   CAMPAIGN_ZONES, CAMPAIGN_STAGES, CAMPAIGN_DAILY_SWEEPS, CAMPAIGN_ZONE_CHEST, campaignRivals, campaignStars, campaignRewards, normalizeCampaign,
@@ -153,7 +154,8 @@ test('every main-line rival fights with the PB moves of its own element, plus wh
       const own = pb324CanonicalElement(elementOf.get(body.speciesId), Number(body.speciesId.slice(-3)));
       kits++;
       const index = Number(body.speciesId.slice(-3)), learned = relaySpeciesKit(index, own);
-      const allowed = [learned.signature, learned.secondPart, ...relaySecondMoves(index, own), ...relayCoverageMoves(index, own)];
+      const allowed = [learned.signature, learned.secondPart, ...relaySecondMoves(index, own), ...relayCoverageMoves(index, own),
+        ...movesTaughtByLook(index), moveWornByLook(index), ...(learned.swapped ?? [])]; // and what its look calls for (Owner 2026-12-29)
       const off = id => PB324_BY_ID[id]?.element !== own;
       if (body.kit.moves.slice(0, 3).filter(off).length > 1) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: two borrowed moves`);
       if (body.kit.ultimate !== ownSpecialOf(body.speciesId)) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: ultimate ${body.kit.ultimate}`);

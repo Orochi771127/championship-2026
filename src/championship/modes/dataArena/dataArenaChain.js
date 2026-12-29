@@ -105,8 +105,9 @@ export function kitCombo(moveIds) {
 /**
  * The kit to suggest from a partner's moves: its best combo in slots 1-2-3, then the strongest move left. A combo is
  * better when it is three long, hits hard, can be opened often and does not empty the TP bar before its last blow.
+ * `keep`: the move the partner is known by (its own sword, its song); it stays, in the last slot when no combo uses it.
  */
-export function suggestedKit(pool, { size = 4, element = null } = {}) {
+export function suggestedKit(pool, { size = 4, element = null, keep = null } = {}) {
   const ids = [...new Set((pool ?? []).filter(Boolean))];
   const wait = (id) => relayMove(id, false)?.cooldown ?? 0;
   const value = (route) => route.length * 60 + route.reduce((sum, id, i) => sum + worth(id, element) * CHAIN_RULES.proration[i], 0)
@@ -114,6 +115,6 @@ export function suggestedKit(pool, { size = 4, element = null } = {}) {
     - route.slice(0, -1).filter(late).length * 80;
   let best = [], top = -Infinity;
   for (const route of combos(ids)) if (value(route) > top) { top = value(route); best = route; }
-  const rest = ids.filter((id) => !best.includes(id)).sort((a, b) => (worth(b, element) - wait(b) * 2) - (worth(a, element) - wait(a) * 2));
+  const rest = ids.filter((id) => !best.includes(id)).sort((a, b) => Number(b === keep) - Number(a === keep) || (worth(b, element) - wait(b) * 2) - (worth(a, element) - wait(a) * 2));
   return [...best, ...rest].slice(0, size);
 }

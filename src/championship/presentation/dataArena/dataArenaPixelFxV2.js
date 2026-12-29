@@ -1,5 +1,7 @@
 import { createBeamDress } from "./dataArenaBeamDress.js";
 import { createSwitchShow } from "./dataArenaSwitchShow.js";
+import { createReactionShow, meetClock, NO_INK } from './dataArenaReactionShow.js';
+import { createAirShow } from './dataArenaAirShow.js';
 import { createReadableEffects, mergeReadable, readablePart, readableSlow } from "./dataArenaPbReadableInk.js";
 import { bindTarget, characterAccent, createDarkEffects, createDragonEffects, createFairyEffects, createGhostEffects, createInsectEffects, createNormalEffects, createPoisonEffects, createPsionicEffects, createSteelEffects, signatureStyle, slamInk } from './dataArenaPbCombatInk.js';
 // Data Arena V2 Unified PB-Rank Hero Procedural Pixel-Art VFX Engine (Wave 9, 2026-11-25).
@@ -25,6 +27,7 @@ import { voltTwitch } from "./dataArenaVoltPixelArt.js";
 import { BATTLE_FX_PALETTES } from "../battleFx/battleFxPalettes.js";
 import { resolveMoveSpecV2 } from "../../modes/dataArena/dataArenaMoveCatalogV2.js";
 import { createFirebirdEffect, usesFirebird } from './dataArenaFirebird.js';
+import { createScytheShow, SCYTHE_THROW, WEAPON_TOP } from "./dataArenaOwnWeapons.js";
 import { createPbMoveScripts, pbMoveBody } from "./dataArenaPbMoveScripts.js";
 import { flashScale } from "../presentationPreferences.js";
 import { createPixelBrushKit, createPbTemplateEngine, PB_DECLARATIVE_MOVES } from "./dataArenaPbMoveTemplates.js";
@@ -456,7 +459,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   }
 
   // Whose event is being drawn: its older script's parts take the sizes of the readable table, and its contact pictures stay longer.
-  let fxMove = null, fxPhase = null;
+  let fxMove = null, fxPhase = null, fxMeet = null;
   const CONTACTS = new Set(["hit", "burst", "area", "slam", "contact", "poisonStatus", "poisonPlacement"]), boosted = new Map();
   function forMove(id, phase, draw) {
     const move = fxMove, before = fxPhase;
@@ -470,16 +473,16 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   };
   const inkLive = (life,draw) => addHero({kind:'PB_SCRIPT',life,draw});
   function addHero(h) {
-    if (reducedMotion && heroEffects.length >= 6) return;
+    if (reducedMotion && heroEffects.length >= 6) return false;
     if (heroEffects.length >= MAX_HEROES) heroEffects.splice(Math.max(0, heroEffects.findIndex(old => !old.keep)), 1); // the oldest goes, but not a decoy that still stands
-    heroEffects.push({ pixel: pixelMove,
+    heroEffects[h.front ? 'unshift' : 'push']({ pixel: pixelMove, // painted from the last to the first: `front` lies over all the others
       age: 0,
       detonated: false,
       seed: rand() * 100,
       move: fxMove,
       ...h,
       life: h.kind === "PB_SCRIPT" && fxMove && !h.plain && CONTACTS.has(fxPhase) && parts.readableReady(fxMove) ? h.life * readableSlow(fxMove) : h.life,
-      fxTag: h.fxTag ?? fxTag
+      fxTag: h.fxTag ?? fxTag, meet: fxMeet
     });
     stats.heroes++;
   }
@@ -526,10 +529,18 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const readyGhostEffect = moveId => parts.ready(moveId) ? ghostEffects[moveId] : null;
   // The four beats of a beam round the move's own picture; left out when the player asked for less motion.
   const switchShow = createSwitchShow((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true}), { still: reducedMotion });
+  // Moves that meet: steam where water holds fire, leaves that burn (dataArenaReactionShow.js).
+  const meetingLive = (life,draw,front=false) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true,front});
+  const reactionShow = { ...createReactionShow(meetingLive, { still: reducedMotion }), ...createAirShow(meetingLive, { still: reducedMotion }) };
+  const scythes = createScytheShow(inkLive);
   const beamDress = reducedMotion ? {} : createBeamDress((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}));
   // What a move's name promises, drawn large, in place of the same phases of its older script.
   const readableEffects = createReadableEffects((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}), undefined, reducedMotion), readableMerged = new Map();
-  const scriptFor = (moveId, speciesId) => {
+  const scriptFor = (moveId, speciesId, casterId = null) => {
+    const script = sharedScriptFor(moveId, speciesId);
+    return speciesId ? scythes.scriptFor(moveId, speciesId, moveId === SCYTHE_THROW || moveId === WEAPON_TOP ? null : script, casterId) ?? script : script;
+  };
+  const sharedScriptFor = (moveId, speciesId) => {
     const base = olderScriptFor(moveId, speciesId);
     if (base === firebirdEffect || !readableEffects[moveId] || !parts.readableReady(moveId)) return base;
     const held = readableMerged.get(moveId);
@@ -811,6 +822,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // Draw one active Hero Showpiece frame across depthGfx / topGfx / topAddGfx
   function drawHeroEffect(h, dtStep, { groundGfx, depthGfx, topGfx, topAddGfx }) {
     const t = clamp(h.age / h.life, 0, 1);
+    if (h.mute) { h.draw?.(h, t, dtStep, { top: NO_INK, add: NO_INK, under: NO_INK, part: NO_INK }); return; } // its move has burnt
     if (h.kind === "PB_SCRIPT") { if (topGfx && topAddGfx) h.draw(h, t, dtStep, { top: topGfx, add: topAddGfx, under: groundGfx ?? topGfx, part: h.plain ? parts.draw : partFor(h.move) }); return; }
     const stops = h.stops ?? paletteStops(h.palKey);
     const hex = paletteHex(h.palKey);
@@ -1424,6 +1436,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     spikeEntry(x, y, layers) {
       pbScripts.spikes.entry(x, y, layers);
     },
+    recallWeapon(event) { scriptFor(event.moveId, event.speciesId, event.casterId)?.recall?.(event); },
     forgeWindup(moveId) { return Boolean(scriptFor(moveId)?.requiresForge); },
     markMeteorSite(event) { scriptFor(event.moveId)?.markMeteorSite?.(event); },
     usesGhostParts: moveId => Boolean(readyGhostEffect(moveId)),
@@ -1482,16 +1495,16 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    cast({ x, y, moveId, speciesId=null, windup = 0.2, follow = null, angle = 0, foe = null, tag = null }) {
+    cast({ x, y, moveId, speciesId=null, casterId = null, windup = 0.2, follow = null, angle = 0, foe = null, tag = null }) {
       const prevTag = fxTag; fxTag = tag;
       try {
-      const script = scriptFor(moveId,speciesId);
+      const script = scriptFor(moveId,speciesId,casterId);
       // Staged move plays its own cast() when present; otherwise offensive PB moves get a
       // compact pixel-art anticipation sigil + converging motes (vfx-combat-feel Beat 1),
       // keeping pb-100 & pb-060 untouched.
       if (script) {
         if (script.cast) {
-          script.cast({ x, y, follow, angle, windup, foe });
+          script.cast({ x, y, follow, angle, windup, foe, speciesId });
         } else if (moveId && moveId !== 'pb-100' && moveId !== 'pb-060' && String(moveId).startsWith('pb-')) {
           const pb = resolveMoveSpecV2(moveId)?.pb324;
           if (pb && pb.power > 0) {
@@ -1555,6 +1568,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       switchShow[beat]({ ...event, hex });
     },
 
+    /** Two moves that met in the air (dataArenaReactionShow.js). */
+    reaction(beat, event) { reactionShow[beat](event); },
+
     deployShield({ x, y, paletteKey = "light", duration = 0.35 }) {
       if (reducedMotion) return false;
       const pk = normalizePalKey(paletteKey);
@@ -1587,11 +1603,11 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    release({ x, y, angle = 0, moveId, speciesId=null, melee = false, follow = null, foe = null, beamHeld = false, zone = null, zones }) {
+    release({ x, y, angle = 0, moveId, speciesId=null, melee = false, casterId = null, follow = null, foe = null, beamHeld = false, zone = null, zones }) {
       const accent=signatureStyle(speciesId,moveId);
       if(accent) characterAccent(inkLive,accent,follow,x,y,angle);
       beamDress[moveId]?.release({ x, y, follow, angle });
-      const script = scriptFor(moveId,speciesId);
+      const script = scriptFor(moveId,speciesId,casterId);
       // 3v3 trial: a held beam draws its own conduit (beamStream); the move's script release would add a shot that
       // travels along it, so a held beam gets the muzzle flash only.
       if (beamHeld) {
@@ -1602,7 +1618,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       }
       if (script) {
         if (script.release) {
-          script.release({ x, y, follow, angle, foe, zone, zones });
+          script.release({ x, y, follow, angle, foe, zone, zones, speciesId });
         } else if (moveId && moveId !== 'pb-100' && moveId !== 'pb-060' && String(moveId).startsWith('pb-')) {
           const pb = resolveMoveSpecV2(moveId)?.pb324;
           if (pb && pb.power > 0) {
@@ -1663,7 +1679,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       stats.releases++;
     },
 
-    beamStream({ followStart, followEnd, moveId = "sunSpear", width = 22, durationSec = 0.68 }) {
+    beamStream({ followStart, followEnd, moveId = "sunSpear", width = 22, durationSec = 0.68, meet = null }) {
       if (reducedMotion || !beamConduitGfx || typeof followStart !== "function" || typeof followEnd !== "function") return false;
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
@@ -1684,7 +1700,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       }
       beamDress[moveId]?.beam({ followStart, followEnd, durationSec });
       const custom = scriptFor(moveId)?.beam;
-      if (custom) return custom({ followStart, followEnd, durationSec });
+      if (custom) return custom({ followStart, followEnd, durationSec, meet });
       const s0 = followStart();
       const e0 = followEnd();
       if (!s0 || !e0) return false;
@@ -1704,11 +1720,11 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     /** 10-Element Hero Silhouette Projectiles + massive DRAG_WAVE crashing wave walls! */
-    projectile({ follow, moveId, angle = 0, lifeMs = 1200 }) {
+    projectile({ follow, moveId, speciesId = null, casterId = null, angle = 0, lifeMs = 1200, taken = null }) {
       if (typeof follow !== "function") return false;
-      const script = scriptFor(moveId);
+      const script = scythes.scriptFor(moveId, speciesId, null, casterId) ?? scriptFor(moveId);
       if (script?.projectile) {
-        script.projectile({ follow, angle, life: lifeMs / 1000 });
+        script.projectile({ follow, angle, life: lifeMs / 1000, taken });
         stats.projectiles++;
         return true;
       }
@@ -1724,15 +1740,15 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    hit({ x, y, groundY = y, moveId, speciesId=null, heavy = false, angle = 0, hitIndex = null, final = null, caster = null, follow = null }) {
+    hit({ x, y, groundY = y, moveId, speciesId=null, heavy = false, casterId = null, angle = 0, hitIndex = null, final = null, caster = null, follow = null }) {
       if (moveId === 'pb-293') gearHit = { x, y, follow, at: fxClock };
-      const script = scriptFor(moveId,speciesId);
+      const script = scriptFor(moveId,speciesId,casterId);
       if (script?.requiresForge && !reducedMotion) {
         const spec = resolveMoveSpecV2(moveId), pb = spec.pb324;
         const strong = heavy || pb?.hitFeel?.impact || pb?.hitFeel?.hitstop >= 12;
         if (strong && pb?.vfx.layers.includes("ground-decals")) holdMs = Math.max(holdMs, Math.min(115, spec.hitStopMs || 55));
       }
-      if (script?.hit) { script.hit({ x, y, groundY, angle, heavy, hitIndex, final, caster, follow }); stats.hits++; return; }
+      if (script?.hit) { script.hit({ x, y, groundY, angle, heavy, hitIndex, final, caster, follow, speciesId }); stats.hits++; return; }
       const spec = resolveMoveSpecV2(moveId);
       const pb = spec.pb324 ?? null;
       const fxKey = pb?.vfx?.fx ? normalizePalKey(pb.vfx.fx) : normalizePalKey(spec.paletteKey);
@@ -2355,6 +2371,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       for (let i = heroEffects.length - 1; i >= 0; i--) {
         const h = heroEffects[i];
         h.age += stepDt;
+        if (h.meet) meetClock(h, h.meet.now(), h.meet);
         if (h.age >= h.life) { heroEffects.splice(i, 1); continue; }
         // Pieces a windup throws while it plays belong to the same cast.
         const prevTag = fxTag; fxTag = h.fxTag ?? null;
@@ -2505,7 +2522,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         if (signatureStyle(args[0]?.speciesId,id)) parts.prepare('pb-074');
       }
       // Volt Tackle already draws its ink on this grid, including the timed paralysis callbacks.
-      return inMoveStyle(id !== "pb-308" && Boolean(pbMoveBody(id) || ghostEffects[id] || darkEffects[id] || steelEffects[id] || dragonEffects[id] || parts.poisonReady(id) || parts.normalReady(id)), () => forMove(own, key, () => original.apply(this, args)));
+      const draw = () => inMoveStyle(id !== "pb-308" && Boolean(pbMoveBody(id) || ghostEffects[id] || darkEffects[id] || steelEffects[id] || dragonEffects[id] || parts.poisonReady(id) || parts.normalReady(id)), () => forMove(own, key, () => original.apply(this, args)));
+      // `meet`: this move may be held by another one, beaten or burnt while its pictures play.
+      const before = fxMeet; fxMeet = args[0]?.meet ?? before;
+      try { return draw(); } finally { fxMeet = before; }
     };
   }
   for (const key of ["darkEvent", "dragonEvent", "fairyEvent", "normalEvent", "ghostEvent", "metalSoundContact", "insectGain", "poisonStatus", "poisonPlacement"]) {

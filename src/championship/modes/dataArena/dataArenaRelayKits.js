@@ -11,6 +11,7 @@
 // style rule is the same for every generation, matching the RELAY roster rule.
 import kitData from '../../../data/championship/data-arena-relay-kits.v1.json' with { type: 'json' };
 import { pb324PartnerKit, drawPb324Kit, settlePb324Kit, pb324DrawnElement as drawn, pb324Move, pb324FitsBody, pb324BodyTraits, pb324BodyLead, pb324SpeciesWithTrait, pb324PowerMoves, PB324_MOVES, PB324_BODY_NEEDS, TOXIC_MOON_SPECIES, PB324_TOXIC_SLUDGE_IDS } from './dataArenaPb324Catalog.js';
+import { FIGHTING_SETS, moveSuitsLook, movesTaughtByLook, moveWornByLook } from './dataArenaMoveLooks.js';
 import rosterData from '../../../data/championship/data-arena-relay-roster.v1.json' with { type: 'json' };
 import { TAXONOMY_RINGS, elementMatchup, speciesTaxonomy } from '../../contracts/speciesTaxonomy.js';
 export { RELAY_ELEMENTS } from './dataArenaRelayElements.js';
@@ -366,6 +367,44 @@ function relayLearnsetKit(speciesIndex, kit, taken = null) {
 
 // The roster's learnsets, built once in roster order with each partner's own element so the no-repeat rule above
 // gives every call the same answer (a kit asked for another element is built on its own).
+/** 太陽獅神, 半機神, 青火騎, 時鐘神, 大火人: a sword in the hand in the Dex picture; the move shows that sword (dataArenaOwnSwords.js).
+ *  審判神, 黃金鷹: a sword in battle only; the move shows the golden one. */
+export const SACRED_SWORD = 'pb-239', SWORD_BEARERS = Object.freeze([220, 138, 186, 198, 113, 162, 193]);
+/** The kit with every move its look does not allow exchanged, and the moves its look calls for added (dataArenaMoveLooks.js). */
+function suitLook(index, kit) {
+  const suits = (m) => moveSuitsLook(index, m.id, drawn(m) === kit.element), swaps = new Map();
+  const taught = movesTaughtByLook(index).filter(id => pb324FitsBody(index, id));
+  const poison = kit.second === 'POISON' || TOXIC_MOON_SPECIES.has(index);
+  for (const id of kit.pool.concat(kit.moves)) {
+    const gone = pb324Move(id);
+    if (swaps.has(id) || !gone || suits(gone)) continue;
+    const held = new Set([...kit.pool, ...kit.moves, ...taught, ...swaps.values()]);
+    const free = PB324_MOVES.filter(m => !m.ultimate && drawn(m) === drawn(gone) && Boolean(m.powerSkill) === Boolean(gone.powerSkill)
+      && (m.power > 0) === (gone.power > 0) && !held.has(m.id) && suits(m) && pb324FitsBody(index, m.id)
+      && (poison || !PB324_POISON_MOVES.includes(m.id) && !PB324_TOXIC_SLUDGE_IDS.includes(m.id)));
+    const alike = free.filter(m => m.type === gone.type), shots = SHOT_TYPES.includes(gone.type) ? free.filter(m => SHOT_TYPES.includes(m.type)) : [];
+    const list = alike.length ? alike : shots.length ? shots : free;
+    swaps.set(id, list.length ? list[spin(index, Number(id.slice(3)), list.length)].id : null);
+  }
+  if (!swaps.size && !taught.length) return kit;
+  const settle = (ids) => [...new Set(ids.map(id => swaps.has(id) ? swaps.get(id) : id).filter(Boolean))];
+  const pool = [...new Set([...settle(kit.pool), ...taught])], moves = settle(kit.moves);
+  for (const id of pool) if (moves.length < kit.moves.length && !moves.includes(id) && pb324Move(id).power > 0 && drawn(pb324Move(id)) === kit.element) moves.push(id);
+  const fighter = FIGHTING_SETS[index];
+  if (fighter) moves.splice(0, moves.length, ...[...new Set([...fighter.start, ...moves])].slice(0, kit.moves.length));
+  // Its own move takes the place of the move of another element it carried, so that it never carries two.
+  const worn = moveWornByLook(index);
+  if (worn && !moves.includes(worn)) {
+    const away = moves.findIndex(id => drawn(pb324Move(id)) !== kit.element);
+    moves[away >= 0 ? away : moves.length - 1] = worn;
+  }
+  return Object.freeze({ ...kit, cover: Object.freeze(settle(kit.cover ?? [])), signature: swaps.has(kit.signature) || (fighter || worn) && !moves.slice(0, 3).includes(kit.signature) ? null : kit.signature,
+    secondPart: swaps.has(kit.secondPart) ? null : kit.secondPart, swapped: Object.freeze([...swaps.values(), (fighter || worn) && kit.signature].filter(Boolean)), moves: Object.freeze(moves), pool: Object.freeze(pool) });
+}
+/** The move a partner is known by, which a suggested kit keeps: its sword, its song, its coins; else null. */
+export function relayKnownMove(speciesIndex) {
+  return SWORD_BEARERS.includes(Number(speciesIndex)) ? SACRED_SWORD : moveWornByLook(speciesIndex);
+}
 let rosterLearnsets = null;
 function ROSTER_LEARNSETS() {
   if (rosterLearnsets) return rosterLearnsets;
@@ -395,6 +434,16 @@ function ROSTER_LEARNSETS() {
     const power = options.slice(0, RELAY_POWER_MOVES);
     for (const id of power) dealt.set(id, (dealt.get(id) ?? 0) + 1);
     built.set(key, settlePb324Kit(key.split('|')[0], { ...kit, pool: Object.freeze([...kit.pool, ...power]) }));
+  }
+  // What a partner's look rules out gives way to a move of the same element that suits it; what its look calls for joins.
+  for (const [key, kit] of built) built.set(key, suitLook(Number(key.split('|')[0]), kit));
+  // Every partner that carries a sword knows 聖劍斬 and starts with it (Owner 2026-12-29); most had it already.
+  for (const index of SWORD_BEARERS) {
+    const key = [...built.keys()].find(k => k.startsWith(`${index}|`)), kit = built.get(key);
+    if (!kit || kit.moves.includes(SACRED_SWORD)) continue;
+    const moves = [...kit.moves], gone = moves[3];
+    moves[3] = SACRED_SWORD;
+    built.set(key, Object.freeze({ ...kit, moves: Object.freeze(moves), pool: Object.freeze([...new Set([...kit.pool, gone, SACRED_SWORD])]) }));
   }
   return (rosterLearnsets = built);
 }

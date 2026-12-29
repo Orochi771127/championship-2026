@@ -1,5 +1,6 @@
 import { SHARED_INK_PACK } from "./dataArenaPbSharedInk.js";
 import { READABLE_PACKS } from "./dataArenaPbReadableInk.js";
+import { MEETING_PACKS } from "./dataArenaReactionShow.js";
 // The packed frames retain the source sheets' pivots, including transparent trim offsets.
 const ATLAS_DIRECTORY = "assets/production/data-arena/pb-pixel-parts/";
 const ATLAS_IMAGE_TYPES = [".webp", ".png"];
@@ -244,7 +245,7 @@ const movePacks = {
   "pb-236": "granite",
   "pb-237": "motion-ink",
   "pb-238": "forge",
-  "pb-239": "martial",
+  "pb-239": ["martial", "own-swords"],
   "pb-240": "granite",
   "pb-241": "estuary",
   "pb-242": "seeds",
@@ -344,7 +345,9 @@ export const STAGE_FIELD_PACK = "stage-field";
 // in-flight load set as the team's moves. Never treat arbitrary ids as URLs.
 const encounterPacks = new Set(['boss-grove','boss-tide','boss-caldera','boss-oath','boss-spear','boss-night','boss-common','boss-rescue']);
 // Every move also draws with the shared parts (dust, chips, rings, impact stars), after its own packs.
-const packNamesOf = id => encounterPacks.has(id) ? [id] : movePacks[id] ? [].concat(movePacks[id], READABLE_PACKS[id] ?? [], SHARED_INK_PACK) : [];
+// The weapons some partners own (dataArenaOwnWeapons.js): on top of the move's own pictures, never needed to draw it.
+const WEAPON_PACKS = { "pb-124": ["own-weapons", "own-swords", "martial"], "pb-157": "own-weapons", "pb-192": "own-weapons", "pb-224": "own-weapons", "pb-321": "own-weapons", "pb-322": "own-weapons" };
+const packNamesOf = id => encounterPacks.has(id) ? [id] : movePacks[id] ? [].concat(movePacks[id], READABLE_PACKS[id] ?? [], MEETING_PACKS[id] ?? [], WEAPON_PACKS[id] ?? [], SHARED_INK_PACK) : [];
 async function fetchPackSource(pack) {
   const root = new URL(ATLAS_DIRECTORY, document.baseURI);
   const response = await fetch(new URL(pack + ".json", root));

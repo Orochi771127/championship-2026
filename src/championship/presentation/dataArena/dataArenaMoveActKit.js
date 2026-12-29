@@ -7,6 +7,7 @@
 // Presentation only: the arena decides damage, contact and timing. No random numbers, no timers: both devices of an
 // online match draw the same. Everything a cast leaves behind lives in one effect, so a crowded fight drops none of it.
 import { reviewedDirection } from "../reviewedCharacterAnimation.js";
+import { meetClock } from "./dataArenaReactionShow.js";
 import { CHARGE, DRAW, REAR, TAU, THROW, bolt, clamp, ease, mix, move, out, scatter, shade } from "./dataArenaMoveActTools.js";
 
 /** Local shapes round a body lie on a floor seen from above at a slant; the way to the foe is the fight's own ground. */
@@ -247,7 +248,7 @@ export function createCardScripts({ live, moveShow, cards }) {
       if (!p) {
         // Gone without a blow to anybody (a miss, a wall, the end of its range): it comes down where it was.
         shot.lost ??= now;
-        if (rec.hits > shot.hits) shot.done = true; else if (now - shot.lost > 0.03) { shot.done = true; if (shot.floor && !shot.down) (play.land ?? it.land)?.(v, shot.floor); }
+        if (rec.hits > shot.hits) shot.done = true; else if (now - shot.lost > 0.03) { shot.done = true; if (shot.floor && !shot.down && !shot.taken?.()) (play.land ?? it.land)?.(v, shot.floor); }
         return;
       }
       const floor = { x: p.x, y: p.footY ?? p.y + 26 };
@@ -272,11 +273,11 @@ export function createCardScripts({ live, moveShow, cards }) {
         let rec = nearest(at.x, at.y, 260); if (!rec || (rec.released != null && it.kind !== "shot")) rec = open(event); if (!rec || rec.released != null) return;
         rec.follow = event.follow; rec.angle = event.angle ?? rec.angle; rec.foe = event.foe ?? rec.foe; let_go(rec, at);
       },
-      projectile({ follow, angle = 0 }) {
+      projectile({ follow, angle = 0, taken = null }) {
         const at = follow?.(), floor = at && { x: at.x, y: at.footY ?? at.y + 26 }; if (!floor) return;
         let rec = nearest(floor.x, floor.y, 170) ?? open({ follow: () => ({ x: floor.x, y: floor.y - 32, footY: floor.y }), angle }); if (!rec) return;
         rec.show.gold = at.gold ?? rec.show.gold; if (rec.released == null) let_go(rec, rec.body);
-        rec.shots.push({ follow, angle, index: at.burstIndex ?? rec.fired, born: rec.view.clock, start: null, hits: rec.hits, done: false }); rec.fired++;
+        rec.shots.push({ follow, angle, taken, index: at.burstIndex ?? rec.fired, born: rec.view.clock, start: null, hits: rec.hits, done: false }); rec.fired++;
       },
       beam(event) {
         // A stream the arena holds: from the caster to where it reaches.
@@ -284,7 +285,13 @@ export function createCardScripts({ live, moveShow, cards }) {
         const rec = nearest(from.x, from.y + 26, 170); if (!rec) return true;
         if (rec.released == null) let_go(rec, rec.body);
         const play = it.shows[rec.show.name], n = rec.beams = (rec.beams ?? 0) + 1, last = event.durationSec ?? 0.6; let ends = { from, to };
-        if (play.beam) rec.view.add(last + 0.22, (t, v, age) => { const tip = age <= last ? event.followEnd?.() : null, root = tip && event.followStart?.(tip); if (root) ends = { from: root, to: tip }; v.age = age; play.beam(v, { ...ends, n: n - 1, last, dying: clamp((age - last) / 0.22), full: clamp(age / 0.1) }); });
+        // Held against a jet of water it stays at its `grip` and goes on from there; what marks its end is still to come.
+        const v0 = rec.view, bit = v0.bits.length, clock = { age: 0, life: last }, grip = play.grip && event.meet && { ...event.meet, ...play.grip };
+        if (play.beam) v0.add(last + 0.22, (t, v, age) => {
+          if (grip) { const now = event.meet.now(); clock.age = age; meetClock(clock, now, grip); own.born += age - clock.age; age = clock.age; if (now === "held") Object.assign(v.marks, grip.marks); }
+          const tip = age <= last ? event.followEnd?.() : null, root = tip && event.followStart?.(tip); if (root) ends = { from: root, to: tip }; v.age = age; play.beam(v, { ...ends, n: n - 1, last, dying: clamp((age - last) / 0.22), full: clamp(age / 0.1) });
+        });
+        const own = v0.bits[bit];
         return true;
       },
       hit({ x, y, groundY = y + 38, angle = null, final = null, caster = null }) {

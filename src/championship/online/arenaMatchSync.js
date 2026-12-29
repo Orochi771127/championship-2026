@@ -34,7 +34,7 @@ export function createArenaMatchSync({ link, sim, now = () => Date.now(),
       if (stalled) { stalled = false; if (!over && !globalThis.document?.hidden) link.away(false); }
       if (!over && now() - spokeAt > ARENA_SYNC.pulseMs) { spokeAt = now(); link.pulse(); }
     },
-    before() { if (over || filming()) return; sim.remote.setLead(line.lead); sim.remote.apply(line.due(sim.getState().time)); },
+    before() { if (over || filming()) return; sim.remote.setLead(line.lead); sim.remote.setTrip(line.trip); sim.remote.apply(line.due(sim.getState().time)); },
     after() {
       const told = sim.remote.drain();
       if (over) return;

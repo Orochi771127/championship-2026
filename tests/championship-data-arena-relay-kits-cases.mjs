@@ -15,8 +15,11 @@ import themes from '../src/data/championship/move-vfx-themes.r1.json' with { typ
 import { ORIGINAL_FORM_STYLE, RELAY_ELEMENT_KITS, RELAY_POOL_MOVE_ELEMENT, RELAY_STYLE_RULES, relayOwnMoveInfo, relayOwnMoves } from '../src/championship/modes/dataArena/dataArenaRelayKits.js';
 import { isPb324MoveId, pb324Move, pb324CanonicalElement } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
 import { speciesTaxonomy } from '../src/championship/contracts/speciesTaxonomy.js';
-import { relaySecondElement, relaySecondMoves, RELAY_SECOND_MOVES, PB324_POISON_MOVES, relayCoverageMoves, relayCounterElement, RELAY_COVERAGE_MOVES, relaySpeciesKit, relayBodyParts, RELAY_PINCER_SPECIES, relayMayBorrow } from '../src/championship/modes/dataArena/dataArenaRelayKits.js';
+import { relaySecondElement, relaySecondMoves, RELAY_SECOND_MOVES, PB324_POISON_MOVES, relayCoverageMoves, relayCounterElement, RELAY_COVERAGE_MOVES, relaySpeciesKit, relayBodyParts, RELAY_PINCER_SPECIES, relayMayBorrow, SACRED_SWORD, SWORD_BEARERS } from '../src/championship/modes/dataArena/dataArenaRelayKits.js';
 import { pb324FitsBody, pb324BodyTraits, pb324BodyLead, PB324_BODY_NEEDS } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
+import { FIGHTING_SETS, MOVE_LOOKS, SCYTHES, moveSuitsLook, movesTaughtByLook, moveWornByLook } from '../src/championship/modes/dataArena/dataArenaMoveLooks.js';
+import { kitCombo, suggestedKit } from '../src/championship/modes/dataArena/dataArenaChain.js';
+import { relayKnownMove } from '../src/championship/modes/dataArena/dataArenaRelayKits.js';
 import bodyTraits from '../src/data/championship/data-arena-relay-body-traits.v1.json' with { type: 'json' };
 import { DATA_ARENA_PARTNERS } from '../src/championship/modes/dataArena/dataArenaConfig.js';
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
@@ -31,7 +34,8 @@ const owner = new Map(moves.records.map(m => [m.recordIndex, m.speciesId]));
 function foreignAllowed(partner) {
   const shown = partner.element10 ?? speciesTaxonomy(partner.speciesIndex)?.element;
   const kit = relaySpeciesKit(partner.speciesIndex, shown);
-  return [kit.signature, kit.secondPart, ...relaySecondMoves(partner.speciesIndex, shown), ...relayCoverageMoves(partner.speciesIndex, shown)].filter(Boolean);
+  return [kit.signature, kit.secondPart, ...relaySecondMoves(partner.speciesIndex, shown), ...relayCoverageMoves(partner.speciesIndex, shown), SWORD_BEARERS.includes(partner.speciesIndex) && SACRED_SWORD,
+    ...movesTaughtByLook(partner.speciesIndex), moveWornByLook(partner.speciesIndex), ...(kit.swapped ?? [])].filter(Boolean);
 }
 
 test('generated roster, move themes and kits are current', () => {
@@ -73,7 +77,8 @@ test('each roster partner 3v3 kit comes from its own element PB-324 pool, no ori
     assert.deepEqual(kit.moves.slice(0, Math.min(3, own.skills.length)), own.skills.slice(0, 3), `${partner.id} equips its own moves first`);
     // Equipped three: two of its card element at least; the one other may be its signature, second element or coverage.
     const offCard = kit.moves.filter(id => !relayOwnMoveInfo(id) && pb324Move(id).element !== expectedEl);
-    assert.ok(offCard.length <= 1 && offCard.every(id => foreignAllowed(partner).includes(id)), `${partner.id} equips one move of another element at most`);
+    // A martial artist fights with fists and feet, whatever their element (Owner 2026-12-29).
+    assert.ok((offCard.length <= 1 || FIGHTING_SETS[partner.speciesIndex]) && offCard.every(id => foreignAllowed(partner).includes(id)), `${partner.id} equips one move of another element at most`);
     if (own.ultimate) assert.equal(kit.ultimate, own.ultimate, `${partner.id} keeps its own ultimate`);
     else { assert.ok(isPb324MoveId(kit.ultimate)); assert.equal(pb324Move(kit.ultimate).element, expectedEl); }
     const ult = relayMove(kit.ultimate, true);
@@ -103,7 +108,8 @@ test('a partner fights as the element its card shows (Owner 2026-12-21); Tournam
     // own original moves show (poison moves are filed under moon); nothing else.
     const extra = foreignAllowed(p);
     const foreign = RELAY_LOADOUTS[p.id].filter(id => pb324Move(id)?.element !== shown);
-    assert.ok(foreign.length <= RELAY_SECOND_MOVES + RELAY_COVERAGE_MOVES + 2 && foreign.every(id => extra.includes(id)),
+    const taught = movesTaughtByLook(p.speciesIndex);
+    assert.ok(foreign.filter(id => !taught.includes(id)).length <= RELAY_SECOND_MOVES + RELAY_COVERAGE_MOVES + 2 && foreign.every(id => extra.includes(id)),
       `${p.id} pool is ${shown} plus its body moves, second element and coverage`);
     // Coverage (「參考寶可夢」): never its own element, never poison unless poison is its second element.
     const cover = relayCoverageMoves(p.speciesIndex, shown);
@@ -125,6 +131,24 @@ test('a partner fights as the element its card shows (Owner 2026-12-21); Tournam
     assert.ok(RELAY_LOADOUTS[partner(index).id].some(id => PB324_POISON_MOVES.includes(id)), `${index} carries a poison move`);
   }
   assert.ok(RELAY_LOADOUTS['frost-drake'].length >= 10 && RELAY_LOADOUTS['frost-drake'].filter(id => pb324Move(id)?.element !== 'ICE').every(id => foreignAllowed({ speciesIndex: 61, element10: 'ICE' }).includes(id)));
+});
+
+test('every partner that carries a sword knows 聖劍斬, starts a 3v3 with it and swings its own sword (Owner 2026-12-29)', async () => {
+  const { OWN_SWORDS, OWN_SWORD_PACK, OWN_SWORD_TEXEL, ownSwordOf } = await import('../src/championship/presentation/dataArena/dataArenaOwnSwords.js');
+  const { readFileSync } = await import('node:fs');
+  const sheet = name => JSON.parse(readFileSync(new URL(`../assets/production/data-arena/pb-pixel-parts/${name}.json`, import.meta.url), 'utf8'));
+  const own = sheet(OWN_SWORD_PACK), golden = sheet('martial'), [, , width, , pivot] = golden.frames[golden.clips.sunblade[7]];
+  // 審判神 and 黃金鷹 hold a sword only in battle: they swing the golden one.
+  assert.deepEqual([...Object.keys(OWN_SWORDS).map(Number), 162, 193].sort(), [...SWORD_BEARERS].sort());
+  assert.equal(new Set(Object.values(OWN_SWORDS).map(sword => sword.clip)).size, Object.keys(OWN_SWORDS).length, 'no two share a sword');
+  for (const index of SWORD_BEARERS) {
+    const partner = RELAY_ROSTER.find(p => p.speciesIndex === index);
+    assert.ok(RELAY_LOADOUTS[partner.id].includes(SACRED_SWORD) && relayKit(partner.id, null, 4).moves.includes(SACRED_SWORD), `${partner.id} starts with 聖劍斬`);
+    if (!OWN_SWORDS[index]) { assert.equal(ownSwordOf(partner.speciesId), null); continue; }
+    const [, , w, , x] = own.frames[own.clips[ownSwordOf(partner.speciesId).clip][0]];
+    assert.ok(Math.abs(w * OWN_SWORD_TEXEL - width * 2.76) < 2 && Math.abs((w - x) * OWN_SWORD_TEXEL - (width - pivot) * 2.76) < 2, `${partner.id}: the length and reach of the golden sword`);
+  }
+  assert.equal(ownSwordOf('species-100'), null); assert.equal(ownSwordOf(null), null);
 });
 
 test('own moves take their mechanic from the style and side effects from the colour, never from stage', () => {
@@ -219,7 +243,7 @@ test('moves follow the body the sprite shows (visual review, Owner 2026-12-21: �
     if (lead && kit.signature) assert.ok(sigFamily === lead || (sigFamily === 'HK' && 'HK'.includes(lead)) || (sigFamily === 'DC' && 'DC'.includes(lead)), `${p.id} signature uses its lead part ${lead}`);
     // A partner with wings, a cannon, a weapon, a horn or a beak shows one of them (its own element's first, so 女武神
     // swings her sword of light before she borrows a wind wing move); fists, tails and the like come after.
-    if (['P', 'W', 'G', 'S', 'H', 'K'].includes(parts[0])) assert.ok(['P', 'W', 'G', 'S', 'H', 'K', 'HK'].includes(sigFamily), `${p.id} shows a telling part`);
+    if (kit.signature && ['P', 'W', 'G', 'S', 'H', 'K'].includes(parts[0])) assert.ok(['P', 'W', 'G', 'S', 'H', 'K', 'HK'].includes(sigFamily), `${p.id} shows a telling part`);
     // No two partners of one element start with the same three (「不要每一隻的招式都完全一樣」).
     const key = kit.moves.slice(0, 3).slice().sort().join();
     const seen = byElement.get(p.element10) ?? new Map();
@@ -241,5 +265,37 @@ test('moves follow the body the sprite shows (visual review, Owner 2026-12-21: �
       const element = pb324Move(id).element;
       if (element !== p.element10) assert.ok(relayMayBorrow(p.element10, element), `${p.id} may not borrow ${id} (${element})`);
     }
+  }
+});
+
+test('every move suits the look of the partner that learns it, both ways (Owner 2026-12-29 of 菜蟲仔 with 磁浮領域)', () => {
+  for (const id of Object.keys(MOVE_LOOKS)) assert.ok(pb324Move(id), `${id} exists`);
+  const known = index => RELAY_LOADOUTS[RELAY_ROSTER.find(p => p.speciesIndex === index).id], starts = index => relayKit(RELAY_ROSTER.find(p => p.speciesIndex === index).id, null, 4).moves;
+  for (const p of RELAY_ROSTER) {
+    for (const id of RELAY_LOADOUTS[p.id]) assert.ok(moveSuitsLook(p.speciesIndex, id, pb324Move(id).element === p.element10), `${p.id} does not look like ${pb324Move(id).nameZh}`);
+    for (const id of movesTaughtByLook(p.speciesIndex)) if (pb324FitsBody(p.speciesIndex, id)) assert.ok(RELAY_LOADOUTS[p.id].includes(id), `${p.id} knows ${pb324Move(id).nameZh}`);
+    const worn = moveWornByLook(p.speciesIndex);
+    if (worn) assert.ok(starts(p.speciesIndex).includes(worn), `${p.id} starts with ${pb324Move(worn).nameZh}`);
+    // The combo it is offered is made of its own moves, plays, and keeps the move it is known by.
+    const best = suggestedKit(RELAY_LOADOUTS[p.id], { size: 4, element: p.element10, keep: relayKnownMove(p.speciesIndex) });
+    assert.equal(new Set(best).size, 4, `${p.id} is offered four moves`);
+    assert.ok(best.every(id => RELAY_LOADOUTS[p.id].includes(id)) && kitCombo(best).length >= 2, `${p.id} has a combo to offer`);
+    if (relayKnownMove(p.speciesIndex)) assert.ok(best.includes(relayKnownMove(p.speciesIndex)), `${p.id} keeps the move it is known by`);
+  }
+  assert.ok(!known(44).includes('pb-172') && known(44).includes('pb-030'), '菜蟲仔 chirps and has no magnet');
+  assert.ok(starts(201).includes('pb-321'), '發條皮偶 swings its hammer');
+  assert.ok(starts(37).includes('pb-141') && ['pb-284', 'pb-254'].every(id => known(37).includes(id)), 'K歌蚪 sings');
+});
+
+test('the martial artists start with three moves of fists and feet and can choose more (Owner 2026-12-29: 功夫狼, 銀狼爵, 功夫熊, 番長獅)', () => {
+  for (const [index, set] of Object.entries(FIGHTING_SETS)) {
+    const p = RELAY_ROSTER.find(row => row.speciesIndex === Number(index)), limbs = id => ['A', 'L'].includes(PB324_BODY_NEEDS[id]);
+    const moves = relayKit(p.id, null, 4).moves;
+    assert.deepEqual([...moves], [...set.start], `${p.id} starts as written`);
+    assert.ok(kitCombo(moves).length >= 2, `${p.id} starts with a combo`);
+    if (SCYTHES.includes(Number(index))) { assert.ok(moves.includes('pb-157') && RELAY_LOADOUTS[p.id].includes('pb-133'), `${p.id} cuts with its scythe and has the coffin`); continue; }
+    assert.ok(moves.filter(limbs).length >= 2 && moves.filter(id => pb324Move(id).type === 'LUNGE' || limbs(id)).length >= 3, `${p.id} moves in and strikes`);
+    assert.ok(RELAY_LOADOUTS[p.id].filter(limbs).length >= 8, `${p.id} has fists and feet to choose from`);
+    assert.ok([...set.start, ...set.learn].every(id => pb324FitsBody(p.speciesIndex, id)), `${p.id} can do all of them`);
   }
 });

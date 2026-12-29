@@ -2,8 +2,9 @@
 // guarded out of (Owner 2026-12-29).
 import test from "node:test";
 import assert from "node:assert/strict";
+import { PB324_MOVES } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
-import { RELAY_SHOW_PACE } from "../src/championship/modes/dataArena/dataArenaRelay.js";
+import { RELAY_SHOW_PACE, relayShowPace } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 
 function duel(moves, gap = 110, options = {}) {
   const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", relayRules: "pb", relayFilms: true, seed: 5, controlMode: "MANUAL", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard", ...options });
@@ -20,45 +21,30 @@ function duel(moves, gap = 110, options = {}) {
 }
 const aim = (R, cast) => ({ cast, aimX: R.x, aimY: R.y });
 
-test("a combo keeps its speed and slows for its last blow only; the rush and a flying shot are never slowed", () => {
-  const combo = duel(["pb-037"]);
-  combo.sim.step(aim(combo.R, 0));
-  let running = 1, last = 1, rush = 1, wall = 0, from = null, inCombo = 0;
-  for (let i = 0; i < 400; i++) {
-    combo.sim.step({});
-    if (combo.P.lunge?.combo && combo.P.lunge.combo.i < combo.P.lunge.comboHits.length - 1) { from ??= combo.s.time; wall++; inCombo = combo.s.time - from; running = Math.min(running, combo.s.relay.clock.now); }
-    else if (from !== null) last = Math.min(last, combo.s.relay.clock.now);
-    else if (combo.P.lunge && !combo.P.lunge.pending) rush = Math.min(rush, combo.s.relay.clock.now);
+test("every move has its own pace: a quick combo is slowed until it reads, one that runs round the foe is not; a rush and a flying shot never are", () => {
+  // Owner 2026-12-29 of 狂怒亂衝 (pb-193): 「他那個繞行的速度就有點慢，所以我覺得每一招可能都還是要分開調整」.
+  for (const id of ["pb-193", "pb-236", "pb-232", "pb-222", "pb-305"]) assert.equal(relayShowPace(id), 1, id);
+  for (const id of ["pb-025", "pb-072", "pb-087"]) assert.equal(relayShowPace(id), RELAY_SHOW_PACE.combo, id);
+  for (const { id } of PB324_MOVES) assert.ok(relayShowPace(id) >= RELAY_SHOW_PACE.combo && relayShowPace(id) <= 1, id);
+  const seen = {};
+  for (const id of ["pb-025", "pb-193"]) {
+    const combo = duel([id]);
+    combo.sim.step(aim(combo.R, 0));
+    let running = 1, rush = 1, wall = 0, landed = 0;
+    for (let i = 0; i < 400; i++) {
+      combo.sim.step({});
+      if (combo.P.lunge?.combo) { wall++; if (++landed > 8) running = Math.min(running, combo.s.relay.clock.now); }
+      else if (combo.P.lunge && !combo.P.lunge.pending && !landed) rush = Math.min(rush, combo.s.relay.clock.now);
+    }
+    assert.ok(Math.abs(running - relayShowPace(id)) < 1e-6, `${id}: ${running}`); assert.equal(rush, 1);
+    seen[id] = wall / 60;
   }
-  assert.ok(Math.abs(running - RELAY_SHOW_PACE.combo) < 1e-6, `${running}`); assert.equal(rush, 1);
-  assert.ok(Math.abs(last - RELAY_SHOW_PACE.accent) < 1e-6, `${last}`);
-  assert.ok(wall / 60 > inCombo * 1.1 && wall / 60 < inCombo * 1.25, `${(wall / 60).toFixed(2)} s to watch for ${inCombo.toFixed(2)} s of the fight`);
+  assert.ok(seen["pb-193"] < 1.35 && seen["pb-025"] > 0.7, JSON.stringify(seen));
   const shot = duel(["pb-013"], 320);
   shot.sim.step(aim(shot.R, 0));
   let flying = 0;
   for (let i = 0; i < 200; i++) { shot.sim.step({}); if (shot.s.projectiles.length) { flying++; assert.equal(shot.s.relay.clock.now, 1); } }
   assert.ok(flying > 3);
-});
-
-test("the slow moment belongs to the blow that landed: an earlier shot never slows the next rush, and one blow slows once", () => {
-  for (const shotId of ["pb-006", "pb-033", "pb-196", "pb-245"]) {
-    const { sim, s, P, R } = duel([shotId, "pb-002"], 110);
-    sim.step(aim(R, 0));
-    let lunged = false, rush = 1;
-    for (let i = 0; i < 400; i++) {
-      const landed = P.landedAt;
-      sim.step(P.lunge || P.cast || lunged ? {} : i % 6 === 5 ? aim(R, 1) : {});
-      if (P.lunge && !P.lunge.pending && !P.lunge.combo) { lunged = true; if (landed === P.landedAt) rush = Math.min(rush, s.relay.clock.now); }
-    }
-    assert.ok(lunged, shotId); assert.ok(rush > 0.8, `${shotId}: ${rush}`);
-  }
-  for (const id of ["pb-130", "pb-248", "pb-095", "pb-101"]) {
-    const { sim, s, P, R } = duel([id], 110);
-    sim.step(aim(R, 0));
-    let slow = 0;
-    for (let i = 0; i < 300; i++) { sim.step({}); if (s.relay.clock.now < 0.75) slow++; }
-    assert.ok(slow > 2 && slow < 16, `${id}: ${slow} frames slow`);
-  }
 });
 
 test("a volley of leaves takes shape in view and then flies at full speed", () => {
@@ -156,6 +142,14 @@ test("a gatekeeper's fight keeps the beats and the chain routes it was tuned wit
   };
   assert.equal(beat({}), 0.11);
   assert.ok(beat({ relayMechanic: campaignMechanic(1, 6), relayRivals: campaignRivals(1, 6) }) < 0.09);
+  const blows = (options) => {
+    const { sim, P, R } = duel(["pb-193"], 120, options);
+    sim.step(aim(R, 0));
+    for (let i = 0; i < 200 && !P.lunge; i++) sim.step({});
+    return P.lunge?.comboHits.slice(1).map((hit) => hit.dt);
+  };
+  assert.deepEqual(blows({}), [0.3, 0.27, 0.28, 0.31]);
+  assert.deepEqual(blows({ relayMechanic: campaignMechanic(1, 6), relayRivals: campaignRivals(1, 6) }), [0.42, 0.37, 0.4, 0.38]);
 });
 
 test("two clocks compare themselves without the line's delay, and a burst is not lost on a step the fight skips", async () => {
@@ -183,4 +177,19 @@ test("two clocks compare themselves without the line's delay, and a burst is not
   for (let i = 0; i < 6; i++) sim.step({});
   assert.equal(R.burst.phase, "BURST");
   assert.equal(sim.drainEvents().filter((event) => event.type === "BURST").length, 1);
+});
+
+test("a move is held as one's own for as long as it is shown, so an opener can still be followed up", () => {
+  for (const [id, gap] of [["pb-101", 110], ["pb-131", 110], ["pb-243", 70], ["pb-260", 70]]) {
+    const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "relay-species-121", relayReserveId: "relay-species-120", relayThirdId: "relay-species-119", controlMode: "MANUAL", seed: 6, relayRules: "pb", relayRivalDraft: false });
+    for (let i = 0; i < 200; i++) sim.step({});
+    const st = sim.getState(), P = st.player, Q = st.rivals[0]; st.reviewPuppetRivals = true;
+    Object.assign(P, { x: 520, y: 480, state: "NORMAL" }); Object.assign(Q, { x: 520 + gap, y: 480 });
+    for (const b of [P, Q]) Object.assign(b, { vx: 0, vy: 0, kbx: 0, kby: 0, cast: null, lunge: null, recovery: 0, playOut: 0, followThrough: 0, cooldowns: {}, energy: 100, invulnerable: 0, hitstun: 0, guardTimer: 0, hp: 9000, maxHp: 9000 });
+    P.kit = { ...P.kit, moves: [id, "pb-015", "pb-008", "pb-013"] };
+    sim.step({ cast: 0, aimX: Q.x, aimY: Q.y });
+    let opened = false, lost = 0;
+    for (let i = 0; i < 300; i++) { sim.step({ aimX: Q.x, aimY: Q.y }); if (P.chain) opened = true; if (opened && !P.chain && (P.playOut > 0 || P.recovery > 0)) lost++; if (opened && !(P.playOut > 0) && !(P.recovery > 0)) break; }
+    assert.ok(opened, `${id} opens`); assert.equal(lost, 0, `${id}: its chain outlives its show`); assert.ok(P.chain, `${id}: there is still time to link`);
+  }
 });

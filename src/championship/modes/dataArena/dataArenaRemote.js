@@ -8,12 +8,13 @@
 //   s snapshot   c cast        x cast cut short   d dash     g guard     p parry     t tactical art     h a rush touched
 //   r recall     w next one in b burst begins     e burst ends
 //   O energy orb appears (seat 0 only)            o energy orb taken     f fate bond
+//   m two moves met (dataArenaReactions.js)
 //   l how late the other one's frames read here (kept by the timeline, never played)
 import { relayPartner } from './dataArenaRelayRoster.js';
 import { partnerLook } from '../../contracts/championshipContracts.js';
 
 /** Changed whenever two builds could not fight each other; both sides must bring the same one. */
-export const ARENA_NET_VERSION = 11; // 11 (2026-12-29): moves are shown faster; an older tab would run its fight at another pace. 10 (2026-12-29): a switch slows both fights, a burst outlives it and charges can be broken; 9 (2026-12-29): streams push by distance and fire pushes nobody; an older tab would push otherwise. 8 (2026-12-28): the 27 PB power moves are ordinary moves; an older tab would cast them as ultimates. 7 (2026-12-28): a long ending holds the feet for a shorter time; an older tab would hold them longer. 6 (2026-12-26): the power key casts the partner's own special and shares one team meter with the burst; an older tab knows neither the move nor the meter. 5 (2026-12-25): a power move holds the fight 2 s; an older tab goes on after 0.55 s. 4 (2026-12-24): an evolution holds the fight 4 s or 5 s; an older tab goes on after 1.7 s. 3 (2026-12-23): the 3v3 range is larger; an older tab fights on the small field. 2 (2026-12-22): moves without damage settle on the device of the one they touch; an older tab would not
+export const ARENA_NET_VERSION = 12; // 12 (2026-12-29): moves act on each other (streams push, leaves burn, ice melts, water conducts, stone stops lightning); an older tab knows none of it. 11 (2026-12-29): moves are shown faster; an older tab would run its fight at another pace. 10 (2026-12-29): a switch slows both fights, a burst outlives it and charges can be broken; 9 (2026-12-29): streams push by distance and fire pushes nobody; an older tab would push otherwise. 8 (2026-12-28): the 27 PB power moves are ordinary moves; an older tab would cast them as ultimates. 7 (2026-12-28): a long ending holds the feet for a shorter time; an older tab would hold them longer. 6 (2026-12-26): the power key casts the partner's own special and shares one team meter with the burst; an older tab knows neither the move nor the meter. 5 (2026-12-25): a power move holds the fight 2 s; an older tab goes on after 0.55 s. 4 (2026-12-24): an evolution holds the fight 4 s or 5 s; an older tab goes on after 1.7 s. 3 (2026-12-23): the 3v3 range is larger; an older tab fights on the small field. 2 (2026-12-22): moves without damage settle on the device of the one they touch; an older tab would not
 export const ARENA_NET = Object.freeze({
   snapshotSteps: 5, // 12 a second at 60 steps
   urgentSteps: 2,   // a hit or a new state is told at once, but never more often than this
@@ -35,7 +36,9 @@ export function arenaLoadout({ teamIds, relayLoadouts = {}, partnerPower = {}, r
     moves: teamIds.map(id => pick(relayLoadouts, id)), power: teamIds.map(id => pick(partnerPower, id) ?? 1),
     profiles: teamIds.map(id => pick(relayProfiles, id)), bursts: teamIds.map(id => pick(relayBurstPlans, id)),
     // Shown only (UR, S, 5 stars): an older page does not send it and does not read it.
-    looks: teamIds.map(id => partnerLook(pick(looks, id))) };
+    looks: teamIds.map(id => partnerLook(pick(looks, id))),
+    // The moves chosen for the forms they burst into, so that the other device has their pictures ready. An older page ignores it.
+    formMoves: teamIds.map(id => { const form = pick(relayBurstPlans, id)?.form; return Number.isInteger(form) ? pick(relayLoadouts, `relay-species-${String(form).padStart(3, '0')}`) : null; }) };
 }
 
 /** A well-formed team whatever the other device sent, or null when it is no team at all. */
@@ -51,6 +54,7 @@ export function readArenaLoadout(raw) {
     if (typeof value.passiveSkillII === 'string' && MOVE_ID.test(value.passiveSkillII)) own.passiveSkillII = value.passiveSkillII;
     return own;
   };
+  const movesOf = list => Array.isArray(list) ? Object.freeze(list.map(netMoveId).filter(Boolean).slice(0, 8)) : Object.freeze([]);
   const burstOf = value => {
     if (!plain(value) || !Number.isInteger(value.form) || !relayPartner(`relay-species-${String(value.form).padStart(3, '0')}`)) return null;
     return { form: value.form, tier: value.tier === 2 ? 2 : 1, via: Number.isInteger(value.via) ? value.via : null,
@@ -58,7 +62,8 @@ export function readArenaLoadout(raw) {
   };
   return Object.freeze({ ids: Object.freeze([...raw.ids]), art: netMoveId(raw.art),
     companions: Object.freeze((Array.isArray(raw.companions) ? raw.companions : []).filter(id => typeof id === 'string' && /^species-\d{3}$/.test(id)).slice(0, 3)),
-    moves: Object.freeze(raw.ids.map((_, i) => { const list = listed(raw.moves, i); return Array.isArray(list) ? Object.freeze(list.map(netMoveId).filter(Boolean).slice(0, 8)) : Object.freeze([]); })),
+    moves: Object.freeze(raw.ids.map((_, i) => movesOf(listed(raw.moves, i)))),
+    formMoves: Object.freeze(raw.ids.map((_, i) => movesOf(listed(raw.formMoves, i)))),
     power: Object.freeze(raw.ids.map((_, i) => netNumber(listed(raw.power, i), 0.5, 3, 1))),
     profiles: Object.freeze(raw.ids.map((_, i) => profileOf(listed(raw.profiles, i)))),
     bursts: Object.freeze(raw.ids.map((_, i) => burstOf(listed(raw.bursts, i)))),
@@ -97,6 +102,18 @@ export function readSnapshot(event) {
   return out;
 }
 
+/** Which cast is meant when the two devices speak of one: each counts the casts it tells and the ones it hears, in order. */
+export function createCastLedger(keep = 24) {
+  const books = [0, 1].map(() => ({ count: 0, acts: new Map() })); // 0: ours, 1: the other one's
+  return Object.freeze({
+    /** Every cast is counted, also one that is not played here (`actionId` null). */
+    note(side, actionId) { const book = books[side]; book.acts.set(++book.count, actionId); book.acts.delete(book.count - keep); },
+    /** [side, number] of a cast, or null when it is too long ago or was never told. */
+    nameOf(actionId) { for (const side of [0, 1]) for (const [n, act] of books[side].acts) if (act === actionId) return [side, n]; return null; },
+    actionOf(side, n) { return books[side]?.acts.get(n) ?? null; }
+  });
+}
+
 /**
  * When the other device's events are played here. Both clocks count fight time and stop for the same films, so one
  * offset carries its time to ours: the largest lag seen lately plus a little. It goes up at once when something arrives
@@ -112,6 +129,8 @@ export function createArenaTimeline({ margin = 0.02, windowSeconds = 2.5, aheadS
     /** How far our clock runs ahead of the other one's. Each side's lag is the line's delay plus or minus this, so half the
      *  difference of the two is free of the delay, however the line changes. */
     get lead() { return heard === null || theirs === null ? 0 : (heard - theirs) / 2; },
+    /** From something seen here until our word of it is played there, plus how much earlier it happened there: both ways. */
+    get trip() { return Math.max(0, (offset ?? 0) + (theirs === null ? offset ?? 0 : theirs + margin)); },
     get waiting() { return waiting.length; },
     /** A frame that arrived while our clock read `now`. `still`: our clock stands (a film), so its lag says nothing. */
     receive(frame, now, { still = false } = {}) {

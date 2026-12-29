@@ -1901,6 +1901,20 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-dock__side:not(:has(*)) { display: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-listhead { flex-wrap: nowrap; justify-content: space-between; min-width: 0; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-listhead > .da-subtitle { flex: none; font-size: calc(18px * var(--text-scale-hud, 1)); }
+/* Whose four moves are shown: the partner itself or the form it bursts into. One track, two halves. */
+.da-form-key { --hex: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: #e39a12; clip-path: var(--hex); color: #fff; font: inherit; cursor: pointer; touch-action: manipulation; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+.da-form-key::before { content: ""; position: absolute; inset: 3px; clip-path: var(--hex); background: radial-gradient(circle at 50% 35%, #ff9a3c, #c2410c 70%, #7c2d12); }
+.da-form-key[aria-pressed="true"]::before { inset: 4px; background: radial-gradient(circle at 50% 35%, #ffb347, #f0541c 60%, #c2280c); }
+.da-form-key[aria-pressed="true"] { background: #ffd84a; filter: drop-shadow(0 0 5px #ff8a1f); }
+:is(:lang(zh), :lang(ja)) :is(.da-form-key__mark, .da-tbtn__burst) { max-width: 2.3em !important; }
+.da-form-key__mark { position: relative; max-width: 40px; font-size: calc(11.5px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1.05; text-align: center; overflow-wrap: anywhere; text-shadow: 0 1px 0 #7c2d12, 0 0 5px #7c2d12; }
+:is(:lang(en), :lang(th), :lang(vi)) .da-form-key__mark { max-width: 44px; font-size: calc(10px * var(--text-scale-hud, 1)); overflow-wrap: normal; }
+.da-root .da-panel--select .da-seat-kit__head:has(> .da-form-key) { flex-wrap: nowrap; }
+.da-seat-kit__head:has(> .da-form-key) > .da-seat-kit__name { flex: 0 1 auto; min-width: 0; line-height: 1.15; }
+.da-form-key:active { transform: scale(.94); }
+.da-form-key:focus-visible { outline: none; background: #2f7bff; }
+.da-seat-kit[data-form="burst"] .da-seat-kit__name { color: #b23a08; }
+@media (prefers-reduced-motion: reduce) { .da-form-key { transition: none; } .da-form-key:active { transform: none; } }
 /* A move that can be changed carries the change mark; the ultimate has none. */
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > button.da-skill:where(:not([hidden]))::after { content: "⇄"; position: absolute; top: 3px; right: 3px; width: calc(15px * var(--text-scale-hud, 1)); height: calc(15px * var(--text-scale-hud, 1)); border-radius: 50%;
   display: grid; place-items: center; background: var(--ink); color: #fffdf6; font-size: calc(11px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1; }
@@ -2166,7 +2180,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
       left: calc(var(--da-control-left) + 46px); right: auto; bottom: calc(var(--da-control-bottom) + 116px);
       padding: 0; border: 0; border-radius: 0; box-shadow: none; color: #fff; opacity: 1;
       clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
-      background: var(--ax-ink);
+      background: #ffc94a;
       animation: da-burst-key .5s var(--ease-loop) infinite alternate;
     }
     & .da-touch__buttons .da-tbtn.da-tbtn--burst.da-tbtn--burst::before {

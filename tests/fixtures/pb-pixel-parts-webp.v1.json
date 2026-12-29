@@ -1826,6 +1826,18 @@
       "webpSha256": "a5df49fa3470752d7dafcfd7a070afab7a4d02d6b0242ae9aa187750fe993c23",
       "webpBytes": 88958
     },
+    "own-swords": {
+      "pngSha256": "6f985db633c0aa6043ce1ce688dc8d68d77d68383377f741261844ea5ecb149b",
+      "pngBytes": 8688,
+      "webpSha256": "48c3008b86a555c174662ddd7e4c84c1ef8a931e987d09df171942a29db9593b",
+      "webpBytes": 3438
+    },
+    "own-weapons": {
+      "pngSha256": "98adf1c1a447bcd5f737bbbca8ab86d6a6a856a2f1502ade9d7e25d304c66b77",
+      "pngBytes": 6309,
+      "webpSha256": "996fc556052a846393fd40b2e8b50cf5cb31f8d6b562e50e8841c21701133b48",
+      "webpBytes": 2114
+    },
     "paper-sky": {
       "pngSha256": "0f3598baefef7aef26079ba593d43a3d2cb825a575427a1fd5ce0150653030ab",
       "pngBytes": 127414,
