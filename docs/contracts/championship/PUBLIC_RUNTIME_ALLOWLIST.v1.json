@@ -166769,11 +166769,19 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/own-weapons.json",
-      "sha256": "72d69379735592bb127511c9ca6800eb3e7ccf10e7da80e8f9539efc7bb8b461"
+      "sha256": "72d69379735592bb127511c9ca6800eb3e7ccf10e7da80e8f9539efc7bb8b461",
+      "jsonFields": [
+        "clips",
+        "firescythe",
+        "frames",
+        "moonscythe",
+        "puppet",
+        "reaper"
+      ]
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaMoveLooks.js",
-      "sha256": "4d00f744e37e90cc07d610380b65343146d77ac0e0ad5c78aab85c919f9a1429"
+      "sha256": "4652d3d71ac588001fce0a732b74c921416ca871526164c8ec102796d6f3bdef"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaOwnSwords.js",
@@ -166789,7 +166797,16 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/own-swords.json",
-      "sha256": "e9cc7f301eae5a37d3d2098a2a6058fc0dc1532141bfebd7b08f4207b392b8c5"
+      "sha256": "e9cc7f301eae5a37d3d2098a2a6058fc0dc1532141bfebd7b08f4207b392b8c5",
+      "jsonFields": [
+        "bigfire",
+        "blueflame",
+        "clips",
+        "clock",
+        "frames",
+        "halfmech",
+        "sunlion"
+      ]
     },
     {
       "path": "src/championship/contracts/moveShowTurn.js",

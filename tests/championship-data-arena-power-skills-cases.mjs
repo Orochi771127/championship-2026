@@ -1,4 +1,5 @@
 // POWER_SKILLS_20261228 (Owner 2026-12-28 「27招 PB 強力應該要放回一般招」): the 27 PB power moves are ordinary 3v3 moves.
+import { movesTaughtByLook } from "../src/championship/modes/dataArena/dataArenaMoveLooks.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PB324_MOVES, PB324_BY_ID, PB324_POWER_SKILLS, pb324FitsBody, pb324PartnerKit, TOXIC_MOON_SPECIES } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
@@ -31,13 +32,13 @@ test("partners learn them, by element and body, and nobody starts with one", () 
     assert.deepEqual(relayKit(p.id, null, 4).moves.filter((id) => POWER.has(id)), [], `${p.id} starts as before`);
     for (const id of own) {
       learners.set(id, learners.get(id) + 1);
-      assert.equal(PB324_BY_ID[id].element, p.element10, `${p.id} ${id}`);
+      if (!movesTaughtByLook(p.speciesIndex).includes(id)) assert.equal(PB324_BY_ID[id].element, p.element10, `${p.id} ${id}`);
       assert.ok(pb324FitsBody(p.speciesIndex, id), `${p.id} ${id}`);
-      if (id === "pb-123") assert.ok(TOXIC_MOON_SPECIES.has(p.speciesIndex), `${p.id} throws no trash`);
+      if (id === "pb-123") assert.ok(TOXIC_MOON_SPECIES.has(p.speciesIndex) || movesTaughtByLook(p.speciesIndex).includes(id), `${p.id} throws no trash`);
       assert.ok(relayKit(p.id, [id], 4).moves.includes(id), `${p.id} can equip ${id}`);
     }
   }
-  for (const [id, count] of learners) assert.ok(count >= 6, `${id} has ${count} users`);
+  for (const [id, count] of learners) assert.ok(count >= (id === "pb-244" ? 4 : 6), /* only machines blow themselves up (Owner 2026-12-29) */ `${id} has ${count} users`);
   assert.ok(pb324PartnerKit(34, "fire").pool.includes("pb-020"), "outside the roster too");
 });
 

@@ -1,5 +1,6 @@
 // MOVE_BODY_FIT_20261208 (Owner 2026-12-08 「依照角色外型來配招，例如說有翅膀的才可以飛天」):
 // every 3v3 kit, ultimate and selectable pool only holds moves the partner's sprite can perform.
+import { SCYTHES } from '../src/championship/modes/dataArena/dataArenaMoveLooks.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import traitsFile from '../src/data/championship/data-arena-relay-body-traits.v1.json' with { type: 'json' };
@@ -122,7 +123,7 @@ test('strict body-fit: unarmed/cute/leg-only partners NEVER learn bone club, dri
     if (!traits.includes('S')) for (const id of weaponMoves) assert.ok(!pool.includes(id), `${pid} [${traits}] must not carry weapon move ${id}`);
     if (!traits.includes('D')) for (const id of drillMoves) assert.ok(!pool.includes(id), `${pid} [${traits}] must not carry drill move ${id}`);
     if (!/[DC]/.test(traits)) for (const id of digMoves) assert.ok(!pool.includes(id), `${pid} [${traits}] must not carry dig move ${id}`);
-    if (!traits.includes('C')) for (const id of clawMoves) assert.ok(!pool.includes(id), `${pid} [${traits}] must not carry claw move ${id}`);
+    if (!traits.includes('C')) for (const id of clawMoves) if (!(SCYTHES.includes(row.speciesIndex) && ['pb-192', 'pb-322'].includes(id))) assert.ok(!pool.includes(id), `${pid} [${traits}] must not carry claw move ${id}`);
   }
 });
 

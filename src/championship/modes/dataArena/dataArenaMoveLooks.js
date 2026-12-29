@@ -63,7 +63,7 @@ export const MOVE_LOOKS = Object.freeze({
   'pb-159': row({ native: true, only: [...SWORDS, ...SCYTHES, 223], never: [201] }), // 葉刃穿斬
   'pb-025': row({ only: [143, 145, 147, 151, 156, 187, 201, 211], teach: [143, 156, 201] }), // 骨棒連打
   'pb-321': row({ only: [143, 145, 147, 156, 187, 201], teach: [143, 187, 201], wear: [201] }), // 巨木重錘: 發條皮偶 with its own royal hammer
-  // 作祟潛襲: the coffin (Owner 2026-12-29 of the scythe bearers: 「抓進棺材打來打去…那一種也可以」)
+  // 作祟潛襲: the coffin (Owner 2026-12-29: for the scythe bearers too)
   'pb-133': row({ never: [65, 115, 126, 131], teach: [146, 148, 149, 159, 176, 183, 202] }),
   'pb-124': row({ teach: [...SWORDS, ...SCYTHES] }), // 陀螺衝撞: they turn with the weapon held out
   // Fists and feet that suit the build
@@ -96,9 +96,9 @@ export const MOVE_LOOKS = Object.freeze({
 // MARTIAL_ARTISTS_20261229 (Owner 2026-12-29: 「功夫狼跟銀狼爵還有功夫熊還有番長獅…都要多一些看起來像格鬥技，有位移，有出拳或踢人」):
 // they start with one shot and three moves of fists and feet that carry them through the fight, and learn more to choose from.
 export const FIGHTING_SETS = Object.freeze({
-  38: row({ start: ['pb-304', 'pb-170', 'pb-257', 'pb-037'], learn: ['pb-032', 'pb-056', 'pb-076', 'pb-109', 'pb-178', 'pb-298'] }), // 拳擊狼: fists only
-  62: row({ start: ['pb-114', 'pb-301', 'pb-178', 'pb-324'], learn: ['pb-037', 'pb-057', 'pb-135', 'pb-257'] }), // 小仙狐
-  126: row({ start: ['pb-092', 'pb-135', 'pb-057', 'pb-156'], learn: ['pb-037', 'pb-167', 'pb-301', 'pb-294'] }), // 月宮兔: kicks
+  38: row({ start: ['pb-304', 'pb-170', 'pb-002', 'pb-257'], learn: ['pb-037', 'pb-032', 'pb-056', 'pb-076', 'pb-109', 'pb-178', 'pb-298'] }), // 拳擊狼: fists, and a spinning leap of its own element
+  62: row({ start: ['pb-114', 'pb-324', 'pb-301', 'pb-178'], learn: ['pb-037', 'pb-057', 'pb-135', 'pb-257'] }), // 小仙狐
+  126: row({ start: ['pb-092', 'pb-156', 'pb-135', 'pb-057'], learn: ['pb-037', 'pb-167', 'pb-301', 'pb-294'] }), // 月宮兔: kicks
   156: row({ start: ['pb-083', 'pb-037', 'pb-074', 'pb-111'], learn: ['pb-134', 'pb-167', 'pb-220', 'pb-243', 'pb-257'] }), // 功夫熊: palms and throws
   178: row({ start: ['pb-013', 'pb-037', 'pb-257', 'pb-135'], learn: ['pb-057', 'pb-111', 'pb-154', 'pb-167', 'pb-170', 'pb-243', 'pb-301'] }), // 功夫狼
   199: row({ start: ['pb-300', 'pb-203', 'pb-301', 'pb-298'], learn: ['pb-037', 'pb-057', 'pb-076', 'pb-109', 'pb-135', 'pb-243', 'pb-257', 'pb-283'] }), // 好獅雷 (番長獅)

@@ -111,7 +111,7 @@ const WET = [team("037", "042", "047"), Object.keys(WATER_STREAM)];
 const DUELS = [
   ["the sun and water", (e) => e.kind === "DUEL_END" && e.sun, WET, [team("044", "049", "054"), [SUN]]],
   ["ice and water", (e) => e.kind === "FREEZE", WET, [team("040", "073", "082"), ["pb-143", "pb-113", "pb-146"]]],
-  ["steel and lightning", (e) => e.kind === "CHARGED", [team("078", "138", "143"), STEEL], [team("036", "070", "080"), Object.keys(BOLTS)]]
+  ["steel and lightning", (e) => e.kind === "CHARGED", [team("052", "084", "088"), STEEL], [team("036", "070", "080"), Object.keys(BOLTS)]]
 ];
 for (const [name, is, mine, theirs] of DUELS) test(`two devices see ${name} alike and end the match alike`, async () => {
   let both = 0, alone = 0;
