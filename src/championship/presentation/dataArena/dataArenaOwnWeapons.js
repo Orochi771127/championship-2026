@@ -137,6 +137,7 @@ export function createScytheShow(live) {
     const draw = (g, x, y, turn, size, alpha) => g.part?.(OWN_WEAPON_PACK, own.clip, 0, x, y, { rotation: turn, scale: size, alpha });
     return {
       cast({ follow, angle = 0, windup = 0.45 }) {
+        flight = null; waiting = []; // back in the hand, also when the last flight's picture was cut short
         live(windup, (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const dir = Math.cos(angle) >= -0.01 ? 1 : -1, { x, y } = waistOf(at), turn = angle + dir * (RAISED - 0.7 * t * t);

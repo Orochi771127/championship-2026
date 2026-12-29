@@ -109,6 +109,17 @@ test("凝視光束 opens an eye over the caster and the eye fires a beam that re
   assert.ok(beam.some((part) => part.clip.startsWith("muzzle-") && part.y < 170), "it starts at the eye");
 });
 
+test("a flyer's ice ray slants down to a foe on the ground, and passes one that stepped aside", () => {
+  const far = (at) => { // how far the ray's last tile starts from the flyer, and how high it is there
+    const { effects, drawn, play } = stage(), flyer = () => ({ x: 200, y: 150, footY: 236 });
+    effects["pb-113"].script.release({ x: 200, y: 150, follow: flyer, foe: () => at, angle: 0 }); play(0.4);
+    const ray = drawn.filter((part) => part.name === "rime-fangs" && part.clip.startsWith("ray-")).slice(-12), last = ray.reduce((a, b) => (b.x > a.x ? b : a));
+    return last;
+  };
+  for (const [name, at] of [["the partner", { x: 420, y: 206, footY: 236 }], ["the ice in its way", { x: 420, y: 206, footY: 238 }]]) { const end = far(at); assert.ok(end.x < 420 && end.x > 330 && end.y > 175, `${name}: ${end.x}, ${end.y}`); }
+  const aside = far({ x: 420, y: 296, footY: 326 }); assert.ok(aside.x > 480 && Math.abs(aside.y - 150) < 2, "a foe 90 px aside is not followed");
+});
+
 test("the drops of 吸血蟲落 leave the struck foe and reach the caster", () => {
   const { effects, drawn, play } = stage();
   effects["pb-161"].script.hit({ x: 360, y: 200, groundY: 236, angle: 0, follow: foe, caster, hitIndex: 0 });

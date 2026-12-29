@@ -68,6 +68,39 @@ test("a dash that cannot be made does not call it back", () => {
   assert.ok(P.weaponOut && P.burstShots);
 });
 
+test("it answers from the first throw of a match, before anything has set a stagger", () => {
+  for (const id of ["species-149", "species-159", "species-183"]) {
+    const { sim, P } = duel(id);
+    delete P.hitstun;
+    until(sim, () => P.weaponOut);
+    sim.step({ dash: true, moveX: -1 });
+    assert.equal(P.state, "DASH", id); assert.equal(P.weaponOut, null);
+  }
+});
+
+test("a staggered bearer dashes out of it, and a dash goes before a guard", () => {
+  const { sim, P } = duel("species-183");
+  until(sim, () => P.weaponOut);
+  P.hitstun = 0.5;
+  sim.step({ dash: true, moveX: -1 });
+  assert.equal(P.state, "DASH"); assert.equal(P.weaponOut, null);
+  const both = duel("species-183");
+  until(both.sim, () => both.P.weaponOut);
+  both.sim.step({ guard: true });
+  assert.ok(both.P.weaponOut, "a guard alone waits");
+  both.sim.step({ dash: true, guard: true, moveX: -1 });
+  assert.equal(both.P.state, "DASH", "the scythe only turns round for a dash that is made");
+});
+
+test("a partner knocked out in the middle of a throw leaves none of its shots to the next one", () => {
+  const { sim, st, P } = duel("species-183");
+  until(sim, () => P.burstShots);
+  P.hp = 0;
+  for (let i = 0; i < 400 && !(st.relay.active !== 0 && P.hp > 0); i++) { sim.step({}); if (st.relay.active !== 0) break; }
+  assert.notEqual(st.relay.active, 0, "another one is in");
+  assert.equal(P.burstShots ?? null, null); assert.equal(P.weaponOut ?? null, null);
+});
+
 test("every own weapon has its drawing, and its moves load it", () => {
   const pack = JSON.parse(readFileSync(new URL(`../assets/production/data-arena/pb-pixel-parts/${OWN_WEAPON_PACK}.json`, import.meta.url)));
   const clips = Object.keys(pack.clips ?? pack.parts ?? {});

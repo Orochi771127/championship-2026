@@ -48,7 +48,7 @@ const showPaces = new Map();
 export function relayShowPace(moveId, hits = null) {
   if (!showPaces.has(moveId)) {
     const { gap, combo, show, blow, field } = RELAY_SHOW_PACE, row = relayMove(moveId), at = (value, least) => Math.min(1, Math.max(least, value));
-    const gaps = (hits ?? row?.comboHits ?? []).slice(1).map(hit => hit.dt ?? 0);
+    const gaps = (hits ?? row?.comboHits ?? []).slice(1).map(hit => hit.shown ?? hit.dt ?? 0);
     showPaces.set(moveId, gaps.length ? at(gaps.reduce((sum, dt) => sum + dt, 0) / gaps.length / gap, combo)
       : at(pbMovePlayOut(moveId) / show, row?.type === 'LUNGE' ? blow : field));
   }

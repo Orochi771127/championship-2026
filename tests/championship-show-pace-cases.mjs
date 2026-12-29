@@ -142,6 +142,14 @@ test("a gatekeeper's fight keeps the beats and the chain routes it was tuned wit
   };
   assert.equal(beat({}), 0.11);
   assert.ok(beat({ relayMechanic: campaignMechanic(1, 6), relayRivals: campaignRivals(1, 6) }) < 0.09);
+  const blows = (options) => {
+    const { sim, P, R } = duel(["pb-193"], 120, options);
+    sim.step(aim(R, 0));
+    for (let i = 0; i < 200 && !P.lunge; i++) sim.step({});
+    return P.lunge?.comboHits.slice(1).map((hit) => hit.dt);
+  };
+  assert.deepEqual(blows({}), [0.3, 0.27, 0.28, 0.31]);
+  assert.deepEqual(blows({ relayMechanic: campaignMechanic(1, 6), relayRivals: campaignRivals(1, 6) }), [0.42, 0.37, 0.4, 0.38]);
 });
 
 test("two clocks compare themselves without the line's delay, and a burst is not lost on a step the fight skips", async () => {
@@ -169,4 +177,19 @@ test("two clocks compare themselves without the line's delay, and a burst is not
   for (let i = 0; i < 6; i++) sim.step({});
   assert.equal(R.burst.phase, "BURST");
   assert.equal(sim.drainEvents().filter((event) => event.type === "BURST").length, 1);
+});
+
+test("a move is held as one's own for as long as it is shown, so an opener can still be followed up", () => {
+  for (const [id, gap] of [["pb-101", 110], ["pb-131", 110], ["pb-243", 70], ["pb-260", 70]]) {
+    const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "relay-species-121", relayReserveId: "relay-species-120", relayThirdId: "relay-species-119", controlMode: "MANUAL", seed: 6, relayRules: "pb", relayRivalDraft: false });
+    for (let i = 0; i < 200; i++) sim.step({});
+    const st = sim.getState(), P = st.player, Q = st.rivals[0]; st.reviewPuppetRivals = true;
+    Object.assign(P, { x: 520, y: 480, state: "NORMAL" }); Object.assign(Q, { x: 520 + gap, y: 480 });
+    for (const b of [P, Q]) Object.assign(b, { vx: 0, vy: 0, kbx: 0, kby: 0, cast: null, lunge: null, recovery: 0, playOut: 0, followThrough: 0, cooldowns: {}, energy: 100, invulnerable: 0, hitstun: 0, guardTimer: 0, hp: 9000, maxHp: 9000 });
+    P.kit = { ...P.kit, moves: [id, "pb-015", "pb-008", "pb-013"] };
+    sim.step({ cast: 0, aimX: Q.x, aimY: Q.y });
+    let opened = false, lost = 0;
+    for (let i = 0; i < 300; i++) { sim.step({ aimX: Q.x, aimY: Q.y }); if (P.chain) opened = true; if (opened && !P.chain && (P.playOut > 0 || P.recovery > 0)) lost++; if (opened && !(P.playOut > 0) && !(P.recovery > 0)) break; }
+    assert.ok(opened, `${id} opens`); assert.equal(lost, 0, `${id}: its chain outlives its show`); assert.ok(P.chain, `${id}: there is still time to link`);
+  }
 });

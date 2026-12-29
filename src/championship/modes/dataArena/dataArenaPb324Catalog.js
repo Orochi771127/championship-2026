@@ -468,9 +468,10 @@ export const PB_MOVE_TUNING = Object.freeze({
     beamTick:0.72, beamHits:1, beamKnock:0, fixedHp:40 }),
   'pb-068': Object.freeze({ type:'LUNGE', windup:0.43, distance:470, speed:890, width:56,
     singleDash:true, pinTarget:true, standOff:0.8, lungeKnock:0, flinchChance:0.20 }),
+  // `shown`: the beat in 3v3; a gatekeeper's fight keeps `dt`.
   'pb-193': Object.freeze({ type:'LUNGE', windup:0.58, distance:470, speed:580, width:57, standOff:0.76,
-    pinTarget:true, comboHits:Object.freeze([{share:0.22,knock:0},{dt:0.3,share:0.18,knock:0},
-      {dt:0.27,share:0.18,knock:0},{dt:0.28,share:0.18,knock:0},{dt:0.31,share:0.24,knock:575}]) }),
+    pinTarget:true, comboHits:Object.freeze([{share:0.22,knock:0},{dt:0.42,shown:0.3,share:0.18,knock:0},
+      {dt:0.37,shown:0.27,share:0.18,knock:0},{dt:0.4,shown:0.28,share:0.18,knock:0},{dt:0.38,shown:0.31,share:0.24,knock:575}]) }),
   'pb-046': Object.freeze({type:'ZONE', windup:0.34, recovery:0.48, range:390, radius:82, telekinesisSlam:true, crushGripPower:120}),
   'pb-249': Object.freeze({type:'BOLT', windup:0.44, recovery:0.36, range:600, speed:620, radius:14, damage:1, pierce:0, noHoming:true, onHit:null, effect:'NONE', knockback:0, absoluteCold:true}),
   'pb-276': Object.freeze({type:'BOLT', windup:0.50, recovery:0.45, range:630, speed:1650, beamSeconds:0.78, beamTick:0.78, beamHits:1, beamKnock:440}),

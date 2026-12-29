@@ -1321,7 +1321,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const cos = Math.cos(laser.angle);
     if (Math.abs(cos) > 0.15) player.facing = cos >= 0 ? 1 : -1;
 
-    if (input.dash && player.weaponOut && player.state === "NORMAL" && player.dashCharges > 0 && player.hitstun <= 0 && player.root <= 0 && !((player.sleep ?? 0) > 0) && !held(player)) recallWeapon(player);
+    // A dash, also one pressed a moment ago, calls a thrown weapon back; it goes before a guard, so the weapon only turns
+    // round for a dash that is really made (the other device hears of the dash alone).
+    const callsBack = Boolean(player.weaponOut) && player.state === "NORMAL" && player.dashCharges > 0 && (player.guardTimer ?? 0) <= 0
+      && (input.dash || (player.dashBuffer && state.time - player.dashBuffer.at <= DATA_ARENA_ENERGY.inputBuffer))
+      && !(player.root > 0) && !((player.sleep ?? 0) > 0) && !held(player) && (!((player.hitstun ?? 0) > 0) || canBreakOut(player));
+    if (callsBack) recallWeapon(player);
     // Capture fighting-game Guard & Dash input buffers across NORMAL/lunge/DASH/hitstun
     // so pressing Guard or Dash in the last 180 ms of a commitment fires cleanly on Frame 1.
     const lockedNow = moveLocked(player);
@@ -1349,7 +1354,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (player.hitstun > 0) player.vx = player.vy = 0; // staggered: no walking drift; knockback is separate
         moveBody(player, player.vx * DT, player.vy * DT, movementKind(player));
         if (input.ride) { if (tryMount()) break; }
-        if (input.guard || (player.guardBuffer && !lockedNow && ((player.hitstun ?? 0) <= 0 || canBreakOut(player)))) {
+        if (!callsBack && (input.guard || (player.guardBuffer && !lockedNow && ((player.hitstun ?? 0) <= 0 || canBreakOut(player))))) {
           if (tryStartGuard(player)) player.guardBuffer = null;
         }
         if (input.tactical && relayMode) {
@@ -3154,7 +3159,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const lungeSpeed = brawlerLungeSpeed(move, { relayMode });
         const heavyFallbackKnock = (relayMode && move.brawlerRole === "HEAVY_ZONE" && !move.pinTarget && (move.damage ?? 0) >= 28) ? 240 : undefined;
         caster.lunge = { actionId, moveId, arenaElement, attackElement, isBasic, guardBreak: v2GuardBreak, rebound: v2Rebound, secondDash: v2SecondDash,
-          knock: move.lungeKnock ?? (move.stagedTuning ? 400 : heavyFallbackKnock), pinTarget: move.pinTarget, contactGain: move.contactGain, sideKnock: move.sideKnock, knockAngle: move.knockAngle, move, reboundSpeed: move.reboundSpeed, passThrough: Boolean(move.passThrough), comboHits: move.comboHits ?? null,
+          knock: move.lungeKnock ?? (move.stagedTuning ? 400 : heavyFallbackKnock), pinTarget: move.pinTarget, contactGain: move.contactGain, sideKnock: move.sideKnock, knockAngle: move.knockAngle, move, reboundSpeed: move.reboundSpeed, passThrough: Boolean(move.passThrough), comboHits: pbRules && !bossFight && move.comboHits?.some(hit => hit.shown) ? move.comboHits.map(hit => hit.shown ? { ...hit, dt: hit.shown } : hit) : move.comboHits ?? null,
           standOff: move.standOff ?? (move.stagedTuning ? 2.05 : undefined), strikeDelay: move.strikeDelay ?? 0, dirX: Math.cos(angle), dirY: Math.sin(angle), left: move.distance, total: move.distance, speed: lungeSpeed, width: move.width,
           damage: move.damage * damageScale, hits: new Set() };
         if (move.returnFlight) caster.lunge.home = {x:caster.x, y:caster.y, angle};
@@ -4679,7 +4684,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           }
         }
       }
-      if (!caster.cast && !caster.lunge && caster.recovery <= 0) caster.action = null;
+      if (!caster.cast && !caster.lunge && caster.recovery <= 0 && !inShow(caster)) caster.action = null; // in 3v3 it lasts as long as it is shown: its chain waits for that
       if (caster.hp <= 0) { caster.cast = caster.lunge = caster.action = null; removeTelegraph(`cast:${caster.id}`); return; }
     }
     for (const id in caster.cooldowns) if (caster.cooldowns[id] > 0) caster.cooldowns[id] = Math.max(0, caster.cooldowns[id] - DT);
@@ -7182,7 +7187,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     for (const [key, levels] of Object.entries(picks)) upgrades[key] = Math.min(dataArenaUpgrade(key).max, (upgrades[key] ?? 0) + levels);
     for (const key of relayFields) player[key] = entry[key];
     Object.assign(player, { partnerId: partner.id, speciesId: partner.speciesId, canSwim: partner.canSwim === true, kit: kitFor(partner.id),
-      state: 'NORMAL', stateTime: 0, cast: null, chargeBrokenAt: -Infinity, lunge: null, action: null, recovery: 0, followThrough: 0, playOut: 0, weaponOut: null, dashBuffer: null, barrier: 0, contactShield: null, metalBrace: null, hitFlash: 0,
+      state: 'NORMAL', stateTime: 0, cast: null, chargeBrokenAt: -Infinity, lunge: null, action: null, recovery: 0, followThrough: 0, playOut: 0, burstShots: null, weaponOut: null, dashBuffer: null, barrier: 0, contactShield: null, metalBrace: null, hitFlash: 0,
       guardTimer: 0, guardCooldown: 0, guardBlocked: false, barrierStreak: 0,
       encoreLock: null, lastEncoreMove: null,
       tauntTurns: 0, tauntFlashUntil: 0, silencedUntil: 0, slashLink: null, specialAttackStage: 0, lastStruckAt: -Infinity, specialDefenseStage: 0, gearAura: false, soundShiverUntil: 0, magnetRiseUntil: 0, atkStage: 0, defStage: 0, spdStage: 0, buffsUsed: 0, healsUsed: entry.healsUsed ?? 0,
@@ -7419,7 +7424,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         emit({ type: "ABILITY_PROC", side: "rival", abilityId: "NATURAL_CURE", x: rival.x, y: rival.y });
       }
     }
-    rival.active = false; rival.cast = rival.lunge = rival.action = null; removeTelegraph(`cast:${rival.id}`);
+    rival.active = false; rival.cast = rival.lunge = rival.action = rival.burstShots = null; removeTelegraph(`cast:${rival.id}`);
     if (pbRules) { if (rival.beam) endBeam(rival.beam, "SWITCH"); rival.chain = null; rival.air = null; rival.airZ = 0; }
     const incoming = relay.rivals[benchIdx];
     if (pbRules) { benchBurst(rival, rival.burst, 'rival'); fieldBurst(incoming, incoming.burst); }

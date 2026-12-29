@@ -61,7 +61,7 @@ export const readableSlow = id => READABLE_MOVES[id]?.slow ?? 1;
 
 /** `table`: the 3v3 table with its shows, or another table of the same rows (the normal battle's: battleFx/autoMoveShowRows.js). */
 export function createReadableEffects(live, table = READABLE_MOVES, calm = false) {
-  const body = (point, foot = null) => point && { x: point.waistX ?? point.x, y: point.waistY ?? point.y, foot: foot ?? point.footY ?? point.y + 34 };
+  const body = (point, foot = null) => point && { x: point.waistX ?? point.x, y: point.waistY ?? point.y, foot: foot ?? point.footY ?? point.y + 34, floor: point.footY };
   const put = (g, sheet, clip, t, x, y, o) => {
     g.part?.(sheet, clip, clamp(t, 0, .999), x, y, o);
     if (GREY.has(sheet)) g.part?.(sheet, clip + "-shine", clamp(t, 0, .999), x, y, { ...o, tint: 0xffffff });
@@ -77,12 +77,13 @@ export function createReadableEffects(live, table = READABLE_MOVES, calm = false
     if (STEPS[name]) return [name, (STEPS[name][Math.floor(clamp(age / life, 0, .999) * 10)] + .5) / 10];
     return [name, (ONCE.has(name) || o.once) && !o.loop ? age / life : (age / (o.loop ?? .55) + i * .37) % 1];
   };
-  // Where a straight shot ends: at the foe when the aim crosses it, otherwise at its range.
+  // Where a straight shot ends: at the foe when the aim crosses it, otherwise at its range. It crosses
+  // as drawn or on the floor: a flyer's ray slants down to a foe on the ground instead of passing over it.
   const reach = (from, foe, angle, range) => {
     const c = Math.cos(angle), s = Math.sin(angle);
     if (foe) {
-      const dx = foe.x - from.x, dy = foe.y - from.y, along = dx * c + dy * s;
-      if (along > 0 && along < range + 40 && Math.abs(dx * s - dy * c) < 40) return { ...foe, met: true };
+      const dx = foe.x - from.x, dy = foe.y - from.y, level = from.floor == null || foe.floor == null ? dy : foe.floor - from.floor, along = dx * c + dy * s, off = (y) => Math.abs(dx * s - y * c);
+      if (along > 0 && along < range + 40 && Math.min(off(dy), off(level)) < 40) return { ...foe, met: true };
     }
     return { x: from.x + c * range, y: from.y + s * range, met: false };
   };
