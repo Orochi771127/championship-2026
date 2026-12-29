@@ -10,6 +10,8 @@ import { NO_INK, STREAM_CLOCK, burnTint, createReactionShow, meetClock } from ".
 import { fightSoundOf } from "../src/championship/presentation/dataArena/dataArenaFightSounds.js";
 import { arenaDuel, sameEnd } from "./lib/arenaDuel.mjs";
 import { meet } from "./lib/arenaMeeting.mjs";
+import { createCardScripts } from "../src/championship/presentation/dataArena/dataArenaMoveActKit.js";
+import { SHOT_CARDS } from "../src/championship/presentation/dataArena/dataArenaMoveActsShots.js";
 import { createMoveActEffects } from "../src/championship/presentation/dataArena/dataArenaMoveActs.js";
 import { moveShow } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
 
@@ -236,5 +238,39 @@ test("every storm of leaves is drawn, also after one whose caster had no name ye
     const before = heroes.length;
     storm.release({ follow: at(null), foe, angle: 0 });
     assert.equal(heroes.length - before, 1, `storm ${i + 1}`);
+  }
+});
+
+test("the picture of the stream that wins lasts as long as the stream", () => {
+  for (const met of [0.05, 0.3, 0.6]) for (const push of [20, 47, 80]) {
+    const beam = { t: 0, duration: 1.1 }, h = { age: 0, life: beam.duration + 0.05 }, look = { hold: beam.duration - 0.1, at: () => beam.t }; let f = 0;
+    for (; beam.t < beam.duration; f++) {
+      const held = f >= met * 60 && f < met * 60 + push; if (!held) beam.t += 1 / 60;
+      h.age += 1 / 60; meetClock(h, held ? "held" : null, look); assert.ok(h.age < h.life, `met ${met}, push ${push}: gone at step ${f}`);
+    }
+    assert.ok(h.life - h.age < 0.1, "and no longer");
+  }
+});
+
+test("a fireball that pushes against water is there until the push is over, and ends as it always does", () => {
+  const play = (name, push, from = 6) => {
+    const heroes = [], drawn = []; let now = null, beam = 0; const last = 0.68, ink = new Proxy({}, { get: () => (drawn.push("ink"), () => NO_INK) }), g = { part: (pack, clip) => drawn.push(`${pack}/${clip}`), top: ink, under: ink };
+    const live = (life, draw) => { heroes.push({ age: 0, life, draw }); return true; }, me = { x: 300, y: 300, footY: 334, casterId: "a", actionId: 1 };
+    const script = createCardScripts({ live, moveShow: () => (play.show ??= { name, side: 1 }), cards: { "pb-067": SHOT_CARDS["pb-067"] } })["pb-067"]; play.show = { name, side: 1 };
+    const alive = () => beam < last, event = { follow: () => me, foe: () => ({ x: 520, y: 300, footY: 334 }), angle: 0, windup: 0.2 };
+    const frames = []; script.cast(event); let started = -1;
+    for (let f = 0; f < 200; f++) {
+      if (f === 12) { script.release(event); script.beam({ followStart: () => ({ x: 320, y: 300 }), followEnd: () => (alive() ? { x: 500, y: 300 } : null), durationSec: last, meet: { now: () => now, hold: 0.58, at: () => beam } }); started = f; }
+      const k = f - 12; now = started >= 0 && k >= from && k < from + push ? "held" : null; if (started >= 0 && now == null) beam += 1 / 60;
+      drawn.length = 0; for (const h of heroes) { h.age += 1 / 60; h.draw(h, h.age / h.life, 1 / 60, g); }
+      if (started >= 0 && alive()) frames.push({ held: now === "held", parts: drawn.length, ends: drawn.filter((d) => /flare-burst|funnel-front/.test(d)).length });
+    }
+    return frames;
+  };
+  for (const name of ["ragegrind", "ragetwist", "rageslam"]) for (const from of [4, 14, 26]) {
+    const free = play(name, 0).filter((f) => !f.parts).length, met = play(name, 50, from);
+    assert.equal(met.filter((f) => f.held).length, 50); assert.ok(met.every((f) => !f.held || f.parts > 0), `${name} from ${from}: nothing to see in the push`);
+    assert.ok(met.filter((f) => !f.parts).length <= free, `${name} from ${from}: gone after the push`);
+    if (from < 14 && name !== "ragetwist") assert.ok(met.every((f) => !f.held || !f.ends) && met.some((f) => !f.held && f.ends), `${name} bursts when the push is over`);
   }
 });

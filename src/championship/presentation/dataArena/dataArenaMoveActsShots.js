@@ -104,6 +104,7 @@ export const SHOT_CARDS = Object.freeze({
   "pb-067": card("shot", { stay: 0.85 }, {
     // Grinds on at the foe before it bursts.
     ragegrind: {
+      grip: { hold: 0.42, loop: 1 / 6, marks: { end: false } },
       body(it, b) { if (b.u < 0) { squash(it, 0.16 * b.k); step(it, b, Math.sin(b.u * 60) * 2 * b.k); } else if (b.u < 0.6) step(it, b, 7 + Math.sin(b.u * 70) * 1.4); },
       hold(v) { ball(v, "forge/cinder-orb", v.by(v.me, 26, 0, v.H * 0.5), 0.4 + 1.3 * ease(v.k), 14); gather(v, "forge/ember", { n: 5, r: 84, up: v.H * 0.4, along: 26, scale: 0.6 }); },
       beam(v, { from, to }) { const q = clamp(v.age / 0.16), turn = Math.atan2(to.y - from.y, to.x - from.x), held = v.age > 0.16; if (v.age < 0.5) { const at = { x: mix(from.x, to.x, q) + (held ? Math.sin(v.age * 80) * 2 : 0), y: mix(from.y, to.y, q) - 4, turn }; head(v, "forge/flame-wake", v.age * 6, { ...at, x: at.x - Math.cos(turn) * 34, y: at.y - Math.sin(turn) * 34 }, held ? 1.3 : 2.1); ball(v, "forge/cinder-orb", at, 1.8 + (held ? (v.age - 0.16) * 1.6 : 0), 22); if (held && v.every(0.05)) v.pop("shared-ink/spark", { x: at.x + (scatter(v.marks.n) - 0.5) * 50, y: at.y - 10 }, 0.24, 2.4, { tint: 0xffd98a, drift: 26 }); } else if (v.once("end")) { v.pop("forge/flare-burst", to, 0.5, 2.5); v.floorMark("shared-ink/scorch", foot(to), 0.8, 2.6); v.burst("forge/ember", foot(to), { n: 7, r1: 104, up: 54, spin: 0, scale: 0.7 }); } },
@@ -111,6 +112,7 @@ export const SHOT_CARDS = Object.freeze({
     },
     // Two flames chase each other round the way and wring the foe.
     ragetwist: {
+      grip: { hold: 0.42, loop: Math.PI / 16, marks: { nobody: true } },
       frames: [RR, TH],
       body(it, b) { if (b.u >= 0 && b.u < 0.5) it.heading += 0.3 * Math.sin(b.u * 26); },
       hold(v) { for (const w of [0, Math.PI]) { const a = v.age * 9 + w; v.p("forge/sacred-plume", (v.age * 3 + w) % 1, v.by(v.me, Math.cos(a) * 34, Math.sin(a) * 34, 16), { scale: 0.4 + 0.7 * v.k }); } },
@@ -119,6 +121,7 @@ export const SHOT_CARDS = Object.freeze({
     },
     // Held overhead with both arms, then slammed down on the foe.
     rageslam: {
+      grip: { hold: 0.148, loop: 0.012, marks: { down: false } },
       frames: [RR, [0, "melee", [0.46, 0.55]]],
       body(it, b) { if (b.u < 0) step(it, b, -6 * b.k, 0, b.tall * 0.1 * b.k); else step(it, b, 10 * Math.exp(-b.u * 5), 0, b.tall * 0.4 * Math.sin(Math.PI * clamp(b.u / 0.2))); },
       hold(v) { ball(v, "forge/lava-bomb", v.by(v.me, 0, 0, v.H * 1.15 + 18 * v.k), 0.5 + 2 * ease(v.k), 5); if (v.every(0.06)) v.pop("forge/ember", v.by(v.me, 0, 0, v.H * 1.3), 0.3, 0.6, { drift: 22 }); },

@@ -1672,7 +1672,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       stats.releases++;
     },
 
-    beamStream({ followStart, followEnd, moveId = "sunSpear", width = 22, durationSec = 0.68 }) {
+    beamStream({ followStart, followEnd, moveId = "sunSpear", width = 22, durationSec = 0.68, meet = null }) {
       if (reducedMotion || !beamConduitGfx || typeof followStart !== "function" || typeof followEnd !== "function") return false;
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
@@ -1693,7 +1693,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       }
       beamDress[moveId]?.beam({ followStart, followEnd, durationSec });
       const custom = scriptFor(moveId)?.beam;
-      if (custom) return custom({ followStart, followEnd, durationSec });
+      if (custom) return custom({ followStart, followEnd, durationSec, meet });
       const s0 = followStart();
       const e0 = followEnd();
       if (!s0 || !e0) return false;

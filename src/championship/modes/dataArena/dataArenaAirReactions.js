@@ -64,6 +64,7 @@ export function createAirReactions({ state, dt, emit, sideOf, waiting, crosses, 
     && (shot.isBasic ? shot.radius <= MIND.radius && shot.arenaElement !== 'storm' : shot.moveId in CATCHABLE && crosses(shot));
   const lookOf = (shot) => (shot.isBasic ? { fire: 'FIRE', water: 'DROP', frost: 'ICE', nature: 'SEED', earth: 'STONE' }[shot.arenaElement] ?? 'ORB' : CATCHABLE[shot.moveId]);
   function seize(shot, caster, actionId, told = false) {
+    if (net && shot.isBasic) return; // a plain shot has no name the other device knows it by: there it would fly on and hit
     const group = held.get(actionId) ?? { caster, who: caster.partnerId, shots: [] };
     if (group.shots.length >= MIND.most) return;
     if (net && !told && !shot.isBasic) say('C', shot.actionId, actionId, shot.burstIndex ?? 0);

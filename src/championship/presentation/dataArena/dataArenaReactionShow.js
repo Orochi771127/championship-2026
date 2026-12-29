@@ -13,10 +13,13 @@ const FIRE = [0xffe08a, 0xff9a3c, 0xff6a2a];
 export const STREAM_CLOCK = Object.freeze({ "pb-138": { hold: 0.74, letGo: 1.1 }, "pb-139": { hold: 0.68, letGo: 0.7 }, "pb-241": { hold: 0.5, letGo: 0.53 }, "pb-309": { hold: 0.58, letGo: 0.6 }, "pb-066": { hold: 0.42, letGo: 0.5 }, "pb-113": { hold: 0.6, letGo: 0.64 } });
 /** Sheets a move needs only when it meets another one: the lightning that runs along a jet of water or down a stone. */
 export const MEETING_PACKS = Object.freeze({ "pb-080": Object.freeze(["kit-bolt"]), "pb-317": Object.freeze(["kit-bolt"]), "pb-055": Object.freeze(["kit-bolt"]), "pb-252": Object.freeze(["kit-bolt"]) });
-/** The clock of one drawing whose move has met another. `now`: "held" while they push, "over" when it lost, "burnt" when it is ash. */
-export function meetClock(h, now, { hold, letGo = null }) {
+/** The clock of one drawing whose move has met another. `now`: "held" while they push, "over" when it lost, "burnt" when it is ash.
+ *  at(): how far the stream itself has come; its time stood still in the push, so the picture of the winner goes on from there. */
+export function meetClock(h, now, { hold, letGo = null, loop = Math.min(0.55, hold * 0.5), at = null }) {
+  if (now !== "held" && h.pushed) { h.pushed = false; h.age = Math.min(h.age, at?.() ?? h.age); }
   if (now === "held") {
-    const loop = Math.min(0.55, hold * 0.5), top = Math.min((h.met ??= Math.max(h.age, hold * 0.3)) + loop, hold);
+    h.pushed = true;
+    const top = Math.min((h.met ??= Math.max(h.age, hold * 0.3)) + loop, hold);
     while (h.age > top) h.age -= loop;
   } else if (now === "over" && letGo !== null && !h.beaten) { h.beaten = true; h.age = Math.max(h.age, letGo); }
   else if (now === "burnt" && !h.mute) { h.mute = true; h.age = Math.max(h.age, h.life - 0.045); }

@@ -3775,7 +3775,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               }
               return storm ? storm(end) : end;
             };
-            beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, meet: { now: () => { const now = metNow(beam.actionId); return alive() || now === 'burnt' ? now : null; }, hold: beam.duration - 0.1 }, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,
+            beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, meet: { now: () => { const now = metNow(beam.actionId); return alive() || now === 'burnt' ? now : null; }, hold: beam.duration - 0.1, at: () => beam.t }, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,
               followStart: () => (alive() ? releaseAt({ casterId: beam.casterId, x: beam.caster.x, y: beam.caster.y, angle: beam.angle, moveId: beam.moveId }) : null),
               followEnd: tip }) !== false;
           }

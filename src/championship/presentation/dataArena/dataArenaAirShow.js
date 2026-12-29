@@ -54,12 +54,13 @@ export function createAirShow(live, { still = false } = {}) {
       const volley = blownLeaves.get(actionId);
       if (volley) return void volley.push(...add);
       blownLeaves.set(actionId, add);
-      live(3, (h, t, dt, g) => {
+      const shown = live(3, (h, t, dt, g) => {
         for (const each of add) { each.at ??= h.age; if (h.age - each.at < each.life) tumble(g, each, h.age - each.at); }
         if (!wet) for (let i = 0; i < (still ? 2 : whole ? 8 : 4); i++) { const q = (h.age - i * 0.06) / 0.42; breath(g, x + dx * 170 * q - dy * (spread(i) - 0.5) * 80, y + dy * 170 * q + dx * (spread(i) - 0.5) * 56, a, q, i, whole ? 1.3 : 1); }
         else for (let i = 0; i < (still ? 2 : 6); i++) { const q = (h.age - i * 0.04) / 0.36; if (q > 0 && q < 1) g.part?.(PACK, "drop", q, x + dx * 100 * q - dy * (spread(i) - 0.5) * 60, y + dy * 100 * q + dx * (spread(i) - 0.5) * 40 - 30 * q + 60 * q * q, { scale: 1.8, tint: WATER }); }
         if (add.every((each) => h.age - each.at >= each.life)) { blownLeaves.delete(actionId); h.age = h.life; }
       });
+      if (shown === false) blownLeaves.delete(actionId); // no room for it now: the next leaf asks again
     },
     /** The breeze goes into the fire: the strokes of air wind in, the flame leaps up and stays large for a moment. `follow()` -> where the flame is now, or null. */
     fanned({ x, y, follow = null, basic = false, ax = 1, ay = 0 }) {
