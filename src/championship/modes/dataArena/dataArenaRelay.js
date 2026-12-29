@@ -5,7 +5,7 @@ import { RELAY_ROSTER, relayPartner } from './dataArenaRelayRoster.js';
 import { speciesElement } from '../../contracts/speciesTaxonomy.js';
 import { RELAY_POOL_MOVE_ELEMENT, relayOwnMove, relayOwnMoveInfo, relayOwnUltimateStandIn, relaySpeciesKit } from './dataArenaRelayKits.js';
 import { RELAY_PALETTE_ELEMENT } from './dataArenaRelayElements.js';
-import { pb324Move, pb324PartnerKit, pb324ToRelayMove } from './dataArenaPb324Catalog.js';
+import { pb324Move, pb324PartnerKit, pb324ToRelayMove, pbMovePlayOut } from './dataArenaPb324Catalog.js';
 import {SPECIAL_SKILL_II_PASSIVES, getPassiveSkillII} from '../../gacha/skillScrolls.js';
 
 import { burstShowFrames } from '../../contracts/burstEvolutionTimeline.js';
@@ -31,13 +31,37 @@ export const RELAY_SWITCH_SHOW = Object.freeze({
   ease: 0.2 // back to full speed over this long
 });
 
+/**
+ * How fast a move is shown. Every move has its own pace, worked out from its own beats (Owner 2026-12-29: the fight reads
+ * well at the readable pace, but 狂怒亂衝 ran round the foe too slowly, 「每一招可能都還是要分開調整」): what would flash by is
+ * slowed until it can be read, what is long enough as it is runs at full speed.
+ *   gather  seconds a volley takes at least to take shape before it leaves; stars, leaves and needles then fly at full speed
+ *   gap     seconds between two blows of a combo at which each one reads; a faster combo is slowed towards it, at most to `combo`
+ *   show    seconds a single blow, a throw, a slam or a burst of an area is seen; a shorter one is slowed towards it, at most
+ *           to `blow` or `field`
+ * The way to the foe is never slowed; beams and specials last long enough as they are. At most `longest` fight seconds a
+ * move; damage, reach and cooldowns are counted in fight time.
+ */
+export const RELAY_SHOW_PACE = Object.freeze({ gather: 0.45, gap: 0.26, combo: 0.64, show: 0.75, blow: 0.72, field: 0.8, longest: 1.6, turn: 0.1 });
+const showPaces = new Map();
+/** The pace of this move while it is shown, 1 = full speed. `hits`: its combo, when it has one. */
+export function relayShowPace(moveId, hits = null) {
+  if (!showPaces.has(moveId)) {
+    const { gap, combo, show, blow, field } = RELAY_SHOW_PACE, row = relayMove(moveId), at = (value, least) => Math.min(1, Math.max(least, value));
+    const gaps = (hits ?? row?.comboHits ?? []).slice(1).map(hit => hit.dt ?? 0);
+    showPaces.set(moveId, gaps.length ? at(gaps.reduce((sum, dt) => sum + dt, 0) / gaps.length / gap, combo)
+      : at(pbMovePlayOut(moveId) / show, row?.type === 'LUNGE' ? blow : field));
+  }
+  return showPaces.get(moveId);
+}
+
 export const DATA_ARENA_RELAY = Object.freeze({
   seconds: 180, teamSize: 3, switchCooldown: 6, knockoutSeconds: 1.1,
   tpMax: 100, tpRegen: 12, tpDelay: 0.8, basicTpGain: 9,
   ultimateTp: 80, ultimateCooldown: 12,
   tagShockwaveRadius: 145, perfectShockwaveRadius: 240, tagShockwaveDamage: 30, tagShieldSeconds: 1.2,
   perfectSwitchTp: 30, perfectSwitchWindow: 0.45,
-  tapMemory: 1.2, // seconds a tapped move waits for the fighter's own last one to end (3v3 only)
+  tapMemory: 1.2, // a tapped move whose cooldown is longer than this (or than the show that is on) is refused at once (3v3 only)
   triLinkDamage: 92, triLinkTpGain: 30, triLinkTimes: Object.freeze([60, 120]),
   playerHpScale: 1.8, rivalHpScale: 0.55
 });

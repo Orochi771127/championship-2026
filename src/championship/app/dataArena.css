@@ -1901,6 +1901,19 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-dock__side:not(:has(*)) { display: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-listhead { flex-wrap: nowrap; justify-content: space-between; min-width: 0; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-listhead > .da-subtitle { flex: none; font-size: calc(18px * var(--text-scale-hud, 1)); }
+/* Whose four moves are shown: the partner itself or the form it bursts into. One track, two halves. */
+.da-form-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 3px solid var(--ink); border-radius: 16px; background: var(--paper-2); }
+.da-form-key { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 48px; padding: 2px 8px 2px 4px; border: 0; border-radius: 10px; background: transparent; color: #5d5647; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation;
+  transition: background-color .16s ease, color .16s ease, transform .12s var(--ease-out, cubic-bezier(.23, 1, .32, 1)); }
+.da-form-key:active { transform: scale(.97); }
+.da-form-key__img { flex: none; width: 40px; height: 40px; }
+.da-form-key__text { display: grid; min-width: 0; line-height: 1.15; }
+.da-form-key__label { font-size: calc(11.5px * var(--text-scale-hud, 1)); font-weight: 800; }
+.da-form-key__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(14px * var(--text-scale-hud, 1)); font-weight: 900; }
+.da-form-key[aria-pressed="true"] { background: #fffdf6; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.da-form-key[data-kind="burst"][aria-pressed="true"] { background: linear-gradient(180deg, #ffd977, #ff9c4a); color: #2a1206; }
+.da-form-key:focus-visible { outline: 3px solid #2f7bff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .da-form-key { transition: background-color .16s ease, color .16s ease; } .da-form-key:active { transform: none; } }
 /* A move that can be changed carries the change mark; the ultimate has none. */
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > button.da-skill:where(:not([hidden]))::after { content: "⇄"; position: absolute; top: 3px; right: 3px; width: calc(15px * var(--text-scale-hud, 1)); height: calc(15px * var(--text-scale-hud, 1)); border-radius: 50%;
   display: grid; place-items: center; background: var(--ink); color: #fffdf6; font-size: calc(11px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1; }

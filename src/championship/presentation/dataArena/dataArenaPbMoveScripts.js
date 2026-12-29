@@ -1,3 +1,4 @@
+import { OWN_WEAPON_PACK, OWN_WEAPON_TEXEL, ownHammerOf } from "./dataArenaOwnWeapons.js";
 import { OWN_SWORD_PACK, OWN_SWORD_TEXEL, ownSwordOf } from "./dataArenaOwnSwords.js";
 import { createForgeFire, stamp } from './dataArenaPbForge.js';
 import { ink, bindTarget } from './dataArenaPbCombatInk.js';
@@ -11366,7 +11367,7 @@ export function createPbMoveScripts(api) {
     // vertical planted log with visible horizontal handle back to caster + soft full-volume white-hot bloom + 16 wide
     // speed-lines + wide mint ground shockwave ring & persistent dark grey spiderweb ground cracks cleanly on g.under!
     woodHammer: {
-      drawMallet(g, pivotX, pivotY, ang, scale, whiteGlow, alpha, addG = null, part) {
+      drawMallet(g, pivotX, pivotY, ang, scale, whiteGlow, alpha, addG = null, part, own = null) {
         if (scale <= 0.04 || alpha <= 0.02) return;
         const c = Math.cos(ang), s2 = Math.sin(ang);
         const nx = -s2, ny = c;
@@ -11378,6 +11379,7 @@ export function createPbMoveScripts(api) {
           addG.circle(hx, hy, (headW + 18) * (0.85 + 0.25 * whiteGlow)).fill({ color: 0xffffff, alpha: 0.42 * whiteGlow * alpha });
           addG.circle(hx, hy, headW * 0.85).fill({ color: 0xfffce0, alpha: 0.55 * whiteGlow * alpha });
         }
+        if (own && part?.(OWN_WEAPON_PACK, own, 0, pivotX, pivotY, {rotation: ang, scale: scale * OWN_WEAPON_TEXEL, alpha})) return;
         if (part?.('grove', 'log-maul', whiteGlow > 0.35 ? 1 : 0, pivotX, pivotY,
           {rotation: ang, scale: scale * 1.75, alpha})) return;
         // Straight wooden handle wrapped in green vine extending cleanly from caster's hands into the log!
@@ -11420,7 +11422,8 @@ export function createPbMoveScripts(api) {
           g.circle(hx, hy, headW * 0.72).fill({ color: 0xffffff, alpha: Math.min(0.88, (whiteGlow - 0.35) * 1.4) * alpha });
         }
       },
-      cast({ follow, angle = 0, windup = 0.24 }) {
+      cast({ follow, angle = 0, windup = 0.24, speciesId = null }) {
+        const own = ownHammerOf(speciesId);
         const dir = Math.cos(angle) >= 0 ? 1 : -1;
         this._dir = dir; this._hit = false;
         live(Math.max(0.18, windup), (h, t, dt, g) => {
@@ -11428,10 +11431,11 @@ export function createPbMoveScripts(api) {
           const baseL = g.under ?? g.top;
           const fy = (at.footY ?? (at.y + 22)) + 2;
           baseL.ellipse(at.x, fy, 32, 14).fill({ color: 0x8ef290, alpha: 0.46 * t });
-          this.drawMallet(g.top, at.x, at.y - 14, -Math.PI * 0.5, 0.35 + 0.65 * t, 0, 0.98, g.add, g.part);
+          this.drawMallet(g.top, at.x, at.y - 14, -Math.PI * 0.5, 0.35 + 0.65 * t, 0, 0.98, g.add, g.part, own);
         });
       },
-      release({ follow, foe, angle = 0 }) {
+      release({ follow, foe, angle = 0, speciesId = null }) {
+        const own = ownHammerOf(speciesId);
         this._hit = false;
         const dx = Math.cos(angle), dy = Math.sin(angle);
         live(0.65, (h, t, dt, g) => {
@@ -11452,10 +11456,11 @@ export function createPbMoveScripts(api) {
           const weaponAngle = Math.atan2(headY - gripY, headX - gripX);
           const scale = Math.min(1.16, Math.max(0.42, Math.hypot(headX - gripX, headY - gripY) / 58));
           const glow = reach * 0.86;
-          this.drawMallet(g.top, gripX, gripY, weaponAngle, scale, glow, 0.98, g.add, g.part);
+          this.drawMallet(g.top, gripX, gripY, weaponAngle, scale, glow, 0.98, g.add, g.part, own);
         });
       },
-      hit({ x, y, groundY, angle = 0, caster }) {
+      hit({ x, y, groundY, angle = 0, caster, speciesId = null }) {
+        const own = ownHammerOf(speciesId);
         this._hit = true;
         const fy = (groundY ?? (y + 22)) + 4;
         const source = caster?.();
@@ -11484,7 +11489,7 @@ export function createPbMoveScripts(api) {
             const gripX = x - Math.cos(weaponAngle) * reach;
             const gripY = impactY - Math.sin(weaponAngle) * reach;
             const bloom = Math.max(0, 1 - h.age / 0.18);
-            this.drawMallet(g.top, gripX, gripY, weaponAngle, shrink, bloom, 0.98, g.add, g.part);
+            this.drawMallet(g.top, gripX, gripY, weaponAngle, shrink, bloom, 0.98, g.add, g.part, own);
           }
           if (h.age < 0.26) {
             const bf = 1 - h.age / 0.26;

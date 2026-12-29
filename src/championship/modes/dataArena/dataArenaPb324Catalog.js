@@ -222,10 +222,14 @@ export function pb324SpeciesWithTrait(trait) {
   return [...BODY_TRAITS].filter(([, traits]) => traits.includes(trait)).map(([speciesIndex]) => speciesIndex);
 }
 
+// A scythe cuts as claws do (Owner 2026-12-29: 「拿鐮刀的…給他們那種割裂的技能」): 火鐮騎, 雙槍鬼, 月鐮姬 with 暗夜背斬 and 十字剪擊.
+const SCYTHE_BEARERS = new Set([149, 159, 183]), SCYTHE_CUTS = new Set(['pb-192', 'pb-322']);
+
 /** Whether a species' body can perform a move. */
 export function pb324FitsBody(speciesIndex, id) {
   const need = PB324_BODY_NEEDS[id], traits = pb324BodyTraits(speciesIndex);
   if (!need || traits === null) return true;
+  if (SCYTHE_CUTS.has(id) && SCYTHE_BEARERS.has(Number(speciesIndex))) return true;
   if (need === 'HK') return /[HK]/.test(traits);
   if (need === 'DC') return /[DC]/.test(traits);
   return traits.includes(need);
@@ -465,8 +469,8 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-068': Object.freeze({ type:'LUNGE', windup:0.43, distance:470, speed:890, width:56,
     singleDash:true, pinTarget:true, standOff:0.8, lungeKnock:0, flinchChance:0.20 }),
   'pb-193': Object.freeze({ type:'LUNGE', windup:0.58, distance:470, speed:580, width:57, standOff:0.76,
-    pinTarget:true, comboHits:Object.freeze([{share:0.22,knock:0},{dt:0.42,share:0.18,knock:0},
-      {dt:0.37,share:0.18,knock:0},{dt:0.4,share:0.18,knock:0},{dt:0.38,share:0.24,knock:575}]) }),
+    pinTarget:true, comboHits:Object.freeze([{share:0.22,knock:0},{dt:0.3,share:0.18,knock:0},
+      {dt:0.27,share:0.18,knock:0},{dt:0.28,share:0.18,knock:0},{dt:0.31,share:0.24,knock:575}]) }),
   'pb-046': Object.freeze({type:'ZONE', windup:0.34, recovery:0.48, range:390, radius:82, telekinesisSlam:true, crushGripPower:120}),
   'pb-249': Object.freeze({type:'BOLT', windup:0.44, recovery:0.36, range:600, speed:620, radius:14, damage:1, pierce:0, noHoming:true, onHit:null, effect:'NONE', knockback:0, absoluteCold:true}),
   'pb-276': Object.freeze({type:'BOLT', windup:0.50, recovery:0.45, range:630, speed:1650, beamSeconds:0.78, beamTick:0.78, beamHits:1, beamKnock:440}),
@@ -802,7 +806,7 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Hyper Voice: four sound waves ~0.13 s apart, each crossing ~7 bodies in 0.4 s; the target slides about a body in all.
   'pb-141': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.2, knockback: 90, noHoming: true, pierce: 0, radius: 40 }),
   // Swift: five stars ~0.07 s apart, barely pushing.
-  'pb-286': Object.freeze({ type: 'BOLT', speed: 1100, windup: 0.1, knockback: 8, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 5, dt: 0.07 }) }),
+  'pb-286': Object.freeze({ type: 'BOLT', speed: 1100, windup: 0.1, knockback: 8, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 5, dt: 0.07, shown: 0.1 }) }),
   // Tri Attack: 0.45 s to form, one spinning triangle crossing ~5 bodies in 0.35 s.
   'pb-304': Object.freeze({ type: 'BOLT', speed: 860, windup: 0.45, knockback: 100, noHoming: true, pierce: 0, radius: 40 }),
   // Sonic Boom: 0.35 s, a crescent crossing ~8 bodies in 0.35 s.
@@ -871,18 +875,18 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Leaf Blade: glowing blade poise (0.30s) -> blazing pass-through dash stopping just past foe + white HS (grounded).
   'pb-159': Object.freeze({ singleDash: true, windup: 0.30, speed: 2400, distance: 560, passThrough: true, noLaunch: true, lungeKnock: 110, reboundSpeed: 0 }),
   // Leaf Storm: twin white ground rings + ascending leaf vortex (0.22s) -> leaf tornado glides & grinds 6 hits -> burst lift.
-  'pb-160': Object.freeze({ type: 'BOLT', speed: 880, windup: 0.22, knockback: 112, noHoming: true, pierce: 0, radius: 36, burstShots: Object.freeze({ count: 6, dt: 0.065, marks: true }) }),
+  'pb-160': Object.freeze({ type: 'BOLT', speed: 880, windup: 0.22, knockback: 112, noHoming: true, pierce: 0, radius: 36, burstShots: Object.freeze({ count: 6, dt: 0.065, shown: 0.11, marks: true }) }),
   // Leech Seed: high-arc lobbed brown seed -> triggers hit() sprout + leafy red-thorn cocoon + arched draining vine.
   'pb-162': Object.freeze({ type: 'BOLT', speed: 860, windup: 0.12, damage: 12, knockback: 0, noHoming: true, pierce: 0, radius: 22 }),
   // Magical Leaf: falling rainbow leaves + orbiting 6-leaf halo (0.24s) -> curving homing leaves -> clean white HS + crisp starburst.
-  'pb-171': Object.freeze({ type: 'BOLT', speed: 1450, windup: 0.24, knockback: 108, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 6, dt: 0.068, marks: true }) }),
+  'pb-171': Object.freeze({ type: 'BOLT', speed: 1450, windup: 0.24, knockback: 108, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 6, dt: 0.068, shown: 0.11, marks: true }) }),
   // Petal Blizzard: dense crimson-pink petal blizzard column (0.22s) -> glides kicking dust -> 4 grinds -> razor-sharp 8-point starburst.
-  'pb-199': Object.freeze({ type: 'BOLT', speed: 1180, windup: 0.22, knockback: 112, noHoming: true, pierce: 0, radius: 36, burstShots: Object.freeze({ count: 5, dt: 0.08, marks: true }) }),
+  'pb-199': Object.freeze({ type: 'BOLT', speed: 1180, windup: 0.22, knockback: 112, noHoming: true, pierce: 0, radius: 36, burstShots: Object.freeze({ count: 5, dt: 0.08, shown: 0.11, marks: true }) }),
   // Petal Dance: dimmed arena + 7-ring inverted pink/blue halo cone -> leaning dance rush -> 4 grinds + big petal burst knockback.
   'pb-200': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.20, speed: 940, distance: 560, standOff: 0.25, strikeDelay: 0.04, noLaunch: true, lungeKnock: 0, reboundSpeed: 0, width: 44,
     comboHits: Object.freeze([{ share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.10, share: 0.28, knock: 340 }]) }),
   // Razor Leaf: swirling leaves + wind arcs (0.18s) -> 7 bold arcing razor leaves -> massive X-slash finisher + fluttering leaves.
-  'pb-223': Object.freeze({ type: 'BOLT', speed: 1280, windup: 0.18, knockback: 32, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 7, dt: 0.065, marks: true }) }),
+  'pb-223': Object.freeze({ type: 'BOLT', speed: 1280, windup: 0.18, knockback: 32, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 7, dt: 0.065, shown: 0.1, marks: true }) }),
   // ---- Grass Batch G3 (pb-242, pb-261, pb-266, pb-270, pb-274, pb-288, pb-307, pb-321) ----
   // Seed Bomb: 4 low-arc lobbed green seeds 0.15s apart (4th huge & dark forest green) -> grassy blast + ground cracks.
   'pb-242': Object.freeze({ type: 'BOLT', speed: 1080, windup: 0.14, range: 520, knockback: 42, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 4, dt: 0.15, marks: true }) }),
@@ -1070,10 +1074,10 @@ export function relayHeldBeam(move, archetype = move?.pb324?.archetype) {
 }
 
 // Owner 2026-12-28 (3v3 should feel like a top-down fighting game): what comes after the blow is told faster, never cut.
-// Owner 2026-12-29: longer endings were tried for a day and made the fight slow (hits per second -20 %), so this is the pace.
+// Owner 2026-12-29 (「每招技能都要清楚的演出，而不是好像趕時間」): only a little faster, except after a shot, which has left the hand.
 // The first `free` seconds keep their pace, the rest runs at `share` of its length, and no tail lasts over `most`. The
 // picture reads its script through `pbMoveScriptTime`, so the body is home exactly when the feet are free.
-export const PB_TAIL_PACE = Object.freeze({ free: 0.3, share: 0.42, most: 0.92 });
+export const PB_TAIL_PACE = Object.freeze({ free: 0.3, share: 0.54, most: 1.05, shot: Object.freeze({ share: 0.42, most: 0.92 }) });
 // Moves with shows of their own keep their length: their pictures are cut to the beats of the effect (a test keeps the
 // list equal to the shows).
 const PB_OWN_CLOCK = new Set('006 007 009 010 016 020 023 027 035 040 041 045 054 062 065 067 070 074 077 078 080 083 089 090 091 099 100 105 106 112 115 118 121 126 130 131 137 138 145 147 160 165 176 185 187 188 194 199 200 201 205 210 213 217 233 234 235 242 243 245 249 255 257 260 261 265 268 272 274 279 281 285 296 300 301 307 308 310 311 313 315 316'.split(' '));
@@ -1086,10 +1090,11 @@ const heldFor = new Map();
 /** Seconds the caster is held after the blow: never less than the move's own recovery, which holds the feet anyway. */
 export function pbMovePlayOut(id) {
   if (heldFor.has(id)) return heldFor.get(id);
-  const tail = pbMoveScriptTail(id), { free, share, most } = PB_TAIL_PACE;
+  const tail = pbMoveScriptTail(id), { free } = PB_TAIL_PACE;
   let held = tail;
   if (tail > free && !PB_OWN_CLOCK.has(String(id).slice(3)) && !PB_LATE_BLOW.has(String(id).slice(3))) {
     const row = pb324ToRelayMove(id); // a volley or a beam goes on after the release: its body acts for as long as it did
+    const { share, most } = ['BOLT', 'WAVE', 'SPREAD', 'LANCE'].includes(row?.type) ? PB_TAIL_PACE.shot : PB_TAIL_PACE;
     if (!row?.burstShots && !relayHeldBeam(row)) held = Math.min(tail, Math.max(Math.min(most, free + (tail - free) * share), row?.recovery ?? 0));
   }
   heldFor.set(id, held);

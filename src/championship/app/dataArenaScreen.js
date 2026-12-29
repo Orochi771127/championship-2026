@@ -53,7 +53,7 @@ import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
 import { databaseHeroPortrait, databaseHeroFace, databaseHeroHead } from '../presentation/databaseHeroPortraits.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE, relayMove, relayEffectStyle, relayMoveElement, equippedArenaPassiveSkillII } from '../modes/dataArena/dataArenaRelay.js';
 import { kitCombo, suggestedKit } from "../modes/dataArena/dataArenaChain.js";
-import { relayOwnMoveInfo, relayBasicRecord, relayOwnUltimateStandIn } from '../modes/dataArena/dataArenaRelayKits.js';
+import { relayOwnMoveInfo, relayBasicRecord, relayKnownMove, relayOwnUltimateStandIn } from '../modes/dataArena/dataArenaRelayKits.js';
 import { battleMoveName } from '../text/battleMoveNames.js';
 import { dataArenaMoveElement } from '../presentation/dataArena/dataArenaElementFx.js';
 import { drawOriginalMovePreview, loadOriginalMovePreview, loadSalvoPreview } from '../presentation/dataArena/dataArenaOriginalMovePreview.js';
@@ -310,6 +310,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const instanceId = entryOf('RELAY', id)?.instanceId ?? null;
     return instanceId && typeof burstPlanOf === 'function' ? burstPlanOf(instanceId) ?? null : null;
   };
+  /** The form this partner bursts into, as a 3v3 partner of its own: it fights with its own moves. */
+  const relayBurstFormOf = id => { const form = relayBurstPlanOf(id)?.form; return Number.isInteger(form) ? relayPartner(`relay-species-${String(form).padStart(3, '0')}`) ?? null : null; };
   const relayBurstMembers = id => {
     const plan = relayBurstPlanOf(id);
     return [plan?.via, plan?.form].filter(Number.isInteger)
@@ -3062,7 +3064,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // Select (Owner 2026-11-02, one page since 2026-12-24): a fixed head and the three seats, a scrolling body (the
   // chosen seat's moves, every usable partner) and a fixed action bar. No native <select>: the stage tabs and the
   // chip rows are buttons, so phones never open the system wheel.
-  const partnerName = (id) => cast.partners.find((p) => p.partnerId === id)?.name ?? "";
+  const partnerName = (id) => cast.partners.find((p) => p.partnerId === id)?.name ?? (relayPartner(id)?.speciesIndex ? speciesName(relayPartner(id).speciesIndex) : "");
   const partnerArt = (id) => cast.partners.find((p) => p.partnerId === id)?.art ?? null;
   const usableIds = (mode) => entriesFor(mode).filter(dataArenaEntryUsable).map((row) => row.id);
   const stageOf = (id) => relayPartner(id)?.generationIndex ?? 3;
@@ -3183,6 +3185,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const note = el("p", "da-note"), best = el("p", "da-note"), goal = el('p', 'da-next-goal');
     const summary = el("div", "da-summary");
     summary.append(note, best, goal);
+    const kitOfForm = new Set(); // the partners whose burst form's moves are shown instead of their own
     let openChips = null; // `${partnerId}:${slot}` of the skill slot showing its choices
     let fillSeat = 0;     // relay list taps fill the first seat, then the second
     let previewSlow = false;
@@ -3615,17 +3618,39 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       kit.dataset.seat = seat;
       kit.dataset.partner = id ?? "";
       if (!id) { kit.append(el("p", "da-note", t("seat.empty"))); return kit; }
-      const taxonomy = speciesTaxonomyForId(cast.partners.find((p) => p.partnerId === id)?.speciesId);
+      const form = typeof relayTrial !== "undefined" && relayTrial ? relayBurstFormOf(id) : null, shown = form && kitOfForm.has(id) ? form.id : id;
+      const taxonomy = shown === id ? speciesTaxonomyForId(cast.partners.find((p) => p.partnerId === id)?.speciesId) : speciesTaxonomyForId(form.speciesId);
       const head = el("div", "da-seat-kit__head");
       head.append(el("strong", "da-seat-kit__name", partnerName(id)));
       const passive = passiveSkillBadge(id); if (passive) head.append(passive);
       head.append(elementChartButton(taxonomy?.element ?? null, { strength: typeof relayTrial !== "undefined" && relayTrial ? ELEMENT_TRIAL_STRENGTH : null }));
       const foot = el("div", "da-seat-kit__foot");
       foot.append(teamFactions());
-      kit.append(head, skillChips(id), foot);
+      kit.append(head, ...(form ? [formKeys(id, form.id, shown)] : []), skillChips(shown), foot);
       // Said until the player has changed a move once (the saved loadouts tell), or has fought ten 3v3 matches without wanting to.
       if (!openChips && !Object.keys(relayLoadouts).length && (records.get().modes.RELAY?.runs ?? 0) < 10) foot.append(el("p", "da-seat-kit__tip", t("select.swapMoves")));
       return kit;
+    }
+    /** Whose four moves are on the page: the partner's own, or those of the form it bursts into (Owner 2026-12-29:
+     *  「爆裂進化沒有辦法有介面幫他們配3V3的使用招式」). */
+    function formKeys(id, formId, shown) {
+      const row = el("div", "da-form-keys");
+      row.setAttribute("role", "group"); row.setAttribute("aria-label", t("relay.form.label"));
+      for (const [who, label] of [[id, t(`relay.stage.${stageOf(id)}`)], [formId, t("relay.burst.button")]]) {
+        const key = button("da-form-key", "", () => {
+          if (shown === who) return;
+          if (who === id) kitOfForm.delete(id); else kitOfForm.add(id);
+          openChips = null; tick(); refresh();
+          dock.querySelector(`.da-form-key[data-form="${who}"]`)?.focus({ preventScroll: true });
+        }, signal);
+        key.dataset.form = who; key.dataset.kind = who === id ? "own" : "burst";
+        key.setAttribute("aria-pressed", String(shown === who));
+        const text = el("span", "da-form-key__text");
+        text.append(el("span", "da-form-key__label", label), el("strong", "da-form-key__name", partnerName(who)));
+        key.append(createActionPortrait({ species: relayPartner(who)?.speciesId, still: true, snug: true, className: "da-form-key__img da-partner__body", reducedMotion, retry: true }).element, text);
+        row.append(key);
+      }
+      return row;
     }
     function seatCard(id, seat) {
       const row = entryOf(gameMode, id);
@@ -3670,7 +3695,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     /** The combo these moves play, as their pictures in the order to press, and one tap to set up the best one (or to go back). */
     function comboLine(id, moves) {
       const line = el("div", "da-combo"), order = kitCombo(moves);
-      if (!bestKits.has(id)) bestKits.set(id, relayKit(id, suggestedKit(RELAY_LOADOUTS[id], { size: kitSizeUi(), element: relayPartner(id)?.element10 ?? null }), kitSizeUi()).moves);
+      if (!bestKits.has(id)) bestKits.set(id, relayKit(id, suggestedKit(RELAY_LOADOUTS[id], { size: kitSizeUi(), element: relayPartner(id)?.element10 ?? null, keep: relayKnownMove(relayPartner(id)?.speciesIndex) }), kitSizeUi()).moves);
       const best = bestKits.get(id);
       const route = el("span", "da-combo__route");
       route.append(el("span", "da-combo__label", t(order.length ? "relay.combo" : "relay.combo.none")));
@@ -4037,7 +4062,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const heldKey = held?.matches(".da-dock__swap") ? ".da-dock__swap" : heldSlot ? `.da-chips__slots > [data-slot="${heldSlot}"]` : null;
       dock.replaceChildren(seats, side);
       if (heldKey) dock.querySelector(heldKey)?.focus({ preventScroll: true });
-      const kitNow = relayPage ? `${teamIds()[fillSeat] ?? ""}` : null;
+      const kitNow = relayPage ? `${teamIds()[fillSeat] ?? ""}${kitOfForm.has(teamIds()[fillSeat]) ? ":burst" : ""}` : null;
       if (entered && relayPage && seatShown !== fillSeat) moves.rise(squad.children[fillSeat]);
       seatShown = fillSeat;
       if (entered && kitNow !== null && kitNow !== kitShown) moves.turn(dock.querySelectorAll(".da-chips__slots > .da-skill"));

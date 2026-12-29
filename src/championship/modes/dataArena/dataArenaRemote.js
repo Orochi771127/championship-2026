@@ -36,7 +36,9 @@ export function arenaLoadout({ teamIds, relayLoadouts = {}, partnerPower = {}, r
     moves: teamIds.map(id => pick(relayLoadouts, id)), power: teamIds.map(id => pick(partnerPower, id) ?? 1),
     profiles: teamIds.map(id => pick(relayProfiles, id)), bursts: teamIds.map(id => pick(relayBurstPlans, id)),
     // Shown only (UR, S, 5 stars): an older page does not send it and does not read it.
-    looks: teamIds.map(id => partnerLook(pick(looks, id))) };
+    looks: teamIds.map(id => partnerLook(pick(looks, id))),
+    // The moves chosen for the forms they burst into, so that the other device has their pictures ready. An older page ignores it.
+    formMoves: teamIds.map(id => { const form = pick(relayBurstPlans, id)?.form; return Number.isInteger(form) ? pick(relayLoadouts, `relay-species-${String(form).padStart(3, '0')}`) : null; }) };
 }
 
 /** A well-formed team whatever the other device sent, or null when it is no team at all. */
@@ -52,6 +54,7 @@ export function readArenaLoadout(raw) {
     if (typeof value.passiveSkillII === 'string' && MOVE_ID.test(value.passiveSkillII)) own.passiveSkillII = value.passiveSkillII;
     return own;
   };
+  const movesOf = list => Array.isArray(list) ? Object.freeze(list.map(netMoveId).filter(Boolean).slice(0, 8)) : Object.freeze([]);
   const burstOf = value => {
     if (!plain(value) || !Number.isInteger(value.form) || !relayPartner(`relay-species-${String(value.form).padStart(3, '0')}`)) return null;
     return { form: value.form, tier: value.tier === 2 ? 2 : 1, via: Number.isInteger(value.via) ? value.via : null,
@@ -59,7 +62,8 @@ export function readArenaLoadout(raw) {
   };
   return Object.freeze({ ids: Object.freeze([...raw.ids]), art: netMoveId(raw.art),
     companions: Object.freeze((Array.isArray(raw.companions) ? raw.companions : []).filter(id => typeof id === 'string' && /^species-\d{3}$/.test(id)).slice(0, 3)),
-    moves: Object.freeze(raw.ids.map((_, i) => { const list = listed(raw.moves, i); return Array.isArray(list) ? Object.freeze(list.map(netMoveId).filter(Boolean).slice(0, 8)) : Object.freeze([]); })),
+    moves: Object.freeze(raw.ids.map((_, i) => movesOf(listed(raw.moves, i)))),
+    formMoves: Object.freeze(raw.ids.map((_, i) => movesOf(listed(raw.formMoves, i)))),
     power: Object.freeze(raw.ids.map((_, i) => netNumber(listed(raw.power, i), 0.5, 3, 1))),
     profiles: Object.freeze(raw.ids.map((_, i) => profileOf(listed(raw.profiles, i)))),
     bursts: Object.freeze(raw.ids.map((_, i) => burstOf(listed(raw.bursts, i)))),

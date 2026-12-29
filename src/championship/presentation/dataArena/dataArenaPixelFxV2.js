@@ -27,6 +27,7 @@ import { voltTwitch } from "./dataArenaVoltPixelArt.js";
 import { BATTLE_FX_PALETTES } from "../battleFx/battleFxPalettes.js";
 import { resolveMoveSpecV2 } from "../../modes/dataArena/dataArenaMoveCatalogV2.js";
 import { createFirebirdEffect, usesFirebird } from './dataArenaFirebird.js';
+import { createScytheShow, SCYTHE_THROW, WEAPON_TOP } from "./dataArenaOwnWeapons.js";
 import { createPbMoveScripts, pbMoveBody } from "./dataArenaPbMoveScripts.js";
 import { flashScale } from "../presentationPreferences.js";
 import { createPixelBrushKit, createPbTemplateEngine, PB_DECLARATIVE_MOVES } from "./dataArenaPbMoveTemplates.js";
@@ -531,10 +532,15 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // Moves that meet: steam where water holds fire, leaves that burn (dataArenaReactionShow.js).
   const meetingLive = (life,draw,front=false) => addHero({kind:'PB_SCRIPT',life,draw,plain:true,keep:true,front});
   const reactionShow = { ...createReactionShow(meetingLive, { still: reducedMotion }), ...createAirShow(meetingLive, { still: reducedMotion }) };
+  const scythes = createScytheShow(inkLive);
   const beamDress = reducedMotion ? {} : createBeamDress((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}));
   // What a move's name promises, drawn large, in place of the same phases of its older script.
   const readableEffects = createReadableEffects((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}), undefined, reducedMotion), readableMerged = new Map();
   const scriptFor = (moveId, speciesId) => {
+    const script = sharedScriptFor(moveId, speciesId);
+    return speciesId ? scythes.scriptFor(moveId, speciesId, moveId === SCYTHE_THROW || moveId === WEAPON_TOP ? null : script) ?? script : script;
+  };
+  const sharedScriptFor = (moveId, speciesId) => {
     const base = olderScriptFor(moveId, speciesId);
     if (base === firebirdEffect || !readableEffects[moveId] || !parts.readableReady(moveId)) return base;
     const held = readableMerged.get(moveId);
@@ -1713,9 +1719,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     /** 10-Element Hero Silhouette Projectiles + massive DRAG_WAVE crashing wave walls! */
-    projectile({ follow, moveId, angle = 0, lifeMs = 1200, taken = null }) {
+    projectile({ follow, moveId, speciesId = null, angle = 0, lifeMs = 1200, taken = null }) {
       if (typeof follow !== "function") return false;
-      const script = scriptFor(moveId);
+      const script = scythes.scriptFor(moveId, speciesId, null) ?? scriptFor(moveId);
       if (script?.projectile) {
         script.projectile({ follow, angle, life: lifeMs / 1000, taken });
         stats.projectiles++;

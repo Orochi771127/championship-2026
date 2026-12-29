@@ -862,9 +862,9 @@ test("trial chain: root claw -> leap slam (launch) -> air shot is a three-move c
   const airHit = events.find((e) => e.type === "RIVAL_HIT" && e.t > chains[1].t);
   assert.ok(airHit && airHit.z > 10, "the air shot lands on a body still in the air");
   assert.ok(events.some((e) => e.type === "CHAIN_END" && e.count === 3));
-  // A link starts at once: no attack wait between the hit that opened the window and the link.
-  const firstLinkHit = events.filter((e) => e.type === "RIVAL_HIT" && e.t <= chains[0].t).at(-1);
-  assert.ok(chains[0].t - firstLinkHit.t < 0.1, `linked at once (${(chains[0].t - firstLinkHit.t).toFixed(2)} s)`);
+  // A link waits until the move before it has been shown (Owner 2026-12-29), and no longer than that.
+  const firstLinkHit = events.filter((e) => e.type === "RIVAL_HIT" && e.t <= chains[0].t).at(-1), waited = chains[0].t - firstLinkHit.t;
+  assert.ok(waited > 0.1 && waited < 1.1, `linked after the show (${waited.toFixed(2)} s)`);
   assert.ok((ctx.R.chainImmuneUntil ?? 0) > 0, "the target is safe from a fresh chain for a moment");
 });
 

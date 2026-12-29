@@ -345,7 +345,9 @@ export const STAGE_FIELD_PACK = "stage-field";
 // in-flight load set as the team's moves. Never treat arbitrary ids as URLs.
 const encounterPacks = new Set(['boss-grove','boss-tide','boss-caldera','boss-oath','boss-spear','boss-night','boss-common','boss-rescue']);
 // Every move also draws with the shared parts (dust, chips, rings, impact stars), after its own packs.
-const packNamesOf = id => encounterPacks.has(id) ? [id] : movePacks[id] ? [].concat(movePacks[id], READABLE_PACKS[id] ?? [], MEETING_PACKS[id] ?? [], SHARED_INK_PACK) : [];
+// The weapons some partners own (dataArenaOwnWeapons.js): on top of the move's own pictures, never needed to draw it.
+const WEAPON_PACKS = { "pb-124": ["own-weapons", "own-swords", "martial"], "pb-157": "own-weapons", "pb-192": "own-weapons", "pb-224": "own-weapons", "pb-321": "own-weapons", "pb-322": "own-weapons" };
+const packNamesOf = id => encounterPacks.has(id) ? [id] : movePacks[id] ? [].concat(movePacks[id], READABLE_PACKS[id] ?? [], MEETING_PACKS[id] ?? [], WEAPON_PACKS[id] ?? [], SHARED_INK_PACK) : [];
 async function fetchPackSource(pack) {
   const root = new URL(ATLAS_DIRECTORY, document.baseURI);
   const response = await fetch(new URL(pack + ".json", root));
