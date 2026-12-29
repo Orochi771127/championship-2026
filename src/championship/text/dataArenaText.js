@@ -193,7 +193,7 @@ const ZH = {
   "relay.burst.rival": "對手爆裂進化！{name}",
   "relay.burst.mark": "爆裂中",
   "relay.burst.button": "爆裂進化",
-  "relay.touch.burst": "爆裂",
+  "relay.touch.burst": "爆裂進化",
   "relay.burst.ready": "可爆裂",
   "relay.burst.readyCall": "量表滿了！爆裂或大招",
   "relay.burst.rivalWarn": "對手的量表快滿了！",

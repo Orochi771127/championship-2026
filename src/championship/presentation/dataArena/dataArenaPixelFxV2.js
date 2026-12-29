@@ -536,9 +536,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const beamDress = reducedMotion ? {} : createBeamDress((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}));
   // What a move's name promises, drawn large, in place of the same phases of its older script.
   const readableEffects = createReadableEffects((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true}), undefined, reducedMotion), readableMerged = new Map();
-  const scriptFor = (moveId, speciesId) => {
+  const scriptFor = (moveId, speciesId, casterId = null) => {
     const script = sharedScriptFor(moveId, speciesId);
-    return speciesId ? scythes.scriptFor(moveId, speciesId, moveId === SCYTHE_THROW || moveId === WEAPON_TOP ? null : script) ?? script : script;
+    return speciesId ? scythes.scriptFor(moveId, speciesId, moveId === SCYTHE_THROW || moveId === WEAPON_TOP ? null : script, casterId) ?? script : script;
   };
   const sharedScriptFor = (moveId, speciesId) => {
     const base = olderScriptFor(moveId, speciesId);
@@ -1436,6 +1436,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     spikeEntry(x, y, layers) {
       pbScripts.spikes.entry(x, y, layers);
     },
+    recallWeapon(event) { scriptFor(event.moveId, event.speciesId, event.casterId)?.recall?.(event); },
     forgeWindup(moveId) { return Boolean(scriptFor(moveId)?.requiresForge); },
     markMeteorSite(event) { scriptFor(event.moveId)?.markMeteorSite?.(event); },
     usesGhostParts: moveId => Boolean(readyGhostEffect(moveId)),
@@ -1494,10 +1495,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    cast({ x, y, moveId, speciesId=null, windup = 0.2, follow = null, angle = 0, foe = null, tag = null }) {
+    cast({ x, y, moveId, speciesId=null, casterId = null, windup = 0.2, follow = null, angle = 0, foe = null, tag = null }) {
       const prevTag = fxTag; fxTag = tag;
       try {
-      const script = scriptFor(moveId,speciesId);
+      const script = scriptFor(moveId,speciesId,casterId);
       // Staged move plays its own cast() when present; otherwise offensive PB moves get a
       // compact pixel-art anticipation sigil + converging motes (vfx-combat-feel Beat 1),
       // keeping pb-100 & pb-060 untouched.
@@ -1602,11 +1603,11 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    release({ x, y, angle = 0, moveId, speciesId=null, melee = false, follow = null, foe = null, beamHeld = false, zone = null, zones }) {
+    release({ x, y, angle = 0, moveId, speciesId=null, melee = false, casterId = null, follow = null, foe = null, beamHeld = false, zone = null, zones }) {
       const accent=signatureStyle(speciesId,moveId);
       if(accent) characterAccent(inkLive,accent,follow,x,y,angle);
       beamDress[moveId]?.release({ x, y, follow, angle });
-      const script = scriptFor(moveId,speciesId);
+      const script = scriptFor(moveId,speciesId,casterId);
       // 3v3 trial: a held beam draws its own conduit (beamStream); the move's script release would add a shot that
       // travels along it, so a held beam gets the muzzle flash only.
       if (beamHeld) {
@@ -1719,9 +1720,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     /** 10-Element Hero Silhouette Projectiles + massive DRAG_WAVE crashing wave walls! */
-    projectile({ follow, moveId, speciesId = null, angle = 0, lifeMs = 1200, taken = null }) {
+    projectile({ follow, moveId, speciesId = null, casterId = null, angle = 0, lifeMs = 1200, taken = null }) {
       if (typeof follow !== "function") return false;
-      const script = scythes.scriptFor(moveId, speciesId, null) ?? scriptFor(moveId);
+      const script = scythes.scriptFor(moveId, speciesId, null, casterId) ?? scriptFor(moveId);
       if (script?.projectile) {
         script.projectile({ follow, angle, life: lifeMs / 1000, taken });
         stats.projectiles++;
@@ -1739,9 +1740,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    hit({ x, y, groundY = y, moveId, speciesId=null, heavy = false, angle = 0, hitIndex = null, final = null, caster = null, follow = null }) {
+    hit({ x, y, groundY = y, moveId, speciesId=null, heavy = false, casterId = null, angle = 0, hitIndex = null, final = null, caster = null, follow = null }) {
       if (moveId === 'pb-293') gearHit = { x, y, follow, at: fxClock };
-      const script = scriptFor(moveId,speciesId);
+      const script = scriptFor(moveId,speciesId,casterId);
       if (script?.requiresForge && !reducedMotion) {
         const spec = resolveMoveSpecV2(moveId), pb = spec.pb324;
         const strong = heavy || pb?.hitFeel?.impact || pb?.hitFeel?.hitstop >= 12;

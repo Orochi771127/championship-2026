@@ -1,5 +1,6 @@
 // Partners that carry a hammer or a scythe strike with that very weapon, drawn after their Dex picture like the swords
 // (dataArenaOwnSwords.js). Owner 2026-12-29: 「一個錘子…可以給木偶王專屬錘子的，跟聖劍一樣的做法」, 「拿鐮刀的…招式是那種彎刀特效的」.
+import { SCYTHE_THROW } from "../../modes/dataArena/dataArenaMoveLooks.js";
 import { OWN_SWORD_PACK, OWN_SWORD_TEXEL, OWN_SWORDS } from "./dataArenaOwnSwords.js";
 
 export const OWN_WEAPON_PACK = "own-weapons";
@@ -15,7 +16,7 @@ export const OWN_SCYTHES = Object.freeze(Object.fromEntries([
 /** The moves a scythe bearer fights with its scythe. A swing: 叩首斬, 暗夜背斬, 十字剪擊. A throw: 旋刃風渦, 「像旋風手裡劍那樣丟出去
  *  再飛回來」 (Owner, the same day). */
 export const SCYTHE_SWINGS = Object.freeze(["pb-157", "pb-192", "pb-322"]);
-export const SCYTHE_THROW = "pb-224";
+export { SCYTHE_THROW };
 export const ownScytheOf = (speciesId, moveId = SCYTHE_THROW) => moveId === SCYTHE_THROW || SCYTHE_SWINGS.includes(moveId) ? OWN_SCYTHES[indexOf(speciesId)] ?? null : null;
 
 /** 陀螺衝撞 (pb-124): a bearer of a sword or a scythe turns like a top with the weapon held out (Owner, the same day: 「拿劍的或者是拿鐮刀
@@ -132,6 +133,7 @@ export function createScytheShow(live) {
   // strike there, and comes back to the hand.
   function throwing(own) {
     let flight = null, waiting = [];
+    const turnBack = (mine, seconds) => { mine.back ??= { t: 0, x: mine.x, y: mine.y, time: seconds }; };
     const draw = (g, x, y, turn, size, alpha) => g.part?.(OWN_WEAPON_PACK, own.clip, 0, x, y, { rotation: turn, scale: size, alpha });
     return {
       cast({ follow, angle = 0, windup = 0.45 }) {
@@ -154,7 +156,7 @@ export function createScytheShow(live) {
           // It never turns round for a shot that has only just left the hand.
           for (const p of shot) if (!mine.aim || reach(p) >= reach(mine.aim) * 0.8) mine.aim = { x: p.x, y: p.y };
           mine.quiet = shot.length ? 0 : mine.quiet + step;
-          if (mine.back === null && mine.quiet > (mine.shots.length >= 3 ? 0.06 : 0.6)) mine.back = { t: 0, x: mine.x, y: mine.y, time: Math.min(0.42, Math.max(0.16, Math.hypot(mine.x - hand.x, mine.y - hand.y) / 1000)) };
+          if (mine.quiet > (mine.shots.length >= 3 ? 0.12 : 0.6)) turnBack(mine, Math.min(0.42, Math.max(0.16, Math.hypot(mine.x - hand.x, mine.y - hand.y) / 1000)));
           if (mine.back) {
             mine.back.t += step;
             const k = Math.min(1, mine.back.t / mine.back.time), e = k * k * (3 - 2 * k), side = Math.sin(Math.PI * k) * 26 * dir;
@@ -178,14 +180,16 @@ export function createScytheShow(live) {
       },
       // A shot may be drawn a moment before the release is told.
       projectile({ follow }) { if (flight && !flight.back) flight.shots.push(follow); else waiting = [...waiting.slice(-2), follow]; },
+      // The fight says when it comes back: after its last hit, or at once when its bearer dashes.
+      recall({ seconds = 0.16 }) { if (flight) turnBack(flight, seconds); },
       hit(event) { if (flight && !flight.back) flight.aim = { x: event.x, y: event.y }; cutBody(own, event, 0.8); }
     };
   }
   return {
-    scriptFor(moveId, speciesId, base) {
+    scriptFor(moveId, speciesId, base, casterId = null) {
       const own = moveId === WEAPON_TOP ? topWeaponOf(speciesId) : ownScytheOf(speciesId, moveId);
       if (!own) return null;
-      const key = moveId + own.clip, kept = scripts.get(key);
+      const key = `${moveId}:${own.clip}:${casterId}`, kept = scripts.get(key);
       if (kept && kept.base === base) return kept.script;
       // 叩首斬 drew a dark cleaver in the hand and on the body: the scythe takes its place.
       const script = moveId === WEAPON_TOP ? spinning(own) : moveId === SCYTHE_THROW ? throwing(own) : swings(own, moveId === "pb-157" ? null : base);

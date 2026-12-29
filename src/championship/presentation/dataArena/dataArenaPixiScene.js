@@ -2415,6 +2415,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         taken: () => metNow(projectile.actionId) === 'burnt', // another move has it: it comes down nowhere
         moveId: projectile.moveId,
         speciesId: ownerSpecies,
+        casterId: projectile.casterId,
         angle: Math.atan2(projectile.vy, projectile.vx),
         size: Math.max(20, projectile.radius * 2.2),
       }) === true;
@@ -3223,6 +3224,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   function handleEvents(events) {
     for (const event of events) {
       if (landscapeRelay && event.framing) areaActions.set(event.actionId, { event });
+      if (event.type === "WEAPON_BACK") elementFx?.recallWeapon?.({ ...event, speciesId: casterSpecies(event) });
       if (event.type === "CAST_INTERRUPTED") {
         areaActions.delete(event.actionId);
         // Owner 2026-12-12 「施放到一半結果衝刺然後結果招式還在放」: a cast cut short (a dash, a guard, a stun) stops drawing at
@@ -3261,7 +3263,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (event.type === 'ULT_CAST') { lockOnCallout(event); crowdReact("CHEER", event.x, 1.2); }
           if (event.type === 'ZONE_BURST') { camera.addTrauma(0.3); hitStop = Math.max(hitStop, reducedMotion ? 0 : 0.055); }
           if (event.type === 'CAST_RELEASE') {
-            const release = lastRelease[event.team === 'player' ? 'player' : 'rival'] = { moveId: event.moveId, speciesId: casterSpecies(event), angle: event.angle ?? 0, ultimate: true };
+            const release = lastRelease[event.team === 'player' ? 'player' : 'rival'] = { moveId: event.moveId, speciesId: casterSpecies(event), casterId: event.casterId, angle: event.angle ?? 0, ultimate: true };
             if (event.actionId != null) { releasedActions.set(event.actionId, release); if (releasedActions.size > 96) releasedActions.delete(releasedActions.keys().next().value); }
           }
           continue;
@@ -3309,7 +3311,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if ((event.type === 'CAST' || event.type === 'ULT_CAST') && (ghostMove || pbMoveBody(event.moveId) || showsOwnBody(event.moveId))) {
           const b = casterBody(event), cue = pbMoveBody(event.moveId);
           const castFoe = b === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
-          elementFx.cast({ tag: castTag, x: event.x, y: event.y - 30, speciesId: casterSpecies(event), moveId: event.moveId, windup: event.windup, angle: event.angle ?? 0,
+          elementFx.cast({ tag: castTag, x: event.x, y: event.y - 30, speciesId: casterSpecies(event), casterId: event.casterId, moveId: event.moveId, windup: event.windup, angle: event.angle ?? 0,
             follow: () => { if (!b || b.hp <= 0) return null; const cv = casterView(b.id); return { ...(cv && (cue?.axialTurnHz || cue?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : b.x, y: cv ? cv.visualY() : (b.y - 30), footY: b.y, gold: b.cast?.move?.gold, actionId: event.actionId, casterId: b.id }; }, foe: bodyCenter(castFoe) });
         } else if (event.type === 'ULT_CAST' && event.performance && elementFx.forgeWindup?.(event.moveId)) {
           const caster = casterBody(event);
@@ -3326,7 +3328,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           elementFx.cast({...releaseAt(event),tag:castTag,moveId:event.moveId,angle:event.angle??0,windup:event.windup,follow:bodyCenter(b,true)});
         } else if (event.type === 'CAST' && event.moveType !== 'LUNGE') {
           const at = releaseAt(event);
-          elementFx.cast({tag: castTag, x: at.x, y: at.y, moveId: event.moveId, speciesId: casterSpecies(event), windup: event.windup,
+          elementFx.cast({tag: castTag, x: at.x, y: at.y, moveId: event.moveId, speciesId: casterSpecies(event), casterId: event.casterId, windup: event.windup,
             angle: event.angle, follow: event.moveId === 'pb-004' ? () => releaseAt(event) : undefined});
         }
         else if (!ghostMove && ((event.type === 'ULT_CAST' && !event.performance) ||
@@ -3337,7 +3339,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             : state.player;
           const ultTarget = foeBody && foeBody.hp > 0 ? { x: foeBody.x, y: foeBody.y - 16 } : { x: event.x, y: event.y - 24 };
           const ultAng = Number.isFinite(event.angle) ? event.angle : Math.atan2(ultTarget.y - (event.y - 30), ultTarget.x - event.x);
-          elementFx.ult({ moveId: event.moveId, speciesId: casterSpecies(event), rect, center: { x: event.x, y: event.y - 30 }, target: ultTarget, angle: ultAng, follow: event.moveId === "pb-123" ? () => {
+          elementFx.ult({ moveId: event.moveId, speciesId: casterSpecies(event), casterId: event.casterId, rect, center: { x: event.x, y: event.y - 30 }, target: ultTarget, angle: ultAng, follow: event.moveId === "pb-123" ? () => {
             const owner=casterBody(event);
             return owner?.lunge?.actionId === event.actionId && !owner.lunge.hits?.size ? bodyCenter(owner,true)() : null;
           } : null });
@@ -3365,7 +3367,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 : waterFlight(shot, foeBody));
               const free = flight ? () => { const at = foe(); return at && { ...at, flight }; } : foe;
               const aim = () => { const met = metAt(event.actionId); return met ? { ...met, ...(flight ? { flight } : {}) } : free(); };
-              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE',
+              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), casterId: event.casterId, melee: event.moveType === 'LUNGE',
                 meet: { now: () => metNow(event.actionId), hold: Infinity, ...STREAM_CLOCK[event.moveId] },
                 foe: hopBody?.solarFlight ? (now = false) => (now ? null : releasedActions.get(event.actionId)?.solarContact) ?? aim() : aim,
                 zones: event.moveId === 'pb-060' ? state.zones.filter(z => z.actionId === event.actionId) : undefined,
@@ -3404,11 +3406,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (!purePixelFx && relayMode && (event.moveType === 'LANCE' || event.moveType === 'WAVE')) {
             const len = event.moveType === 'LANCE' ? 420 : 320;
             const ang = event.angle ?? 0;
-            elementFx.scorchTrench?.({ x1: at.x, y1: at.y + 18, x2: at.x + Math.cos(ang) * len, y2: at.y + 18 + Math.sin(ang) * len, moveId: event.moveId, speciesId: casterSpecies(event) });
+            elementFx.scorchTrench?.({ x1: at.x, y1: at.y + 18, x2: at.x + Math.cos(ang) * len, y2: at.y + 18 + Math.sin(ang) * len, moveId: event.moveId, speciesId: casterSpecies(event), casterId: event.casterId });
           } else if (!purePixelFx && relayMode && event.moveType === 'SPREAD') {
-            elementFx.coneStorm?.({ x: at.x, y: at.y + 12, angle: event.angle ?? 0, spread: 0.62, range: 280, moveId: event.moveId, speciesId: casterSpecies(event) });
+            elementFx.coneStorm?.({ x: at.x, y: at.y + 12, angle: event.angle ?? 0, spread: 0.62, range: 280, moveId: event.moveId, speciesId: casterSpecies(event), casterId: event.casterId });
           }
-          lastRelease[event.team === 'player' ? 'player' : 'rival'] = { moveId: event.moveId, speciesId: casterSpecies(event), angle: event.angle ?? 0, ultimate: Boolean(event.ultimate) };
+          lastRelease[event.team === 'player' ? 'player' : 'rival'] = { moveId: event.moveId, speciesId: casterSpecies(event), casterId: event.casterId, angle: event.angle ?? 0, ultimate: Boolean(event.ultimate) };
           if (event.actionId != null) { releasedActions.set(event.actionId, lastRelease[event.team === 'player' ? 'player' : 'rival']); if (releasedActions.size > 96) releasedActions.delete(releasedActions.keys().next().value); }
         } else if (event.type === 'ZONE_PLACED' && event.moveId === 'pb-318' && elementFx.forgeWindup?.(event.moveId)) {
           elementFx.vortex({moveId:event.moveId, x:event.x, y:event.y, radius:event.radius, durationSec:event.delay});
@@ -3470,7 +3472,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   speciesId: state.player.speciesId, follow:frostContact ? () => frostContact : null });
             }
           } else if (!atlasContact && confirmed) {
-            elementFx.hit({ x: event.x, y: event.y - 14, groundY: event.y, moveId: confirmed.moveId, speciesId: casterSpecies(confirmed) });
+            elementFx.hit({ x: event.x, y: event.y - 14, groundY: event.y, moveId: confirmed.moveId, speciesId: casterSpecies(confirmed), casterId: confirmed.casterId });
           }
         } else if (event.type === 'RIVAL_HIT' || event.type === 'PLAYER_HIT') {
           if (FIRE_BREATH.has(event.contact?.moveId)) scorchedUntil.set(event.contact.targetId, state.time + 0.7);
@@ -3504,7 +3506,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               if (actorHit) stageTargetReaction(actorHit.moveId, state.player.id, hitAng, event.contact);
             }
           } else if (confirmed && !atlasContact && event.cause !== 'SKILL') {
-            elementFx.hit({ x: confirmed.x, y: confirmed.y - BEAM_ELEVATION - flightRise(confirmed.targetId), groundY: confirmed.y, moveId: confirmed.moveId, speciesId: casterSpecies(confirmed), angle: confirmed.angle,
+            elementFx.hit({ x: confirmed.x, y: confirmed.y - BEAM_ELEVATION - flightRise(confirmed.targetId), groundY: confirmed.y, moveId: confirmed.moveId, speciesId: casterSpecies(confirmed), casterId: confirmed.casterId, angle: confirmed.angle,
               hitIndex: confirmed.hitIndex ?? null, final: confirmed.final ?? null });
             stageTargetReaction(confirmed.moveId, confirmed.targetId, confirmed.angle, confirmed);
           }
@@ -4396,7 +4398,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (!purePixelFx && atlas.place(event, event.moveId, 'burst', event.x, event.y, 0, event.radius, 0, true, true)) {
             camera.addTrauma(0.5); break;
           }
-          if (kitShots && state.gameMode === 'RELAY' && elementFx.area({ x: event.x, y: event.y - 20, radius: event.radius, moveId: event.moveId, speciesId: casterSpecies(event) })) { camera.addTrauma(0.5); break; }
+          if (kitShots && state.gameMode === 'RELAY' && elementFx.area({ x: event.x, y: event.y - 20, radius: event.radius, moveId: event.moveId, speciesId: casterSpecies(event), casterId: event.casterId })) { camera.addTrauma(0.5); break; }
           for (let i = 0; i < 3; i++) ring(event.x, event.y, event.radius * (0.6 + i * 0.25), state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xc8f4ff : event.effect === "SLOW" ? 0x5fd8c8 : 0xff8a3c, 0.4 + i * 0.12);
           burst(event.x, event.y - 20, { count: 24, speed: 380, tint: state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xd8f6ff : 0xffb070, texture: textures.shard, scale: 1.8, gravity: 200, life: 0.7 }); camera.addTrauma(0.5);
           if (state.gameMode === 'RELAY') relayImpact(event.x, event.y - 20, relayLook(event.moveId, event.team)); break;
@@ -4427,7 +4429,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (pbMoveBody(event.moveId)?.scriptedGround || pbMoveBody(event.moveId)?.ownsZoneFx) break;
           if (!purePixelFx && atlas.place(event, event.moveId, 'burst', event.x, event.y,
           0, event.radius, 0, true, true)) { camera.addTrauma(0.18); break; }
-          if (kitShots && state.gameMode === 'RELAY' && elementFx.area({ x: event.x, y: event.y, radius: event.radius, moveId: event.moveId, speciesId: casterSpecies(event) })) { camera.addTrauma(0.18); break; }
+          if (kitShots && state.gameMode === 'RELAY' && elementFx.area({ x: event.x, y: event.y, radius: event.radius, moveId: event.moveId, speciesId: casterSpecies(event), casterId: event.casterId })) { camera.addTrauma(0.18); break; }
           ring(event.x, event.y, event.radius, event.team === "player" ? 0x6ff7ff : 0xff5a3c, 0.35);
           burst(event.x, event.y, { count: 12, speed: 260, tint: state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xd8f6ff : event.effect === "IGNITE" ? 0xff9a3c : 0xbff4ff, gravity: 260, life: 0.5 }); camera.addTrauma(0.18);
           if (state.gameMode === 'RELAY') relayImpact(event.x, event.y, relayLook(event.moveId, event.team)); break;

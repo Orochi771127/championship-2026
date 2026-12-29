@@ -17,6 +17,8 @@ const INSECTS = [44, 49, 80, 89, 136, 141, 191, 207];
 // 太陽獅神 半機神 青火騎 時鐘神 大火人 審判神 黃金鷹: a sword in the hand, in the Dex or in battle
 const SWORDS = [220, 138, 186, 198, 113, 162, 193];
 export const SCYTHES = Object.freeze([149, 159, 183]); // 火鐮騎 雙槍鬼 月鐮姬
+/** The move in which they throw it (旋刃風渦). */
+export const SCYTHE_THROW = 'pb-224';
 // 斜眼蜥 嚇人蜥 紫小鬼 小壞蝠 頑皮菇 傲嬌魔 泥巴怪 軟泥怪 偽裝花 廢泥怪 紅毒花 滑泥怪 黑鋏王 桶治者 深淵魔 黑魔女 黑帝鍬
 const TOXIC = [39, 42, 46, 55, 60, 69, 98, 108, 111, 120, 122, 129, 141, 143, 148, 176, 191];
 // 阿花仔 花束妹 頑皮菇 花苞妹 刺拳花 偽裝花 紅毒花 小花仙 百合仙 玫瑰后

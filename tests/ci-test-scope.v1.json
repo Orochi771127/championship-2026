@@ -739,6 +739,7 @@
     "tests/championship-relay-feel-cases.mjs",
     "tests/championship-close-fight-cases.mjs",
     "tests/championship-show-pace-cases.mjs",
+    "tests/championship-own-weapons-cases.mjs",
     "tests/championship-switch-and-armour-cases.mjs",
     "tests/championship-arena-air-reactions-cases.mjs",
     "tests/championship-arena-move-reactions-cases.mjs",

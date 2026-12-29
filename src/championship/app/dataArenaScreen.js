@@ -3621,36 +3621,31 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const form = typeof relayTrial !== "undefined" && relayTrial ? relayBurstFormOf(id) : null, shown = form && kitOfForm.has(id) ? form.id : id;
       const taxonomy = shown === id ? speciesTaxonomyForId(cast.partners.find((p) => p.partnerId === id)?.speciesId) : speciesTaxonomyForId(form.speciesId);
       const head = el("div", "da-seat-kit__head");
-      head.append(el("strong", "da-seat-kit__name", partnerName(id)));
+      head.append(el("strong", "da-seat-kit__name", partnerName(shown)));
+      if (form) head.append(formKey(id, form.id, shown));
       const passive = passiveSkillBadge(id); if (passive) head.append(passive);
       head.append(elementChartButton(taxonomy?.element ?? null, { strength: typeof relayTrial !== "undefined" && relayTrial ? ELEMENT_TRIAL_STRENGTH : null }));
       const foot = el("div", "da-seat-kit__foot");
       foot.append(teamFactions());
-      kit.append(head, ...(form ? [formKeys(id, form.id, shown)] : []), skillChips(shown), foot);
+      if (shown !== id) kit.dataset.form = "burst";
+      kit.append(head, skillChips(shown), foot);
       // Said until the player has changed a move once (the saved loadouts tell), or has fought ten 3v3 matches without wanting to.
       if (!openChips && !Object.keys(relayLoadouts).length && (records.get().modes.RELAY?.runs ?? 0) < 10) foot.append(el("p", "da-seat-kit__tip", t("select.swapMoves")));
       return kit;
     }
-    /** Whose four moves are on the page: the partner's own, or those of the form it bursts into (Owner 2026-12-29:
-     *  「爆裂進化沒有辦法有介面幫他們配3V3的使用招式」). */
-    function formKeys(id, formId, shown) {
-      const row = el("div", "da-form-keys");
-      row.setAttribute("role", "group"); row.setAttribute("aria-label", t("relay.form.label"));
-      for (const [who, label] of [[id, t(`relay.stage.${stageOf(id)}`)], [formId, t("relay.burst.button")]]) {
-        const key = button("da-form-key", "", () => {
-          if (shown === who) return;
-          if (who === id) kitOfForm.delete(id); else kitOfForm.add(id);
-          openChips = null; tick(); refresh();
-          dock.querySelector(`.da-form-key[data-form="${who}"]`)?.focus({ preventScroll: true });
-        }, signal);
-        key.dataset.form = who; key.dataset.kind = who === id ? "own" : "burst";
-        key.setAttribute("aria-pressed", String(shown === who));
-        const text = el("span", "da-form-key__text");
-        text.append(el("span", "da-form-key__label", label), el("strong", "da-form-key__name", partnerName(who)));
-        key.append(createActionPortrait({ species: relayPartner(who)?.speciesId, still: true, snug: true, className: "da-form-key__img da-partner__body", reducedMotion, retry: true }).element, text);
-        row.append(key);
-      }
-      return row;
+    /** Whose four moves are on the page: the partner's own, or, with the burst key lit, those of the form it bursts into
+     *  (Owner 2026-12-29: 「爆裂進化沒有辦法有介面幫他們配3V3的使用招式」, and no words where there is no room: the key of the fight). */
+    function formKey(id, formId, shown) {
+      const key = button("da-form-key", "", () => {
+        if (!kitOfForm.delete(id)) kitOfForm.add(id);
+        openChips = null; tick(); refresh();
+        dock.querySelector(".da-form-key")?.focus({ preventScroll: true });
+      }, signal);
+      key.setAttribute("aria-pressed", String(shown === formId));
+      key.setAttribute("aria-label", formatPair(t("relay.form.label"), partnerName(formId)));
+      key.title = partnerName(formId);
+      key.append(el("span", "da-form-key__mark", t("relay.touch.burst")));
+      return key;
     }
     function seatCard(id, seat) {
       const row = entryOf(gameMode, id);

@@ -142,7 +142,7 @@ export const DATA_ARENA_JA = Object.freeze({
   "relay.burst.rival": "相手がバースト進化！{name}",
   "relay.burst.mark": "バースト中",
   "relay.burst.button": "バースト進化",
-  "relay.touch.burst": "バースト",
+  "relay.touch.burst": "バースト進化",
   "relay.burst.ready": "発動OK",
   "relay.burst.readyCall": "ゲージ満タン！バーストか必殺技",
   "relay.burst.rivalWarn": "相手のゲージがもうすぐ満タン！",
