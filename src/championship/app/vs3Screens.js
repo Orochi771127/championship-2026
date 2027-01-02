@@ -1,5 +1,6 @@
 import { speciesNameForId, personalityName, specialSkillName } from "../text/zhHant.js";
 import { uiText } from "../text/uiText.js";
+import { syncText } from "../text/syncLevelText.js";
 import { appendOriginalCaptureFrame } from '../presentation/originalCaptureFrameArt.js';
 // VS3 -- Hunt Result presentation.
 //
@@ -606,9 +607,17 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
 
     wb.append(element("p", "cm-vs2-wb__prompt", wbPickSlot === "BASE" ? "HUNT_WB_GUIDE_BASE" : "HUNT_WB_GUIDE_FODDER"));
 
-    // Pool List
+    // Pool List (same-line first, then unlocked cross-line, then locked/unavailable)
     const poolList = element("div", "cm-vs2-wb__list");
-    const activePool = wbPoolTab === "CARD" ? cardRows : homeRows;
+    const rawPool = wbPoolTab === "CARD" ? cardRows : homeRows;
+    const activePool = wbPickSlot === "FODDER" ? [...rawPool].sort((a, b) => {
+      const aBase = a.key === wbBaseKey ? -1 : 0, bBase = b.key === wbBaseKey ? -1 : 0;
+      if (aBase !== bBase) return aBase - bBase;
+      const ea = byKey.get(a.key), eb = byKey.get(b.key);
+      const aOk = Boolean(ea && !ea.refusal && ea.line > 0), bOk = Boolean(eb && !eb.refusal && eb.line > 0);
+      if (aOk !== bOk) return aOk ? -1 : 1;
+      return (eb?.line ?? 0) - (ea?.line ?? 0);
+    }) : rawPool;
     if (!activePool.length) {
       poolList.append(element("p", "cm-vs2-wb__empty", wbPoolTab === "CARD" ? "HUNT_RESULT_ALL_HANDLED" : "Empty roster."));
     }
@@ -654,8 +663,12 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
         line2.append(element("span", "cm-vs2-wb__badge", "HUNT_WB_TAP_SET_BASE"));
       } else if (!canUseAsFodder) {
         line2.append(element("span", "cm-vs2-wb__badge cm-vs2-wb__badge--muted", elig?.refusal ?? "FUSION_LINE_MISMATCH"));
+      } else if (elig.line >= 1) {
+        line2.append(element("span", "cm-vs2-wb__badge cm-vs2-wb__badge--ok", "HUNT_WB_SAME_SPECIES"));
+      } else if (elig.relation === "CROSS_LINE" || elig.line < 0.6) {
+        line2.append(element("span", "cm-vs2-wb__badge cm-vs2-wb__badge--cross", syncText("fusion.rel.cross", { rate: String(elig.line) }), false));
       } else {
-        line2.append(element("span", "cm-vs2-wb__badge cm-vs2-wb__badge--ok", elig.line >= 1 ? "HUNT_WB_SAME_SPECIES" : "HUNT_WB_LOWER_LINE"));
+        line2.append(element("span", "cm-vs2-wb__badge cm-vs2-wb__badge--ok", "HUNT_WB_LOWER_LINE"));
       }
       main.append(line1, line2);
       pick.append(thumb, main);
@@ -1002,7 +1015,10 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
       for (const row of choices) {
         const allowed = fusion ? row.canFuse : (row.canRelease && !row.locked);
         const identity = [uiText(row.kind === "CARD" ? "MEMORY CARD" : "HOME"), row.displayName, row.grade, row.selected ? uiText("NAMING") : null].filter(Boolean).join(" · ");
-        const blockedLabel = !fusion && row.isFirstPartner ? uiText("FIRST_PARTNER_STAYS") : row.locked ? uiText("FUSION_LOCKED") : uiText(fusion ? "無合法受體" : "已保留為融合受體");
+        const blockedLabel = row.locked ? uiText("FUSION_LOCKED")
+          : !fusion && (row.releaseRefusal === "LAST_PARTNER_STAYS" || row.isLastPartner) ? syncText("fusion.releaseLast")
+          : !fusion && row.isFirstPartner ? uiText("FIRST_PARTNER_STAYS")
+          : uiText(fusion ? "無合法受體" : "已保留為融合受體");
         const select = element("button", "cm-vs2-action", identity + (allowed ? "" : " · " + blockedLabel), false);
         select.type = "button";
         select.disabled = !allowed;
@@ -1053,7 +1069,7 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
         const vital = preview && vitalAfter > vitalBefore
           ? " · " + uiText("FUSION_COMBAT_VITAL", { before: fmtPct(vitalBefore), after: fmtPct(vitalAfter) }) : "";
         gain.textContent = preview
-          ? `Lv.${preview.before.level} → Lv.${preview.after.level} · +${preview.amount.toLocaleString("en-US")} EXP${power}${vital}${base.line < 1 ? " · ×0.6" : ""}${preview.stars?.gained > 0 ? " · " + uiText("FUSION_STAR_UP", { before: preview.stars.before.star, after: preview.stars.after.star }) : preview.stars?.points > 0 && preview.stars.after.need > 0 ? " · " + uiText("STAR_METER", { points: preview.stars.after.points, need: preview.stars.after.need }) : ""}${preview.inherit?.length ? " · " + uiText("FUSION_INHERIT", { n: preview.inherit.length }) : ""}`
+          ? `Lv.${preview.before.level} → Lv.${preview.after.level} · +${preview.amount.toLocaleString("en-US")} EXP${power}${vital}${base.line < 1 ? ` · ×${base.line}` : ""}${preview.stars?.gained > 0 ? " · " + uiText("FUSION_STAR_UP", { before: preview.stars.before.star, after: preview.stars.after.star }) : preview.stars?.points > 0 && preview.stars.after.need > 0 ? " · " + uiText("STAR_METER", { points: preview.stars.after.points, need: preview.stars.after.need }) : ""}${preview.inherit?.length ? " · " + uiText("FUSION_INHERIT", { n: preview.inherit.length }) : ""}`
           : "";
         pick.append(name, gain);
         pick.disabled = !preview;

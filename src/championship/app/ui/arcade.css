@@ -1665,6 +1665,8 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   padding: 2px 2px 4px;
 }
 :root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__row:not([hidden]) {
+  flex: 0 0 auto;
+  height: auto;
   display: grid;
   grid-template-columns: auto 40px minmax(0, 1fr) auto;
   align-items: center;
@@ -1676,6 +1678,11 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   background: var(--ax-white);
   color: var(--ax-ink);
   box-shadow: 0 3px 0 var(--ax-ink);
+}
+:root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 :root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__row[data-checked="true"] {
   background: color-mix(in srgb, var(--ax-yellow) 36%, var(--ax-white));
@@ -1696,9 +1703,11 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 :root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__facts {
   font-size: calc(12px * var(--text-scale, 1));
   color: var(--ax-ink-2);
+  white-space: nowrap;
 }
 :root[data-theme="arcade"] .cm-partner-fusion--sheet .cm-partner-fusion__warning {
   grid-column: 3 / -1;
+  line-height: 1.25;
 }
 :root[data-theme="arcade"] .cm-partner-fusion__empty-box {
   display: flex;
@@ -3664,4 +3673,123 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   color: var(--ax-ink-2, #3a3642);
   opacity: 0.82;
   line-height: 1.25;
+}
+
+/* ---- FULL_LINE_FUSION_20270102 + EVOLVED_ROUTES: Partner Release, Full-Line Badges & Evolved Route Pills ---- */
+:root[data-theme="arcade"] .cm-partner-control.cm-partner-release-btn:not([hidden]) {
+  min-height: 44px;
+  --key-face: var(--ax-white);
+  --key-shade: var(--ax-white-sh);
+  color: var(--ax-red);
+}
+:root[data-theme="arcade"] .cm-partner-control.cm-partner-release-btn:not(:disabled):hover {
+  --key-face: #fff0f0;
+}
+:root[data-theme="arcade"] .cm-partner-release:not([hidden]) {
+  display: grid;
+  gap: 8px;
+}
+:root[data-theme="arcade"] .cm-partner-release__hint {
+  margin: 0;
+  font-size: clamp(11px, calc(12px * var(--text-scale, 1)), 14px);
+  font-weight: 700;
+  color: var(--ax-ink-2);
+  line-height: 1.35;
+}
+:root[data-theme="arcade"] .cm-partner-release__confirm {
+  --key-face: var(--ax-red);
+  --key-shade: var(--ax-red-sh);
+  background: var(--ax-red);
+  color: #fff;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__cross-hint:not([hidden]) {
+  margin: 0;
+  padding: 2px 4px;
+  font-size: clamp(10.5px, calc(11.5px * var(--text-scale, 1)), 13.5px);
+  font-weight: 700;
+  color: var(--ax-ink-2);
+  opacity: 0.85;
+  line-height: 1.3;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__pick-all:not([hidden]) {
+  white-space: nowrap;
+}
+:root[data-theme="arcade"] .cm-partner-fusion__row[data-relation="CROSS_LINE"] .cm-partner-fusion__facts {
+  color: var(--ax-blue);
+}
+:root[data-theme="arcade"] .cm-vs2-wb__badge--cross {
+  background: rgba(59, 130, 246, 0.2);
+  color: var(--ax-ink);
+}
+
+/* Evolved Routes strip inside Partner Evolution Compass & Open Route hint in Database (borderless non-interactive) */
+.cm-evolution-compass__evolved {
+  display: grid;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: rgba(20, 20, 31, 0.06);
+  min-width: 0;
+}
+.cm-evolution-compass__evolved-head {
+  font-size: clamp(10.5px, calc(11.5px * var(--text-scale, 1)), 13.5px);
+  font-weight: 900;
+  color: var(--ax-ink-2, var(--c-text-2));
+}
+.cm-evolution-compass__evolved-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.cm-evolution-compass__evolved-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.16);
+  color: var(--ax-ink, var(--c-text-1));
+  font-size: clamp(11px, calc(12px * var(--text-scale, 1)), 14px);
+  line-height: 1.25;
+  max-width: 100%;
+  min-width: 0;
+}
+.cm-evolution-compass__evolved-pill[data-route-kind="OPEN"] {
+  background: rgba(168, 85, 247, 0.18);
+}
+.cm-evolution-compass__evolved-name {
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+.cm-evolution-compass__evolved-tag {
+  font-size: clamp(9.5px, calc(10.5px * var(--text-scale, 1)), 12.5px);
+  font-weight: 800;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.cm-evolution-compass__target-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.cm-evolution-compass__done-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.22);
+  color: var(--ax-ink, var(--c-text-1));
+  font-size: clamp(9.5px, calc(10.5px * var(--text-scale, 1)), 12.5px);
+  font-weight: 900;
+  white-space: nowrap;
+}
+.cm-dex-routes__open-hint {
+  margin: 4px 0 0;
+  font-size: clamp(10.5px, calc(11.5px * var(--text-scale, 1)), 13.5px);
+  font-weight: 700;
+  color: rgba(242, 246, 255, 0.88);
+  line-height: 1.3;
 }

@@ -1,4 +1,4 @@
-import {productEvolutionOptions} from '../contracts/productSpeciesData.js';
+import {isKnownSpeciesIndex,productEvolutionOptions} from '../contracts/productSpeciesData.js';
 // Read-only join of ordered candidates and the existing five-slot history.
 // No resolver, eligibility, RNG, writer or save normalization runs here.
 // The ranch's growth tables (OWNER_APPROVED_ADAPTATION 2026-11-02: natural growth ends at 成熟期, appended branches).
@@ -10,7 +10,7 @@ function validOffset(value) {
   return Boolean(lifecycle.rules[Math.floor(value / 5)]?.[value % 5]);
 }
 export function projectDatabaseEvolutionRoutes(sourceSpeciesIndex, {
-  fullView = false, sourceRegistered = false, registeredSpecies = [], evolutionBranches = [], productEvolutionBranches = []
+  fullView = false, sourceRegistered = false, registeredSpecies = [], evolutionBranches = [], productEvolutionBranches = [], discoveredEvolutionRoutes = []
 } = {}) {
   if ((!fullView && !sourceRegistered) || !Number.isInteger(sourceSpeciesIndex) || sourceSpeciesIndex < 8) return deepFreeze([]);
   const candidates = lifecycle.rules[sourceSpeciesIndex - 8] ?? [];
@@ -33,6 +33,32 @@ export function projectDatabaseEvolutionRoutes(sourceSpeciesIndex, {
     const productRouteId=`${sourceSpeciesIndex}:${route.targetSpeciesIndex}:${target}`,recorded=productEvolutionBranches.includes(productRouteId),targetRegistered=registeredSpecies.includes(target);
     return {...route,targetSpeciesIndex:target,targetSpeciesId:`species-${target}`,legacyBranchOffset:null,productRouteId,historyState:recorded?'RECORDED':'NOT_RECORDED',targetRegistered,displayPreview:fullView,revealed:fullView||(recorded&&targetRegistered)};
   }));
-  return deepFreeze([...nativeRoutes,...extras]);
+  const coveredTargets = new Set([...nativeRoutes, ...extras].map((route) => route.targetSpeciesIndex));
+  const prefix = `${sourceSpeciesIndex}:`;
+  const openDiscovered = [];
+  if (Array.isArray(discoveredEvolutionRoutes)) {
+    for (const key of discoveredEvolutionRoutes) {
+      if (typeof key !== 'string' || !key.startsWith(prefix)) continue;
+      const target = Number(key.slice(prefix.length));
+      if (!Number.isInteger(target) || target < 8 || target === sourceSpeciesIndex || !isKnownSpeciesIndex(target) || coveredTargets.has(target)) continue;
+      const targetRegistered = registeredSpecies.includes(target);
+      if (!fullView && !targetRegistered) continue;
+      coveredTargets.add(target);
+      openDiscovered.push({
+        sourceSpeciesIndex,
+        branchIndex: null,
+        targetSpeciesIndex: target,
+        targetSpeciesId: `species-${String(target).padStart(3, '0')}`,
+        legacyBranchOffset: null,
+        openRouteId: key,
+        isOpenRoute: true,
+        historyState: 'RECORDED',
+        targetRegistered,
+        displayPreview: fullView,
+        revealed: true
+      });
+    }
+  }
+  return deepFreeze([...nativeRoutes,...extras,...openDiscovered]);
 }
 

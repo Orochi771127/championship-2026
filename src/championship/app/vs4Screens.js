@@ -40,6 +40,7 @@ import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from "./vs2Screens.js";
 import { developerPresentation } from "./vs2PresentationAuthority.js";
 import { cageUiImage, cageUiThumbnail, cageUiLidImage, shopCageUiImage, cageEditorArtCells, cageUiName, shopCageUiName, cageUiSummary } from '../presentation/cageUiArt.js';
 import { setLabel, setText, uiText } from '../text/uiText.js';
+import { openEvolutionText } from '../text/openEvolutionText.js';
 import { markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { TAMER_RANK_SLOT_TABLE } from '../cage/cageCatalog.js';
 import { ranchBoardCell } from '../cage/ranchSlotGeometry.js';
@@ -1254,16 +1255,25 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       for (const route of routes) {
         const mapping = getDatabaseDisplayEntry(route.targetSpeciesIndex);
         const name = route.revealed ? speciesName(route.targetSpeciesIndex) : '????';
-        const status = route.historyState === 'RECORDED' ? 'DEX_ROUTE_RECORDED' : route.historyState === 'UNKNOWN' ? 'DEX_ROUTE_UNKNOWN' : 'DEX_ROUTE_UNRECORDED';
+        const statusKey = route.isOpenRoute ? null
+          : route.historyState === 'RECORDED' ? 'DEX_ROUTE_RECORDED'
+          : route.historyState === 'UNKNOWN' ? 'DEX_ROUTE_UNKNOWN' : 'DEX_ROUTE_UNRECORDED';
+        const statusLabel = route.isOpenRoute ? openEvolutionText('route.openDiscovered') : uiText(statusKey);
         const row = element('li','cm-dex-routes__branch');
+        if (route.isOpenRoute) row.dataset.openRoute = route.openRouteId ?? 'true';
         const button = element('button','cm-dex-routes__target');
         button.type = 'button'; button.disabled = !route.revealed;
         button.dataset.branchOffset = String(route.legacyBranchOffset);
         button.dataset.history = route.historyState;
         button.dataset.revealed = String(route.revealed);
-        button.setAttribute('aria-label',`${mapping.displayCode} · ${name} · ${uiText(status)}`);
+        if (route.isOpenRoute) button.dataset.openRoute = route.openRouteId ?? 'true';
+        button.setAttribute('aria-label',`${mapping.displayCode} · ${name} · ${statusLabel}`);
         const copy = element('span','cm-dex-routes__copy');
-        copy.append(element('span','cm-vs2-shop__meta',mapping.displayCode),element('strong','cm-dex-routes__name',name),element('span','cm-dex-routes__status',status));
+        copy.append(
+          element('span','cm-vs2-shop__meta',mapping.displayCode),
+          element('strong','cm-dex-routes__name',name),
+          element('span','cm-dex-routes__status',statusLabel)
+        );
         button.append(portrait(route.targetSpeciesIndex,route.revealed),copy);
         button.addEventListener('click',()=>{
           listScroll = list.scrollTop;
@@ -1275,7 +1285,11 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
         });
         row.append(button);
         if (showcaseOn()) row.append(evolutionPreviewButton(selected, route, mapping, name));
-        appendEvolutionConditions(row, route);
+        if (route.isOpenRoute) {
+          row.append(element('p','cm-dex-routes__open-hint',openEvolutionText('route.openHint')));
+        } else {
+          appendEvolutionConditions(row, route);
+        }
         targets.append(row);
       }
       graph.append(targets);

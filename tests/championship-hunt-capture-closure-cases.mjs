@@ -233,13 +233,14 @@ test("full Home can replace an exact collection individual; failed save preserve
   await restored.dispose();
 });
 
-test("the first partner cannot be released: refused on the result, still at home after the save and Continue", async () => {
+test("the first partner starts player-locked: refused while locked, still at home after the save and Continue", async () => {
   const store = storage(), app = appFor(store); await app.newGame(); app.save();
   const starter = app.getRaisingInstances().find((entry) => entry.source.kind === "STARTER");
+  assert.equal(app.isPartnerLocked(starter.instanceId), true, "opening partner starts protected by player lock");
   app.select(starter.instanceId); await enter(app); const { runtime } = card(app); app.exitHunt();
   const before = app.getSnapshot(), raising = app.getRaisingState(), key = `home:${starter.instanceId}`;
   const row = app.getHuntResult().rows.find((entry) => entry.key === key);
-  assert.deepEqual([row.isFirstPartner, row.canRelease, row.canFuse, row.refusal], [true, false, false, "FUSION_ACTIVE_PARTNER"]);
+  assert.deepEqual([row.isFirstPartner, row.locked, row.canRelease, row.canFuse, row.refusal], [true, true, false, false, "FUSION_LOCKED"]);
   assert.equal(app.requestHuntResultRelease(key), false);
   assert.equal(app.confirmHuntResultRelease(), false);
   assert.equal(app.requestHuntResultFusion(key), false);

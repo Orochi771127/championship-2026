@@ -177,10 +177,15 @@ export function evaluateProductEvolution(profile, {capacityBonusG = 0, syncLevel
     });
     if (candidate && targetFitsRanch(table, context.rank ?? 0, context.roster, currentSpecies, candidate.target)) {
       openPick = candidate;
+      const rules = PRODUCT_GROWTH_RULES.rules[currentSpecies - 8] ?? [];
+      const nativeMatchIndex = result.code === 1 && rules[result.actor?.['1f4']]?.target === candidate.target
+        ? result.actor['1f4']
+        : rules.findIndex((rule) => rule?.target === candidate.target);
       effectiveResult = {
         ...result,
         code: 1,
         target: candidate.target,
+        actor: { ...(result.actor ?? {}), '1f4': nativeMatchIndex >= 0 ? nativeMatchIndex : -1 },
         openEvolution: candidate
       };
     } else if (result.code === 1 && candidate) {

@@ -22,6 +22,7 @@ import {battleStyleOf,speciesSkillCount,isSpecialSkillId,SPECIAL_SKILL_GLYPHS} f
 import {battleStyleText,specialSkillEffect} from '../text/battleStyleText.js';
 import {partnerTendencyText} from '../contracts/productPartnerTendency.js';
 import {openEvolutionText} from '../text/openEvolutionText.js';
+import {syncText} from '../text/syncLevelText.js';
 import {talentIcon} from '../presentation/talentIconArt.js';
 import {partnerCardIcon} from './ui/partnerCardIcon.js';
 import {battleGlyph,STYLE_GLYPHS} from './battleGlyphs.js';
@@ -467,7 +468,7 @@ function appendOpenEvolutionAura(wrap, aura) {
 
 function appendEvolutionCompass(detail, entry, { onToggleEvolutionPin = null } = {}) {
   const compass = entry?.evolutionCompass;
-  if (!compass?.branches?.length && !compass?.openAura) return;
+  if (!compass?.branches?.length && !compass?.openAura && !compass?.evolvedRoutes?.length) return;
   const wrap = element("div", "cm-evolution-compass");
   wrap.dataset.species = String(compass.speciesIndex);
   const head = element("div", "cm-evolution-compass__head");
@@ -476,6 +477,23 @@ function appendEvolutionCompass(detail, entry, { onToggleEvolutionPin = null } =
     head.append(element("span", "cm-evolution-compass__gate", uiText("EVOLUTION_COMPASS_SYNC_GATE", compass.syncGate), false));
   }
   wrap.append(head);
+  if (compass.evolvedRoutes?.length) {
+    const evolvedBox = element("div", "cm-evolution-compass__evolved");
+    evolvedBox.append(element("span", "cm-evolution-compass__evolved-head", openEvolutionText("route.evolvedHeading"), false));
+    const pills = element("div", "cm-evolution-compass__evolved-pills");
+    for (const route of compass.evolvedRoutes) {
+      const pill = element("span", "cm-evolution-compass__evolved-pill", "", false);
+      pill.dataset.evolvedTarget = String(route.targetSpeciesIndex);
+      pill.dataset.routeKind = route.kind ?? "NATIVE";
+      pill.append(
+        element("strong", "cm-evolution-compass__evolved-name", route.targetName, false),
+        element("span", "cm-evolution-compass__evolved-tag", openEvolutionText(route.kind === "OPEN" ? "route.openDiscovered" : "route.evolvedTag"), false)
+      );
+      pills.append(pill);
+    }
+    evolvedBox.append(pills);
+    wrap.append(evolvedBox);
+  }
   appendOpenEvolutionAura(wrap, compass.openAura);
   for (let i = 0; i < compass.branches.length; i++) {
     const branch = compass.branches[i];
@@ -485,7 +503,12 @@ function appendEvolutionCompass(detail, entry, { onToggleEvolutionPin = null } =
     row.dataset.pinned = String(Boolean(branch.pinned));
     const top = element("div", "cm-evolution-compass__row");
     const targetLabel = branch.targetName ?? uiText("EVOLUTION_COMPASS_UNKNOWN", { n: i + 1 });
-    top.append(element("span", "cm-evolution-compass__target", targetLabel, false));
+    const targetWrap = element("span", "cm-evolution-compass__target-wrap");
+    targetWrap.append(element("span", "cm-evolution-compass__target", targetLabel, false));
+    if (branch.revealed) {
+      targetWrap.append(element("span", "cm-evolution-compass__done-tag", openEvolutionText("route.evolvedTag"), false));
+    }
+    top.append(targetWrap);
     const actions = element("span", "cm-evolution-compass__actions");
     actions.append(element("span", "cm-evolution-compass__badge", branch.ready
       ? uiText("EVOLUTION_COMPASS_READY")
@@ -727,7 +750,7 @@ export function foldPartnerDetail(detail, { open = false, onToggle = null } = {}
  * @param {(instanceId: string, name: string) => ({ok: boolean, entries?: Array<object>})} [options.onRename]
  * @param {(instanceId: string) => ({ok: boolean, reason?: string, entries?: Array<object>})} [options.onRebirth]
  */
-export function createPartnerListView({ root, entries = [], onExit, onRename = null, onRebirth = null, onBurstForm = null, onAwakening = null, onToggleEvolutionPin = null, onSetTrainingTendency = null, onOpenPracticeFor = null, onToggleLock = null, fusion = null, initialInstanceId = null, arenaMoves = null, onGoSyncTower = null, onGoBattle = null, onGoHunt = null } = {}) {
+export function createPartnerListView({ root, entries = [], onExit, onRename = null, onRebirth = null, onRelease = null, onBurstForm = null, onAwakening = null, onToggleEvolutionPin = null, onSetTrainingTendency = null, onOpenPracticeFor = null, onToggleLock = null, fusion = null, initialInstanceId = null, arenaMoves = null, onGoSyncTower = null, onGoBattle = null, onGoHunt = null } = {}) {
   if (!root) throw new TypeError("The partner list requires a root element");
 
   root.replaceChildren();
@@ -766,6 +789,11 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   function usableFodderCount(entry) {
     if (!entry || !fusion) return 0;
     return (fusion.candidates?.(entry.instanceId)?.fodders ?? []).filter((fodder) => !fodder.refusal).length;
+  }
+  function sameLineFodderCount(entry) {
+    if (!entry || !fusion) return 0;
+    return (fusion.candidates?.(entry.instanceId)?.fodders ?? []).filter((fodder) => !fodder.refusal
+      && fodder.relation !== "CROSS_LINE" && (fodder.line ?? 0) >= 0.6).length;
   }
 
   // The ranch card's › opens the roster on its own partner (Owner 2026-11-09: one partner page, not two).
@@ -851,7 +879,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     const fusableMap = new Map();
     let fusableTotal = 0;
     for (const entry of entries) {
-      const count = usableFodderCount(entry);
+      const count = sameLineFodderCount(entry);
       fusableMap.set(entry.instanceId, count);
       if (count > 0) fusableTotal += 1;
     }
@@ -973,7 +1001,13 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   lockBtn.append(lockBtnIcon, lockBtnLabel);
   lockBtn.hidden = typeof onToggleLock !== "function";
   controls.append(lockBtn);
-  // Same-line fusion (LINE_FUSION_20261117 P2): saved partners of this partner's own line feed its Sync EXP.
+  // Lock-protected release button (FULL_LINE_FUSION_20270102): any unlocked partner except the last one can be released from the roster.
+  const releaseBtn = element("button", "cm-partner-control cm-partner-release-btn", syncText("fusion.releaseBtn"), false);
+  releaseBtn.type = "button";
+  releaseBtn.dataset.control = "release_button";
+  releaseBtn.hidden = true;
+  controls.append(releaseBtn);
+  // Full-line fusion (FULL_LINE_FUSION_20270102): all unlocked partners can feed this partner's Sync EXP & star meter.
   const fuse = element("button", "cm-partner-control", "FUSE");
   fuse.type = "button";
   fuse.dataset.control = "fusion_button";
@@ -1092,6 +1126,21 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     EVOLUTION_RUNNING: "牧場裡正在進化，請稍後再試。",
     NOT_FINAL_STAGE: "只有成熟體的拍檔可以轉生。"
   });
+  // Inline Release confirmation panel (FULL_LINE_FUSION_20270102), mirroring Rebirth confirmation.
+  const releasePanel = element("div", "cm-partner-rename cm-partner-release");
+  releasePanel.hidden = true;
+  const releaseQuestion = element("p", "cm-partner-rename__label", "", false);
+  const releaseHint = element("p", "cm-partner-release__hint", "", false);
+  const releaseActions = element("div", "cm-partner-rename__actions");
+  const releaseCancel = element("button", "cm-screen-back", "取消");
+  releaseCancel.type = "button";
+  const releaseConfirm = element("button", "cm-screen-primary cm-partner-release__confirm", syncText("fusion.releaseConfirm"), false);
+  releaseConfirm.type = "button";
+  releaseConfirm.dataset.releaseConfirm = "true";
+  releaseActions.append(releaseCancel, releaseConfirm);
+  const releaseMessage = element("p", "cm-partner-rename__message");
+  releaseMessage.setAttribute("role", "status");
+  releasePanel.append(releaseQuestion, releaseHint, releaseActions);
   // The fusion Bottom Sheet (ROSTER_FUSION_UX_20261227): sticky preview stage + 4 delta tiles,
   // high-grade S swap callout, safe 1-click select all, pixel sprite thumbs, continuous fusion & 0-fodder hunt CTA.
   const fusionPanel = element("div", "cm-partner-rename cm-partner-fusion cm-partner-fusion--sheet");
@@ -1148,6 +1197,9 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   const fusionSafePick = element("button", "cm-partner-fusion__safe-pick", "FUSION_SAFE_PICK");
   fusionSafePick.type = "button";
   fusionSafePick.dataset.fusionSafePick = "true";
+  const fusionPickAll = element("button", "cm-partner-fusion__safe-pick cm-partner-fusion__pick-all", syncText("fusion.pickAll"), false);
+  fusionPickAll.type = "button";
+  fusionPickAll.dataset.fusionPickAll = "true";
   // 萃取 (the breeder keystone, JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B): those given up become supplements
   // in the bag instead of the base's EXP. A key beside the list; only shown with the keystone.
   const fusionExtract = element("button", "cm-partner-fusion__extract", "FUSION_EXTRACT");
@@ -1155,7 +1207,9 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   fusionExtract.hidden = true;
   fusionExtract.setAttribute("aria-pressed", "false");
   fusionExtract.addEventListener("click", () => { fusionExtracting = !fusionExtracting; renderFusion(); requestArcadeFx(fusionExtract, "toggle"); });
-  fusionToolbar.append(fusionTitle, fusionSafePick, fusionExtract);
+  fusionToolbar.append(fusionTitle, fusionSafePick, fusionPickAll, fusionExtract);
+  const fusionCrossHint = element("p", "cm-partner-fusion__cross-hint", syncText("fusion.crossHint"), false);
+  fusionCrossHint.hidden = true;
 
   const fusionList = element("div", "cm-partner-fusion__list");
   const fusionActions = element("div", "cm-partner-rename__actions cm-partner-fusion__actions");
@@ -1165,7 +1219,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   fusionConfirm.type = "button";
   fusionActions.append(fusionCancel, fusionConfirm);
 
-  fusionCard.append(fusionHandle, fusionStage, fusionToast, fusionSwapBox, fusionToolbar, fusionList, fusionActions);
+  fusionCard.append(fusionHandle, fusionStage, fusionToast, fusionSwapBox, fusionToolbar, fusionCrossHint, fusionList, fusionActions);
   fusionPanel.append(fusionScrim, fusionCard);
   const fusionMessage = element("p", "cm-partner-rename__message");
   fusionMessage.setAttribute("role", "status");
@@ -1180,11 +1234,15 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     .map(([id, n]) => `${uiText(id)} ×${n}`));
   const number = (value) => Number(value).toLocaleString("en-US");
   function safeFoddersOf(frame) {
-    const max = frame?.max ?? 5;
+    const max = frame?.max ?? 20;
     return (frame?.fodders ?? [])
       .filter((f) => !f.refusal && f.grade !== "S" && f.grade !== "UR" && !(f.warnings?.length > 0))
-      .sort((a, b) => (b.line >= 1 ? 1 : 0) - (a.line >= 1 ? 1 : 0) || (GRADE_ORDER[a.grade] ?? 0) - (GRADE_ORDER[b.grade] ?? 0) || (a.level ?? 0) - (b.level ?? 0))
+      .sort((a, b) => (b.line ?? 0) - (a.line ?? 0) || (GRADE_ORDER[a.grade] ?? 0) - (GRADE_ORDER[b.grade] ?? 0) || (a.level ?? 0) - (b.level ?? 0))
       .slice(0, max);
+  }
+  function allUnlockedFoddersOf(frame) {
+    const max = frame?.max ?? 20;
+    return (frame?.fodders ?? []).filter((f) => !f.refusal).slice(0, max);
   }
   fusionSafePick.addEventListener("click", () => {
     const entry = entries[selectedIndex], frame = entry ? fusion?.candidates?.(entry.instanceId) : null;
@@ -1194,6 +1252,15 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     fusionPicked = allSelected ? [] : safeIds;
     renderFusion();
     requestArcadeFx(fusionSafePick, "toggle");
+  });
+  fusionPickAll.addEventListener("click", () => {
+    const entry = entries[selectedIndex], frame = entry ? fusion?.candidates?.(entry.instanceId) : null;
+    const unlockedIds = allUnlockedFoddersOf(frame).map((f) => f.instanceId);
+    if (!unlockedIds.length) return;
+    const allSelected = unlockedIds.every((id) => fusionPicked.includes(id)) && fusionPicked.length === unlockedIds.length;
+    fusionPicked = allSelected ? [] : unlockedIds;
+    renderFusion();
+    requestArcadeFx(fusionPickAll, "toggle");
   });
   fusionSwapBtn.addEventListener("click", () => {
     if (!swapTargetId) return;
@@ -1262,15 +1329,24 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       fusionSafePick.textContent = uiText(allSafePicked ? "FUSION_CLEAR_PICK" : "FUSION_SAFE_PICK");
       fusionSafePick.setAttribute("aria-pressed", String(allSafePicked));
     }
+    const unlockedIds = allUnlockedFoddersOf(frame).map((f) => f.instanceId);
+    fusionPickAll.hidden = unlockedIds.length === 0 || (unlockedIds.length === safeIds.length && safeIds.length > 0);
+    if (!fusionPickAll.hidden) {
+      const allUnlockedPicked = unlockedIds.every((id) => fusionPicked.includes(id)) && fusionPicked.length === unlockedIds.length;
+      fusionPickAll.textContent = allUnlockedPicked ? uiText("FUSION_CLEAR_PICK") : syncText("fusion.pickAll");
+      fusionPickAll.setAttribute("aria-pressed", String(allUnlockedPicked));
+    }
+    fusionCrossHint.hidden = !(frame?.fodders ?? []).some((f) => f.relation === "CROSS_LINE" || (f.line > 0 && f.line < 0.6));
 
     for (const fodder of frame?.fodders ?? []) {
       const row = element("label", "cm-partner-fusion__row");
       if (fodder.refusal) row.dataset.disabled = "true";
+      if (fodder.relation) row.dataset.relation = fodder.relation;
       if (fodder.grade === "S" || fodder.grade === "UR") row.dataset.highGrade = fodder.grade;
       const box = element("input", "cm-partner-fusion__box");
       box.type = "checkbox";
       box.checked = fusionPicked.includes(fodder.instanceId);
-      box.disabled = Boolean(fodder.refusal) || (!box.checked && fusionPicked.length >= (frame?.max ?? 5));
+      box.disabled = Boolean(fodder.refusal) || (!box.checked && fusionPicked.length >= (frame?.max ?? 20));
       box.dataset.fusionFodder = fodder.instanceId;
       if (box.checked) row.dataset.checked = "true";
       row.dataset.selected = String(box.checked);
@@ -1299,8 +1375,13 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
         lockImg.setAttribute("aria-hidden", "true");
         facts.append(lockImg, element("span", "", "FUSION_LOCKED"));
       } else {
+        const rateLabel = fodder.line >= 1
+          ? syncText("fusion.rel.same")
+          : fodder.relation === "CROSS_LINE" || fodder.line < 0.6
+            ? syncText("fusion.rel.cross", { rate: String(fodder.line) })
+            : syncText("fusion.rel.lower", { rate: String(fodder.line) });
         facts.textContent = fodder.refusal ? uiText(fodder.refusal)
-          : [fodder.grade, `Lv.${fodder.level}`, fodder.line < 1 ? "×0.6" : "×1.0"].filter(Boolean).join(" · "); // no grade: no lone "—"
+          : [fodder.grade, `Lv.${fodder.level}`, rateLabel].filter(Boolean).join(" · "); // no grade: no lone "—"
       }
       row.append(box, thumb, name, facts);
       if (box.checked) for (const warning of fodder.warnings ?? []) {
@@ -1422,7 +1503,13 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
         preview.inherit?.length ? uiText("FUSION_INHERIT", { n: number(preview.inherit.length) }) : null].filter(Boolean).join(" · ");
   }
   function closeRebirth() { rebirthPanel.hidden = true; }
-  function closeEditor() { editor.hidden = true; editorMessage.textContent = ""; closeRebirth(); closeFusion(); }
+  function closeRelease() { releasePanel.hidden = true; }
+  function closeEditor() { editor.hidden = true; editorMessage.textContent = ""; closeRebirth(); closeRelease(); closeFusion(); }
+  function executeRelease(instanceId) {
+    if (typeof onRelease === "function") return onRelease(instanceId);
+    if (typeof fusion?.fuse === "function") return fusion.fuse(instanceId, [instanceId], { release: true });
+    return { ok: false, reason: "RELEASE_NOT_AVAILABLE" };
+  }
   function refreshControls() {
     const entry = entries[selectedIndex];
     const renameable = Boolean(onRename && entry && entry.renameable !== false);
@@ -1434,7 +1521,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     rebirth.disabled = !(onRebirth && mature);
     rebirth.dataset.state = onRebirth ? "READY" : "NOT_IMPLEMENTED";
     rebirth.title = onRebirth && !mature ? uiText("只有成熟體的拍檔可以轉生。") : "";
-    const fodders = entry && fusion ? fusion.candidates?.(entry.instanceId)?.fodders ?? [] : [];
+    const candFrame = entry && fusion ? fusion.candidates?.(entry.instanceId) ?? null : null;
+    const fodders = candFrame?.fodders ?? [];
     const usableCount = fodders.filter((fodder) => !fodder.refusal).length;
     const sync = entry && fusion?.sync ? fusion.sync(entry.instanceId) : null;
     starLine.hidden = !sync;
@@ -1445,6 +1533,20 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       lockBtn.setAttribute("aria-pressed", String(isLocked));
       lockBtn.dataset.locked = String(isLocked);
       lockBtnLabel.textContent = uiText(isLocked ? "PARTNER_LOCK_ON" : "PARTNER_LOCK_OFF");
+    }
+    const releaseWired = Boolean(entry && (typeof onRelease === "function" || candFrame?.release));
+    releaseBtn.hidden = !releaseWired;
+    if (releaseWired) {
+      const relRefusal = entry.locked ? "FUSION_LOCKED"
+        : entries.length <= 1 ? "LAST_PARTNER_STAYS"
+        : candFrame?.release ? candFrame.release.refusal : null;
+      const canRel = relRefusal === null;
+      releaseBtn.disabled = !canRel;
+      releaseBtn.dataset.state = canRel ? "READY" : (relRefusal ?? "BLOCKED");
+      releaseBtn.title = canRel ? ""
+        : relRefusal === "FUSION_LOCKED" ? syncText("fusion.releaseLocked")
+        : relRefusal === "LAST_PARTNER_STAYS" ? syncText("fusion.releaseLast")
+        : syncText("fusion.releaseUnavailable");
     }
     compass.hidden = !sync;
     if (sync) {
@@ -1511,9 +1613,49 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     if (usableCount > 0) fuse.click();
     else onGoHunt?.();
   });
+  releaseBtn.addEventListener("click", () => {
+    const entry = entries[selectedIndex];
+    if (!entry || releaseBtn.disabled) return;
+    editor.hidden = true; closeRebirth(); closeFusion();
+    releaseMessage.textContent = "";
+    releaseQuestion.textContent = syncText("fusion.releaseTitle", { name: entry.displayName ?? "" });
+    const sync = fusion?.sync ? fusion.sync(entry.instanceId) : null;
+    const extras = [
+      syncText("fusion.releaseWarn"),
+      entry.grade === "S" || entry.grade === "UR" ? `${uiText("資質")} ${entry.grade}` : null,
+      sync?.star > 1 ? uiText("FUSION_LOSE_STAR", { star: sync.star }) : null,
+      sync?.level >= 10 ? uiText("FUSION_LOSE_LEVEL", { level: sync.level }) : null
+    ].filter(Boolean);
+    releaseHint.textContent = extras.join(" · ");
+    releasePanel.hidden = false;
+    releasePanel.scrollIntoView?.({ block: "center" });
+    requestArcadeFx(releaseBtn, "toggle");
+  });
+  releaseCancel.addEventListener("click", () => closeRelease());
+  releaseConfirm.addEventListener("click", () => {
+    const entry = entries[selectedIndex];
+    if (!entry) return;
+    const releasedName = entry.displayName ?? "";
+    const result = executeRelease(entry.instanceId);
+    closeRelease();
+    if (!result?.ok) {
+      releaseMessage.textContent = result?.reason === "FUSION_LOCKED" ? syncText("fusion.releaseLocked")
+        : result?.reason === "LAST_PARTNER_STAYS" ? syncText("fusion.releaseLast")
+        : result?.reason === "SAVE_FAILED" ? uiText("FUSION_SAVE_FAILED")
+        : syncText("fusion.releaseUnavailable");
+      return;
+    }
+    releaseMessage.textContent = syncText("fusion.releaseDone", { name: releasedName });
+    if (Array.isArray(result.entries)) entries = result.entries;
+    else entries = entries.filter((row) => row.instanceId !== entry.instanceId);
+    selectedIndex = entries.length > 0 ? Math.min(selectedIndex, entries.length - 1) : -1;
+    renderList();
+    renderDetail();
+    refreshControls();
+  });
   fuse.addEventListener("click", () => {
     if (!entries[selectedIndex] || fuse.disabled) return;
-    editor.hidden = true; closeRebirth();
+    editor.hidden = true; closeRebirth(); closeRelease();
     fusionMessage.textContent = "";
     fusionToast.hidden = true;
     fusionToast.textContent = "";
@@ -1674,7 +1816,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     footer.append(goBattle);
   }
 
-  shell.append(filterBar, list, controls, compass, controlsNote, editor, rebirthPanel, rebirthMessage, fusionPanel, fusionMessage, detail, footer);
+  shell.append(filterBar, list, controls, compass, controlsNote, editor, rebirthPanel, rebirthMessage, releasePanel, releaseMessage, fusionPanel, fusionMessage, detail, footer);
   root.append(shell);
   renderList();
   renderDetail();
