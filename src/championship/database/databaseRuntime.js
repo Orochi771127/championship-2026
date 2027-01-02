@@ -48,6 +48,7 @@ export function projectDatabase({
   registeredSpecies = [],
   evolutionBranches = [],
   productEvolutionBranches = [],
+  discoveredEvolutionRoutes = [],
   selectedSpeciesIndex = null
 } = {}) {
   const instancesBySpecies = new Map();
@@ -96,14 +97,14 @@ export function projectDatabase({
       fullView,
       sourceRegistered:row.state === DATABASE_ENTRY_STATES.REGISTERED,
       registeredSpecies:entries.filter(entry=>entry.state === DATABASE_ENTRY_STATES.REGISTERED).map(entry=>entry.speciesIndex),
-      evolutionBranches,productEvolutionBranches
+      evolutionBranches,productEvolutionBranches,discoveredEvolutionRoutes
     };
     selected = {
       ...row,
       instances: instancesBySpecies.get(slot.speciesId) ?? [],
       evolutionRoutes:projectDatabaseEvolutionRoutes(slot.speciesIndex, routeContext).map(route=>({
         ...route,
-        conditions:projectDatabaseEvolutionConditions(slot.speciesIndex, route.branchIndex, {...routeContext,productRouteId:route.productRouteId??null})
+        conditions:route.branchIndex === null ? null : projectDatabaseEvolutionConditions(slot.speciesIndex, route.branchIndex, {...routeContext,productRouteId:route.productRouteId??null})
       })),
       // OWNER_APPROVED_ADAPTATION 2026-11-02: forms a 成熟期 bursts into in battle, or the 成熟期 behind a form.
       burst:projectDatabaseBurst(slot.speciesIndex, routeContext)

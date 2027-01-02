@@ -60,6 +60,13 @@ export function normalizeNativeRaisingHome(input) {
   });
   const productBranches=input.productEvolutionBranches??[];
   if(!Array.isArray(productBranches)||productBranches.length>3||new Set(productBranches).size!==productBranches.length||productBranches.some(x=>!['139:211:229','143:211:229','144:222:230'].includes(x)))fail();
+  const discoveredRoutes=input.discoveredEvolutionRoutes??[];
+  if(!Array.isArray(discoveredRoutes)||discoveredRoutes.length>1024||new Set(discoveredRoutes).size!==discoveredRoutes.length
+    ||discoveredRoutes.some(x=>{
+      if(typeof x!=='string'||!/^\d{1,3}:\d{1,3}$/.test(x))return true;
+      const [from,to]=x.split(':').map(Number);
+      return from<8||to<8||from===to||!isKnownSpeciesIndex(from)||!isKnownSpeciesIndex(to);
+    }))fail();
   const branches=input.evolutionBranches??[];
   // ARM9 root+BC keeps unprocessed daylight minutes across the day-end save.
   // Consume this child field only when Home is reconstructed after the calendar
@@ -69,7 +76,7 @@ export function normalizeNativeRaisingHome(input) {
   if(!Array.isArray(branches)||branches.length>LEGACY_HISTORY_SIZE+extraHistory.size||
     branches.some(n=>!Number.isInteger(n)||n<0||(n>=LEGACY_HISTORY_SIZE&&!extraHistory.has(n)))||
     new Set(branches).size!==branches.length)fail();
-  return Object.freeze({version:1,...(input.discoveries!=null?{discoveries:normalizeRanchDiscoveries(input.discoveries)}:{}),...(input.strollLog!=null?{strollLog:normalizeStrollLog(input.strollLog)}:{}),...(input.cageAssignments?{cageAssignments:Object.freeze({...cageAssignments})}:{}),...(input.productEvolutionBranches!==undefined?{productEvolutionBranches:Object.freeze([...productBranches].sort())}:{}),poolSlots:Object.freeze(poolSlots),foods:Object.freeze(foods),
+  return Object.freeze({version:1,...(input.discoveries!=null?{discoveries:normalizeRanchDiscoveries(input.discoveries)}:{}),...(input.strollLog!=null?{strollLog:normalizeStrollLog(input.strollLog)}:{}),...(input.cageAssignments?{cageAssignments:Object.freeze({...cageAssignments})}:{}),...(input.productEvolutionBranches!==undefined?{productEvolutionBranches:Object.freeze([...productBranches].sort())}:{}),...(input.discoveredEvolutionRoutes!==undefined?{discoveredEvolutionRoutes:Object.freeze([...discoveredRoutes].sort())}:{}),poolSlots:Object.freeze(poolSlots),foods:Object.freeze(foods),
     ...(input.waste!==undefined?{waste:Object.freeze(waste)}:{}),...(input.evolutionBranches!==undefined?{evolutionBranches:Object.freeze([...branches].sort((a,b)=>a-b))}:{}),
     ...(pending!==undefined?{pendingOvernightMinutes:pending}:{})});
 }

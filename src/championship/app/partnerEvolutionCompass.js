@@ -33,6 +33,7 @@ export function buildPartnerEvolutionCompass({
   sync = null,
   registeredSpecies = [],
   evolutionBranches = [],
+  discoveredEvolutionRoutes = [],
   maxBranches = 2,
   pinnedBranchIndex = null
 } = {}) {
@@ -128,12 +129,54 @@ export function buildPartnerEvolutionCompass({
   const syncLevel = sync?.level ?? 1;
   const syncGate = evolutionLevelShort(species.generation, syncLevel);
   const pinnedBranch = evaluated.find((b) => b.pinned) ?? null;
-  const visible = evaluated.slice(0, Math.max(1, maxBranches));
+  // Always keep every already-evolved native branch visible (never cut off behind maxBranches).
+  const top = evaluated.slice(0, Math.max(1, maxBranches));
+  const seenIdx = new Set(top.map((b) => b.branchIndex));
+  const visible = [...top, ...evaluated.filter((b) => b.revealed && !seenIdx.has(b.branchIndex))];
+  // Collect all evolved routes from this species (native ordinary, native lifetime, and open-evolution discoveries).
+  const evolvedByTarget = new Map();
+  for (const b of evaluated) {
+    if (b.revealed) {
+      evolvedByTarget.set(b.targetSpeciesIndex, {
+        targetSpeciesIndex: b.targetSpeciesIndex,
+        targetName: b.targetName ?? speciesName(b.targetSpeciesIndex),
+        kind: "NATIVE",
+        branchIndex: b.branchIndex
+      });
+    }
+  }
+  for (let branchIndex = 0; branchIndex < (Array.isArray(rules) ? rules.length : 0); branchIndex++) {
+    const rule = rules[branchIndex];
+    if (!rule || rule.kind === 0) continue;
+    const legacyOffset = (speciesIndex - 8) * 5 + growthBranchHistoryIndex(speciesIndex, branchIndex);
+    if (registered.has(rule.target) && recordedBranches.has(legacyOffset) && !evolvedByTarget.has(rule.target)) {
+      evolvedByTarget.set(rule.target, {
+        targetSpeciesIndex: rule.target,
+        targetName: speciesName(rule.target),
+        kind: "NATIVE",
+        branchIndex
+      });
+    }
+  }
+  const routePrefix = `${speciesIndex}:`;
+  for (const key of Array.isArray(discoveredEvolutionRoutes) ? discoveredEvolutionRoutes : []) {
+    if (typeof key !== "string" || !key.startsWith(routePrefix)) continue;
+    const target = Number(key.slice(routePrefix.length));
+    if (!Number.isInteger(target) || target < 8 || !registered.has(target) || evolvedByTarget.has(target)) continue;
+    evolvedByTarget.set(target, {
+      targetSpeciesIndex: target,
+      targetName: speciesName(target),
+      kind: "OPEN",
+      branchIndex: null
+    });
+  }
+  const evolvedRoutes = [...evolvedByTarget.values()];
   return deepFreeze({
     speciesIndex,
     totalBranches: evaluated.length,
     syncGate: syncGate ? { need: syncGate.need, level: syncGate.level } : null,
     openAura,
+    evolvedRoutes,
     pinnedGoal: pinnedBranch ? {
       branchIndex: pinnedBranch.branchIndex,
       revealed: pinnedBranch.revealed,

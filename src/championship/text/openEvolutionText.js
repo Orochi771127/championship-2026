@@ -21,7 +21,11 @@ export const OPEN_EVOLUTION_COPY = withHans(deepFreeze({
     'care.STEADY': '自然育成',
     'care.WILD': '狂野變異',
     'causal.firstDiscovery': '首次發現！',
-    'causal.line': '{first}{race} × {faction} × {care}（失誤 {mistakes}）'
+    'causal.line': '{first}{race} × {faction} × {care}（失誤 {mistakes}）',
+    'route.evolvedHeading': '已進化過的路線',
+    'route.evolvedTag': '已進化',
+    'route.openDiscovered': '探索發現路線',
+    'route.openHint': '透過牧場育成氣息發現的進化路線'
   },
   en: {
     'aura.title': 'Evolution Sense',
@@ -39,7 +43,11 @@ export const OPEN_EVOLUTION_COPY = withHans(deepFreeze({
     'care.STEADY': 'Steady care',
     'care.WILD': 'Wild mutation',
     'causal.firstDiscovery': 'First discovery! ',
-    'causal.line': '{first}{race} × {faction} × {care} (care mistakes: {mistakes})'
+    'causal.line': '{first}{race} × {faction} × {care} (care mistakes: {mistakes})',
+    'route.evolvedHeading': 'Evolved Routes',
+    'route.evolvedTag': 'Evolved',
+    'route.openDiscovered': 'Discovered Route',
+    'route.openHint': 'Evolution route discovered through ranch raising aura'
   },
   ja: {
     'aura.title': '進化の気配センサー',
@@ -57,7 +65,11 @@ export const OPEN_EVOLUTION_COPY = withHans(deepFreeze({
     'care.STEADY': '自然育成',
     'care.WILD': 'ワイルド変異',
     'causal.firstDiscovery': '初発見！',
-    'causal.line': '{first}{race} × {faction} × {care}（ミス {mistakes}）'
+    'causal.line': '{first}{race} × {faction} × {care}（ミス {mistakes}）',
+    'route.evolvedHeading': '進化済みのルート',
+    'route.evolvedTag': '進化済み',
+    'route.openDiscovered': '探索発見ルート',
+    'route.openHint': '牧場の育成の気配から発見した進化ルート'
   },
   th: {
     'aura.title': 'สัมผัสกลิ่นอายวิวัฒนาการ',
@@ -75,7 +87,11 @@ export const OPEN_EVOLUTION_COPY = withHans(deepFreeze({
     'care.STEADY': 'เลี้ยงตามธรรมชาติ',
     'care.WILD': 'กลายพันธุ์สุดดิบเถื่อน',
     'causal.firstDiscovery': 'ค้นพบครั้งแรก!',
-    'causal.line': '{first}{race} × {faction} × {care} (พลาด {mistakes})'
+    'causal.line': '{first}{race} × {faction} × {care} (พลาด {mistakes})',
+    'route.evolvedHeading': 'เส้นทางที่เคยวิวัฒนาการ',
+    'route.evolvedTag': 'วิวัฒนาการแล้ว',
+    'route.openDiscovered': 'เส้นทางค้นพบใหม่',
+    'route.openHint': 'เส้นทางวิวัฒนาการที่ค้นพบจากกลิ่นอายการเลี้ยงในฟาร์ม'
   },
   vi: {
     'aura.title': 'Dấu hiệu tiến hóa',
@@ -93,7 +109,11 @@ export const OPEN_EVOLUTION_COPY = withHans(deepFreeze({
     'care.STEADY': 'Nuôi tự nhiên',
     'care.WILD': 'Đột biến hoang dã',
     'causal.firstDiscovery': 'Lần đầu phát hiện!',
-    'causal.line': '{first}{race} × {faction} × {care} (lỗi chăm sóc {mistakes})'
+    'causal.line': '{first}{race} × {faction} × {care} (lỗi chăm sóc {mistakes})',
+    'route.evolvedHeading': 'Nhánh đã tiến hóa',
+    'route.evolvedTag': 'Đã tiến hóa',
+    'route.openDiscovered': 'Nhánh khám phá mới',
+    'route.openHint': 'Nhánh tiến hóa phát hiện qua khí chất nuôi dưỡng'
   }
 }));
 

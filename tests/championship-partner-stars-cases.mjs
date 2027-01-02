@@ -26,10 +26,12 @@ test('five stars, ten levels a star, and a meter that asks for more each time', 
   assert.deepEqual([1, 2, 3, 4, 5].map(starPointsNeeded), [6, 10, 16, 24, 0]);
   // one star is enough for the evolution gates of R2 (Lv.3 and Lv.10)
   assert.ok(Object.values(EVOLUTION_LEVEL_GATES).every(lv => lv <= starLevelCap(1)));
-  // fodder points: its own species by grade, a lower stage of the line 1, anything else nothing
+  // fodder points: same species by grade, lower stage (S/UR 2-3, others 1), cross-line (S/UR 2, others 1)
   assert.deepEqual(['S', 'A', 'B', 'C', null].map(grade => starFodderPoints({line: 1, grade})), [4, 3, 2, 2, 2]);
   assert.equal(starFodderPoints({line: 1, grade: {grade: 'S', q: [90, 90, 90, 90, 90, 90]}}), 4);
-  assert.deepEqual([0.6, 0.9].map(line => starFodderPoints({line, grade: 'S'})), [1, 1]);
+  assert.deepEqual([0.6, 0.9].map(line => starFodderPoints({line, grade: 'A'})), [1, 1]);
+  assert.deepEqual([0.6, 0.9].map(line => starFodderPoints({line, grade: 'S'})), [2, 2]);
+  assert.deepEqual(['UR', 'S', 'A', 'B', 'C', null].map(grade => starFodderPoints({line: 0.35, grade, relation: 'CROSS_LINE'})), [2, 2, 1, 1, 1, 1]);
   assert.deepEqual([starFodderPoints({line: 0}), starFodderPoints()], [0, 0]);
   assert.equal(STAR_FODDER_POINTS.LOWER_STAGE, 1);
   // the whole road with ungraded catches of its own species: 3 + 5 + 8 + 12 = 28
@@ -99,9 +101,9 @@ test('fusion fills the meter with every fodder before it pays EXP, and a starred
   // the order the fodder are picked in changes nothing: S first or last, the same star and the same EXP
   const order = fodders => fuseSyncPartners(base, 'base', fodders).summary;
   assert.deepEqual(order([{line: 1, grade: 'S'}, {line: 1}]).after, order([{line: 1}, {line: 1, grade: 'S'}]).after);
-  // a lower stage of the line fills a little; a mix
+  // a lower stage of the line fills by grade (S=2, B/C/A=1); a mix with same-species A (3) yields 5
   const mixed = fuseSyncPartners(state({}), 'base', [{line: 0.6, grade: 'S'}, {line: 1, grade: 'A'}]);
-  assert.deepEqual([mixed.starPoints, mixed.summary.stars.after], [4, {star: 1, points: 4, need: 6}]);
+  assert.deepEqual([mixed.starPoints, mixed.summary.stars.after], [5, {star: 1, points: 5, need: 6}]);
   // a starred fodder: its own points (2) plus half of what it gathered (star 3 with 4 = 6 + 10 + 4 = 20 -> 10)
   const rich = state({base: {level: 1, exp: 0}, old: {level: 5, exp: 0, star: 3, starPoints: 4}});
   const handed = fuseSyncPartners(rich, 'base', [{instanceId: 'old', line: 1}]);

@@ -162,8 +162,14 @@ export function fusionInheritance(profile, baseGrade, fodderGrades = []) {
 
 export const FUSION_BASE_SHARE = 0.25;
 export const FUSION_CARRIED_EXP_SHARE = 0.5;
-export const FUSION_MAX_FODDER = 5;
-export const FUSION_LINE = deepFreeze({ SAME_SPECIES: 1, LOWER_STAGE: 0.6, LOWER_STAGE_MAX: 0.9 });
+export const FUSION_MAX_FODDER = 20;
+export const FUSION_LINE = deepFreeze({
+  SAME_SPECIES: 1,
+  LOWER_STAGE: 0.6,
+  LOWER_STAGE_MAX: 0.9,
+  CROSS_LINE: 0.35,
+  CROSS_LINE_MAX: 0.55
+});
 export const FUSION_GRADE_MULTIPLIER = deepFreeze({ UR: 2, S: 1.6, A: 1.25, B: 1, C: 0.8 });
 /** A fodder at or above this Sync Level asks for a second confirmation. */
 export const FUSION_WARN_LEVEL = 10;
@@ -174,25 +180,46 @@ export function fusionGradeMultiplier(grade) {
 }
 
 /**
- * 1 for the base's own species, 0.6 for a lower stage of the base's own line (reached by walking the
- * base's ancestors backwards), 0 for anything else. Side branches are never followed: many lines share
- * their baby stages, and following them would let almost any two partners fuse.
+ * Classify how `fodderSpecies` relates to `baseSpecies` for fusion:
+ * 'SAME_SPECIES' (own species), 'LOWER_STAGE' (earlier form in the base's own line),
+ * 'CROSS_LINE' (any other valid species, allowed under FULL_LINE_FUSION_20270102), or null for invalid inputs.
  * @param {(speciesIndex:number)=>readonly number[]} ancestorsOf direct earlier forms of a species
  */
-export function fusionLineMultiplier(baseSpecies, fodderSpecies, ancestorsOf, lowerBonus = 0) {
-  if (!Number.isSafeInteger(baseSpecies) || !Number.isSafeInteger(fodderSpecies)) return 0;
-  if (baseSpecies === fodderSpecies) return FUSION_LINE.SAME_SPECIES;
-  // The breeder talent 同線親和 lifts the lower-stage share, 0.6 up to 0.9.
-  const lower = Math.round(Math.min(FUSION_LINE.LOWER_STAGE_MAX, FUSION_LINE.LOWER_STAGE + Math.max(0, lowerBonus)) * 1000) / 1000;
+export function fusionLineRelation(baseSpecies, fodderSpecies, ancestorsOf) {
+  if (!Number.isSafeInteger(baseSpecies) || baseSpecies < 0 || !Number.isSafeInteger(fodderSpecies) || fodderSpecies < 0) return null;
+  if (baseSpecies === fodderSpecies) return "SAME_SPECIES";
   const seen = new Set([baseSpecies]), queue = [baseSpecies];
   while (queue.length) {
     for (const earlier of ancestorsOf(queue.shift()) ?? []) {
       if (seen.has(earlier)) continue;
-      if (earlier === fodderSpecies) return lower;
+      if (earlier === fodderSpecies) return "LOWER_STAGE";
       seen.add(earlier); queue.push(earlier);
     }
   }
-  return 0;
+  return "CROSS_LINE";
+}
+
+/** True when `fodderSpecies` is the base's own species or a lower stage of its direct line (highest-value match). */
+export function isSameLineFusion(baseSpecies, fodderSpecies, ancestorsOf) {
+  const relation = fusionLineRelation(baseSpecies, fodderSpecies, ancestorsOf);
+  return relation === "SAME_SPECIES" || relation === "LOWER_STAGE";
+}
+
+/**
+ * FULL_LINE_FUSION_20270102:
+ * 1.0 for the base's own species, 0.6..0.9 for a lower stage of the base's own line,
+ * and 0.35..0.55 for any cross-line species (lifted by the breeder talent 同線親和); 0 only for invalid inputs.
+ * @param {(speciesIndex:number)=>readonly number[]} ancestorsOf direct earlier forms of a species
+ */
+export function fusionLineMultiplier(baseSpecies, fodderSpecies, ancestorsOf, lowerBonus = 0) {
+  const relation = fusionLineRelation(baseSpecies, fodderSpecies, ancestorsOf);
+  if (!relation) return 0;
+  if (relation === "SAME_SPECIES") return FUSION_LINE.SAME_SPECIES;
+  const bonus = Math.max(0, Number.isFinite(lowerBonus) ? lowerBonus : 0);
+  if (relation === "LOWER_STAGE") {
+    return Math.round(Math.min(FUSION_LINE.LOWER_STAGE_MAX, FUSION_LINE.LOWER_STAGE + bonus) * 1000) / 1000;
+  }
+  return Math.round(Math.min(FUSION_LINE.CROSS_LINE_MAX, FUSION_LINE.CROSS_LINE + bonus) * 1000) / 1000;
 }
 
 /** Sync EXP one fodder pays a base that needs `required` EXP at its current level. */

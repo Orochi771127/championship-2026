@@ -17,7 +17,7 @@
 
 import { getPassiveSkillII } from "../gacha/skillScrolls.js";
 import { deepFreeze } from "./championshipContracts.js";
-import { normalizePartnerGrade, fusionExp, FUSION_MAX_FODDER } from "./productLineFusion.js";
+import { normalizePartnerGrade, fusionExp, FUSION_LINE, FUSION_MAX_FODDER } from "./productLineFusion.js";
 
 export const SYNC_LEVEL_MAX = 50;
 export const SYNC_REBIRTH_KEEP = 0.3;
@@ -64,8 +64,15 @@ export const STAR_MAX = 5;
 export const STAR_LEVEL_STEP = 10;
 /** Points that fill the meter from this star to the next. */
 export const STAR_POINTS_NEEDED = deepFreeze({ 1: 6, 2: 10, 3: 16, 4: 24 });
-/** Points one fodder pays: its own species by grade, or a lower stage of the base's line. */
-export const STAR_FODDER_POINTS = deepFreeze({ SAME_SPECIES: { UR: 5, S: 4, A: 3, B: 2, C: 2 }, SAME_SPECIES_DEFAULT: 2, LOWER_STAGE: 1 });
+/** Points one fodder pays: same species by grade, lower stage of its own line, or cross-line (FULL_LINE_FUSION_20270102). */
+export const STAR_FODDER_POINTS = deepFreeze({
+  SAME_SPECIES: { UR: 5, S: 4, A: 3, B: 2, C: 2 },
+  SAME_SPECIES_DEFAULT: 2,
+  LOWER_STAGE: 1,
+  LOWER_STAGE_HIGH: { UR: 3, S: 2 },
+  CROSS_LINE: 1,
+  CROSS_LINE_HIGH: { UR: 2, S: 2 }
+});
 /** A fodder that had stars of its own hands over this share of the points it had gathered. */
 export const STAR_CARRIED_SHARE = 0.5;
 /** Data Arena partner power bonus per star above ★1 (★2 +3% .. ★5 +12%), scaled along the star meter. */
@@ -101,12 +108,17 @@ export function starForLevel(lv) {
 export function starPointsNeeded(star) {
   return STAR_POINTS_NEEDED[starOfValue(star)] ?? 0;
 }
-/** Points one fodder pays the base: `line` is 1 for the base's own species, less for a lower stage of its line. */
-export function starFodderPoints({ line = 0, grade = null } = {}) {
+/** Points one fodder pays the base: 1.0 = same species, 0.6..0.9 = lower stage, 0.35..0.55 = cross-line. */
+export function starFodderPoints({ line = 0, grade = null, relation = null } = {}) {
   if (!(line > 0)) return 0;
-  if (line < 1) return STAR_FODDER_POINTS.LOWER_STAGE;
   const id = typeof grade === "string" ? grade : grade?.grade;
-  return STAR_FODDER_POINTS.SAME_SPECIES[id] ?? STAR_FODDER_POINTS.SAME_SPECIES_DEFAULT;
+  if (relation === "SAME_SPECIES" || (relation == null && line >= 1)) {
+    return STAR_FODDER_POINTS.SAME_SPECIES[id] ?? STAR_FODDER_POINTS.SAME_SPECIES_DEFAULT;
+  }
+  if (relation === "LOWER_STAGE" || (relation == null && line >= FUSION_LINE.LOWER_STAGE)) {
+    return STAR_FODDER_POINTS.LOWER_STAGE_HIGH[id] ?? STAR_FODDER_POINTS.LOWER_STAGE;
+  }
+  return STAR_FODDER_POINTS.CROSS_LINE_HIGH[id] ?? STAR_FODDER_POINTS.CROSS_LINE;
 }
 /** Every point a partner has gathered: the meters it filled plus the one it is filling. */
 export function starTotalPoints(star, points = 0) {
@@ -140,7 +152,24 @@ export function normalizeSyncLevels(value) {
     partners[id] = { level: lv, exp: lv >= starLevelCap(star) ? 0 : exp, rebirths: count(entry.rebirths), ...(grade ? { grade } : {}), ...(passiveSkillII ? { passiveSkillII } : {}),
       ...(star > 1 ? { star } : {}), ...(starPoints > 0 ? { starPoints } : {}), ...(locked ? { locked: true } : {}) };
   }
-  return { version: 1, partners, crystals: count(value.crystals) };
+  return {
+    version: 1,
+    partners,
+    crystals: count(value.crystals),
+    ...(value.firstPartnerRetired === true ? { firstPartnerRetired: true } : {})
+  };
+}
+
+/** FULL_LINE_FUSION_20270102: whether the player unlocked and intentionally fused/released the first partner. */
+export function isFirstPartnerRetired(state) {
+  return normalizeSyncLevels(state).firstPartnerRetired === true;
+}
+
+/** FULL_LINE_FUSION_20270102: record that the first partner left intentionally so reload never resurrects it. */
+export function markFirstPartnerRetired(state, retired = true) {
+  const current = normalizeSyncLevels(state);
+  const { firstPartnerRetired: _previous, ...rest } = current;
+  return { ...rest, ...(retired ? { firstPartnerRetired: true } : {}) };
 }
 
 /** PARTNER_LOCK_20261227: whether `instanceId` is locked against fusion consumption and release. */

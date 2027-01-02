@@ -10,7 +10,7 @@ import {createFullQaSaveText} from '../scripts/lib/championshipFullQaSave.mjs';
 import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
 import {TALENT_NODES, talentOpen} from '../src/championship/contracts/productTamerTalents.js';
 import {speciesName} from '../src/championship/text/zhHant.js';
-import {applyGradeHeadStart, gradeBeatsAll, fusionInheritance, fusionLineMultiplier, fusionExp, fusionGradeMultiplier, FUSION_MAX_FODDER} from '../src/championship/contracts/productLineFusion.js';
+import {applyGradeHeadStart, gradeBeatsAll, fusionInheritance, fusionLineMultiplier, fusionLineRelation, isSameLineFusion, fusionExp, fusionGradeMultiplier, FUSION_MAX_FODDER} from '../src/championship/contracts/productLineFusion.js';
 import {syncExpRequired, fuseSyncPartners, syncTotalExp, syncOf, normalizeSyncLevels, SYNC_LEVEL_MAX}
   from '../src/championship/contracts/productSyncLevel.js';
 
@@ -20,15 +20,20 @@ const read = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.u
 const ancestorsOf = index => nativeHuntSpeciesByIndex(index).ancestors;
 const S_GRADE = {grade: 'S', q: [90, 90, 90, 90, 90, 90]};
 
-test('only the base species and the lower stages of its own line can be fused', () => {
+test('full-line fusion classifies same species, lower line, and cross-line tiers cleanly', () => {
   // Species 87 grows from 34 or 66; 34 grows from 21. 96 also grows from 34: a side branch of 87.
   assert.equal(fusionLineMultiplier(87, 87, ancestorsOf), 1);
   assert.equal(fusionLineMultiplier(87, 34, ancestorsOf), 0.6);
   assert.equal(fusionLineMultiplier(87, 21, ancestorsOf), 0.6, 'two stages down is still its line');
-  assert.equal(fusionLineMultiplier(87, 96, ancestorsOf), 0, 'a side branch that shares a baby stage is refused');
-  assert.equal(fusionLineMultiplier(34, 87, ancestorsOf), 0, 'a higher stage is never fodder for a lower one');
-  assert.equal(fusionLineMultiplier(87, 79, ancestorsOf), 0);
+  assert.equal(fusionLineMultiplier(87, 96, ancestorsOf), 0.35, 'side branch is allowed at cross-line rate');
+  assert.equal(fusionLineMultiplier(34, 87, ancestorsOf), 0.35, 'higher stage is allowed at cross-line rate');
+  assert.equal(fusionLineMultiplier(87, 79, ancestorsOf), 0.35, 'unrelated line is allowed at cross-line rate');
   assert.equal(fusionLineMultiplier(87, null, ancestorsOf), 0);
+  assert.equal(fusionLineRelation(87, 87, ancestorsOf), 'SAME_SPECIES');
+  assert.equal(fusionLineRelation(87, 34, ancestorsOf), 'LOWER_STAGE');
+  assert.equal(fusionLineRelation(87, 79, ancestorsOf), 'CROSS_LINE');
+  assert.equal(isSameLineFusion(87, 34, ancestorsOf), true);
+  assert.equal(isSameLineFusion(87, 79, ancestorsOf), false);
 });
 
 test('one B fodder of the base species pays a quarter of the level, as the plan table says', () => {
@@ -137,22 +142,28 @@ test('fusion fodders carry the partner card name, never an internal species code
   } finally { await named.app.dispose(); }
 });
 
-test('the ranch lists only same-line fodder, with the line, grade and what a fodder would lose', async () => {
+test('the ranch lists all lines sorted same -> lower -> cross, and only locked partners are refused', async () => {
   const {app} = await fusionApp();
   try {
     const frame = app.getFusionCandidates(idOf(1));
-    assert.deepEqual(frame.fodders.map(f => [f.instanceId, f.line, f.grade, f.refusal]), [[idOf(2), 1, 'S', null], [idOf(3), 0.6, null, null]]);
-    assert.equal(frame.max, 5);
+    const byId = Object.fromEntries(frame.fodders.map(f => [f.instanceId, f]));
+    assert.deepEqual([byId[idOf(2)].line, byId[idOf(2)].grade, byId[idOf(2)].refusal, byId[idOf(2)].relation], [1, 'S', null, 'SAME_SPECIES']);
+    assert.deepEqual([byId[idOf(3)].line, byId[idOf(3)].grade, byId[idOf(3)].refusal, byId[idOf(3)].relation], [0.6, null, null, 'LOWER_STAGE']);
+    assert.deepEqual([byId[idOf(4)].line, byId[idOf(4)].refusal, byId[idOf(4)].relation], [0.35, null, 'CROSS_LINE']);
+    assert.equal(frame.max, FUSION_MAX_FODDER);
     assert.equal(frame.base.level, 12);
-    assert.equal(app.getFusionCandidates(idOf(4)).fodders.length, 0, 'species 79 has no line mate here');
+    assert.ok(app.getFusionCandidates(idOf(4)).fodders.length > 0, 'species 79 can now fuse cross-line partners');
     const preview = app.previewPartnerFusion(idOf(1), [idOf(2), idOf(3)]);
     const first = fusionExp({required: syncExpRequired(12), grade: S_GRADE, line: 1, carried: syncExpRequired(1) + syncExpRequired(2) + 10});
     assert.ok(preview.amount > first);
-    assert.equal(app.previewPartnerFusion(idOf(1), [idOf(4)]), null, 'another line');
+    const crossPreview = app.previewPartnerFusion(idOf(1), [idOf(4)]);
+    assert.ok(crossPreview && crossPreview.amount > 0, 'cross-line fodder previews positive EXP');
     assert.equal(app.previewPartnerFusion(idOf(1), [idOf(2), idOf(2)]), null, 'the same fodder twice');
     const mainId = app.getRaisingInstances().find(entry => !entry.instanceId.startsWith('championship:2026:instance:')).instanceId;
-    assert.deepEqual(app.fusePartners(idOf(1), [mainId]), {ok: false, reason: 'FUSION_ACTIVE_PARTNER'});
-    assert.deepEqual(app.fusePartners(idOf(1), [idOf(4)]), {ok: false, reason: 'FUSION_LINE_MISMATCH'});
+    app.togglePartnerLock(mainId, true);
+    assert.deepEqual(app.fusePartners(idOf(1), [mainId]), {ok: false, reason: 'FUSION_LOCKED'});
+    app.togglePartnerLock(mainId, false);
+    assert.ok(app.previewPartnerFusion(idOf(1), [mainId])?.amount > 0, 'unlocked first partner can be fused');
   } finally { await app.dispose(); }
 });
 
@@ -303,8 +314,9 @@ test('a catch fused on the Hunt Result never comes Home, and its EXP is paid by 
     assert.deepEqual(saved(), saveBefore);
     assert.equal(app.requestHuntResultFusion(card.key), true);
     result = app.getHuntResult();
-    // The same species pays in full; a saved partner that is a higher stage of the catch takes it at 0.6.
-    assert.ok(result.pendingFusion.bases.every(base => base.line === 1 || base.line === 0.6));
+    // Same species pays 1.0, lower line 0.6, cross-line 0.35 (sorted highest rate first).
+    assert.ok(result.pendingFusion.bases.every(base => [1, 0.6, 0.35].includes(base.line)));
+    assert.equal(result.pendingFusion.bases[0].line, 1);
     assert.equal(result.pendingFusion.bases.some(base => base.instanceId === idOf(4) && base.line === 1), false);
     const chosen = result.pendingFusion.bases.find(base => base.instanceId === idOf(2));
     assert.equal(chosen.line, 1);
@@ -777,14 +789,14 @@ test("Hunt Result one-tap safe fusion takes plain duplicates only: a new species
   let species;
   try { species = speciesIndexOf((await enterHunt(scout.app)).getWildCreatures().sort((a, b) => a.maxHp - b.maxHp)[0]); }
   finally { await scout.app.dispose(); }
-  const higher = Array.from({ length: 232 }, (_, i) => i).find((i) => i !== species && nativeHuntSpeciesByIndex(i)?.generation && fusionLineMultiplier(i, species, ancestorsOf) > 0);
+  const higher = Array.from({ length: 232 }, (_, i) => i).find((i) => i !== species && nativeHuntSpeciesByIndex(i)?.generation && isSameLineFusion(i, species, ancestorsOf));
   // The ranch keeps a higher stage of the catch's line, so owning it does not put the catch itself into the Dex.
   // A partner at home without a grade counts as a B.
   for (const [known, homeGrade] of [[true, null], [true, { grade: "C", q: [9, 9, 9, 9, 9, 9] }], [false, null]]) {
     const { app, saved } = await huntApp(higher, (save) => {
       // No other partner of this line at home.
       save.raising.collection = save.raising.collection.filter((row) => row.instanceId === idOf(2)
-        || !(fusionLineMultiplier(Number(row.speciesId.slice(8)), species, ancestorsOf) > 0));
+        || !isSameLineFusion(Number(row.speciesId.slice(8)), species, ancestorsOf));
       if (homeGrade) save.progression.syncLevels.partners[idOf(2)].grade = homeGrade;
       if (!known) save.progression.registeredSpecies = save.progression.registeredSpecies.filter((index) => index !== species);
     });

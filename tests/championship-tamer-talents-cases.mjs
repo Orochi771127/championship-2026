@@ -225,7 +225,7 @@ test('fusion talents change the preview and the fusion alike', async () => {
   const plain = await talentApp(null, setup), skilled = await talentApp(state, setup);
   try {
     const lines = app => app.getFusionCandidates(idOf(1)).fodders.map(fodder => fodder.line);
-    assert.deepEqual(lines(plain.app), [1, 0.6]); assert.deepEqual(lines(skilled.app), [1, 0.9]);
+    assert.deepEqual(lines(plain.app), [1, 0.6, 0.35, 0.35, 0.35]); assert.deepEqual(lines(skilled.app), [1, 0.9, 0.55, 0.55, 0.55]);
     const need = syncExpRequired(1);
     assert.equal(plain.app.previewPartnerFusion(idOf(1), [idOf(2)]).amount, fusionExp({required: need, line: 1}));
     assert.equal(skilled.app.previewPartnerFusion(idOf(1), [idOf(2)]).amount, fusionExp({required: need, line: 1, bonusPercent: 30}));

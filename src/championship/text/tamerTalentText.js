@@ -100,7 +100,7 @@ const ROWS = {
   'key.growthPercent': ['{value}% 訓練成長', '{value}% training gains', '訓練成長 {value}%', 'เติบโตจากการฝึก {value}%', 'Tăng trưởng huấn luyện {value}%'],
   'key.nightDisturbPercent': ['{value}% 夜間妨礙', '{value}% night disturbance', '夜の妨害 {value}%', 'รบกวนกลางคืน {value}%', 'Bị quấy đêm {value}%'],
   'key.fusionExpPercent': ['{value}% 融合 EXP', '{value}% fusion EXP', '融合 EXP {value}%', 'EXP หลอม {value}%', 'EXP dung hợp {value}%'],
-  'key.fusionLowerLine': ['{value} 低階同線倍率', '{value} EXP rate from lower-stage materials of the same line', '下位の同系統倍率 {value}', 'ตัวคูณสายเดียวกันระดับต่ำ {value}', 'Hệ số cùng dòng bậc thấp {value}'],
+  'key.fusionLowerLine': ['{value} 低階／異線融合倍率', '{value} lower-stage & cross-line fusion EXP rate', '下位・異系統の融合倍率 {value}', 'ตัวคูณหลอมระดับต่ำและข้ามสาย {value}', 'Hệ số dung hợp bậc thấp & khác dòng {value}'],
   'key.syncExpPercent': ['{value}% 同步 EXP', '{value}% Sync EXP', 'シンクロ EXP {value}%', 'EXP ซิงก์ {value}%', 'EXP đồng bộ {value}%'],
   'key.crystalPercent': ['{value}% 結晶', '{value}% crystals', '結晶 {value}%', 'คริสตัล {value}%', 'Tinh thể {value}%'],
   // T2 (TAMER_TALENTS_T2_20261118)
